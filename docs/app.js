@@ -1,6 +1,4 @@
 const launcher=document.getElementById('launcher');
-const appWindow=document.getElementById('appWindow');
-const title=document.getElementById('appTitle');
 const search=document.getElementById('search');
 const apps=document.getElementById('apps');
 const toast=document.getElementById('toast');
@@ -32,7 +30,7 @@ document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=t(node.
 document.querySelectorAll('[data-i18n-placeholder]').forEach(node=>{node.placeholder=t(node.dataset.i18nPlaceholder)});
 document.querySelectorAll('.file-grid small,.file-sidebar button span').forEach(node=>{const key=node.dataset.key;if(key)node.textContent=t(key)});
 filterApps();
-if(title.dataset.app==='settings'&&!appWindow.hidden)renderSettings();
+
 }
 function showLauncher(open){launcher.hidden=!open;if(open){search.value='';category='all';document.querySelectorAll('.categories button').forEach(button=>button.classList.toggle('active',button.dataset.category==='all'));filterApps();search.focus()}}
 function filterApps(){
@@ -43,67 +41,6 @@ const queryMatch=item.textContent.toLocaleLowerCase().includes(query);
 item.hidden=!(categoryMatch&&queryMatch);
 });
 }
-function renderSettings(){
-title.textContent=t('settingsTitle');
-title.dataset.app='settings';
-const content=document.createElement('div');
-content.className='settings-content';
-const intro=document.createElement('p');
-intro.textContent=t('settingsDescription');
-const languageLabel=document.createElement('label');
-languageLabel.textContent=t('language');
-const languageSelect=document.createElement('select');
-[['en','English'],['ar','العربية']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=language===value;languageSelect.append(option)});
-languageSelect.addEventListener('change',event=>{language=event.target.value;translate();notify(t('languageChanged'))});
-languageLabel.append(languageSelect);
-const themeLabel=document.createElement('label');
-themeLabel.textContent=t('appearance');
-const themeButton=document.createElement('button');
-themeButton.className='theme-toggle';
-themeButton.textContent=light?t('light'):t('dark');
-themeButton.addEventListener('click',()=>{light=!light;document.documentElement.dataset.theme=light?'light':'dark';themeButton.textContent=light?t('light'):t('dark')});
-themeLabel.append(themeButton);
-content.append(intro,languageLabel,themeLabel);
-appWindow.querySelector('.window-toolbar').hidden=true;
-const current=appWindow.querySelector('.settings-content')||appWindow.querySelector('.file-layout')||appWindow.querySelector('.app-placeholder');
-if(current)current.replaceWith(content);
-}
-function restoreFilesWindow(){
-appWindow.querySelector('.window-toolbar').hidden=false;
-const old=appWindow.querySelector('.settings-content');
-if(old){const layout=document.createElement('div');layout.className='file-layout';layout.innerHTML='<nav class="file-sidebar"><button class="selected">⌂ <span data-key="home">'+t('home')+'</span></button><button>▣ <span data-key="desktop">'+t('desktop')+'</span></button><button>▤ <span data-key="documents">'+t('documents')+'</span></button><button>⇩ <span data-key="downloads">'+t('downloads')+'</span></button><button>♫ <span data-key="music">'+t('music')+'</span></button><button>▧ <span data-key="pictures">'+t('pictures')+'</span></button><button>▶ <span data-key="videos">'+t('videos')+'</span></button><button>▤ <span data-key="trash">'+t('trash')+'</span></button></nav><div class="file-grid"><button><span>▶</span><small data-key="desktop">'+t('desktop')+'</small></button><button><span>▤</span><small data-key="documents">'+t('documents')+'</small></button><button><span>▰</span><small data-key="downloads">'+t('downloads')+'</small></button><button><span>♫</span><small data-key="music">'+t('music')+'</small></button><button><span>▧</span><small data-key="pictures">'+t('pictures')+'</small></button><button><span>▶</span><small data-key="videos">'+t('videos')+'</small></button></div></div>';old.replaceWith(layout);}}
-function appLabel(name){
-const keys={files:'files',store:'store',terminal:'terminal',browser:'browser',office:'officeSuite',images:'imageViewer',ai:'assistant',settings:'settings'};
-return t(keys[name]||name);
-}
-function renderRunningApps(){
-const host=document.getElementById('runningApps');
-host.replaceChildren();
-runningApps.forEach((state,name)=>{
-const button=document.createElement('button');
-button.type='button';
-button.className='running-app'+(name===activeApp&&!appWindow.hidden?' active':'');
-button.textContent=appLabel(name);
-button.title=appLabel(name);
-button.setAttribute('aria-label',appLabel(name));
-button.addEventListener('click',()=>{
-if(name===activeApp&&!appWindow.hidden){appWindow.hidden=true;renderRunningApps();return}
-openApp(name);
-});
-host.append(button);
-});
-}
-function openApp(name){
-if(name==='trash')name='files';
-if(['power','lock','restart','shutdown'].includes(name)){const key={power:'powerMessage',lock:'lockMessage',restart:'restartMessage',shutdown:'shutdownMessage'}[name];notify(t(key));return}
-runningApps.set(name,true);
-activeApp=name;
-restoreFilesWindow();
-if(name==='settings'){renderSettings();appWindow.hidden=false;showLauncher(false);renderRunningApps();return}
-const data=appData[name];
-if(data){title.textContent=t(data[0]);title.dataset.app=name;appWindow.querySelector('.file-layout').innerHTML='<div class="app-placeholder">'+t(data[1])+'</div>';appWindow.hidden=false;showLauncher(false);renderRunningApps();return}
-}
-
 document.getElementById('home').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('dockHome').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('open')?.addEventListener('click',()=>showLauncher(true));
@@ -125,14 +62,9 @@ document.getElementById('date').textContent=date;
 document.getElementById('fullDate').textContent=full;
 document.getElementById('dockTime').innerHTML=time+'<br>'+date;
 }
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){showLauncher(false);appWindow.hidden=true;renderRunningApps()}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();showLauncher(true)}});
 document.getElementById('languageButton')?.addEventListener('click',()=>{language=language==='en'?'ar':'en';translate();updateClock()});
 document.getElementById('languageButton')?.addEventListener('click',()=>notify(t('languageChanged')));
 document.getElementById('apps').querySelectorAll('button').forEach(button=>button.addEventListener('dblclick',()=>openApp(button.dataset.app)));
-translate();
-applyBranding();
-updateClock();
-window.setInterval(updateClock,30000);
 const redroWorkspace=document.querySelector('.workspace');
 const redroTemplate=document.getElementById('appWindow').cloneNode(true);
 const redroWindows=new Map();
