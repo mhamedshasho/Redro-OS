@@ -208,3 +208,155 @@ runningApps.set('files',true);
 activeApp='files';
 title.dataset.app='files';
 renderRunningApps();
+
+
+const redroWorkspace=document.querySelector('.workspace');
+const redroTemplate=document.getElementById('appWindow').cloneNode(true);
+const redroWindows=new Map();
+let redroActive='files';
+let redroZ=20;
+function redroLabel(name){return appLabel(name)}
+function redroFocus(name){
+const win=redroWindows.get(name);
+if(!win)return;
+redroWindows.forEach((item,key)=>{item.style.zIndex=key===name?String(++redroZ):item.style.zIndex});
+win.hidden=false;
+redroActive=name;
+activeApp=name;
+renderRunningApps();
+}
+function redroClose(name){
+const win=redroWindows.get(name);
+if(!win)return;
+win.remove();
+redroWindows.delete(name);
+runningApps.delete(name);
+const next=[...redroWindows.keys()].at(-1);
+if(next)redroFocus(next);
+else{redroActive='';renderRunningApps()}
+}
+function redroBindWindow(win,name){
+win.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+const heading=win.querySelector('.window-title b');
+const toolbar=win.querySelector('.window-toolbar');
+const body=win.querySelector('.file-layout');
+heading.textContent=name==='settings'?t('settingsTitle'):t((appData[name]||appData.files)[0]);
+if(name!=='files'){
+toolbar.hidden=true;
+body.innerHTML='<div class="app-placeholder"></div>';
+body.querySelector('.app-placeholder').textContent=t((appData[name]||appData.files)[1]);
+}
+if(name==='settings'){
+body.innerHTML='';
+const panel=document.createElement('div');
+panel.className='settings-content';
+const intro=document.createElement('p');
+intro.textContent=t('settingsDescription');
+const languageLabel=document.createElement('label');
+languageLabel.textContent=t('language');
+const languageSelect=document.createElement('select');
+[['en','English'],['ar','العربية']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=language===value;languageSelect.append(option)});
+languageSelect.addEventListener('change',event=>{language=event.target.value;translate();languageSelect.value=language});
+languageLabel.append(languageSelect);
+const themeLabel=document.createElement('label');
+themeLabel.textContent=t('appearance');
+const themeButton=document.createElement('button');
+themeButton.className='theme-toggle';
+themeButton.textContent=light?t('light'):t('dark');
+themeButton.addEventListener('click',()=>{light=!light;document.documentElement.dataset.theme=light?'light':'dark';themeButton.textContent=light?t('light'):t('dark')});
+themeLabel.append(themeButton);
+panel.append(intro,languageLabel,themeLabel);
+body.append(panel);
+}
+const controls=win.querySelectorAll('.window-title button');
+const [minimize,maximize,close]=controls;
+minimize.addEventListener('click',()=>{win.hidden=true;renderRunningApps()});
+maximize.addEventListener('click',()=>win.classList.toggle('maximized'));
+close.addEventListener('click',()=>redroClose(name));
+win.addEventListener('pointerdown',()=>redroFocus(name));
+const bar=win.querySelector('.window-title');
+let drag=null;
+bar.addEventListener('pointerdown',event=>{
+if(event.button!==0||event.target.closest('button')||win.classList.contains('maximized'))return;
+const rect=win.getBoundingClientRect();
+const area=redroWorkspace.getBoundingClientRect();
+drag={x:event.clientX,y:event.clientY,left:rect.left-area.left,top:rect.top-area.top};
+bar.setPointerCapture(event.pointerId);
+});
+bar.addEventListener('pointermove',event=>{
+if(!drag)return;
+const area=redroWorkspace.getBoundingClientRect();
+win.style.left=Math.max(0,Math.min(drag.left+event.clientX-(drag.x),area.width-win.offsetWidth))+'px';
+win.style.top=Math.max(0,Math.min(drag.top+event.clientY-(drag.y),area.height-60))+'px';
+win.style.right='auto';win.style.bottom='auto';
+});
+bar.addEventListener('pointerup',()=>drag=null);
+bar.addEventListener('pointercancel',()=>drag=null);
+const resize=win.querySelector('.window-resize-handle');
+let sizing=null;
+resize.addEventListener('pointerdown',event=>{
+event.preventDefault();
+const rect=win.getBoundingClientRect();
+sizing={x:event.clientX,y:event.clientY,width:rect.width,height:rect.height};
+resize.setPointerCapture(event.pointerId);
+});
+resize.addEventListener('pointermove',event=>{
+if(!sizing)return;
+const area=redroWorkspace.getBoundingClientRect();
+win.style.width=Math.max(300,Math.min(sizing.width+event.clientX-sizing.x,area.width-parseFloat(win.style.left||0)))+'px';
+win.style.height=Math.max(210,Math.min(sizing.height+event.clientY-sizing.y,area.height-parseFloat(win.style.top||0)))+'px';
+});
+resize.addEventListener('pointerup',()=>sizing=null);
+resize.addEventListener('pointercancel',()=>sizing=null);
+}
+function redroCreateWindow(name){
+const win=redroTemplate.cloneNode(true);
+win.hidden=false;
+win.style.zIndex=String(++redroZ);
+win.style.left=(28+redroWindows.size*24)+'px';
+win.style.top=(30+redroWindows.size*20)+'px';
+win.style.right='auto';win.style.bottom='auto';
+win.classList.remove('maximized');
+redroWorkspace.append(win);
+redroBindWindow(win,name);
+redroWindows.set(name,win);
+runningApps.set(name,true);
+return win;
+}
+function openApp(name){
+if(name==='trash')name='files';
+if(['power','lock','restart','shutdown'].includes(name)){
+const key={power:'powerMessage',lock:'lockMessage',restart:'restartMessage',shutdown:'shutdownMessage'}[name];
+notify(t(key));return;
+}
+if(!appData[name]&&name!=='settings')return;
+if(!redroWindows.has(name))redroCreateWindow(name);
+redroFocus(name);
+showLauncher(false);
+}
+function renderRunningApps(){
+const host=document.getElementById('runningApps');
+host.replaceChildren();
+redroWindows.forEach((win,name)=>{
+const button=document.createElement('button');
+button.type='button';
+button.className='running-app'+(name===redroActive&&!win.hidden?' active':'');
+button.textContent=redroLabel(name);
+button.title=redroLabel(name);
+button.setAttribute('aria-label',redroLabel(name));
+button.addEventListener('click',()=>{
+if(name===redroActive&&!win.hidden){win.hidden=true;renderRunningApps()}
+else redroFocus(name);
+});
+host.append(button);
+});
+}
+const firstWindow=document.getElementById('appWindow');
+firstWindow.replaceWith(redroTemplate.cloneNode(true));
+const initialWindow=redroWorkspace.querySelector('.app-window');
+initialWindow.hidden=false;
+redroBindWindow(initialWindow,'files');
+redroWindows.set('files',initialWindow);
+redroActive='files';
+activeApp='files';
+renderRunningApps();
