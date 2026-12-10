@@ -25,7 +25,8 @@ Open `index.html` in a modern desktop browser. No build step or installation is 
 - GitHub Actions checks JavaScript syntax for the desktop shell and native bridge.
 - Home file-manager window mockup.
 - Resource widgets with illustrative, non-live values.
-- Application preview states for Files, Store, Terminal, Settings, browser, office, image viewer, and Redro AI.
+- Application preview states for Files, Store, Terminal, Settings, browser, office, and image viewer.
+- No AI assistant, AI preview, or AI background service in the first-release desktop.
 - Arabic/English interface direction and labels.
 - Responsive layout for narrow screens.
 - Keyboard shortcuts: `Ctrl+K` opens the launcher; `Escape` closes overlays.
