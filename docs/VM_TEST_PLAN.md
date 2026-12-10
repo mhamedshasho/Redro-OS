@@ -8,12 +8,12 @@ This plan is a test checklist, not a claim that any test has already passed.
 
 ## Current test image
 
-- Latest workflow run: [GitHub Actions #70](https://github.com/mhamedshasho/Redro-OS/actions/runs/48640818056)
-- Artifact: [Download redro-live-x86_64-iso](https://github.com/mhamedshasho/Redro-OS/actions/runs/48640818056/artifacts/16453253438)
+- Latest workflow run: [GitHub Actions #77](https://github.com/mhamedshasho/Redro-OS/actions/runs/48643987905)
+- Artifact: [Download redro-live-x86_64-iso](https://github.com/mhamedshasho/Redro-OS/actions/runs/48643987905/artifacts/16456401211)
 - ISO filename: `redro-2026.12.10-x86_64.iso`
-- ISO SHA-256: `83a350a5627de443a2c5b7f184e374507195e0216f2806c8c60ef690bcb76604`
-- Artifact archive size: 1,274,753,454 bytes (about 1.27 GB).
-- Artifact archive SHA-256: `208f64135f2e1dfb51302d4b6fba859428d849208faf7472f9cdd5225f66e9dc`
+- ISO SHA-256: `17f5217e21d168e8532304fbff108cd7918431c6dea0ee0321e903bee0208864`
+- Artifact archive size: 1,274,752,775 bytes (about 1.27 GB).
+- Artifact archive SHA-256: `5433bb3bb6b2883a1689ee6790be0eedf461b12af380ddf2725bf7e3586fd399`
 
 Verify the extracted ISO checksum before booting it. On Linux, run:
 
@@ -23,7 +23,7 @@ sha256sum redro-2026.12.10-x86_64.iso
 
 The output must match the ISO SHA-256 value above.
 
-This image has passed CI ISO creation, ISO format validation, checksum generation, and artifact upload. It has not yet passed a VM boot test or physical hardware test.
+This image has passed CI ISO creation, ISO 9660 format validation, BIOS and UEFI El Torito catalog checks, checksum generation, and artifact upload. It has not yet passed a VM boot test or physical hardware test.
 
 ### Previous VM failure (older artifact)
 
