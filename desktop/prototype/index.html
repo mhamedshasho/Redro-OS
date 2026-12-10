@@ -3,21 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111113">
-<meta name="description" content="Redro OS desktop interface prototype">
-<title>Redro Desktop</title>
+<meta name="theme-color" content="#09090b">
+<meta name="description" content="Redro OS desktop concept prototype">
+<title>Redro OS Desktop</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main class="desktop">
-<header class="topbar"><button class="brand" id="home" aria-label="Open launcher">R <span>REDRO</span></button><span id="workspaceLabel">Workspace 1</span><div class="top-actions"><button class="language-button" id="languageButton" aria-label="Switch language">عربي</button><span id="clock">--:--</span></div></header>
+<header class="topbar">
+<button class="brand" id="home" aria-label="Open launcher"><span class="brand-mark">R</span><span>Redro OS</span></button>
+<div class="top-status"><span>◉</span><span>ᛒ</span><span>◖</span><span id="clock">10:24 PM</span><span id="date">Dec 10, 2026</span><button class="power" id="powerButton" aria-label="Power">⏻</button></div>
+</header>
 <section class="workspace" aria-label="Desktop workspace">
-<div class="desktop-icons"><button data-app="files">▰<small data-i18n="files">Files</small></button><button data-app="store">▦<small data-i18n="store">Redro Store</small></button><button data-app="settings">⚙<small data-i18n="settings">Settings</small></button></div>
-<section class="welcome"><small data-i18n="preview">DESKTOP PREVIEW</small><h1 data-i18n="welcome">Welcome to <b>Redro.</b></h1><p data-i18n="tagline">A focused workspace. Your system, your applications, your control.</p><button class="primary" id="open" data-i18n="openApps">Open applications ↗</button></section>
-<section class="launcher" id="launcher" hidden aria-label="Application launcher"><div class="launcher-head"><h2 data-i18n="applications">Applications</h2><button id="close" aria-label="Close launcher">×</button></div><input id="search" type="search" data-i18n-placeholder="search" placeholder="Search applications" autocomplete="off"><div class="apps"><button data-app="files">▰ <b data-i18n="files">Files</b></button><button data-app="store">▦ <b data-i18n="store">Redro Store</b></button><button data-app="settings">⚙ <b data-i18n="settings">Settings</b></button><button data-app="terminal">›_ <b data-i18n="terminal">Terminal</b></button></div></section>
-<section class="app-window" id="appWindow" hidden aria-live="polite"><div><b id="appTitle">Application</b><button id="closeApp" aria-label="Close application">×</button></div><article id="appDescription"></article></section>
+<div class="wallpaper-glow"></div><div class="wallpaper-orb"></div><div class="wallpaper-mountains"></div><div class="wallpaper-castle">▥</div>
+<div class="desktop-icons">
+<button data-app="files"><span class="desk-icon blue">▰</span><small data-i18n="thisPc">This PC</small></button>
+<button data-app="trash"><span class="desk-icon silver">♻</span><small data-i18n="trash">Recycle Bin</small></button>
+<button data-app="files"><span class="desk-icon red">▰</span><small data-i18n="home">Home</small></button>
+<button data-app="store"><span class="desk-icon red">▣</span><small data-i18n="store">Redro Store</small></button>
+</div>
+<section class="hero-brand"><div class="hero-logo">R</div><h1>Redro <b>OS</b></h1><p data-i18n="motto">Lightweight <i>•</i> Powerful <i>•</i> Yours</p><span class="hero-underline"></span></section>
+<aside class="widgets">
+<section class="widget clock-widget"><div><strong id="widgetClock">10:24</strong><span id="ampm">PM</span><small id="fullDate">Wednesday, Dec 10, 2026</small></div><div class="analog"><span></span><i></i></div></section>
+<section class="widget resource-widget"><div class="resource-row"><b>▦</b><div><label>CPU <span>12%</span></label><div class="meter"><i style="width:12%"></i></div></div></div><div class="resource-row"><b>▤</b><div><label>RAM <span>698 MB / 2 GB</span></label><div class="meter"><i style="width:35%"></i></div></div></div><div class="resource-row"><b>▣</b><div><label>Disk <span>18.4 GB / 48 GB</span></label><div class="meter"><i style="width:38%"></i></div></div></div><small class="demo-note" data-i18n="demoStats">Illustrative preview values</small></section>
+</aside>
+<section class="launcher" id="launcher" aria-label="Application launcher">
+<div class="profile"><div class="profile-logo">R</div><div><strong data-i18n="user">Redro User</strong><small data-i18n="welcome">Welcome back!</small></div></div>
+<input id="search" type="search" data-i18n-placeholder="search" placeholder="Search applications..." autocomplete="off">
+<div class="launcher-body"><nav class="categories">
+<button class="active" data-category="all"><b>▦</b><span data-i18n="allApps">All Apps</span></button>
+<button data-category="internet"><b>◎</b><span data-i18n="internet">Internet</span></button>
+<button data-category="media"><b>▶</b><span data-i18n="multimedia">Multimedia</span></button>
+<button data-category="graphics"><b>◉</b><span data-i18n="graphics">Graphics</span></button>
+<button data-category="productivity"><b>▣</b><span data-i18n="productivity">Productivity</span></button>
+<button data-category="system"><b>⚙</b><span data-i18n="systemTools">System Tools</span></button>
+<button data-category="settings"><b>⚙</b><span data-i18n="settings">Settings</span></button>
+<button data-app="power"><b>⏻</b><span data-i18n="power">Power</span></button>
+</nav><div class="apps" id="apps">
+<button data-app="store" data-group="productivity"><span class="app-icon store-icon">▣</span><span><b data-i18n="store">Redro Store</b><small data-i18n="appsGames">Apps & Games</small></span></button>
+<button data-app="browser" data-group="internet"><span class="app-icon firefox-icon">◉</span><span><b>Firefox</b><small data-i18n="webBrowser">Web Browser</small></span></button>
+<button data-app="files" data-group="system"><span class="app-icon files-icon">▰</span><span><b data-i18n="files">Files</b><small data-i18n="fileManager">File Manager</small></span></button>
+<button data-app="terminal" data-group="system"><span class="app-icon terminal-icon">›_</span><span><b data-i18n="terminal">Terminal</b><small data-i18n="commandLine">Command Line</small></span></button>
+<button data-app="settings" data-group="settings"><span class="app-icon settings-icon">⚙</span><span><b data-i18n="settings">Settings</b><small data-i18n="systemSettings">System Settings</small></span></button>
+<button data-app="office" data-group="productivity"><span class="app-icon office-icon">▤</span><span><b>LibreOffice</b><small data-i18n="officeSuite">Office Suite</small></span></button>
+<button data-app="images" data-group="graphics"><span class="app-icon image-icon">▧</span><span><b data-i18n="imageViewer">Image Viewer</b><small data-i18n="viewPictures">View Pictures</small></span></button>
+<button data-app="ai" data-group="productivity"><span class="app-icon ai-icon">✿</span><span><b>Redro AI</b><small data-i18n="assistant">Smart Assistant</small></span></button>
+</div></div>
+<footer class="launcher-footer"><button data-app="lock">♙ <span data-i18n="lock">Lock</span></button><button data-app="restart">⟳ <span data-i18n="restart">Restart</span></button><button data-app="shutdown">⏻ <span data-i18n="shutdown">Shut Down</span></button></footer>
 </section>
-<nav class="dock" aria-label="Pinned applications"><button id="dockHome" aria-label="Open launcher">R</button><button data-app="files" aria-label="Files">▰</button><button data-app="store" aria-label="Redro Store">▦</button><button data-app="settings" aria-label="Settings">⚙</button></nav>
+<section class="app-window" id="appWindow" aria-label="Application window">
+<header class="window-title"><span>◆</span><b id="appTitle">Home</b><div><button id="minimizeApp" aria-label="Minimize">−</button><button id="maximizeApp" aria-label="Maximize">□</button><button id="closeApp" aria-label="Close">×</button></div></header>
+<div class="window-toolbar"><button aria-label="Back">‹</button><button aria-label="Forward">›</button><button aria-label="Up">↑</button><button class="home-tool">⌂</button><input placeholder="Search..." aria-label="Search files"></div>
+<div class="file-layout"><nav class="file-sidebar"><button class="selected">⌂ <span data-i18n="home">Home</span></button><button>▣ <span data-i18n="desktop">Desktop</span></button><button>▤ <span data-i18n="documents">Documents</span></button><button>⇩ <span data-i18n="downloads">Downloads</span></button><button>♫ <span data-i18n="music">Music</span></button><button>▧ <span data-i18n="pictures">Pictures</span></button><button>▶ <span data-i18n="videos">Videos</span></button><button>▤ <span data-i18n="trash">Trash</span></button></nav><div class="file-grid"><button><span>▶</span><small data-i18n="desktop">Desktop</small></button><button><span>▤</span><small data-i18n="documents">Documents</small></button><button><span>▰</span><small data-i18n="downloads">Downloads</small></button><button><span>♫</span><small data-i18n="music">Music</small></button><button><span>▧</span><small data-i18n="pictures">Pictures</small></button><button><span>▶</span><small data-i18n="videos">Videos</small></button></div></div>
+<footer class="window-status"><span data-i18n="sixItems">6 items</span><span>▦　☰</span></footer>
+</section>
+</section>
+<nav class="dock" aria-label="Pinned applications"><button class="dock-logo" id="dockHome" aria-label="Launcher">R</button><button data-app="files" aria-label="Files">▰</button><button data-app="browser" aria-label="Browser">◉</button><button data-app="store" aria-label="Store">▣</button><button data-app="terminal" aria-label="Terminal">›_</button><button data-app="settings" aria-label="Settings">⚙</button><span class="dock-divider"></span><button class="workspace-switch active">1</button><button class="workspace-switch">2</button><span class="tray">⌃　◉　◖</span><span class="dock-time" id="dockTime">10:24 PM<br>Dec 10, 2026</span>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
 </main>
 <script src="app.js"></script>
 </body>
