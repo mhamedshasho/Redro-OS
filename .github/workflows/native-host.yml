@@ -32,6 +32,8 @@ jobs:
       - name: Test bridge validator
         working-directory: native/bridge-core
         run: cargo test
+      - name: Test JavaScript native bridge transport
+        run: node --test desktop/prototype/tests/*.test.js
       - name: Build bridge core for native linking
         working-directory: native/bridge-core
         run: cargo build --release
