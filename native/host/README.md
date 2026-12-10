@@ -1,16 +1,17 @@
 # Redro Native Host
 
-A first GTK4 + WebKitGTK 6.0 shell host for the local Redro desktop prototype.
+A GTK4 + WebKitGTK 6.0 host for the local Redro desktop shell.
 
-## Dependencies
+## Build dependencies
 
-On Arch Linux, install the GTK4, WebKitGTK 6.0, CMake, Ninja, and C compiler toolchain packages from the official repositories.
+On Arch Linux, install GTK4, WebKitGTK 6.0, JSON-GLib, CMake, Ninja, Rust, pkgconf, and a C compiler toolchain.
 
 ## Build
 
 From the repository root:
 
 ```sh
+cargo build --release --manifest-path native/bridge-core/Cargo.toml
 cmake -S native/host -B build/native-host -G Ninja -DREDRO_DATA_DIR="$PWD"
 cmake --build build/native-host
 ```
@@ -21,30 +22,31 @@ Run from the repository root:
 ./build/native-host/redro-host
 ```
 
-The host loads `desktop/prototype/index.html` from the local checkout.
+The packaged host loads the installed desktop shell from `/usr/share/redro/desktop/prototype`.
 
-## Application catalog scaffold
+## Native bridge
 
-- Discovers applications through GLib's installed `GAppInfo` desktop-entry catalog.
-- Excludes entries that are not intended to be displayed.
-- Returns only the desktop-entry identifier, display name, and optional icon string.
-- Launches only an identifier resolved against the host's current installed-application catalog.
-- Does not accept executable paths or command strings from the UI.
-- The catalog module is compiled into the host but is not yet exposed to the web UI; bridge integration remains a separate milestone.
+- Uses the Rust bridge-core validator before parsing and dispatching requests.
+- Exposes `system.getStatus`, `apps.list`, and `apps.launch`.
+- Reports hostname, kernel, memory, CPU usage, and root filesystem capacity.
+- Discovers visible installed applications through GLib's desktop application catalog.
+- Launches applications only by validated desktop-entry identifiers.
+- Does not accept executable paths or arbitrary command strings from the UI.
+- Rejects duplicate request IDs and applies a rolling request-rate limit.
+- Returns structured responses to the WebKit UI.
 
-## Navigation boundary
+## Navigation and WebKit boundary
 
-- Loads the desktop shell from a local file URI.
-- Allows navigation only to resources whose canonical paths remain beneath the shell directory.
+- Loads the packaged desktop from a local file URI.
+- Allows navigation only to canonical resources beneath the configured shell directory.
 - Rejects remote URI schemes, remote file hosts, and paths outside the shell directory.
 - Disables WebKit developer extras.
-- Does not expose JavaScript-to-native messaging.
+- Registers a dedicated `redro` script-message handler.
 
-The path check is a development-stage boundary, not a substitute for packaging the shell into a fixed read-only data directory. Symlink behavior and the packaged installation layout still require Linux testing.
+The UI/native boundary is intentionally narrow. Do not add arbitrary shell execution, unrestricted filesystem access, or package installation to the bridge. Privileged package operations require a separately designed authorization boundary and explicit user approval.
 
 ## Current limitations
 
-- The Rust bridge validator is not linked to this host yet.
-- The application catalog is not yet connected to the web UI.
-- No installer, desktop entry, session integration, or ISO profile is included.
-- This source has not yet been compiled on a Linux host. Validate against the installed GTK4 and WebKitGTK 6.0 development headers before treating it as build-ready.
+- The host and bridge compile in CI, but VM runtime behavior still needs testing.
+- The bridge has no installer, package updater, partitioning, or desktop-edition management methods.
+- The live ISO is an ephemeral evaluation environment; it is not an installed persistent system.
