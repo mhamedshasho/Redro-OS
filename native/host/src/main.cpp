@@ -233,6 +233,20 @@ private:
         addMetric("Battery", readBatterySummary());
         addMetric("Network", readNetworkSummary());
         addMetric("Audio output", readAudioSummary());
+        auto *quickControls = new QFrame(content);
+        quickControls->setObjectName("metric");
+        auto *quickLayout = new QHBoxLayout(quickControls);
+        auto *networkButton = new QPushButton("Open network settings", quickControls);
+        auto *audioButton = new QPushButton("Open audio mixer", quickControls);
+        connect(networkButton, &QPushButton::clicked, this, [this] {
+            launchSettingsTool("nm-connection-editor", "Network settings");
+        });
+        connect(audioButton, &QPushButton::clicked, this, [this] {
+            launchSettingsTool("pavucontrol", "Audio mixer");
+        });
+        quickLayout->addWidget(networkButton);
+        quickLayout->addWidget(audioButton);
+        contentLayout->addWidget(quickControls);
         contentLayout->addStretch();
     }
 
