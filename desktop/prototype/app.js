@@ -146,30 +146,15 @@ const redroWorkspace=document.querySelector('.workspace');
 const redroTemplate=document.getElementById('appWindow').cloneNode(true);
 const redroWindows=new Map();
 let redroActive='files';
-let redroCurrentWorkspace=1;
 let redroZ=20;
-function redroSwitchWorkspace(id){
-const next=Math.max(1,Math.min(2,Number(id)||1));
-redroCurrentWorkspace=next;
-redroWindows.forEach((win,name)=>{win.hidden=Number(win.dataset.workspace||1)!==next||win.dataset.minimized==='true'});
-const visible=[...redroWindows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===next&&win.dataset.minimized!=='true');
-redroActive=visible.length?visible[visible.length-1][0]:'';
-if(redroActive){const win=redroWindows.get(redroActive);win.hidden=false;win.style.zIndex=String(++redroZ);activeApp=redroActive;}
-document.querySelectorAll('.workspace-switch').forEach((button,index)=>{
-const active=index+1===next;
-button.classList.toggle('active',active);
-button.setAttribute('aria-pressed',String(active));
-button.setAttribute('aria-label',t(index===0?'workspaceOne':'workspaceTwo'));
-});
-renderRunningApps();
-}
-document.querySelectorAll('.workspace-switch').forEach((button,index)=>button.addEventListener('click',()=>redroSwitchWorkspace(index+1)));
+const workspaceManager=window.RedroWorkspaceManager.create({getWindows:()=>redroWindows,setActive:name=>{redroActive=name;activeApp=name},nextZ:()=>++redroZ,render:()=>renderRunningApps(),translate:key=>t(key)});
+function redroSwitchWorkspace(id){workspaceManager.switchTo(id)}
 function redroLabel(name){return appLabel(name)}
 function redroFocus(name){
 const win=redroWindows.get(name);
 if(!win)return;
 const workspace=Number(win.dataset.workspace||1);
-if(workspace!==redroCurrentWorkspace)redroSwitchWorkspace(workspace);
+if(workspace!==workspaceManager.current())redroSwitchWorkspace(workspace);
 redroWindows.forEach((item,key)=>{item.style.zIndex=key===name?String(++redroZ):item.style.zIndex});
 win.dataset.minimized='false';
 win.hidden=false;
@@ -183,7 +168,7 @@ if(!win)return;
 win.remove();
 redroWindows.delete(name);
 runningApps.delete(name);
-const next=[...redroWindows.entries()].filter(([key,item])=>Number(item.dataset.workspace||1)===redroCurrentWorkspace&&item.dataset.minimized!=='true').map(([key])=>key).at(-1);
+const next=[...redroWindows.entries()].filter(([key,item])=>Number(item.dataset.workspace||1)===workspaceManager.current()&&item.dataset.minimized!=='true').map(([key])=>key).at(-1);
 if(next)redroFocus(next);
 else{redroActive='';renderRunningApps()}
 }
@@ -255,7 +240,7 @@ window.RedroWindowGeometry.attach(win,redroWorkspace);
 }
 function redroCreateWindow(name){
 const win=redroTemplate.cloneNode(true);
-win.dataset.workspace=String(redroCurrentWorkspace);
+win.dataset.workspace=String(workspaceManager.current());
 win.hidden=false;
 win.style.zIndex=String(++redroZ);
 win.style.left=(28+redroWindows.size*24)+'px';
@@ -308,8 +293,8 @@ activeApp='files';
 renderRunningApps();
 
 document.addEventListener('keydown',event=>{
-if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowRight'){event.preventDefault();redroSwitchWorkspace(redroCurrentWorkspace===2?1:2)}
-if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowLeft'){event.preventDefault();redroSwitchWorkspace(redroCurrentWorkspace===1?2:1)}
+if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowRight'){event.preventDefault();redroSwitchWorkspace(workspaceManager.current()===2?1:2)}
+if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowLeft'){event.preventDefault();redroSwitchWorkspace(workspaceManager.current()===1?2:1)}
 if(event.key==='Escape'&&redroActive){
 const win=redroWindows.get(redroActive);
 if(win){win.dataset.minimized='true';win.hidden=true;renderRunningApps()}
