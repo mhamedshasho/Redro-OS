@@ -1,0 +1,25 @@
+pkgname=redro-os
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Redro desktop shell and GTK/WebKitGTK host"
+arch=('x86_64')
+url="https://github.com/mhamedshasho/Redro-OS"
+license=('MIT')
+depends=('gtk4' 'webkitgtk-6.0' 'json-glib')
+makedepends=('cmake' 'ninja' 'rust' 'pkgconf')
+source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#commit=6356e5085e533a12dc1e760ba1014c32895365a7")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/redro-os"
+  cargo build --release --manifest-path native/bridge-core/Cargo.toml
+  cmake -S native/host -B build/pkg -G Ninja \
+    -DREDRO_DATA_DIR="$srcdir/redro-os" \
+    -DREDRO_SHELL_DIR=/usr/share/redro/desktop/prototype
+  cmake --build build/pkg
+}
+
+package() {
+  cd "$srcdir/redro-os"
+  DESTDIR="$pkgdir" cmake --install build/pkg
+}
