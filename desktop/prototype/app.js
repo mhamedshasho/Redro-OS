@@ -12,7 +12,8 @@ ar:{thisPc:'هذا الكمبيوتر',trash:'سلة المحذوفات',home:'�
 };
 const readPreference=key=>{try{return window.localStorage.getItem(key)||''}catch{return ''}};
 const writePreference=(key,value)=>{try{if(value)window.localStorage.setItem(key,value);else window.localStorage.removeItem(key)}catch{}};
-let language=readPreference('redro-language')==='ar'?'ar':'en';
+const savedLanguage=readPreference('redro-language');
+let language=savedLanguage==='en'||savedLanguage==='ar'?savedLanguage:'ar';
 let light=readPreference('redro-light-mode')==='true';
 const runningApps=new Map();
 let activeApp='files';
