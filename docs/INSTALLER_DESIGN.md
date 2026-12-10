@@ -45,7 +45,7 @@ Every step should have clear labels, keyboard accessibility, and Arabic/English 
 - The installed system must create and use a normal non-root user.
 - Administrative actions after installation must use a narrowly scoped authorization mechanism.
 
-The current live profile still documents an ephemeral root session. Replacing it with an unprivileged live session is a prerequisite before calling the live environment suitable for broad public testing.
+The live profile now prepares an ephemeral, unprivileged `redro` account and configures tty1 autologin. This is implemented in the ISO profile and has passed the CI image build, but the account setup and desktop login still require VM boot validation.
 
 ## Initial installation scope
 
