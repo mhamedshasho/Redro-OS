@@ -1,59 +1,103 @@
 const launcher=document.getElementById('launcher');
 const appWindow=document.getElementById('appWindow');
 const title=document.getElementById('appTitle');
-const description=document.getElementById('appDescription');
 const search=document.getElementById('search');
+const apps=document.getElementById('apps');
+const toast=document.getElementById('toast');
 const translations={
-en:{files:'Files',store:'Redro Store',settings:'Settings',terminal:'Terminal',preview:'DESKTOP PREVIEW',welcome:'Welcome to <b>Redro.</b>',tagline:'A focused workspace. Your system, your applications, your control.',openApps:'Open applications ↗',applications:'Applications',search:'Search applications',workspace:'Workspace 1',language:'عربي',filesTitle:'File manager',filesDescription:'The native file manager will be connected in a later milestone. This preview does not access your device files.',storeTitle:'Your application library',storeDescription:'The application catalog will be connected after package verification and update security are implemented.',terminalTitle:'Terminal is not connected',terminalDescription:'A secure native launch action will be designed separately. The desktop UI will not expose arbitrary shell execution.',settingsTitle:'Desktop settings',settingsDescription:'Choose the interface language and appearance.'},
-ar:{files:'الملفات',store:'متجر ريدرو',settings:'الإعدادات',terminal:'الطرفية',preview:'معاينة سطح المكتب',welcome:'أهلاً بك في <b>ريدرو.</b>',tagline:'مساحة عمل بسيطة. نظامك وتطبيقاتك تحت سيطرتك.',openApps:'فتح التطبيقات ↗',applications:'التطبيقات',search:'ابحث عن تطبيق',workspace:'مساحة العمل 1',language:'English',filesTitle:'مدير الملفات',filesDescription:'سيتم ربط مدير الملفات الأصلي في مرحلة لاحقة. هذه المعاينة لا تصل إلى ملفات جهازك.',storeTitle:'مكتبة تطبيقاتك',storeDescription:'سيتم ربط متجر التطبيقات بعد تنفيذ التحقق من الحزم وتأمين التحديثات.',terminalTitle:'الطرفية غير متصلة',terminalDescription:'سيتم تصميم تشغيل أصلي وآمن بشكل منفصل. لن تسمح الواجهة بتنفيذ أوامر نظام عشوائية.',settingsTitle:'إعدادات سطح المكتب',settingsDescription:'اختر لغة الواجهة والمظهر.'}
+en:{thisPc:'This PC',trash:'Recycle Bin',home:'Home',store:'Redro Store',motto:'Lightweight • Powerful • Yours',demoStats:'Illustrative preview values',user:'Redro User',welcome:'Welcome back!',search:'Search applications...',allApps:'All Apps',internet:'Internet',multimedia:'Multimedia',graphics:'Graphics',productivity:'Productivity',systemTools:'System Tools',settings:'Settings',power:'Power',appsGames:'Apps & Games',webBrowser:'Web Browser',files:'Files',fileManager:'File Manager',terminal:'Terminal',commandLine:'Command Line',systemSettings:'System Settings',officeSuite:'Office Suite',imageViewer:'Image Viewer',viewPictures:'View Pictures',assistant:'Smart Assistant',lock:'Lock',restart:'Restart',shutdown:'Shut Down',desktop:'Desktop',documents:'Documents',downloads:'Downloads',music:'Music',pictures:'Pictures',videos:'Videos',sixItems:'6 items',settingsTitle:'Desktop Settings',settingsDescription:'Personalize your Redro desktop.',language:'Interface language',appearance:'Appearance',dark:'Dark mode',light:'Light mode',filesTitle:'Home',filesDescription:'This is a visual file manager preview. Real filesystem access will be connected through the native system bridge.',storeTitle:'Redro Store',storeDescription:'Your application library will appear here when the package and update system is ready.',terminalTitle:'Terminal',terminalDescription:'The terminal is not connected in this preview. Redro will use a separately permissioned native terminal application.',browserTitle:'Firefox',browserDescription:'The browser application will be launched by the native desktop host when integration is implemented.',officeTitle:'LibreOffice',officeDescription:'Office applications will be launched as native Linux applications.',imagesTitle:'Image Viewer',imagesDescription:'The image viewer is a visual preview in this build.',aiTitle:'Redro AI',aiDescription:'Redro AI is optional and will not run as an always-on background service.',powerMessage:'Power controls are not connected in this preview.',lockMessage:'Screen locking will be connected to the Linux session.',restartMessage:'Restart is not connected in this preview.',shutdownMessage:'Shut down is not connected in this preview.',languageChanged:'Language updated',workspaceMessage:'Workspace switching is a visual preview.'},
+ar:{thisPc:'هذا الكمبيوتر',trash:'سلة المحذوفات',home:'الرئيسية',store:'متجر ريدرو',motto:'خفيف • قوي • ملكك',demoStats:'قيم توضيحية للمعاينة',user:'مستخدم ريدرو',welcome:'أهلاً بعودتك!',search:'ابحث عن التطبيقات...',allApps:'كل التطبيقات',internet:'الإنترنت',multimedia:'الوسائط',graphics:'الرسوميات',productivity:'الإنتاجية',systemTools:'أدوات النظام',settings:'الإعدادات',power:'الطاقة',appsGames:'تطبيقات وألعاب',webBrowser:'متصفح ويب',files:'الملفات',fileManager:'مدير الملفات',terminal:'الطرفية',commandLine:'سطر الأوامر',systemSettings:'إعدادات النظام',officeSuite:'حزمة مكتبية',imageViewer:'عارض الصور',viewPictures:'عرض الصور',assistant:'مساعد ذكي',lock:'قفل',restart:'إعادة التشغيل',shutdown:'إيقاف التشغيل',desktop:'سطح المكتب',documents:'المستندات',downloads:'التنزيلات',music:'الموسيقى',pictures:'الصور',videos:'الفيديوهات',sixItems:'6 عناصر',settingsTitle:'إعدادات سطح المكتب',settingsDescription:'خصص سطح مكتب ريدرو كما تحب.',language:'لغة الواجهة',appearance:'المظهر',dark:'الوضع الداكن',light:'الوضع الفاتح',filesTitle:'الرئيسية',filesDescription:'هذه معاينة مرئية لمدير الملفات. سيتم ربط ملفات النظام عبر الجسر الأصلي لاحقاً.',storeTitle:'متجر ريدرو',storeDescription:'ستظهر مكتبة التطبيقات عند اكتمال نظام الحزم والتحديثات.',terminalTitle:'الطرفية',terminalDescription:'الطرفية غير متصلة في هذه المعاينة. سيتم تشغيل تطبيق طرفية أصلي بصلاحيات منفصلة.',browserTitle:'فايرفوكس',browserDescription:'سيتم تشغيل المتصفح كتطبيق Linux أصلي عند تنفيذ الربط.',officeTitle:'LibreOffice',officeDescription:'سيتم تشغيل التطبيقات المكتبية كتطبيقات Linux أصلية.',imagesTitle:'عارض الصور',imagesDescription:'عارض الصور هنا مجرد معاينة مرئية.',aiTitle:'ريدرو AI',aiDescription:'الذكاء الاصطناعي اختياري ولن يعمل كخدمة دائمة في الخلفية.',powerMessage:'أدوات الطاقة غير متصلة في هذه المعاينة.',lockMessage:'سيتم ربط قفل الشاشة بجلسة Linux.',restartMessage:'إعادة التشغيل غير متصلة في هذه المعاينة.',shutdownMessage:'إيقاف التشغيل غير متصل في هذه المعاينة.',languageChanged:'تم تحديث اللغة',workspaceMessage:'تبديل مساحات العمل مجرد معاينة مرئية.'}
 };
 let language='en';
+let category='all';
 let light=false;
-const appData={
-files:{title:'filesTitle',description:'filesDescription'},
-store:{title:'storeTitle',description:'storeDescription'},
-terminal:{title:'terminalTitle',description:'terminalDescription'}
-};
+const appData={files:['filesTitle','filesDescription'],store:['storeTitle','storeDescription'],terminal:['terminalTitle','terminalDescription'],browser:['browserTitle','browserDescription'],office:['officeTitle','officeDescription'],images:['imagesTitle','imagesDescription'],ai:['aiTitle','aiDescription']};
 function t(key){return translations[language][key]||key}
+function notify(message){toast.textContent=message;toast.hidden=false;window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.hidden=true,2600)}
 function translate(){
 document.documentElement.lang=language;
 document.documentElement.dir=language==='ar'?'rtl':'ltr';
-document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;node.innerHTML=t(key)});
-document.querySelectorAll('[data-i18n-placeholder]').forEach(node=>node.placeholder=t(node.dataset.i18nPlaceholder));
-document.getElementById('workspaceLabel').textContent=t('workspace');
-document.getElementById('languageButton').textContent=t('language');
-if(!appWindow.hidden&&title.dataset.app==='settings')renderSettings();
+document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=t(node.dataset.i18n)});
+document.querySelectorAll('[data-i18n-placeholder]').forEach(node=>{node.placeholder=t(node.dataset.i18nPlaceholder)});
+document.querySelectorAll('.file-grid small,.file-sidebar button span').forEach(node=>{const key=node.dataset.key;if(key)node.textContent=t(key)});
+filterApps();
+if(title.dataset.app==='settings'&&!appWindow.hidden)renderSettings();
 }
-function showLauncher(open){launcher.hidden=!open;if(open){search.value='';filterApps();search.focus()}}
+function showLauncher(open){launcher.hidden=!open;if(open){search.value='';category='all';document.querySelectorAll('.categories button').forEach(button=>button.classList.toggle('active',button.dataset.category==='all'));filterApps();search.focus()}}
+function filterApps(){
+const query=search.value.trim().toLocaleLowerCase();
+apps.querySelectorAll('button').forEach(item=>{
+const categoryMatch=category==='all'||item.dataset.group===category;
+const queryMatch=item.textContent.toLocaleLowerCase().includes(query);
+item.hidden=!(categoryMatch&&queryMatch);
+});
+}
 function renderSettings(){
 title.textContent=t('settingsTitle');
-description.replaceChildren();
-const intro=document.createElement('p');intro.textContent=t('settingsDescription');description.append(intro);
-const controls=document.createElement('div');controls.className='settings-controls';
-const languageLabel=document.createElement('label');languageLabel.textContent=language==='ar'?'لغة الواجهة':'Interface language';
+title.dataset.app='settings';
+const content=document.createElement('div');
+content.className='settings-content';
+const intro=document.createElement('p');
+intro.textContent=t('settingsDescription');
+const languageLabel=document.createElement('label');
+languageLabel.textContent=t('language');
 const languageSelect=document.createElement('select');
 [['en','English'],['ar','العربية']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=language===value;languageSelect.append(option)});
-languageSelect.addEventListener('change',event=>{language=event.target.value;translate()});
+languageSelect.addEventListener('change',event=>{language=event.target.value;translate();notify(t('languageChanged'))});
 languageLabel.append(languageSelect);
-const themeButton=document.createElement('button');themeButton.className='setting-action';themeButton.textContent=light?(language==='ar'?'تفعيل الوضع الداكن':'Enable dark mode'):(language==='ar'?'تفعيل الوضع الفاتح':'Enable light mode');
-themeButton.addEventListener('click',()=>{light=!light;document.documentElement.dataset.theme=light?'light':'dark';renderSettings()});
-controls.append(languageLabel,themeButton);description.append(controls);
+const themeLabel=document.createElement('label');
+themeLabel.textContent=t('appearance');
+const themeButton=document.createElement('button');
+themeButton.className='theme-toggle';
+themeButton.textContent=light?t('light'):t('dark');
+themeButton.addEventListener('click',()=>{light=!light;document.documentElement.dataset.theme=light?'light':'dark';themeButton.textContent=light?t('light'):t('dark')});
+themeLabel.append(themeButton);
+content.append(intro,languageLabel,themeLabel);
+appWindow.querySelector('.window-toolbar').hidden=true;
+appWindow.querySelector('.file-layout').replaceWith(content);
 }
+function restoreFilesWindow(){
+appWindow.querySelector('.window-toolbar').hidden=false;
+const old=appWindow.querySelector('.settings-content');
+if(old){const layout=document.createElement('div');layout.className='file-layout';layout.innerHTML='<nav class="file-sidebar"><button class="selected">⌂ <span data-key="home">'+t('home')+'</span></button><button>▣ <span data-key="desktop">'+t('desktop')+'</span></button><button>▤ <span data-key="documents">'+t('documents')+'</span></button><button>⇩ <span data-key="downloads">'+t('downloads')+'</span></button><button>♫ <span data-key="music">'+t('music')+'</span></button><button>▧ <span data-key="pictures">'+t('pictures')+'</span></button><button>▶ <span data-key="videos">'+t('videos')+'</span></button><button>▤ <span data-key="trash">'+t('trash')+'</span></button></nav><div class="file-grid"><button><span>▶</span><small data-key="desktop">'+t('desktop')+'</small></button><button><span>▤</span><small data-key="documents">'+t('documents')+'</small></button><button><span>▰</span><small data-key="downloads">'+t('downloads')+'</small></button><button><span>♫</span><small data-key="music">'+t('music')+'</small></button><button><span>▧</span><small data-key="pictures">'+t('pictures')+'</small></button><button><span>▶</span><small data-key="videos">'+t('videos')+'</small></button></div></div>';old.replaceWith(layout);}}
 function openApp(name){
-if(name==='settings'){title.dataset.app='settings';renderSettings()}
-else{const app=appData[name];if(!app)return;title.dataset.app=name;title.textContent=t(app.title);description.textContent=t(app.description)}
-appWindow.hidden=false;showLauncher(false);
+if(['power','lock','restart','shutdown'].includes(name)){const key={power:'powerMessage',lock:'lockMessage',restart:'restartMessage',shutdown:'shutdownMessage'}[name];notify(t(key));return}
+restoreFilesWindow();
+if(name==='settings'){renderSettings();appWindow.hidden=false;showLauncher(false);return}
+const data=appData[name];
+if(data){title.textContent=t(data[0]);title.dataset.app=name;appWindow.querySelector('.file-layout').innerHTML='<div class="app-placeholder">'+t(data[1])+'</div>';appWindow.hidden=false;showLauncher(false);return}
 }
-function filterApps(){const query=search.value.trim().toLowerCase();document.querySelectorAll('.apps button').forEach(item=>item.hidden=!item.textContent.toLowerCase().includes(query))}
 document.getElementById('home').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('dockHome').addEventListener('click',()=>showLauncher(launcher.hidden));
-document.getElementById('open').addEventListener('click',()=>showLauncher(true));
-document.getElementById('close').addEventListener('click',()=>showLauncher(false));
-document.getElementById('closeApp').addEventListener('click',()=>appWindow.hidden=true);
-document.getElementById('languageButton').addEventListener('click',()=>{language=language==='en'?'ar':'en';translate()});
+document.getElementById('open')?.addEventListener('click',()=>showLauncher(true));
+document.getElementById('closeApp').addEventListener('click',()=>{appWindow.hidden=true});
+document.getElementById('minimizeApp').addEventListener('click',()=>{appWindow.hidden=true});
+document.getElementById('maximizeApp').addEventListener('click',()=>appWindow.classList.toggle('maximized'));
+document.getElementById('powerButton').addEventListener('click',()=>notify(t('powerMessage')));
 search.addEventListener('input',filterApps);
+document.querySelectorAll('.categories button[data-category]').forEach(button=>button.addEventListener('click',()=>{category=button.dataset.category;document.querySelectorAll('.categories button').forEach(item=>item.classList.toggle('active',item===button));filterApps()}));
 document.querySelectorAll('[data-app]').forEach(item=>item.addEventListener('click',()=>openApp(item.dataset.app)));
-function updateClock(){document.getElementById('clock').textContent=new Intl.DateTimeFormat(language==='ar'?'ar':'en',{hour:'2-digit',minute:'2-digit'}).format(new Date())}
-updateClock();window.setInterval(updateClock,30000);
+document.querySelectorAll('.workspace-switch').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.workspace-switch').forEach(item=>item.classList.toggle('active',item===button));notify(t('workspaceMessage'))}));
+function updateClock(){
+const now=new Date();
+const locale=language==='ar'?'ar':'en-US';
+const time=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit'}).format(now);
+const date=new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',year:'numeric'}).format(now);
+const full=new Intl.DateTimeFormat(locale,{weekday:'long',month:'short',day:'numeric',year:'numeric'}).format(now);
+document.getElementById('clock').textContent=time;
+document.getElementById('widgetClock').textContent=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+document.getElementById('ampm').textContent=new Intl.DateTimeFormat(locale,{hour:'numeric',hour12:true}).formatToParts(now).find(part=>part.type==='dayPeriod')?.value||'';
+document.getElementById('date').textContent=date;
+document.getElementById('fullDate').textContent=full;
+document.getElementById('dockTime').innerHTML=time+'<br>'+date;
+}
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){showLauncher(false);appWindow.hidden=true}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();showLauncher(true)}});
+document.getElementById('languageButton')?.addEventListener('click',()=>{language=language==='en'?'ar':'en';translate();updateClock()});
+document.getElementById('languageButton')?.addEventListener('click',()=>notify(t('languageChanged')));
+document.getElementById('apps').querySelectorAll('button').forEach(button=>button.addEventListener('dblclick',()=>openApp(button.dataset.app)));
 translate();
+updateClock();
+window.setInterval(updateClock,30000);
+appWindow.hidden=false;
+launcher.hidden=false;
+title.dataset.app='files';
