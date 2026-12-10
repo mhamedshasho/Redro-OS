@@ -103,7 +103,8 @@ Legacy BIOS support, encryption, advanced partition layouts, dual-boot handling,
 - [ ] UEFI installation succeeds in a disposable VM.
 - [ ] The installed system boots after the ISO is detached.
 - [ ] The first user session is non-root.
-- [x] Add a read-only live-session hardware inventory helper for PCI/USB, graphics, network, audio, and storage devices.\n- [ ] Verify hardware scan identifies representative PCI/USB graphics, network, audio, and storage devices in VMs and on physical systems.
+- [x] Add a read-only live-session hardware inventory helper for PCI/USB, graphics, network, audio, and storage devices.
+- [ ] Verify hardware scan identifies representative PCI/USB graphics, network, audio, and storage devices in VMs and on physical systems.
 - [ ] Installer selects only matching, repository-provided driver and firmware packages.
 - [ ] Installation reports missing network-dependent drivers when offline and provides a post-install path.
 - [ ] Network, graphics, storage, and desktop startup work after installation.
