@@ -5,7 +5,7 @@
 - GTK4/WebKitGTK native host direction and Rust request validator.
 - Validated bridge methods for system status, application listing, and desktop-ID-based application launching.
 - Request size limits, method/parameter validation, rate limiting, and duplicate request rejection.
-- Archiso live profile and CI workflow for an x86_64 evaluation image.
+- Archiso live profile and CI workflow for an x86_64 evaluation image.\n- Read-only `redro-hardware-scan` helper for PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.\n- Lightweight `pciutils`, `usbutils`, and `iproute2` inventory dependencies included in the live profile.\n- Distro installer research covering Archinstall, Calamares, and Fedora Anaconda, with Redro-specific security and UX decisions in `docs/DISTRO_RESEARCH.md`.
 - Quiet boot parameters for BIOS and UEFI, plus explicit live-user setup service enablement in the generated image.
 - ZRAM configuration included; performance still requires measurement.
 
@@ -23,7 +23,7 @@ These are implementation facts, not proof that the complete OS has passed runtim
 | Problem | Required fix / verification |
 |---|---|
 | Quiet boot and live-user service changes are awaiting a fresh ISO build and VM validation. | Confirm clean UEFI and BIOS startup, automatic login, and retained journal diagnostics. |
-| No graphical installer exists yet; the current ISO remains live-only. | Integrate a maintained graphical installer only after package/module availability is verified, then test full installation and first boot in disposable VMs. |
+| No graphical installer exists yet; the current ISO remains live-only. | Verify Calamares packaging and modules for Arch, integrate a branded configuration, then test full installation and first boot in disposable VMs. |\n| Hardware inventory exists but is not connected to driver installation. | Validate the read-only scanner on real devices, then match hardware IDs against trusted repository package metadata. |
 | No graphical package updater exists yet. | Implement signed metadata, visible changelogs, transaction previews, and a narrowly scoped privileged service. |
 | Hardware support is not established. | Test graphics, Wi-Fi, audio, storage, and session behavior on representative devices. |
 | 2 GB RAM operation is unverified. | Measure idle and workload memory; do not advertise compatibility until supported by results. |
