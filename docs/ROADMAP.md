@@ -12,12 +12,9 @@
 - [x] Add launcher and application previews.
 - [x] Add desktop language and appearance controls.
 - [x] Add locally saved wallpaper, logo, accent color presets, and desktop icon scaling.
-- [x] Add named local theme profiles with save, apply, overwrite, and delete actions.
-- [x] Extract appearance persistence and theme-profile operations into a dedicated JavaScript module.
-- [x] Extract window drag, resize, and maximize behavior into a dedicated geometry module.
-- [x] Extract workspace switching and visibility management into a dedicated JavaScript module.
+- [x] Add named local theme profiles.
+- [x] Extract appearance, window geometry, workspace, and launcher logic into dedicated modules.
 - [x] Add keyboard shortcuts and reduced-motion handling.
-- [x] Add a two-workspace prototype with per-window placement and taskbar switching.
 - [ ] Validate multi-window and workspace behavior in a real browser at desktop and mobile sizes.
 - [x] Document manual prototype tests.
 - [ ] Verify layout at low resolutions and with keyboard-only navigation.
@@ -27,12 +24,12 @@
 - [x] Add the initial GTK4/WebKitGTK 6.0 host source and CMake build definition.
 - [x] Load the prototype shell from a local file URI in the initial host skeleton.
 - [x] Add a development-stage local shell resource navigation boundary.
-- [ ] Package the shell in a fixed read-only data directory and validate symlink/path behavior.
-- [ ] Compile and run the host on Arch Linux; resolve API/version issues.
-- [x] Implement isolated Rust bridge request validator for protocol v1.
-- [ ] Run Rust unit tests and review validation behavior on a Linux build host.
-- [ ] Connect the validator to the GTK/WebKitGTK host message handler.
-- [ ] Implement allowlisted desktop-entry application discovery and launching.
+- [x] Add a GLib GAppInfo desktop-entry catalog module.
+- [x] Resolve application launches only by validated desktop-entry identifier.
+- [ ] Compile and run the host and catalog on Arch Linux.
+- [ ] Connect the Rust validator to the GTK/WebKitGTK host message handler.
+- [ ] Expose catalog listing and launching through the validated bridge.
+- [ ] Add request de-duplication, rate limiting, and origin checks at the bridge boundary.
 - [ ] Add scoped file operations only after a separate security review.
 - [ ] Add network status and settings integration.
 - [ ] Add notifications and session controls.
