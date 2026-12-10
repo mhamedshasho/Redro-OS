@@ -8,7 +8,7 @@ Design proposal only. No installer is currently included in the live ISO, and no
 
 A normal user must be able to install Redro OS through a graphical interface. Terminal commands, shell scripts typed by the user, manual partition commands, and hand-written configuration files are not part of the supported installation experience.
 
-The installer must use sensible defaults and automatic hardware/firmware detection, while clearly showing choices that can erase data.
+The installer must use sensible defaults and automatic hardware/firmware detection, while clearly showing choices that can erase data. The installer must include a small baseline driver set and detect the target machine during installation, then install only the additional driver and firmware packages required by that hardware. Redro OS must not include an AI assistant or AI packages in the first public ISO.
 
 ## Installer direction
 
@@ -47,6 +47,38 @@ Every step should have clear labels, keyboard accessibility, and Arabic/English 
 
 The live profile now prepares an ephemeral, unprivileged `redro` account and configures tty1 autologin. This is implemented in the ISO profile and has passed the CI image build, but the account setup and desktop login still require VM boot validation.
 
+## Hardware detection and driver strategy
+
+### Live ISO baseline
+
+Keep the ISO small while retaining the hardware support needed to boot the live desktop:
+- Linux kernel and initramfs with the standard in-kernel drivers.
+- Mesa userspace graphics drivers for common Intel and AMD graphics.
+- The Arch Linux firmware package set required for common wireless, Bluetooth, GPU, and storage devices where redistribution is supported.
+- Generic kernel modesetting rather than a collection of legacy Xorg vendor DDX drivers.
+- NetworkManager for network setup during installation.
+
+Do not put every optional vendor driver, development toolchain, printer stack, or AI component in the ISO. Keep build dependencies in the CI builder, not in the live image.
+
+### Installer hardware scan
+
+Before installation, scan PCI, USB, and block-device hardware using maintained system tools and kernel device metadata. Match detected hardware against the distribution repository package metadata. Show the user a short summary of detected graphics, network, audio, and storage devices, then install only the matching supported firmware and driver packages into the target system.
+
+- Prefer in-kernel drivers and Mesa for supported Intel/AMD graphics.
+- Handle NVIDIA as a separately validated path; select a driver compatible with the target kernel and GPU generation. Do not promise universal NVIDIA support without testing.
+- Install firmware packages only when the hardware match requires them, where practical.
+- If internet is unavailable, continue with the baseline kernel drivers and firmware included on the ISO, clearly report any devices needing additional packages, and provide a post-install driver setup path.
+- Never run arbitrary downloaded driver installers or execute vendor scripts without package verification.
+- Record detected devices, selected packages, and failures in an installer log that the user can export.
+
+### Compatibility promise
+
+No Linux distribution can honestly guarantee support for every computer. Redro should publish a tested hardware compatibility list and describe the driver system as automatic detection with best-effort package selection, not universal compatibility.
+
+## ISO size policy
+
+The ISO should contain only the live desktop, boot components, essential firmware, network support, installer, and recovery essentials. Use package-size reports from each CI build to identify large dependencies. Avoid removing kernel modules or firmware solely to reach a size target before testing the hardware affected. Compress the SquashFS image and compare actual output size between builds. Installer-only utilities and driver packages should be installed to the target system when needed rather than bundled wholesale in the ISO.
+
 ## Initial installation scope
 
 The first installer release should support:
@@ -70,6 +102,9 @@ Legacy BIOS support, encryption, advanced partition layouts, dual-boot handling,
 - [ ] UEFI installation succeeds in a disposable VM.
 - [ ] The installed system boots after the ISO is detached.
 - [ ] The first user session is non-root.
+- [ ] Hardware scan identifies PCI/USB graphics, network, audio, and storage devices.
+- [ ] Installer selects only matching, repository-provided driver and firmware packages.
+- [ ] Installation reports missing network-dependent drivers when offline and provides a post-install path.
 - [ ] Network, graphics, storage, and desktop startup work after installation.
 - [ ] Installer failures are visible and do not falsely report success.
 - [ ] The process is repeated from a clean VM snapshot.
