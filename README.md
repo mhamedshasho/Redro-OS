@@ -6,16 +6,18 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 
 - Support older and modern x86_64 PCs.
 - Keep the base system minimal and avoid unnecessary background services.
-- Provide a custom HTML/CSS/JavaScript desktop experience.
+- Provide a custom HTML/CSS/JavaScript desktop experience hosted by a native Linux application.
 - Keep native Linux applications available.
 - Work offline wherever practical.
 - Offer a simplified low-memory mode, subject to hardware testing.
 
 ## Current status
 
-**Stage: Foundation**
+**Stage: Desktop prototype and architecture**
 
-This repository currently contains project architecture and development plans. It is not yet a bootable ISO or an installable operating system.
+The repository contains a browser-based UI prototype, architecture documents, a provisional GTK/WebKitGTK runtime decision, and a constrained system-bridge contract. The browser prototype is not connected to Linux system services.
+
+This repository does not yet contain a bootable ISO, native desktop host, working system bridge, or installer.
 
 ## Design principles
 
@@ -23,20 +25,25 @@ This repository currently contains project architecture and development plans. I
 2. Explicit separation between the desktop UI and privileged system services.
 3. No always-running AI service.
 4. Lazy-load optional applications and features.
-5. Prefer native packages over Electron applications.
+5. Prefer a shared WebKitGTK host over Electron processes per application, subject to compatibility and memory testing.
 6. Measure memory use on real hardware before publishing performance claims.
+7. Never expose arbitrary shell execution or unrestricted filesystem access to the web UI.
 
-## Planned milestones
+## Current milestones
 
-- [ ] Define the minimal base system and boot strategy.
-- [ ] Build the Redro desktop shell prototype.
-- [ ] Implement a permission-controlled system bridge.
-- [ ] Add file management, settings, and application launching.
-- [ ] Create an Archiso-based installer image.
+- [x] Record the system architecture and security boundaries.
+- [x] Build the first HTML/CSS/JavaScript desktop prototype.
+- [x] Add Arabic/English interface direction and theme switching to the prototype.
+- [x] Define a provisional native rendering-runtime direction.
+- [x] Define the version 0.1 system-bridge contract.
+- [ ] Build the GTK/WebKitGTK native host.
+- [ ] Implement and test the allowlisted application-launch bridge.
+- [ ] Add scoped file operations only after a separate security design.
+- [ ] Create an Archiso live image.
 - [ ] Test boot, installation, hardware support, and memory use.
 - [ ] Publish reproducible ISO build instructions.
 
-See [the architecture document](docs/ARCHITECTURE.md) and [the roadmap](docs/ROADMAP.md).
+See [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the runtime decision](docs/decisions/0001-desktop-rendering-runtime.md), and [the system bridge contract](docs/SYSTEM_BRIDGE.md).
 
 ## Target platform
 
@@ -44,6 +51,7 @@ See [the architecture document](docs/ARCHITECTURE.md) and [the roadmap](docs/ROA
 - Firmware: UEFI first; legacy BIOS support to be evaluated
 - Memory: low-memory operation is a design goal, not yet a verified compatibility guarantee
 - Filesystem: ext4 initially
+- Initial desktop direction: GTK + WebKitGTK host; X11 prototype session
 
 ## License
 
