@@ -76,6 +76,10 @@ public:
         );
     }
 
+~RedroWindow() override {
+        if (applications) g_ptr_array_unref(applications);
+    }
+
 private:
     QWidget *content{};
     QVBoxLayout *contentLayout{};
@@ -131,6 +135,10 @@ private:
                 if (!query.isEmpty() && !name.contains(query, Qt::CaseInsensitive)) continue;
                 auto *row = new QListWidgetItem(name, list);
                 row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
+            }
+            if (list->count() == 0) {
+                auto *empty = new QListWidgetItem("No matching applications found", list);
+                empty->setFlags(Qt::NoItemFlags);
             }
         };
         populate({});
