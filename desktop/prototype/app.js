@@ -292,7 +292,8 @@ win.style.right='auto';win.style.bottom='auto';
 });
 bar.addEventListener('pointerup',()=>drag=null);
 bar.addEventListener('pointercancel',()=>drag=null);
-const resize=win.querySelector('.window-resize-handle');
+let resize=win.querySelector('.window-resize-handle');
+if(!resize){resize=document.createElement('div');resize.className='window-resize-handle';resize.setAttribute('aria-label','Resize window');win.append(resize)}
 let sizing=null;
 resize.addEventListener('pointerdown',event=>{
 event.preventDefault();
