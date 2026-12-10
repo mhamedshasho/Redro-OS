@@ -16,6 +16,9 @@
 #include <QFrame>
 #include <QList>
 #include <QString>
+#include <QByteArray>
+#include <QListWidgetItem>
+#include <cstdlib>
 
 #include "app_catalog.h"
 
@@ -106,7 +109,8 @@ private:
         addMetric("Root filesystem free", storage.isValid()
             ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
             : "Unavailable");
-        addMetric("Desktop environment", "LXQt");
+        const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
+        addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
         contentLayout->addStretch();
     }
 
@@ -151,5 +155,6 @@ int main(int argc, char **argv) {
     app.setApplicationName("Redro OS");
     RedroWindow window;
     window.show();
-    return app.exec();
+    const int result = app.exec();
+    return result;
 }
