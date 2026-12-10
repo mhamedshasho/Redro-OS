@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Desktop
+Comment=Open the Redro desktop shell
+Exec=redro-host
+TryExec=redro-host
+Icon=preferences-desktop-display
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;
