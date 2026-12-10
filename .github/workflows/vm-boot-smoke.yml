@@ -40,7 +40,9 @@ jobs:
           curl -fL "${asset_url}" -o redro.iso
           curl -fL "${checksum_url}" -o redro.iso.sha256
           test -s redro.iso && test -s redro.iso.sha256
-          sha256sum --check redro.iso.sha256
+          expected_sha256="$(awk '{print $1}' redro.iso.sha256)"
+          actual_sha256="$(sha256sum redro.iso | awk '{print $1}')"
+          test "${expected_sha256}" = "${actual_sha256}"
           file redro.iso
 
       - name: Boot ISO with legacy BIOS firmware
