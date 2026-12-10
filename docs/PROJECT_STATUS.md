@@ -13,6 +13,7 @@
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
 - Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
 - Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted and shows an explicit empty-search state; catalog memory is released when the window closes.
+- The overview reads processor model, memory usage, system uptime, kernel, desktop session, and root filesystem free space from read-only Linux system interfaces (`/proc` and Qt system APIs).
 - The host and bridge have CI build/test workflows, but compilation is not runtime verification.
 
 ## Frontend decision
@@ -38,7 +39,7 @@
 | Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
 | Backend API | Minimal foundation | Define stable response schemas, complete validation/error handling, and add tests for each supported method. |
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
-| System status | Basic host/kernel/memory/CPU/disk snapshot | Add safe, clearly defined status fields and test unavailable metrics. |
+| System status | Read-only CPU model, memory usage, uptime, kernel, desktop session, and root filesystem free space | Add automated parser tests and runtime verification on supported hardware. |
 | Settings | Not implemented | Design native settings modules and connect only approved unprivileged operations. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
