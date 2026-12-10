@@ -6,8 +6,8 @@ const next=Math.max(1,Math.min(2,Number(id)||1));
 current=next;
 const windows=options.getWindows();
 windows.forEach(win=>{win.hidden=Number(win.dataset.workspace||1)!==next||win.dataset.minimized==='true'});
-const visible=[...windows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===next&&win.dataset.minimized!=='true');
-const active=visible.length?visible[visible.length-1][0]:'';
+const visible=[...windows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===next&&win.dataset.minimized!=='true').sort((a,b)=>(Number(b[1].style.zIndex)||0)-(Number(a[1].style.zIndex)||0));
+const active=visible.length?visible[0][0]:'';
 if(active){const win=windows.get(active);win.hidden=false;win.style.zIndex=String(options.nextZ());options.setActive(active)}
 else options.setActive('');
 document.querySelectorAll('.workspace-switch').forEach((button,index)=>{
