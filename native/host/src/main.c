@@ -1,6 +1,7 @@
 #include <gtk/gtk.h>
 #include <webkit/webkit.h>
 #include <glib/gstdio.h>
+#include <stdlib.h>
 
 typedef struct {
     GtkApplication *application;
@@ -33,12 +34,18 @@ static gboolean is_shell_resource_uri(const gchar *uri, const gchar *shell_root)
         return FALSE;
     }
 
-    gchar *canonical_path = g_canonicalize_filename(path, NULL);
-    gchar *root_prefix = g_str_has_suffix(shell_root, G_DIR_SEPARATOR_S)
-        ? g_strdup(shell_root)
-        : g_strconcat(shell_root, G_DIR_SEPARATOR_S, NULL);
-    gboolean allowed = g_str_has_prefix(canonical_path, root_prefix);
+    gchar *resolved_path = realpath(path, NULL);
+    gchar *resolved_root = realpath(shell_root, NULL);
+    gchar *root_prefix = resolved_root == NULL
+        ? NULL
+        : g_str_has_suffix(resolved_root, G_DIR_SEPARATOR_S)
+            ? g_strdup(resolved_root)
+            : g_strconcat(resolved_root, G_DIR_SEPARATOR_S, NULL);
+    gboolean allowed = resolved_path != NULL && root_prefix != NULL &&
+        g_str_has_prefix(resolved_path, root_prefix);
 
+    free(resolved_path);
+    free(resolved_root);
     g_free(root_prefix);
     g_free(canonical_path);
     g_free(hostname);
