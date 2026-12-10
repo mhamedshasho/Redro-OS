@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=About Redro OS
+Name[ar]=حول Redro OS
+Comment=Redro OS project identity
+Comment[ar]=هوية مشروع Redro OS
+Exec=ristretto /usr/share/pixmaps/redro-logo.png
+Icon=redro-logo
+Terminal=false
+Categories=System;
