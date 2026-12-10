@@ -35,7 +35,8 @@ jobs:
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
           grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
-          grep -q 'exec dbus-run-session -- startxfce4' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -q 'dbus-run-session -- sh -c' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -q 'startxfce4' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -qx 'exec dbus-run-session -- startxfce4' iso/profile/airootfs/root/.xinitrc
           grep -q 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
