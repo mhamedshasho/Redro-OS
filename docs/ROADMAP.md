@@ -10,24 +10,27 @@
 ## Phase 1 — Native frontend
 - [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
-- [ ] Add native app categories, search, favorites, and launch feedback.
+- [x] Implement native application search and launch feedback.
+- [ ] Add app categories and favorites.
 - [x] Add baseline XFCE appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
 - [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through xfconf.
 - [x] Add native XFCE panel preferences to the settings shortcuts.
 - [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
-- [ ] Implement Arabic RTL and English LTR layouts.
+- [x] Detect Arabic locale and apply RTL layout direction.
+- [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
 - [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
 - [x] Add a native Qt 6 widget manager for enabling/disabling gadget autostart.
-- [ ] Validate keyboard navigation, scaling, and modest-hardware performance.
+- [ ] Validate keyboard navigation, scaling, small-screen layout, and modest-hardware performance in a live XFCE session.
 
 ## Phase 2 — Backend foundation
 - [x] Rust protocol validator foundation.
 - [x] Native application discovery and launch foundation.
 - [x] Basic system status snapshot.
-- [ ] Freeze versioned API request and response schemas.
-- [ ] Add complete tests for malformed messages, unknown methods, permission failures, and unavailable system data.
+- [x] Document the versioned protocol v1 request envelope, methods, validation limits, and C ABI error codes. (Response schemas remain open.)
+- [x] Add Rust tests for malformed JSON, unknown methods, invalid IDs, invalid parameter shapes, extra parameters, and invalid desktop-entry identifiers.
+- [ ] Add permission-failure and unavailable-system-data tests when those service paths exist.
 - [ ] Add structured, privacy-conscious logging.
 - [ ] Define a safe backend service lifecycle and frontend reconnection behavior.
 - [ ] Keep privileged operations outside the unprivileged bridge.
