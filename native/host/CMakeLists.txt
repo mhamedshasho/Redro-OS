@@ -8,6 +8,7 @@ set(CMAKE_AUTOMOC ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_compile_definitions(QT_NO_KEYWORDS)
 
 add_executable(redro-shell
     src/main.cpp
