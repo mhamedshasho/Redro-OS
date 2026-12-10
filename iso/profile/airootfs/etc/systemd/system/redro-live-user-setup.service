@@ -1,0 +1,13 @@
+[Unit]
+Description=Prepare the unprivileged Redro live session user
+DefaultDependencies=no
+After=local-fs.target
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/redro-live-user-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
