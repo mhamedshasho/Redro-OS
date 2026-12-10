@@ -127,12 +127,17 @@ themeButton.addEventListener('click',()=>{light=!light;writePreference('redro-li
 themeLabel.append(themeButton);
 panel.append(intro,languageLabel,themeLabel);
 const wallpaperLabel=document.createElement('label');wallpaperLabel.dataset.i18n='wallpaper';wallpaperLabel.textContent=t('wallpaper');
-const wallpaperInput=document.createElement('input');wallpaperInput.type='file';wallpaperInput.accept='image/*';wallpaperInput.addEventListener('change',()=>{saveBrandImage(wallpaperInput.files[0],brandingKeys.wallpaper);presetSelect.value='none'});wallpaperLabel.append(wallpaperInput);
+const wallpaperInput=document.createElement('input');wallpaperInput.type='file';wallpaperInput.accept='image/*';wallpaperInput.addEventListener('change',()=>{saveBrandImage(wallpaperInput.files[0],brandingKeys.wallpaper);presetSelect.value='none';syncPresetButtons()});wallpaperLabel.append(wallpaperInput);
 const presetLabel=document.createElement('label');presetLabel.dataset.i18n='wallpaperPreset';presetLabel.textContent=t('wallpaperPreset');
 const presetSelect=document.createElement('select');
 [['none','wallpaperNone'],['eclipse','wallpaperDefault'],['citadel','wallpaperCitadel'],['ember','wallpaperEmber']].forEach(([value,labelKey])=>{const option=document.createElement('option');option.value=value;option.dataset.i18n=labelKey;option.textContent=t(labelKey);option.selected=(value==='none'&&!appearance.read(brandingKeys.wallpaperPreset)&&!appearance.read(brandingKeys.wallpaper))||appearance.read(brandingKeys.wallpaperPreset)===value;presetSelect.append(option)});
-presetSelect.addEventListener('change',()=>{appearance.write(brandingKeys.wallpaper,'');appearance.write(brandingKeys.wallpaperPreset,presetSelect.value==='none'?'':presetSelect.value);applyBranding();notify(t('wallpaperApplied'))});
+const presetButtons=document.createElement('div');presetButtons.className='wallpaper-presets';presetButtons.setAttribute('role','group');presetButtons.setAttribute('aria-label',t('wallpaperPreset'));
+const presetLabels={eclipse:'wallpaperDefault',citadel:'wallpaperCitadel',ember:'wallpaperEmber'};
+const syncPresetButtons=()=>presetButtons.querySelectorAll('button').forEach(button=>button.classList.toggle('active',button.dataset.preset===appearance.read(brandingKeys.wallpaperPreset)));
+Object.keys(appearance.wallpaperPresets).forEach(preset=>{const labelKey=presetLabels[preset];const button=document.createElement('button');button.type='button';button.className='wallpaper-preset';button.dataset.preset=preset;button.dataset.i18n=labelKey;button.textContent=t(labelKey);button.style.backgroundImage=appearance.wallpaperPresets[preset];button.addEventListener('click',()=>{presetSelect.value=preset;presetSelect.dispatchEvent(new Event('change'))});presetButtons.append(button)});
+presetSelect.addEventListener('change',()=>{appearance.write(brandingKeys.wallpaper,'');appearance.write(brandingKeys.wallpaperPreset,presetSelect.value==='none'?'':presetSelect.value);applyBranding();syncPresetButtons();notify(t('wallpaperApplied'))});
 presetLabel.append(presetSelect);
+syncPresetButtons();
 const logoTextLabel=document.createElement('label');logoTextLabel.dataset.i18n='logoText';logoTextLabel.textContent=t('logoText');
 const logoTextInput=document.createElement('input');logoTextInput.type='text';logoTextInput.maxLength=4;logoTextInput.value=readBranding(brandingKeys.logoText)||'R';logoTextInput.addEventListener('input',()=>{appearance.write(brandingKeys.logoText,logoTextInput.value);appearance.write(brandingKeys.logoImage,'');applyBranding()});logoTextLabel.append(logoTextInput);
 const logoImageLabel=document.createElement('label');logoImageLabel.dataset.i18n='logoImage';logoImageLabel.textContent=t('logoImage');
@@ -145,7 +150,7 @@ accentSelect.addEventListener('change',()=>{appearance.write(brandingKeys.accent
 const iconLabel=document.createElement('label');iconLabel.dataset.i18n='iconSize';iconLabel.textContent=t('iconSize');
 const iconRange=document.createElement('input');iconRange.type='range';iconRange.min='.8';iconRange.max='1.25';iconRange.step='.05';iconRange.value=readBranding(brandingKeys.iconScale)||'1';
 iconRange.addEventListener('input',()=>{appearance.write(brandingKeys.iconScale,iconRange.value);applyBranding()});iconLabel.append(iconRange);
-panel.append(wallpaperLabel,presetLabel,logoTextLabel,logoImageLabel,resetButton);
+panel.append(wallpaperLabel,presetLabel,presetButtons,logoTextLabel,logoImageLabel,resetButton);
 panel.append(accentLabel,iconLabel);
 const profileHeading=document.createElement('h3');profileHeading.dataset.i18n='profiles';profileHeading.textContent=t('profiles');
 const profileNameInput=document.createElement('input');profileNameInput.type='text';profileNameInput.maxLength=24;profileNameInput.placeholder=t('profileName');

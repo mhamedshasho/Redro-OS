@@ -22,7 +22,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - [ ] Switching language repeatedly between English and Arabic continues to work.
 - [ ] Arabic mode sets RTL document direction and keeps controls usable.
 - [ ] Light and dark appearance can be switched.
-- [x] Settings offers Redro Eclipse, Midnight Citadel, and Ember Mist built-in wallpapers.
+- [x] Settings offers Redro Eclipse, Midnight Citadel, and Ember Mist built-in wallpapers with visual preview cards.
 - [x] Selecting a built-in wallpaper changes the desktop immediately and persists it in local storage.
 - [x] The custom wallpaper upload control remains available and clears the selected built-in preset.
 - [ ] Opening another app after Settings does not leave a broken or empty window.
@@ -39,6 +39,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - Static checks: JavaScript syntax, source/docs synchronization, and whitespace checks passed.
 - Browser test: the forwarded preview was loaded at 1280×1100; Arabic Settings labels were visible and the Midnight Citadel preset changed the wallpaper immediately with a confirmation toast.
 - Browser test: the built-in preset was read back from local storage after selection.
+- Browser test: the visual wallpaper cards displayed localized names and the Citadel card became active after selection.
 - Browser test: switching Settings from English to Arabic preserved the language selector, wallpaper selector, upload control, and appearance controls.
 - Not yet tested: real touch gestures, a physical narrow viewport, and selecting a local image file through the upload control.
 
