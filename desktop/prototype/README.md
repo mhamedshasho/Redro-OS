@@ -12,7 +12,7 @@ Open `index.html` in a modern desktop browser. No build step or installation is 
 - Top system bar with clock, date, status glyphs, and language control.
 - Desktop shortcuts and a pinned bottom dock.
 - Application launcher with categories and live search.
-- Independent application windows for Files, Store, Terminal, Settings, browser, office, image viewer, and Redro AI previews.
+- Independent application windows for Files, Store, Terminal, Settings, browser, office, and image viewer previews.
 - Window focus, minimize, maximize, close, drag, resize, and taskbar-based switching.
 - Two virtual workspaces with independent application-window placement.
 - User-selectable desktop wallpaper and customizable text or image branding, saved locally in the browser profile.
