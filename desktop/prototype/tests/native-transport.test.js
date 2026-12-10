@@ -70,6 +70,7 @@ test('resolves a native response and clears its timeout', async () => {
 test('rejects a request when the native host does not answer', async () => {
   const harness = createHarness();
   const request = harness.window.RedroBridge.getStatus();
+  await Promise.resolve();
   assert.equal(harness.timers.size, 1);
   harness.expireTimers();
   await assert.rejects(request, /timed out/);
