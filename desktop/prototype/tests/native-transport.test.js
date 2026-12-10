@@ -47,20 +47,16 @@ function createHarness(postMessage = () => {}) {
 test('resolves a native response and clears its timeout', async () => {
   let posted;
   const harness = createHarness(message => { posted = JSON.parse(message); });
-  const request = harness.window.__redroAttachNativeTransport;
-  const pending = request === undefined
-    ? Promise.reject(new Error('Native transport did not initialize'))
-    : harness.window.__redroNativeResponse
-      ? new Promise((resolve, reject) => {
-          harness.window.__redroAttachNativeTransport(message => {
-            posted = message;
-            resolve(message);
-          }).then(resolve, reject);
-        })
-      : Promise.reject(new Error('Native response handler did not initialize'));
-
-  await pending;
-  assert.equal(posted.method, undefined);
+  const request = harness.window.__redroAttachNativeTransport({ requestId: 'success-1' });
+  assert.equal(harness.timers.size, 1);
+  harness.window.__redroNativeResponse({
+    version: 1,
+    requestId: posted.requestId,
+    ok: true,
+    result: { nativeBridge: true }
+  });
+  assert.deepEqual(await request, { nativeBridge: true });
+  assert.equal(harness.timers.size, 0);
 });
 
 test('rejects a request when the native host does not answer', async () => {
