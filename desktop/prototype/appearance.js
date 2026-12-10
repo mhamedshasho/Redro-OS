@@ -1,6 +1,11 @@
 (()=>{
-const keys=Object.freeze({wallpaper:'redro-wallpaper',logoText:'redro-logo-text',logoImage:'redro-logo-image',accent:'redro-accent',iconScale:'redro-icon-scale'});
+const keys=Object.freeze({wallpaper:'redro-wallpaper',wallpaperPreset:'redro-wallpaper-preset',logoText:'redro-logo-text',logoImage:'redro-logo-image',accent:'redro-accent',iconScale:'redro-icon-scale'});
 const profileKey='redro-theme-profiles';
+const wallpaperPresets=Object.freeze({
+  eclipse:'radial-gradient(circle at 54% 30%,#12070b 0 18%,transparent 42%),radial-gradient(ellipse at 50% 78%,#ed102b55,transparent 42%),linear-gradient(155deg,#08080c 0%,#350812 48%,#09090d 100%)',
+  citadel:'radial-gradient(circle at 72% 25%,#6d101e33 0 12%,transparent 32%),linear-gradient(160deg,#09090d 0%,#250912 48%,#050507 100%)',
+  ember:'radial-gradient(circle at 32% 32%,#ed102b55 0 8%,transparent 34%),radial-gradient(circle at 82% 75%,#7c2d123d,transparent 30%),linear-gradient(135deg,#08080b 0%,#1e0b16 52%,#07070a 100%)'
+});
 const read=key=>{try{return localStorage.getItem(key)||''}catch{return ''}};
 const write=(key,value)=>{try{if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);return true}catch{return false}};
 const profiles=()=>{try{const value=JSON.parse(localStorage.getItem(profileKey)||'[]');return Array.isArray(value)?value.filter(item=>item&&typeof item.name==='string'&&item.settings&&typeof item.settings==='object'):[]}catch{return []}};
@@ -10,11 +15,12 @@ const scale=Number(read(keys.iconScale)||'1');
 document.documentElement.style.setProperty('--user-accent',/^#[0-9a-f]{6}$/i.test(accent)?accent:'#ed102e');
 document.documentElement.style.setProperty('--desktop-icon-scale',String(Number.isFinite(scale)?Math.max(.8,Math.min(1.25,scale)):1));
 const wallpaper=read(keys.wallpaper);
+const preset=read(keys.wallpaperPreset);
 const logoText=read(keys.logoText)||'R';
 const logoImage=read(keys.logoImage);
 const workspace=document.querySelector('.workspace');
-if(workspace){workspace.style.backgroundImage=wallpaper?'linear-gradient(#08070a55,#08070a55),url('+JSON.stringify(wallpaper)+')':'';workspace.style.backgroundSize=wallpaper?'cover':'';workspace.style.backgroundPosition='center'}
-['.wallpaper-glow','.wallpaper-orb','.wallpaper-mountains','.wallpaper-castle'].forEach(selector=>{const node=document.querySelector(selector);if(node)node.hidden=!!wallpaper});
+if(workspace){const background=wallpaper?'linear-gradient(#08070a55,#08070a55),url('+JSON.stringify(wallpaper)+')':wallpaperPresets[preset]||'';workspace.style.backgroundImage=background;workspace.style.backgroundSize=background?'cover':'';workspace.style.backgroundPosition='center'}
+['.wallpaper-glow','.wallpaper-orb','.wallpaper-mountains','.wallpaper-castle'].forEach(selector=>{const node=document.querySelector(selector);if(node)node.hidden=!!(wallpaper||wallpaperPresets[preset])});
 document.querySelectorAll('.hero-logo,.brand-mark,.profile-logo,.dock-logo').forEach(node=>{node.textContent=logoImage?'':logoText;node.style.backgroundImage=logoImage?'url('+JSON.stringify(logoImage)+')':'';node.style.backgroundSize='contain';node.style.backgroundPosition='center';node.style.backgroundRepeat='no-repeat';node.style.color=logoImage?'transparent':'';node.style.textShadow=logoImage?'none':''});
 };
 const capture=light=>{const settings={};Object.entries(keys).forEach(([name,key])=>settings[name]=read(key));settings.light=!!light;return settings};
@@ -34,5 +40,5 @@ try{Object.entries(keys).forEach(([name,key])=>{const value=profile.settings[nam
 };
 const removeProfile=name=>{try{localStorage.setItem(profileKey,JSON.stringify(profiles().filter(item=>item.name!==name)));return true}catch{return false}};
 const reset=()=>{Object.values(keys).forEach(key=>write(key,''));apply()};
-window.RedroAppearance=Object.freeze({keys,read,write,profiles,apply,capture,saveProfile,applyProfile,removeProfile,reset});
+window.RedroAppearance=Object.freeze({keys,read,write,profiles,apply,capture,saveProfile,applyProfile,removeProfile,reset,wallpaperPresets});
 })();
