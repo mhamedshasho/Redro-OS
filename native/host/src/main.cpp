@@ -260,6 +260,19 @@ private:
         }
     }
 
+    void setRedroTheme(const QString &theme) {
+        const QString executable = QStandardPaths::findExecutable("xfconf-query");
+        if (executable.isEmpty()) {
+            QMessageBox::warning(this, "Redro OS", "XFCE settings service is unavailable.");
+            return;
+        }
+        QProcess process;
+        process.start(executable, {"-c", "xsettings", "-p", "/Net/ThemeName", "-s", theme});
+        if (!process.waitForFinished(3000) || process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+            QMessageBox::warning(this, "Redro OS", "Could not apply the selected appearance.");
+        }
+    }
+
     void showDesktopSettings() {
         clearContent();
         auto *intro = new QLabel(
@@ -267,11 +280,37 @@ private:
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
+        auto *appearanceTitle = new QLabel("REDRO APPEARANCE", content);
+        appearanceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
+        contentLayout->addWidget(appearanceTitle);
+
+        auto *darkButton = new QPushButton("Redro Dark", content);
+        auto *lightButton = new QPushButton("Redro Light", content);
+        darkButton->setMinimumHeight(44);
+        lightButton->setMinimumHeight(44);
+        connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme("Adwaita-dark"); });
+        connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme("Adwaita"); });
+        contentLayout->addWidget(darkButton);
+        contentLayout->addWidget(lightButton);
+
+        auto *xfceTitle = new QLabel("XFCE SETTINGS", content);
+        xfceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
+        contentLayout->addWidget(xfceTitle);
+
         const QList<QPair<QString, QString>> panels = {
             {"Desktop background", "xfdesktop-settings"},
             {"Appearance and themes", "xfce4-appearance-settings"},
             {"Display and monitors", "xfce4-display-settings"},
             {"Window manager", "xfwm4-settings"},
+            {"Window manager tweaks", "xfwm4-tweaks-settings"},
+            {"Keyboard", "xfce4-keyboard-settings"},
+            {"Mouse and touchpad", "xfce4-mouse-settings"},
+            {"Power management", "xfce4-power-manager-settings"},
+            {"Notifications", "xfce4-notifyd-config"},
+            {"Preferred applications", "exo-preferred-applications"},
+            {"Session and startup", "xfce4-session-settings"},
+            {"Accessibility", "xfce4-accessibility-settings"},
+            {"File manager", "thunar"}
         };
 
         for (const auto &panel : panels) {
