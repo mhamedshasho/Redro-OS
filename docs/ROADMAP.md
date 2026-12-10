@@ -21,33 +21,24 @@
 
 ## Phase 2 — Native host and integration
 - [x] Define the version 0.1 system bridge contract.
-- [x] Add the initial GTK4/WebKitGTK 6.0 host source and CMake build definition.
-- [x] Load the prototype shell from a local file URI in the initial host skeleton.
-- [x] Add a development-stage local shell resource navigation boundary.
-- [x] Add a GLib GAppInfo desktop-entry catalog module.
-- [x] Resolve application launches only by validated desktop-entry identifier.
-- [x] Add a pinned Arch Linux PKGBUILD and package CI workflow.
-- [x] Build the x86_64 Arch package artifact in CI.
-- [ ] Install and run the host and catalog on an actual Arch Linux desktop.
-- [x] Connect the Rust validator to the GTK/WebKitGTK host message handler.
-- [x] Prepare the desktop launcher to render native application catalog results and dispatch desktop-ID launch requests.
+- [x] Add the GTK4/WebKitGTK host and native desktop application catalog.
+- [x] Add the pinned Arch package recipe and package CI workflow.
+- [x] Connect the Rust validator to the native WebKit message handler.
 - [x] Expose catalog listing and launching through the validated bridge.
-- [x] Add request de-duplication, rate limiting, and origin checks at the bridge boundary.
-- [ ] Add scoped file operations only after a separate security review.
-- [ ] Add network status and settings integration.
-- [ ] Add notifications and session controls.
-- [x] Add compressed zram swap with an adaptive memory-based size and high swap priority.
-- [ ] Validate zram compression, CPU overhead, and memory pressure on 2 GB and 4 GB hardware.
-- [ ] Add optional Windows application compatibility guidance and per-app Wine prefix management.
+- [x] Add request de-duplication, rate limiting, and origin checks.
+- [x] Add compressed zram swap with adaptive memory-based size.
+- [ ] Install and run the host on an actual Arch Linux desktop.
+- [ ] Add scoped file operations only after security review.
+- [ ] Add network status, notifications, and session controls.
+- [ ] Validate zram on 2 GB and 4 GB hardware.
+- [ ] Add optional Wine prefix management.
 
 ## Phase 3 — Live system
 - [x] Add the initial Archiso profile and CI build workflow.
-- [x] Produce and upload the first bootable x86_64 live ISO in CI.
+- [x] Produce the first x86_64 live ISO in CI.
 - [ ] Boot-test in a virtual machine.
-- [ ] Test UEFI boot.
-- [ ] Test legacy BIOS if feasible.
-- [ ] Validate Wi-Fi, audio, graphics, and storage detection.
-- [ ] Verify native app discovery and launching in the live session.
+- [ ] Test UEFI and legacy BIOS where feasible.
+- [ ] Validate Wi-Fi, audio, graphics, storage, and application launching.
 
 ## Phase 4 — Installer
 - [ ] Decide partitioning defaults.
@@ -55,7 +46,18 @@
 - [ ] Add bootloader configuration.
 - [ ] Test install and first boot on clean virtual disks.
 
-## Phase 5 — Hardware validation
+## Phase 5 — In-place updates and editions
+- [x] Define the install-once/update-in-place policy.
+- [x] Document package-based updates and desktop-edition architecture.
+- [ ] Implement graphical update checking and transaction summaries.
+- [ ] Implement a narrowly scoped privileged package transaction service with polkit authorization.
+- [ ] Verify package signatures and repository trust.
+- [ ] Add download progress, logs, failure recovery, and reboot-required status.
+- [ ] Add optional desktop edition groups, including LXQt, with dependency conflict checks.
+- [ ] Define and test supported major-release upgrade paths.
+- [ ] Keep ISO use limited to first installation, recovery, and exceptional migrations.
+
+## Phase 6 — Hardware validation
 - [ ] Test on a 2 GB RAM machine.
 - [ ] Test on a 4 GB RAM machine.
 - [ ] Test on a modern machine.
@@ -63,5 +65,4 @@
 - [ ] Fix regressions before release.
 
 ## Release rule
-
-Do not label an image stable or publish performance claims until boot, installation, hardware, and memory tests have passed.
+Do not label an image stable or publish performance claims until boot, installation, hardware, update, and memory tests have passed.
