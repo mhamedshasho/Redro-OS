@@ -15,6 +15,7 @@
 - [x] Add named local theme profiles with save, apply, overwrite, and delete actions.
 - [x] Extract appearance persistence and theme-profile operations into a dedicated JavaScript module.
 - [x] Extract window drag, resize, and maximize behavior into a dedicated geometry module.
+- [x] Extract workspace switching and visibility management into a dedicated JavaScript module.
 - [x] Add keyboard shortcuts and reduced-motion handling.
 - [x] Add a two-workspace prototype with per-window placement and taskbar switching.
 - [ ] Validate multi-window and workspace behavior in a real browser at desktop and mobile sizes.
