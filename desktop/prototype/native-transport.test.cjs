@@ -40,6 +40,8 @@ test("native transport posts a request and resolves its matching response", asyn
   assert.equal(sent[0].method, "system.getStatus");
 
   window.__redroNativeResponse({
+    version: 1,
+    version: 1,
     requestId: sent[0].requestId,
     ok: true,
     result: { platform: "linux", nativeBridge: true }
@@ -59,9 +61,10 @@ test("native transport rejects a failed native response", async () => {
   await nextTask();
 
   window.__redroNativeResponse({
+    version: 1,
     requestId: sent[0].requestId,
     ok: false,
-    error: "Application catalog unavailable"
+    error: { code: "APP_LIST_FAILED", message: "Application catalog unavailable" }
   });
 
   await assert.rejects(pending, /Application catalog unavailable/);
@@ -75,6 +78,7 @@ test("native transport ignores responses for unknown requests", async () => {
   await nextTask();
 
   window.__redroNativeResponse({
+    version: 1,
     requestId: "unknown-request",
     ok: true,
     result: {}
