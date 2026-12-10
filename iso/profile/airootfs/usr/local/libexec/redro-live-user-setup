@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! id redro >/dev/null 2>&1; then
+  useradd --create-home --user-group --groups audio,video --shell /bin/bash redro
+fi
+
+install -d -o redro -g redro -m 0755 /home/redro
+cat > /home/redro/.bash_profile <<'EOF'
+if [[ -z "${DISPLAY:-}" && "$(tty)" == "/dev/tty1" ]]; then
+  exec startx
+fi
+EOF
+
+cat > /home/redro/.xinitrc <<'EOF'
+exec dbus-run-session -- sh -c 'openbox-session & exec redro-host'
+EOF
+
+chown redro:redro /home/redro/.bash_profile /home/redro/.xinitrc
+chmod 0644 /home/redro/.bash_profile /home/redro/.xinitrc
+passwd --lock redro
