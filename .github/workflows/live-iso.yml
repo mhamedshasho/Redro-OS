@@ -102,8 +102,8 @@ jobs:
           test -s "${images[0]}"
           file "${images[0]}"
           xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
-          grep -Eiq 'platform.*0x00|platform.*BIOS' /tmp/redro-el-torito-report.txt
-          grep -Eiq 'platform.*0xEF|platform.*EFI' /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
           sha256sum "${images[0]}" > "${images[0]}.sha256"
           cat "${images[0]}.sha256"
       - name: Upload ISO artifact
