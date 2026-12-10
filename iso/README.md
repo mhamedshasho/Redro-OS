@@ -12,7 +12,7 @@ The live ISO workflow builds the Redro Arch package, places it in a temporary lo
 
 ## Scope and limitations
 
-The image is an ephemeral live environment for evaluation. It is not yet an installer or a production release.
+The image is an ephemeral live environment for evaluation. The live desktop is configured to run as an unprivileged `redro` user after a small boot-time account setup service. It is not yet an installer or a production release.
 
 Current scope:
 - Archiso BIOS and UEFI boot entries.
@@ -20,7 +20,8 @@ Current scope:
 - NetworkManager enabled in the live image.
 - zram-generator configuration.
 - Native bridge for system status and desktop application discovery/launching.
-- No graphical disk installer, persistent user setup, signed Redro package repository, graphical updater, or desktop edition manager yet.
+- The live session uses an automatically created, locked-password, unprivileged account; this is not a persistent installed-user setup.
+- No graphical disk installer, signed Redro package repository, graphical updater, or desktop edition manager yet.
 
 ## Validation status
 
