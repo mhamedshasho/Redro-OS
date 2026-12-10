@@ -75,7 +75,77 @@ document.getElementById('dockHome').addEventListener('click',()=>showLauncher(la
 document.getElementById('open')?.addEventListener('click',()=>showLauncher(true));
 document.getElementById('closeApp').addEventListener('click',()=>{appWindow.hidden=true});
 document.getElementById('minimizeApp').addEventListener('click',()=>{appWindow.hidden=true});
-document.getElementById('maximizeApp').addEventListener('click',()=>appWindow.classList.toggle('maximized'));
+let savedWindowGeometry=null;
+let activePointer=null;
+function setWindowGeometry(rect){
+const area=document.querySelector('.workspace').getBoundingClientRect();
+appWindow.style.left=Math.max(0,rect.left-area.left)+'px';
+appWindow.style.top=Math.max(0,rect.top-area.top)+'px';
+appWindow.style.right='auto';
+appWindow.style.bottom='auto';
+appWindow.style.width=Math.max(280,Math.min(rect.width,area.width))+'px';
+appWindow.style.height=Math.max(190,Math.min(rect.height,area.height))+'px';
+}
+function beginWindowDrag(event){
+if(event.button!==0||appWindow.classList.contains('maximized')||event.target.closest('button'))return;
+const rect=appWindow.getBoundingClientRect();
+const startX=event.clientX;
+const startY=event.clientY;
+const startLeft=rect.left;
+const startTop=rect.top;
+activePointer={id:event.pointerId,move:moveEvent=>{
+const area=document.querySelector('.workspace').getBoundingClientRect();
+const width=appWindow.offsetWidth;
+const height=appWindow.offsetHeight;
+const left=Math.max(area.left,Math.min(startLeft+moveEvent.clientX-startX,area.right-width));
+const top=Math.max(area.top,Math.min(startTop+moveEvent.clientY-startY,area.bottom-48));
+setWindowGeometry({left,top,width,height});
+}};
+event.currentTarget.setPointerCapture(event.pointerId);
+}
+function beginWindowResize(event){
+if(event.button!==0||appWindow.classList.contains('maximized'))return;
+event.preventDefault();
+const rect=appWindow.getBoundingClientRect();
+const startX=event.clientX;
+const startY=event.clientY;
+activePointer={id:event.pointerId,move:moveEvent=>{
+const area=document.querySelector('.workspace').getBoundingClientRect();
+const width=Math.max(300,Math.min(rect.width+moveEvent.clientX-startX,area.right-rect.left));
+const height=Math.max(210,Math.min(rect.height+moveEvent.clientY-startY,area.bottom-rect.top));
+setWindowGeometry({left:rect.left,top:rect.top,width,height});
+}};
+event.currentTarget.setPointerCapture(event.pointerId);
+}
+function moveWindowPointer(event){
+if(activePointer&&activePointer.id===event.pointerId)activePointer.move(event);
+}
+function endWindowPointer(event){
+if(activePointer&&activePointer.id===event.pointerId)activePointer=null;
+}
+const windowTitle=appWindow.querySelector('.window-title');
+const resizeHandle=document.getElementById('windowResizeHandle');
+windowTitle.addEventListener('pointerdown',beginWindowDrag);
+windowTitle.addEventListener('pointermove',moveWindowPointer);
+windowTitle.addEventListener('pointerup',endWindowPointer);
+windowTitle.addEventListener('pointercancel',endWindowPointer);
+resizeHandle.addEventListener('pointerdown',beginWindowResize);
+resizeHandle.addEventListener('pointermove',moveWindowPointer);
+resizeHandle.addEventListener('pointerup',endWindowPointer);
+resizeHandle.addEventListener('pointercancel',endWindowPointer);
+appWindow.addEventListener('pointerdown',()=>{document.querySelectorAll('.app-window').forEach(item=>item.style.zIndex='6');appWindow.style.zIndex='7'});
+document.getElementById('maximizeApp').addEventListener('click',()=>{
+if(!appWindow.classList.contains('maximized')){
+const rect=appWindow.getBoundingClientRect();
+const area=document.querySelector('.workspace').getBoundingClientRect();
+savedWindowGeometry={left:rect.left-area.left,top:rect.top-area.top,width:rect.width,height:rect.height};
+appWindow.classList.add('maximized');
+}else{
+appWindow.classList.remove('maximized');
+if(savedWindowGeometry)setWindowGeometry({left:document.querySelector('.workspace').getBoundingClientRect().left+savedWindowGeometry.left,top:document.querySelector('.workspace').getBoundingClientRect().top+savedWindowGeometry.top,width:savedWindowGeometry.width,height:savedWindowGeometry.height});
+savedWindowGeometry=null;
+}
+});
 document.getElementById('powerButton').addEventListener('click',()=>notify(t('powerMessage')));
 search.addEventListener('input',filterApps);
 document.querySelectorAll('.categories button[data-category]').forEach(button=>button.addEventListener('click',()=>{category=button.dataset.category;document.querySelectorAll('.categories button').forEach(item=>item.classList.toggle('active',item===button));filterApps()}));
