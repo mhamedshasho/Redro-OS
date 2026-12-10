@@ -2,12 +2,12 @@ const launcher=document.getElementById('launcher');
 const search=document.getElementById('search');
 const apps=document.getElementById('apps');
 const toast=document.getElementById('toast');
+const launcherManager=window.RedroLauncher.create({launcher,search,apps,onOpen:name=>openApp(name)});
 const translations={
 en:{thisPc:'This PC',trash:'Recycle Bin',home:'Home',store:'Redro Store',motto:'Lightweight • Powerful • Yours',demoStats:'Illustrative preview values',user:'Redro User',welcome:'Welcome back!',search:'Search applications...',allApps:'All Apps',internet:'Internet',multimedia:'Multimedia',graphics:'Graphics',productivity:'Productivity',systemTools:'System Tools',settings:'Settings',power:'Power',appsGames:'Apps & Games',webBrowser:'Web Browser',files:'Files',fileManager:'File Manager',terminal:'Terminal',commandLine:'Command Line',systemSettings:'System Settings',officeSuite:'Office Suite',imageViewer:'Image Viewer',viewPictures:'View Pictures',assistant:'Smart Assistant',lock:'Lock',restart:'Restart',shutdown:'Shut Down',desktop:'Desktop',documents:'Documents',downloads:'Downloads',music:'Music',pictures:'Pictures',videos:'Videos',sixItems:'6 items',settingsTitle:'Desktop Settings',settingsDescription:'Personalize your Redro desktop.',language:'Interface language',appearance:'Appearance',dark:'Dark mode',light:'Light mode',filesTitle:'Home',filesDescription:'This is a visual file manager preview. Real filesystem access will be connected through the native system bridge.',storeTitle:'Redro Store',storeDescription:'Your application library will appear here when the package and update system is ready.',terminalTitle:'Terminal',terminalDescription:'The terminal is not connected in this preview. Redro will use a separately permissioned native terminal application.',browserTitle:'Firefox',browserDescription:'The browser application will be launched by the native desktop host when integration is implemented.',officeTitle:'LibreOffice',officeDescription:'Office applications will be launched as native Linux applications.',imagesTitle:'Image Viewer',imagesDescription:'The image viewer is a visual preview in this build.',aiTitle:'Redro AI',aiDescription:'Redro AI is optional and will not run as an always-on background service.',powerMessage:'Power controls are not connected in this preview.',lockMessage:'Screen locking will be connected to the Linux session.',restartMessage:'Restart is not connected in this preview.',shutdownMessage:'Shut down is not connected in this preview.',languageChanged:'Language updated',workspaceMessage:'Workspace switching is a visual preview.',workspaceOne:'Workspace 1',workspaceTwo:'Workspace 2',workspaceSwitched:'Switched to workspace ',wallpaper:'Desktop wallpaper',logoText:'Logo text',logoImage:'Logo image',resetBranding:'Reset desktop appearance',accentColor:'Accent color',iconSize:'Desktop icon size',profiles:'Saved themes',profileName:'Theme name',saveProfile:'Save current theme',applyProfile:'Apply selected theme',deleteProfile:'Delete selected theme',profileNameRequired:'Enter a theme name first.',profileApplied:'Theme applied.',profileSaved:'Theme saved.',profileDeleted:'Theme deleted.',profileLimit:'You can save up to 12 themes.',saveFailed:'Could not save this image. Try a smaller file.',saveSuccess:'Customization saved locally.',invalidImage:'Choose a valid image file.'},
 ar:{thisPc:'هذا الكمبيوتر',trash:'سلة المحذوفات',home:'الرئيسية',store:'متجر ريدرو',motto:'خفيف • قوي • ملكك',demoStats:'قيم توضيحية للمعاينة',user:'مستخدم ريدرو',welcome:'أهلاً بعودتك!',search:'ابحث عن التطبيقات...',allApps:'كل التطبيقات',internet:'الإنترنت',multimedia:'الوسائط',graphics:'الرسوميات',productivity:'الإنتاجية',systemTools:'أدوات النظام',settings:'الإعدادات',power:'الطاقة',appsGames:'تطبيقات وألعاب',webBrowser:'متصفح ويب',files:'الملفات',fileManager:'مدير الملفات',terminal:'الطرفية',commandLine:'سطر الأوامر',systemSettings:'إعدادات النظام',officeSuite:'حزمة مكتبية',imageViewer:'عارض الصور',viewPictures:'عرض الصور',assistant:'مساعد ذكي',lock:'قفل',restart:'إعادة التشغيل',shutdown:'إيقاف التشغيل',desktop:'سطح المكتب',documents:'المستندات',downloads:'التنزيلات',music:'الموسيقى',pictures:'الصور',videos:'الفيديوهات',sixItems:'6 عناصر',settingsTitle:'إعدادات سطح المكتب',settingsDescription:'خصص سطح مكتب ريدرو كما تحب.',language:'لغة الواجهة',appearance:'المظهر',dark:'الوضع الداكن',light:'الوضع الفاتح',filesTitle:'الرئيسية',filesDescription:'هذه معاينة مرئية لمدير الملفات. سيتم ربط ملفات النظام عبر الجسر الأصلي لاحقاً.',storeTitle:'متجر ريدرو',storeDescription:'ستظهر مكتبة التطبيقات عند اكتمال نظام الحزم والتحديثات.',terminalTitle:'الطرفية',terminalDescription:'الطرفية غير متصلة في هذه المعاينة. سيتم تشغيل تطبيق طرفية أصلي بصلاحيات منفصلة.',browserTitle:'فايرفوكس',browserDescription:'سيتم تشغيل المتصفح كتطبيق Linux أصلي عند تنفيذ الربط.',officeTitle:'LibreOffice',officeDescription:'سيتم تشغيل التطبيقات المكتبية كتطبيقات Linux أصلية.',imagesTitle:'عارض الصور',imagesDescription:'عارض الصور هنا مجرد معاينة مرئية.',aiTitle:'ريدرو AI',aiDescription:'الذكاء الاصطناعي اختياري ولن يعمل كخدمة دائمة في الخلفية.',powerMessage:'أدوات الطاقة غير متصلة في هذه المعاينة.',lockMessage:'سيتم ربط قفل الشاشة بجلسة Linux.',restartMessage:'إعادة التشغيل غير متصلة في هذه المعاينة.',shutdownMessage:'إيقاف التشغيل غير متصل في هذه المعاينة.',languageChanged:'تم تحديث اللغة',workspaceMessage:'تبديل مساحات العمل مجرد معاينة مرئية.',workspaceOne:'مساحة العمل 1',workspaceTwo:'مساحة العمل 2',workspaceSwitched:'تم الانتقال إلى مساحة العمل ',wallpaper:'خلفية سطح المكتب',logoText:'نص الشعار',logoImage:'صورة الشعار',resetBranding:'إعادة ضبط مظهر سطح المكتب',accentColor:'لون التمييز',iconSize:'حجم أيقونات سطح المكتب',profiles:'المظاهر المحفوظة',profileName:'اسم المظهر',saveProfile:'حفظ المظهر الحالي',applyProfile:'تطبيق المظهر المحدد',deleteProfile:'حذف المظهر المحدد',profileNameRequired:'أدخل اسم المظهر أولاً.',profileApplied:'تم تطبيق المظهر.',profileSaved:'تم حفظ المظهر.',profileDeleted:'تم حذف المظهر.',profileLimit:'يمكنك حفظ 12 مظهراً كحد أقصى.',saveFailed:'تعذر حفظ الصورة. جرّب ملفاً أصغر.',saveSuccess:'تم حفظ التخصيص محلياً.',invalidImage:'اختر ملف صورة صالحاً.'}
 };
 let language='en';
-let category='all';
 let light=false;
 const runningApps=new Map();
 let activeApp='files';
@@ -29,24 +29,9 @@ document.documentElement.dir=language==='ar'?'rtl':'ltr';
 document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=t(node.dataset.i18n)});
 document.querySelectorAll('[data-i18n-placeholder]').forEach(node=>{node.placeholder=t(node.dataset.i18nPlaceholder)});
 document.querySelectorAll('.file-grid small,.file-sidebar button span').forEach(node=>{const key=node.dataset.key;if(key)node.textContent=t(key)});
-filterApps();
-
+launcherManager.filter();
 }
-function showLauncher(open){launcher.hidden=!open;if(open){search.value='';category='all';document.querySelectorAll('.categories button').forEach(button=>button.classList.toggle('active',button.dataset.category==='all'));filterApps();search.focus()}}
-function filterApps(){
-const query=search.value.trim().toLocaleLowerCase();
-apps.querySelectorAll('button').forEach(item=>{
-const categoryMatch=category==='all'||item.dataset.group===category;
-const queryMatch=item.textContent.toLocaleLowerCase().includes(query);
-item.hidden=!(categoryMatch&&queryMatch);
-});
-}
-document.getElementById('home').addEventListener('click',()=>showLauncher(launcher.hidden));
-document.getElementById('dockHome').addEventListener('click',()=>showLauncher(launcher.hidden));
-document.getElementById('open')?.addEventListener('click',()=>showLauncher(true));
 document.getElementById('powerButton').addEventListener('click',()=>notify(t('powerMessage')));
-search.addEventListener('input',filterApps);
-document.querySelectorAll('.categories button[data-category]').forEach(button=>button.addEventListener('click',()=>{category=button.dataset.category;document.querySelectorAll('.categories button').forEach(item=>item.classList.toggle('active',item===button));filterApps()}));
 document.querySelectorAll('[data-app]').forEach(item=>item.addEventListener('click',()=>openApp(item.dataset.app)));
 
 function updateClock(){
@@ -64,7 +49,6 @@ document.getElementById('dockTime').innerHTML=time+'<br>'+date;
 }
 document.getElementById('languageButton')?.addEventListener('click',()=>{language=language==='en'?'ar':'en';translate();updateClock()});
 document.getElementById('languageButton')?.addEventListener('click',()=>notify(t('languageChanged')));
-document.getElementById('apps').querySelectorAll('button').forEach(button=>button.addEventListener('dblclick',()=>openApp(button.dataset.app)));
 const redroWorkspace=document.querySelector('.workspace');
 const redroTemplate=document.getElementById('appWindow').cloneNode(true);
 const redroWindows=new Map();
@@ -186,7 +170,7 @@ notify(t(key));return;
 if(!appData[name]&&name!=='settings')return;
 if(!redroWindows.has(name))redroCreateWindow(name);
 redroFocus(name);
-showLauncher(false);
+launcherManager.show(false);
 }
 function renderRunningApps(){
 const host=document.getElementById('runningApps');
