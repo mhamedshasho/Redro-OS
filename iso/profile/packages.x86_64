@@ -1,6 +1,8 @@
 base
 linux
 linux-firmware
+amd-ucode
+intel-ucode
 mkinitcpio-archiso
 redro-os
 zram-generator
@@ -11,8 +13,8 @@ xorg-xauth
 openbox
 syslinux
 mesa
-xf86-video-ati
 networkmanager
+wpa_supplicant
 noto-fonts
 noto-fonts-emoji
 ttf-dejavu
