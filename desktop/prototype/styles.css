@@ -125,3 +125,8 @@ body{background:#07070a}
 @media(max-width:700px){.window-resize-handle{display:none}.window-title{cursor:default;touch-action:pan-y}}
 
 .running-apps{display:flex;align-items:center;gap:5px;min-width:0;max-width:min(38vw,420px);overflow-x:auto;scrollbar-width:none}.running-apps::-webkit-scrollbar{display:none}.dock .running-app{width:auto;max-width:112px;height:36px;padding:0 11px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff08;color:#d9cdd2;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dock .running-app.active{border-color:#ed102e88;background:#ed102e25;color:#fff;box-shadow:inset 0 -2px #ed102e}.dock .running-app:hover{background:#ed102e22;border-color:#ed102e66;transform:none}@media(max-width:700px){.running-apps{max-width:34vw;gap:3px}.dock .running-app{max-width:76px;height:32px;padding:0 7px;font-size:9px}.dock{gap:4px}}
+
+.dock .workspace-switch{flex:none;border:1px solid #ffffff20;color:#e8dce0;font-size:12px;font-weight:650;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.dock .workspace-switch.active{background:linear-gradient(145deg,#ed102e,#85091d);border-color:#ff536b;box-shadow:0 0 15px #ed102e38,inset 0 1px #ffffff30;color:#fff}
+.dock .workspace-switch:focus-visible{outline:2px solid #ff7184;outline-offset:3px}
+@media(max-width:700px){.dock .workspace-switch{width:29px;height:32px;font-size:11px}}
