@@ -199,9 +199,13 @@ private:
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
         QString contents = QString::fromUtf8(file.readAll());
         file.close();
-        contents.remove(QRegularExpression("(^|\\n)Hidden=(true|false)(?=\\n|$)"));
+        QStringList lines = contents.split('\n');
+        for (qsizetype i = lines.size(); i > 0; --i) {
+            if (lines.at(i - 1).startsWith("Hidden=")) lines.removeAt(i - 1);
+        }
+        if (!enabled) lines.append("Hidden=true");
+        contents = lines.join('\n');
         if (!contents.endsWith('\n')) contents += '\n';
-        if (!enabled) contents += "Hidden=true\n";
         if (!QDir().mkpath(autostartDirectory())) return false;
         if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) return false;
         const QByteArray bytes = contents.toUtf8();
