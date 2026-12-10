@@ -39,11 +39,12 @@
 
 ## Phase 3 — Live system
 - [x] Add the initial Archiso profile and CI build workflow.
-- [ ] Produce and validate a bootable live ISO.
+- [x] Produce and upload the first bootable x86_64 live ISO in CI.
 - [ ] Boot-test in a virtual machine.
 - [ ] Test UEFI boot.
 - [ ] Test legacy BIOS if feasible.
 - [ ] Validate Wi-Fi, audio, graphics, and storage detection.
+- [ ] Verify native app discovery and launching in the live session.
 
 ## Phase 4 — Installer
 - [ ] Decide partitioning defaults.
