@@ -5,7 +5,7 @@
 - GTK4/WebKitGTK native host direction and Rust request validator.
 - Validated bridge methods for system status, application listing, and desktop-ID-based application launching.
 - Request size limits, method/parameter validation, rate limiting, and duplicate request rejection.
-- Archiso live profile and CI workflow for an x86_64 evaluation image.\n- Read-only `redro-hardware-scan` helper for PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.\n- Lightweight `pciutils`, `usbutils`, and `iproute2` inventory dependencies included in the live profile.\n- Distro installer research covering Archinstall, Calamares, and Fedora Anaconda, with Redro-specific security and UX decisions in `docs/DISTRO_RESEARCH.md`.
+- Archiso live profile and CI workflow for an x86_64 evaluation image.\n- Read-only `redro-hardware-scan` helper for PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.\n- Lightweight `pciutils`, `usbutils`, and `iproute2` inventory dependencies included in the live profile.\n- CI smoke test executes the read-only scanner and checks that all inventory sections are emitted.\n- Distro installer research covering Archinstall, Calamares, and Fedora Anaconda, with Redro-specific security and UX decisions in `docs/DISTRO_RESEARCH.md`.
 - Quiet boot parameters for BIOS and UEFI, plus explicit live-user setup service enablement in the generated image.
 - ZRAM configuration included; performance still requires measurement.
 
