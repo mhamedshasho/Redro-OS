@@ -14,28 +14,14 @@ let light=false;
 const runningApps=new Map();
 let activeApp='files';
 const appData={files:['filesTitle','filesDescription'],store:['storeTitle','storeDescription'],terminal:['terminalTitle','terminalDescription'],browser:['browserTitle','browserDescription'],office:['officeTitle','officeDescription'],images:['imagesTitle','imagesDescription'],ai:['aiTitle','aiDescription']};
-const brandingKeys={wallpaper:'redro-wallpaper',logoText:'redro-logo-text',logoImage:'redro-logo-image',accent:'redro-accent',iconScale:'redro-icon-scale'};
-const profileStorageKey='redro-theme-profiles';
-function readBranding(key){try{return localStorage.getItem(key)||''}catch{return ''}}
-function readThemeProfiles(){try{const value=JSON.parse(localStorage.getItem(profileStorageKey)||'[]');return Array.isArray(value)?value.filter(item=>item&&typeof item.name==='string'&&item.settings&&typeof item.settings==='object'):[]}catch{return []}}
-function captureTheme(){const settings={};Object.entries(brandingKeys).forEach(([name,key])=>settings[name]=readBranding(key));settings.light=light;return settings}
-function applyThemeProfile(profile){try{Object.entries(brandingKeys).forEach(([name,key])=>{const value=profile.settings[name];if(value)localStorage.setItem(key,value);else localStorage.removeItem(key)});light=!!profile.settings.light;document.documentElement.dataset.theme=light?'light':'dark';applyBranding();notify(t('profileApplied'))}catch{notify(t('saveFailed'))}}
-function saveThemeProfile(name){const clean=name.trim().slice(0,24);if(!clean){notify(t('profileNameRequired'));return false}const profiles=readThemeProfiles();const profile={name:clean,settings:captureTheme()};const index=profiles.findIndex(item=>item.name.toLocaleLowerCase()===clean.toLocaleLowerCase());if(index>=0)profiles[index]=profile;else if(profiles.length>=12){notify(t('profileLimit'));return false}else profiles.push(profile);try{localStorage.setItem(profileStorageKey,JSON.stringify(profiles));return true}catch{notify(t('saveFailed'));return false}}
-function applyBranding(){
-const accent=readBranding(brandingKeys.accent)||'#ed102e';
-const iconScale=Number(readBranding(brandingKeys.iconScale)||'1');
-document.documentElement.style.setProperty('--user-accent',accent);
-document.documentElement.style.setProperty('--desktop-icon-scale',String(Math.max(.8,Math.min(1.25,iconScale))));
-const wallpaper=readBranding(brandingKeys.wallpaper);
-const logoText=readBranding(brandingKeys.logoText)||'R';
-const logoImage=readBranding(brandingKeys.logoImage);
-const workspace=document.querySelector('.workspace');
-workspace.style.backgroundImage=wallpaper?'linear-gradient(#08070a55,#08070a55),url('+JSON.stringify(wallpaper)+')':'';
-workspace.style.backgroundSize=wallpaper?'cover':'';workspace.style.backgroundPosition='center';
-['.wallpaper-glow','.wallpaper-orb','.wallpaper-mountains','.wallpaper-castle'].forEach(selector=>{const node=document.querySelector(selector);if(node)node.hidden=!!wallpaper});
-document.querySelectorAll('.hero-logo,.brand-mark,.profile-logo,.dock-logo').forEach(node=>{node.textContent=logoImage?'':logoText;node.style.backgroundImage=logoImage?'url('+JSON.stringify(logoImage)+')':'';node.style.backgroundSize='contain';node.style.backgroundPosition='center';node.style.backgroundRepeat='no-repeat';node.style.color=logoImage?'transparent':'';node.style.textShadow=logoImage?'none':''});
-}
-function saveBrandImage(file,key){if(!file)return;if(!file.type.startsWith('image/')){notify(t('invalidImage'));return}if(file.size>2500000){notify(t('saveFailed'));return}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(key,reader.result);applyBranding();notify(t('saveSuccess'))}catch{notify(t('saveFailed'))}};reader.onerror=()=>notify(t('saveFailed'));reader.readAsDataURL(file)}
+const appearance=window.RedroAppearance;
+const brandingKeys=appearance.keys;
+const readBranding=appearance.read;
+const readThemeProfiles=appearance.profiles;
+function saveThemeProfile(name){const result=appearance.saveProfile(name,light);if(!result.ok)notify(t(result.reason==='name'?'profileNameRequired':result.reason==='limit'?'profileLimit':'saveFailed'));return result.ok}
+function applyThemeProfile(profile){const nextLight=appearance.applyProfile(profile);if(nextLight===false&&profile.settings.light!==false){notify(t('saveFailed'));return}light=nextLight;document.documentElement.dataset.theme=light?'light':'dark';notify(t('profileApplied'))}
+function applyBranding(){appearance.apply()}
+function saveBrandImage(file,key){if(!file)return;if(!file.type.startsWith('image/')){notify(t('invalidImage'));return}if(file.size>2500000){notify(t('saveFailed'));return}const reader=new FileReader();reader.onload=()=>{if(appearance.write(key,reader.result)){applyBranding();notify(t('saveSuccess'))}else notify(t('saveFailed'))};reader.onerror=()=>notify(t('saveFailed'));reader.readAsDataURL(file)}
 function t(key){return translations[language][key]||key}
 function notify(message){toast.textContent=message;toast.hidden=false;window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.hidden=true,2600)}
 function translate(){
@@ -312,17 +298,17 @@ panel.append(intro,languageLabel,themeLabel);
 const wallpaperLabel=document.createElement('label');wallpaperLabel.textContent=t('wallpaper');
 const wallpaperInput=document.createElement('input');wallpaperInput.type='file';wallpaperInput.accept='image/*';wallpaperInput.addEventListener('change',()=>saveBrandImage(wallpaperInput.files[0],brandingKeys.wallpaper));wallpaperLabel.append(wallpaperInput);
 const logoTextLabel=document.createElement('label');logoTextLabel.textContent=t('logoText');
-const logoTextInput=document.createElement('input');logoTextInput.type='text';logoTextInput.maxLength=4;logoTextInput.value=readBranding(brandingKeys.logoText)||'R';logoTextInput.addEventListener('input',()=>{try{localStorage.setItem(brandingKeys.logoText,logoTextInput.value);localStorage.removeItem(brandingKeys.logoImage)}catch{}applyBranding()});logoTextLabel.append(logoTextInput);
+const logoTextInput=document.createElement('input');logoTextInput.type='text';logoTextInput.maxLength=4;logoTextInput.value=readBranding(brandingKeys.logoText)||'R';logoTextInput.addEventListener('input',()=>{appearance.write(brandingKeys.logoText,logoTextInput.value);appearance.write(brandingKeys.logoImage,'');applyBranding()});logoTextLabel.append(logoTextInput);
 const logoImageLabel=document.createElement('label');logoImageLabel.textContent=t('logoImage');
 const logoImageInput=document.createElement('input');logoImageInput.type='file';logoImageInput.accept='image/*';logoImageInput.addEventListener('change',()=>saveBrandImage(logoImageInput.files[0],brandingKeys.logoImage));logoImageLabel.append(logoImageInput);
-const resetButton=document.createElement('button');resetButton.className='theme-toggle';resetButton.type='button';resetButton.textContent=t('resetBranding');resetButton.addEventListener('click',()=>{try{Object.values(brandingKeys).forEach(key=>localStorage.removeItem(key))}catch{}light=false;document.documentElement.dataset.theme='dark';themeButton.textContent=t('dark');applyBranding();logoTextInput.value='R';wallpaperInput.value='';logoImageInput.value='';accentSelect.value='#ed102e';iconRange.value='1';notify(t('saveSuccess'))});
+const resetButton=document.createElement('button');resetButton.className='theme-toggle';resetButton.type='button';resetButton.textContent=t('resetBranding');resetButton.addEventListener('click',()=>{appearance.reset();light=false;document.documentElement.dataset.theme='dark';themeButton.textContent=t('dark');applyBranding();logoTextInput.value='R';wallpaperInput.value='';logoImageInput.value='';accentSelect.value='#ed102e';iconRange.value='1';notify(t('saveSuccess'))});
 const accentLabel=document.createElement('label');accentLabel.textContent=t('accentColor');
 const accentSelect=document.createElement('select');
 [['#ed102e','Redro Red'],['#d97706','Amber'],['#16a34a','Green'],['#7c3aed','Violet'],['#0891b2','Cyan']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=(readBranding(brandingKeys.accent)||'#ed102e')===value;accentSelect.append(option)});
-accentSelect.addEventListener('change',()=>{try{localStorage.setItem(brandingKeys.accent,accentSelect.value)}catch{}applyBranding()});accentLabel.append(accentSelect);
+accentSelect.addEventListener('change',()=>{appearance.write(brandingKeys.accent,accentSelect.value);applyBranding()});accentLabel.append(accentSelect);
 const iconLabel=document.createElement('label');iconLabel.textContent=t('iconSize');
 const iconRange=document.createElement('input');iconRange.type='range';iconRange.min='.8';iconRange.max='1.25';iconRange.step='.05';iconRange.value=readBranding(brandingKeys.iconScale)||'1';
-iconRange.addEventListener('input',()=>{try{localStorage.setItem(brandingKeys.iconScale,iconRange.value)}catch{}applyBranding()});iconLabel.append(iconRange);
+iconRange.addEventListener('input',()=>{appearance.write(brandingKeys.iconScale,iconRange.value);applyBranding()});iconLabel.append(iconRange);
 panel.append(wallpaperLabel,logoTextLabel,logoImageLabel,resetButton);
 panel.append(accentLabel,iconLabel);
 const profileHeading=document.createElement('h3');profileHeading.textContent=t('profiles');
@@ -332,7 +318,7 @@ const refreshProfiles=()=>{profileSelect.replaceChildren();readThemeProfiles().f
 refreshProfiles();
 const saveProfileButton=document.createElement('button');saveProfileButton.type='button';saveProfileButton.className='theme-toggle';saveProfileButton.textContent=t('saveProfile');saveProfileButton.addEventListener('click',()=>{if(saveThemeProfile(profileNameInput.value)){refreshProfiles();profileSelect.value=profileNameInput.value.trim().slice(0,24);profileNameInput.value='';notify(t('profileSaved'))}});
 const applyProfileButton=document.createElement('button');applyProfileButton.type='button';applyProfileButton.className='theme-toggle';applyProfileButton.textContent=t('applyProfile');applyProfileButton.addEventListener('click',()=>{const profile=readThemeProfiles().find(item=>item.name===profileSelect.value);if(profile){applyThemeProfile(profile);accentSelect.value=profile.settings.accent||'#ed102e';iconRange.value=profile.settings.iconScale||'1';logoTextInput.value=profile.settings.logoText||'R';themeButton.textContent=light?t('light'):t('dark')}});
-const deleteProfileButton=document.createElement('button');deleteProfileButton.type='button';deleteProfileButton.className='theme-toggle';deleteProfileButton.textContent=t('deleteProfile');deleteProfileButton.addEventListener('click',()=>{const profiles=readThemeProfiles().filter(item=>item.name!==profileSelect.value);try{localStorage.setItem(profileStorageKey,JSON.stringify(profiles));refreshProfiles();notify(t('profileDeleted'))}catch{notify(t('saveFailed'))}});
+const deleteProfileButton=document.createElement('button');deleteProfileButton.type='button';deleteProfileButton.className='theme-toggle';deleteProfileButton.textContent=t('deleteProfile');deleteProfileButton.addEventListener('click',()=>{if(appearance.removeProfile(profileSelect.value)){refreshProfiles();notify(t('profileDeleted'))}else notify(t('saveFailed'))});
 const profileActions=document.createElement('div');profileActions.className='profile-actions';profileActions.append(saveProfileButton,applyProfileButton,deleteProfileButton);
 panel.append(profileHeading,profileNameInput,profileSelect,profileActions);
 body.append(panel);
