@@ -209,6 +209,53 @@ pub unsafe extern "C" fn redro_bridge_validate_request(
 }
 
 #[cfg(test)]
+mod contract_edge_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_empty_request_identifier() {
+        let request = br#"{"version":1,"requestId":"","method":"apps.list","params":{}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidRequestId));
+    }
+
+    #[test]
+    fn rejects_request_identifier_with_spaces() {
+        let request = br#"{"version":1,"requestId":"bad id","method":"apps.list","params":{}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidRequestId));
+    }
+
+    #[test]
+    fn rejects_unknown_method() {
+        let request = br#"{"version":1,"requestId":"x","method":"system.runCommand","params":{}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::UnknownMethod));
+    }
+
+    #[test]
+    fn rejects_non_object_parameters() {
+        let request = br#"{"version":1,"requestId":"x","method":"apps.list","params":[]}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidParameters));
+    }
+
+    #[test]
+    fn rejects_launch_with_extra_parameter() {
+        let request = br#"{"version":1,"requestId":"x","method":"apps.launch","params":{"desktopId":"org.example.App.desktop","extra":true}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidParameters));
+    }
+
+    #[test]
+    fn rejects_desktop_identifier_without_suffix() {
+        let request = br#"{"version":1,"requestId":"x","method":"apps.launch","params":{"desktopId":"org.example.App"}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidDesktopId));
+    }
+
+    #[test]
+    fn rejects_malformed_json() {
+        assert_eq!(validate_request(br#"{"version":1"#), Err(ValidationError::InvalidJson));
+    }
+}
+
+
+#[cfg(test)]
 mod ffi_tests {
     use super::*;
 
