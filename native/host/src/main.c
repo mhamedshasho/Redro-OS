@@ -151,6 +151,61 @@ static void send_bridge_response(RedroHost *host,
     g_object_unref(builder);
 }
 
+static guint64 previous_cpu_total = 0;
+static guint64 previous_cpu_idle = 0;
+
+static gboolean read_cpu_usage(gdouble *usage) {
+    gchar *contents = NULL;
+    if (!g_file_get_contents("/proc/stat", &contents, NULL, NULL)) {
+        return FALSE;
+    }
+
+    guint64 user = 0, nice = 0, system = 0, idle = 0;
+    guint64 iowait = 0, irq = 0, softirq = 0, steal = 0;
+    gboolean parsed = sscanf(contents,
+        "cpu %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
+        " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
+        " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT,
+        &user, &nice, &system, &idle, &iowait, &irq, &softirq, &steal) == 8;
+    g_free(contents);
+    if (!parsed) return FALSE;
+
+    guint64 total = user + nice + system + idle + iowait + irq + softirq + steal;
+    guint64 idle_total = idle + iowait;
+    if (previous_cpu_total > 0 && total > previous_cpu_total) {
+        guint64 total_delta = total - previous_cpu_total;
+        guint64 idle_delta = idle_total >= previous_cpu_idle
+            ? idle_total - previous_cpu_idle : 0;
+        *usage = 100.0 * (gdouble)(total_delta - MIN(total_delta, idle_delta)) /
+                 (gdouble)total_delta;
+        previous_cpu_total = total;
+        previous_cpu_idle = idle_total;
+        return TRUE;
+    }
+
+    previous_cpu_total = total;
+    previous_cpu_idle = idle_total;
+    return FALSE;
+}
+
+static guint64 read_available_memory(guint64 fallback) {
+    gchar *contents = NULL;
+    if (!g_file_get_contents("/proc/meminfo", &contents, NULL, NULL)) {
+        return fallback;
+    }
+
+    guint64 available_kib = 0;
+    gchar **lines = g_strsplit(contents, "\n", -1);
+    for (guint index = 0; lines[index] != NULL; index++) {
+        if (sscanf(lines[index], "MemAvailable: %" G_GUINT64_FORMAT " kB", &available_kib) == 1) {
+            break;
+        }
+    }
+    g_strfreev(lines);
+    g_free(contents);
+    return available_kib > 0 ? available_kib * 1024 : fallback;
+}
+
 static JsonNode *build_status_result(void) {
     struct sysinfo memory_info = {0};
     struct utsname kernel_info = {0};
@@ -166,6 +221,7 @@ static JsonNode *build_status_result(void) {
         total_memory = (guint64)memory_info.totalram * memory_info.mem_unit;
         available_memory = ((guint64)memory_info.freeram +
                             (guint64)memory_info.bufferram) * memory_info.mem_unit;
+        available_memory = read_available_memory(available_memory);
     }
 
     JsonBuilder *builder = json_builder_new();
@@ -186,6 +242,12 @@ static JsonNode *build_status_result(void) {
     json_builder_add_int_value(builder, (gint64)total_memory);
     json_builder_set_member_name(builder, "memoryAvailableBytes");
     json_builder_add_int_value(builder, (gint64)available_memory);
+
+    gdouble cpu_usage = 0.0;
+    if (read_cpu_usage(&cpu_usage)) {
+        json_builder_set_member_name(builder, "cpuUsagePercent");
+        json_builder_add_double_value(builder, CLAMP(cpu_usage, 0.0, 100.0));
+    }
 
     guint64 disk_total = 0;
     guint64 disk_available = 0;
