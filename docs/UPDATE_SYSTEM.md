@@ -5,6 +5,27 @@
 
 The ISO is an installation and recovery medium. It is not the routine update mechanism. An installed Redro system receives normal updates through signed package repositories without repeatedly downloading the ISO.
 
+## User-visible update notes and history
+
+Every published Redro update must include release metadata and a human-readable changelog. The graphical updater must show the changelog directly underneath the update's version/title, before the user approves installation.
+
+Each update entry should include:
+- Version and publication date.
+- Update type: security, system, desktop appearance, Redro applications, drivers/firmware (only when actually shipped), or desktop edition.
+- A short summary.
+- A bullet list titled **What's included in this update** describing concrete user-visible and technical changes.
+- Download size and required free disk space when known.
+- Whether a restart or logout is required, and why.
+- Any important compatibility note or action required from the user.
+
+The updater should provide:
+- An available-updates view with one expandable entry per update; show its changelog underneath by default when selected.
+- A **What's new** history view for already installed updates.
+- A clear distinction between the release notes and the package list: release notes explain the changes, while the transaction summary lists the exact packages that will be installed, upgraded, or removed.
+- A link to the full release notes for users who want more detail.
+
+Release metadata must be published alongside signed repository packages, not fetched from an arbitrary third-party endpoint. Do not invent changelog entries: every published note must be tied to the actual changes in that release. Theme and appearance updates should be delivered as versioned Redro packages, so users can update them without downloading a new ISO.
+
 ## Update classes
 
 ### Routine updates
