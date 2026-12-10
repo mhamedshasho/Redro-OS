@@ -10,6 +10,12 @@ A normal user must be able to install Redro OS through a graphical interface. Te
 
 The installer must use sensible defaults and automatic hardware/firmware detection, while clearly showing choices that can erase data. The installer must include a small baseline driver set and detect the target machine during installation, then install only the additional driver and firmware packages required by that hardware. Redro OS must not include an AI assistant or AI packages in the first public ISO.
 
+## Automated package availability audit
+
+A manual GitHub Actions audit is available at [Calamares package availability audit](../.github/workflows/installer-availability.yml). It refreshes the Arch package database, checks whether the `calamares` package can be resolved, downloads the package archive, and verifies that the executable and module directory are present.
+
+A successful audit is only a packaging prerequisite. It does not validate Redro branding, module configuration, bootloader behavior, destructive-operation safeguards, or a complete installation. Do not add Calamares to the ISO until its configuration and VM acceptance tests pass.
+
 ## Installer direction
 
 Evaluate Calamares as the first graphical installer candidate because it is a modular Linux distribution installer with a graphical workflow. Follow its maintained upstream at https://codeberg.org/Calamares/calamares; the former GitHub repository now directs users to Codeberg. Calamares uses an ordered `settings.conf` sequence plus separate branding and module configuration. Before adopting it:
