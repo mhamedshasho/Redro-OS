@@ -2,3 +2,114 @@
 .settings-content,.app-placeholder{height:calc(100% - 90px);padding:24px;color:#d8cdd1;font-size:13px;line-height:1.8;overflow:auto}.settings-content{display:grid;align-content:start;gap:18px}.settings-content p{margin:0 0 6px}.settings-content label{display:grid;gap:8px;max-width:320px;color:#f4edef}.settings-content select,.theme-toggle{min-height:38px;padding:8px 12px;border:1px solid #ffffff25;border-radius:9px;background:#252126;color:#fff;text-align:start}.theme-toggle{cursor:pointer}.app-window.maximized{inset:12px!important;width:auto!important;height:auto!important}.language-button{padding:5px 9px;border:1px solid #ffffff25;border-radius:8px;background:#ffffff0b;color:#fff;font-size:11px}.language-button:hover{background:#e20d2933}
 @media(max-width:700px){.settings-content,.app-placeholder{height:calc(100% - 85px);padding:15px;font-size:12px}.top-status{gap:7px}.language-button{font-size:9px;padding:4px 6px}}
 html[dir=rtl] .settings-content{text-align:right}
+
+
+:root{--red:#ed102e;--red-hot:#ff304b;--red-deep:#78091d;--surface:rgba(13,12,16,.88);--surface-strong:rgba(10,9,12,.96);--stroke:rgba(255,255,255,.12);--muted:#b8adb3}
+body{background:#07070a}
+.desktop{background:#07070a}
+.topbar{height:52px;padding:0 24px;background:rgba(7,7,10,.94);border-bottom:1px solid rgba(237,16,46,.22);backdrop-filter:blur(18px)}
+.brand{gap:13px;letter-spacing:.02em}
+.brand-mark{width:31px;height:31px;display:grid;place-items:center;border:1px solid #ed102e88;border-radius:9px;background:linear-gradient(145deg,#ed102e33,#3a0712);font-size:24px}
+.top-status{gap:19px}
+.top-status>span:first-child,.top-status>span:nth-child(2),.top-status>span:nth-child(3){color:#ed102e}
+.workspace{background:radial-gradient(ellipse at 50% 37%,#5d0b1c 0,#270812 34%,#100a10 66%,#08080b 100%)}
+.workspace:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ed102e0a 50%,transparent 70%),repeating-linear-gradient(0deg,transparent 0 79px,#ffffff05 80px),repeating-linear-gradient(90deg,transparent 0 79px,#ffffff05 80px);mask-image:linear-gradient(180deg,#000 0%,transparent 78%)}
+.wallpaper-glow{background:radial-gradient(ellipse at 50% 35%,#f10b251a,transparent 45%),linear-gradient(180deg,#05050933 0%,transparent 45%,#050509aa 100%)}
+.wallpaper-orb{width:min(40vw,520px);top:7%;opacity:.78;filter:drop-shadow(0 0 50px #f20a2b40)}
+.wallpaper-mountains{opacity:.72;filter:drop-shadow(0 -12px 28px #ed102e18)}
+.wallpaper-castle{opacity:.45;filter:drop-shadow(0 0 18px #f21b3544)}
+.hero-brand{top:17%;width:min(470px,38vw)}
+.hero-logo{font-size:clamp(112px,16vw,220px);text-shadow:4px 7px 0 #390611,0 0 42px #ff092c77}
+.hero-brand h1{margin:18px 0 4px;font-size:clamp(34px,4.4vw,58px);letter-spacing:-.045em}
+.hero-brand p{color:#e8cbd2;letter-spacing:.08em}
+.hero-underline{width:38%;height:3px;box-shadow:0 0 14px #ed102e88}
+.desktop-icons{top:24px;left:25px;grid-template-columns:repeat(2,76px);gap:12px}
+.desktop-icons button{min-height:76px;background:#0a080d20}
+.desktop-icons button:hover{background:#ffffff12;border-color:#ed102e55}
+.desk-icon{filter:drop-shadow(0 5px 8px #0009)}
+.widgets{top:24px;right:25px;width:clamp(245px,22vw,310px);gap:12px}
+.widget{border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,rgba(20,15,20,.88),rgba(7,7,10,.91));box-shadow:0 18px 44px #0007,0 0 24px #ed102e0a;backdrop-filter:blur(20px)}
+.clock-widget{min-height:116px;padding:17px 18px}
+.clock-widget strong{font-size:36px;font-weight:550;letter-spacing:-.04em}
+.analog{width:76px;height:76px;border-color:#ed102e88;background:radial-gradient(circle,#ed102e14,transparent 68%)}
+.resource-widget{padding:13px 17px}
+.resource-row{margin:8px 0 12px}
+.resource-row>b{color:#f22b45}
+.meter{height:6px;background:#33242a}
+.meter i{background:linear-gradient(90deg,#a90824,#ff4059);box-shadow:0 0 10px #ed102e55}
+.launcher{left:22px;bottom:18px;width:clamp(420px,32vw,475px);padding:18px 19px 13px;border:1px solid #ffffff24;border-radius:19px;background:linear-gradient(145deg,rgba(25,21,26,.97),rgba(8,8,11,.97));box-shadow:0 24px 65px #000b,0 0 35px #ed102e12;backdrop-filter:blur(26px)}
+.profile{gap:13px;margin-bottom:13px}
+.profile-logo{border-color:#ed102e99;background:radial-gradient(circle,#ed102e20,transparent 72%);box-shadow:0 0 22px #ed102e1c}
+.launcher>input{height:42px;border:1px solid #ffffff1b;border-radius:12px;background:#ffffff0b}
+.launcher>input:focus{border-color:#ed102eaa;box-shadow:0 0 0 3px #ed102e18}
+.launcher-body{grid-template-columns:39% 61%;min-height:316px;margin-top:13px}
+.categories{gap:5px;padding-right:10px;border-color:#ffffff17}
+.categories button{min-height:38px;padding:8px 10px;border-radius:9px;color:#d7cdd1}
+.categories button b{color:#ed6578}
+.categories button.active,.categories button:hover{background:linear-gradient(100deg,#a90b25,#5a0a19);box-shadow:inset 3px 0 #ff5268,0 5px 18px #ed102e1b}
+.apps{max-height:316px;gap:4px;padding-left:11px}
+.apps button{min-height:53px;padding:5px 8px;border-radius:10px}
+.apps button:hover{background:#ffffff0d;border-color:#ed102e45}
+.app-icon{width:39px;height:39px;border:1px solid #ffffff12;border-radius:11px;box-shadow:0 5px 13px #0004}
+.apps b{font-size:13px}
+.apps small{color:#a99da3}
+.launcher-footer{margin-top:9px;padding-top:9px;border-color:#ffffff19}
+.launcher-footer button{padding:7px 10px;border-radius:9px;color:#cfc3c8}
+.launcher-footer button:hover{background:#ed102e20;color:#fff}
+.app-window{right:24px;bottom:88px;width:min(520px,40vw);height:min(430px,58vh);border:1px solid #ffffff2c;border-radius:16px;background:rgba(13,12,16,.96);box-shadow:0 24px 65px #000b,0 0 30px #ed102e0d;backdrop-filter:blur(24px)}
+.window-title{height:45px;background:#ffffff05}
+.window-title>span{color:#ed102e}
+.window-title button:last-child{background:#a90c22}
+.window-toolbar{height:46px}
+.file-layout{height:calc(100% - 117px);grid-template-columns:28% 72%}
+.file-sidebar{padding:11px 7px;border-color:#ffffff17}
+.file-sidebar button{min-height:34px;padding:8px 9px;border-radius:8px;color:#d3c8cd}
+.file-sidebar button.selected,.file-sidebar button:hover{background:linear-gradient(90deg,#a90b25,#590a19)}
+.file-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:18px 14px}
+.file-grid button{min-height:88px;border-radius:11px}
+.file-grid button span{width:52px;height:47px;border-radius:10px;background:linear-gradient(145deg,#ff4058,#a40019);color:#fff;box-shadow:0 8px 18px #0005}
+.file-grid small{color:#e7dce0}
+.window-status{color:#a99da3}
+.dock{height:70px;gap:11px;padding:0 22px;background:rgba(8,7,10,.94);border:0;border-top:1px solid #ffffff1a;border-radius:0;box-shadow:0 -12px 35px #0008;backdrop-filter:blur(22px)}
+.dock button{width:44px;height:44px;border-radius:12px;background:#ffffff08}
+.dock button:hover{background:#ed102e22;border-color:#ed102e55;transform:translateY(-2px)}
+.dock .dock-logo{background:linear-gradient(145deg,#ff304b,#a90019);border:1px solid #ff6679;box-shadow:0 0 22px #ed102e44}
+.dock-divider{height:32px;background:#ffffff24}
+.dock .workspace-switch{width:32px;height:34px;border-radius:9px}
+.dock .workspace-switch.active{background:#a90b25;border:1px solid #ed5268}
+.tray{color:#d8cbd0}
+.dock-time{color:#e9dfe3;min-width:75px}
+.toast{border-color:#ed102e55;background:#171116f5;box-shadow:0 12px 35px #0009,0 0 20px #ed102e20}
+.settings-content,.app-placeholder{color:#d8cdd1}
+@media(max-width:1050px) and (min-width:701px){.launcher{width:390px}.widgets{width:225px}.app-window{width:390px}.hero-brand{top:22%;width:45vw}}
+@media(max-width:700px){
+.topbar{height:46px;padding:0 11px}
+.workspace{overflow:hidden}
+.workspace:after{background:linear-gradient(180deg,#0000,#0004)}
+.desktop-icons{top:12px;left:9px;grid-template-columns:repeat(2,55px);gap:2px}
+.desktop-icons button{min-height:58px}
+.widgets{top:12px;right:9px;width:clamp(145px,40vw,180px);gap:7px}
+.clock-widget{min-height:72px;padding:8px 10px}
+.clock-widget strong{font-size:22px}
+.analog{width:43px;height:43px}
+.resource-widget{padding:7px 9px}
+.resource-row{margin:4px 0 7px}
+.hero-brand{top:28%;width:78vw}
+.hero-logo{font-size:clamp(95px,28vw,132px)}
+.hero-brand h1{font-size:34px;margin-top:10px}
+.hero-brand p{font-size:10px;letter-spacing:.04em}
+.wallpaper-orb{width:74vw;top:16%}
+.wallpaper-castle{top:44%;right:10%;font-size:76px}
+.launcher{left:8px;right:8px;bottom:8px;width:auto;padding:12px;border-radius:16px}
+.launcher-body{min-height:205px;grid-template-columns:38% 62%}
+.categories button{min-height:32px;padding:6px 5px}
+.apps{max-height:205px}
+.apps button{min-height:39px}
+.app-window{left:8px;right:8px;bottom:76px;width:auto;height:42vh;min-height:245px}
+.dock{height:60px;gap:5px;padding:0 8px}
+.dock button{width:35px;height:37px}
+.dock .dock-logo{font-size:23px}
+.dock-time{min-width:54px;font-size:8px}
+}
+@media(max-height:720px) and (min-width:701px){.launcher{transform:scale(.91);transform-origin:bottom left}.app-window{height:48vh;bottom:82px}.widgets{transform:scale(.92);transform-origin:top right}}
+@media(prefers-reduced-motion:no-preference){.dock button,.launcher button,.desktop-icons button{transition:background .16s ease,border-color .16s ease,transform .16s ease}.widget,.launcher,.app-window{animation:surface-in .28s ease-out both}@keyframes surface-in{from{opacity:.86;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
