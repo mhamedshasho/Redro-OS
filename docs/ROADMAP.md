@@ -36,6 +36,9 @@
 - [ ] Add scoped file operations only after a separate security review.
 - [ ] Add network status and settings integration.
 - [ ] Add notifications and session controls.
+- [x] Add compressed zram swap with an adaptive memory-based size and high swap priority.
+- [ ] Validate zram compression, CPU overhead, and memory pressure on 2 GB and 4 GB hardware.
+- [ ] Add optional Windows application compatibility guidance and per-app Wine prefix management.
 
 ## Phase 3 — Live system
 - [x] Add the initial Archiso profile and CI build workflow.
