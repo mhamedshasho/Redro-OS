@@ -16,9 +16,32 @@ on:
       - "desktop/prototype/**"
       - ".github/workflows/live-iso.yml"
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish this ISO as a GitHub Release after a successful build
+        required: true
+        type: boolean
+        default: false
+      release_tag:
+        description: Release tag, for example v0.2.0
+        required: false
+        type: string
+      release_name:
+        description: Human-readable release title
+        required: false
+        type: string
+      release_notes:
+        description: Full release notes. State test status and known issues honestly.
+        required: false
+        type: string
+      prerelease:
+        description: Mark this as a pre-release
+        required: true
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: redro-live-iso-${{ github.ref }}
@@ -71,7 +94,14 @@ jobs:
           file "${images[0]}"
           sha256sum "${images[0]}" > "${images[0]}.sha256"
           cat "${images[0]}.sha256"
-      - name: Upload live ISO and checksum
+      - name: Validate release inputs
+        if: ${{ inputs.publish_release }}
+        run: |
+          test -n "${{ inputs.release_tag }}"
+          test -n "${{ inputs.release_name }}"
+          test -n "${{ inputs.release_notes }}"
+          [[ "${{ inputs.release_tag }}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
+      - name: Upload live ISO and checksum artifact
         uses: actions/upload-artifact@v4
         with:
           name: redro-live-x86_64-iso
@@ -79,3 +109,15 @@ jobs:
             out/*.iso
             out/*.iso.sha256
           if-no-files-found: error
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: ${{ inputs.release_name }}
+          body: ${{ inputs.release_notes }}
+          prerelease: ${{ inputs.prerelease }}
+          files: |
+            out/*.iso
+            out/*.iso.sha256
+          fail_on_unmatched_files: true
