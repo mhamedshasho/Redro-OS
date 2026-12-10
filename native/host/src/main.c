@@ -1,516 +1,275 @@
 #define _XOPEN_SOURCE 700
 
 #include <gtk/gtk.h>
-#include <webkit/webkit.h>
-#include <jsc/jsc.h>
 #include <json-glib/json-glib.h>
-#include <glib/gstdio.h>
 #include <redro_bridge.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <sys/sysinfo.h>
 #include <sys/statvfs.h>
+#include <sys/sysinfo.h>
 #include <sys/utsname.h>
 #include <unistd.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "app_catalog.h"
 
 typedef struct {
     GtkApplication *application;
     GtkWidget *window;
-    WebKitWebView *web_view;
-    gchar *shell_root;
-    GHashTable *recent_request_ids;
-    gint64 request_window_started;
-    guint request_count;
+    GtkWidget *content;
+    GtkWidget *status_label;
+    GtkWidget *app_list;
+    GtkWidget *search_entry;
+    GPtrArray *applications;
 } RedroHost;
 
-static gboolean accept_bridge_request(RedroHost *host,
-                                      const gchar *request_id,
-                                      gboolean *rate_limited) {
-    gint64 now = g_get_monotonic_time();
-    *rate_limited = FALSE;
-
-    if (host->request_window_started == 0 ||
-        now - host->request_window_started >= G_TIME_SPAN_MINUTE) {
-        host->request_window_started = now;
-        host->request_count = 0;
-        g_hash_table_remove_all(host->recent_request_ids);
-    }
-
-    if (g_hash_table_contains(host->recent_request_ids, request_id)) {
-        return FALSE;
-    }
-
-    if (host->request_count >= 60) {
-        *rate_limited = TRUE;
-        return FALSE;
-    }
-
-    g_hash_table_add(host->recent_request_ids, g_strdup(request_id));
-    host->request_count++;
-    return TRUE;
+static GtkWidget *make_card(const gchar *title, const gchar *value) {
+    GtkWidget *frame = gtk_frame_new(NULL);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    GtkWidget *heading = gtk_label_new(title);
+    GtkWidget *detail = gtk_label_new(value);
+    gtk_widget_add_css_class(frame, "redro-card");
+    gtk_widget_add_css_class(heading, "dim-label");
+    gtk_widget_add_css_class(detail, "title-2");
+    gtk_label_set_xalign(GTK_LABEL(heading), 0.0f);
+    gtk_label_set_xalign(GTK_LABEL(detail), 0.0f);
+    gtk_widget_set_margin_start(box, 16);
+    gtk_widget_set_margin_end(box, 16);
+    gtk_widget_set_margin_top(box, 14);
+    gtk_widget_set_margin_bottom(box, 14);
+    gtk_box_append(GTK_BOX(box), heading);
+    gtk_box_append(GTK_BOX(box), detail);
+    gtk_frame_set_child(GTK_FRAME(frame), box);
+    return frame;
 }
 
-static gboolean is_shell_resource_uri(const gchar *uri, const gchar *shell_root) {
-    if (uri == NULL || shell_root == NULL) {
-        return FALSE;
+static void clear_content(RedroHost *host) {
+    GtkWidget *child;
+    while ((child = gtk_widget_get_first_child(host->content)) != NULL) {
+        gtk_box_remove(GTK_BOX(host->content), child);
     }
-
-    gchar *scheme = g_uri_parse_scheme(uri);
-    gboolean is_file = g_strcmp0(scheme, "file") == 0;
-    g_free(scheme);
-
-    if (!is_file) {
-        return FALSE;
-    }
-
-    gchar *hostname = NULL;
-    GError *error = NULL;
-    gchar *path = g_filename_from_uri(uri, &hostname, &error);
-
-    if (path == NULL || error != NULL || (hostname != NULL && hostname[0] != '\0')) {
-        g_clear_error(&error);
-        g_free(hostname);
-        g_free(path);
-        return FALSE;
-    }
-
-    gchar *resolved_path = realpath(path, NULL);
-    gchar *resolved_root = realpath(shell_root, NULL);
-    gchar *root_prefix = resolved_root == NULL
-        ? NULL
-        : g_str_has_suffix(resolved_root, G_DIR_SEPARATOR_S)
-            ? g_strdup(resolved_root)
-            : g_strconcat(resolved_root, G_DIR_SEPARATOR_S, NULL);
-    gboolean allowed = resolved_path != NULL && root_prefix != NULL &&
-        g_str_has_prefix(resolved_path, root_prefix);
-
-    free(resolved_path);
-    free(resolved_root);
-    g_free(root_prefix);
-    g_free(hostname);
-    g_free(path);
-    return allowed;
 }
 
-static void send_bridge_response(RedroHost *host,
-                                 const gchar *request_id,
-                                 gboolean ok,
-                                 JsonNode *result,
-                                 const gchar *error_code) {
-    if (host->web_view == NULL || request_id == NULL) {
-        if (result != NULL) {
-            json_node_unref(result);
-        }
-        return;
+static gchar *format_bytes(guint64 bytes) {
+    static const gchar *units[] = {"B", "KB", "MB", "GB", "TB"};
+    gdouble value = (gdouble)bytes;
+    guint unit = 0;
+    while (value >= 1024.0 && unit < G_N_ELEMENTS(units) - 1) {
+        value /= 1024.0;
+        unit++;
     }
-
-    JsonBuilder *builder = json_builder_new();
-    json_builder_begin_object(builder);
-    json_builder_set_member_name(builder, "version");
-    json_builder_add_int_value(builder, 1);
-    json_builder_set_member_name(builder, "requestId");
-    json_builder_add_string_value(builder, request_id);
-    json_builder_set_member_name(builder, "ok");
-    json_builder_add_boolean_value(builder, ok);
-
-    if (ok && result != NULL) {
-        json_builder_set_member_name(builder, "result");
-        json_builder_add_value(builder, result);
-    } else {
-        if (result != NULL) {
-            json_node_unref(result);
-        }
-        json_builder_set_member_name(builder, "error");
-        json_builder_begin_object(builder);
-        json_builder_set_member_name(builder, "code");
-        json_builder_add_string_value(
-            builder, error_code != NULL ? error_code : "NATIVE_OPERATION_FAILED");
-        json_builder_set_member_name(builder, "message");
-        json_builder_add_string_value(builder, "The native operation could not be completed.");
-        json_builder_end_object(builder);
-    }
-
-    json_builder_end_object(builder);
-
-    JsonGenerator *generator = json_generator_new();
-    JsonNode *response_node = json_builder_get_root(builder);
-    json_generator_set_root(generator, response_node);
-    gchar *response_json = json_generator_to_data(generator, NULL);
-    gchar *script = g_strdup_printf(
-        "window.__redroNativeResponse(%s);", response_json);
-
-    webkit_web_view_evaluate_javascript(
-        host->web_view, script, -1, NULL, NULL, NULL, NULL, NULL);
-
-    g_free(script);
-    g_free(response_json);
-    json_node_unref(response_node);
-    g_object_unref(generator);
-    g_object_unref(builder);
+    return g_strdup_printf("%.1f %s", value, units[unit]);
 }
 
-static guint64 previous_cpu_total = 0;
-static guint64 previous_cpu_idle = 0;
+static void show_dashboard(RedroHost *host) {
+    clear_content(host);
+    GtkWidget *title = gtk_label_new("Welcome to Redro");
+    gtk_widget_add_css_class(title, "title-1");
+    gtk_label_set_xalign(GTK_LABEL(title), 0.0f);
+    gtk_box_append(GTK_BOX(host->content), title);
 
-static gboolean read_cpu_usage(gdouble *usage) {
-    gchar *contents = NULL;
-    if (!g_file_get_contents("/proc/stat", &contents, NULL, NULL)) {
-        return FALSE;
+    struct sysinfo info = {0};
+    struct utsname kernel = {0};
+    struct statvfs disk = {0};
+    guint64 total = 0;
+    guint64 free_memory = 0;
+    guint64 disk_free = 0;
+
+    if (sysinfo(&info) == 0) {
+        total = (guint64)info.totalram * info.mem_unit;
+        free_memory = ((guint64)info.freeram + (guint64)info.bufferram) * info.mem_unit;
+    }
+    if (statvfs("/", &disk) == 0) {
+        disk_free = (guint64)disk.f_bavail * disk.f_frsize;
     }
 
-    guint64 user = 0, nice = 0, system = 0, idle = 0;
-    guint64 iowait = 0, irq = 0, softirq = 0, steal = 0;
-    gboolean parsed = sscanf(contents,
-        "cpu %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
-        " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
-        " %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT,
-        &user, &nice, &system, &idle, &iowait, &irq, &softirq, &steal) == 8;
-    g_free(contents);
-    if (!parsed) return FALSE;
+    gchar *memory = format_bytes(total);
+    gchar *available = format_bytes(free_memory);
+    gchar *storage = format_bytes(disk_free);
+    gchar *kernel_text = uname(&kernel) == 0
+        ? g_strdup(kernel.release) : g_strdup("Unavailable");
 
-    guint64 total = user + nice + system + idle + iowait + irq + softirq + steal;
-    guint64 idle_total = idle + iowait;
-    if (previous_cpu_total > 0 && total > previous_cpu_total) {
-        guint64 total_delta = total - previous_cpu_total;
-        guint64 idle_delta = idle_total >= previous_cpu_idle
-            ? idle_total - previous_cpu_idle : 0;
-        *usage = 100.0 * (gdouble)(total_delta - MIN(total_delta, idle_delta)) /
-                 (gdouble)total_delta;
-        previous_cpu_total = total;
-        previous_cpu_idle = idle_total;
-        return TRUE;
-    }
+    GtkWidget *grid = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 12);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
+    gtk_widget_set_hexpand(grid, TRUE);
+    gtk_grid_attach(GTK_GRID(grid), make_card("Total memory", memory), 0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), make_card("Available memory", available), 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), make_card("Root free storage", storage), 0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), make_card("Linux kernel", kernel_text), 1, 1, 1, 1);
+    gtk_box_append(GTK_BOX(host->content), grid);
 
-    previous_cpu_total = total;
-    previous_cpu_idle = idle_total;
-    return FALSE;
+    g_free(memory);
+    g_free(available);
+    g_free(storage);
+    g_free(kernel_text);
 }
 
-static guint64 read_available_memory(guint64 fallback) {
-    gchar *contents = NULL;
-    if (!g_file_get_contents("/proc/meminfo", &contents, NULL, NULL)) {
-        return fallback;
-    }
-
-    guint64 available_kib = 0;
-    gchar **lines = g_strsplit(contents, "\n", -1);
-    for (guint index = 0; lines[index] != NULL; index++) {
-        if (sscanf(lines[index], "MemAvailable: %" G_GUINT64_FORMAT " kB", &available_kib) == 1) {
-            break;
-        }
-    }
-    g_strfreev(lines);
-    g_free(contents);
-    return available_kib > 0 ? available_kib * 1024 : fallback;
-}
-
-static JsonNode *build_status_result(void) {
-    struct sysinfo memory_info = {0};
-    struct utsname kernel_info = {0};
-    struct statvfs root_info = {0};
-    gchar hostname[256] = "unknown";
-    guint64 total_memory = 0;
-    guint64 available_memory = 0;
-
-    gethostname(hostname, sizeof(hostname) - 1);
-    hostname[sizeof(hostname) - 1] = '\0';
-
-    if (sysinfo(&memory_info) == 0) {
-        total_memory = (guint64)memory_info.totalram * memory_info.mem_unit;
-        available_memory = ((guint64)memory_info.freeram +
-                            (guint64)memory_info.bufferram) * memory_info.mem_unit;
-        available_memory = read_available_memory(available_memory);
-    }
-
-    JsonBuilder *builder = json_builder_new();
-    json_builder_begin_object(builder);
-    json_builder_set_member_name(builder, "platform");
-    json_builder_add_string_value(builder, "linux");
-    json_builder_set_member_name(builder, "nativeBridge");
-    json_builder_add_boolean_value(builder, TRUE);
-    json_builder_set_member_name(builder, "hostname");
-    json_builder_add_string_value(builder, hostname);
-
-    if (uname(&kernel_info) == 0) {
-        json_builder_set_member_name(builder, "kernelRelease");
-        json_builder_add_string_value(builder, kernel_info.release);
-    }
-
-    json_builder_set_member_name(builder, "memoryTotalBytes");
-    json_builder_add_int_value(builder, (gint64)total_memory);
-    json_builder_set_member_name(builder, "memoryAvailableBytes");
-    json_builder_add_int_value(builder, (gint64)available_memory);
-
-    gdouble cpu_usage = 0.0;
-    if (read_cpu_usage(&cpu_usage)) {
-        json_builder_set_member_name(builder, "cpuUsagePercent");
-        json_builder_add_double_value(builder, CLAMP(cpu_usage, 0.0, 100.0));
-    }
-
-    guint64 disk_total = 0;
-    guint64 disk_available = 0;
-    if (statvfs("/", &root_info) == 0) {
-        disk_total = (guint64)root_info.f_blocks * root_info.f_frsize;
-        disk_available = (guint64)root_info.f_bavail * root_info.f_frsize;
-    }
-    json_builder_set_member_name(builder, "diskTotalBytes");
-    json_builder_add_int_value(builder, (gint64)disk_total);
-    json_builder_set_member_name(builder, "diskAvailableBytes");
-    json_builder_add_int_value(builder, (gint64)disk_available);
-    json_builder_end_object(builder);
-
-    JsonNode *result = json_builder_get_root(builder);
-    g_object_unref(builder);
-    return result;
-}
-
-static JsonNode *build_app_list_result(void) {
-    GPtrArray *applications = redro_app_catalog_list();
-    JsonBuilder *builder = json_builder_new();
-
-    json_builder_begin_object(builder);
-    json_builder_set_member_name(builder, "apps");
-    json_builder_begin_array(builder);
-
-    for (guint index = 0; index < applications->len; index++) {
-        const RedroAppInfo *app = g_ptr_array_index(applications, index);
-        json_builder_begin_object(builder);
-        json_builder_set_member_name(builder, "desktopId");
-        json_builder_add_string_value(builder, app->desktop_id);
-        json_builder_set_member_name(builder, "name");
-        json_builder_add_string_value(builder, app->name);
-
-        if (app->icon != NULL && app->icon[0] != '\0') {
-            json_builder_set_member_name(builder, "icon");
-            json_builder_add_string_value(builder, app->icon);
-        }
-
-        json_builder_end_object(builder);
-    }
-
-    json_builder_end_array(builder);
-    json_builder_end_object(builder);
-
-    JsonNode *result = json_builder_get_root(builder);
-    g_object_unref(builder);
-    g_ptr_array_unref(applications);
-    return result;
-}
-
-static void on_script_message(WebKitUserContentManager *manager,
-                              JSCValue *value,
-                              gpointer user_data) {
-    (void)manager;
+static void launch_application(GtkButton *button, gpointer user_data) {
     RedroHost *host = user_data;
-    gchar *message = jsc_value_to_string(value);
-
-    if (message == NULL) {
-        g_warning("Rejected an empty native bridge message");
-        return;
-    }
-
-    gsize message_length = strlen(message);
-    gint validation = redro_bridge_validate_request(
-        (const guint8 *)message, message_length);
-
-    if (validation != 0) {
-        g_warning("Rejected native bridge request (validator code %d)", validation);
-        g_free(message);
-        return;
-    }
-
-    JsonParser *parser = json_parser_new();
+    const gchar *desktop_id = g_object_get_data(G_OBJECT(button), "desktop-id");
     GError *error = NULL;
-
-    if (!json_parser_load_from_data(parser, message, (gssize)message_length, &error)) {
-        g_warning("Could not parse validated bridge request: %s",
-                  error != NULL ? error->message : "unknown parse error");
+    if (!redro_app_catalog_launch(desktop_id, &error)) {
+        gtk_label_set_text(GTK_LABEL(host->status_label),
+                           error != NULL ? error->message : "Could not launch application");
         g_clear_error(&error);
-        g_object_unref(parser);
-        g_free(message);
         return;
     }
-
-    JsonObject *request = json_node_get_object(json_parser_get_root(parser));
-    const gchar *request_id = json_object_get_string_member(request, "requestId");
-    const gchar *method = json_object_get_string_member(request, "method");
-    gboolean rate_limited = FALSE;
-    if (!accept_bridge_request(host, request_id, &rate_limited)) {
-        if (rate_limited) {
-            send_bridge_response(host, request_id, FALSE, NULL, "RATE_LIMITED");
-        }
-        g_object_unref(parser);
-        g_free(message);
-        return;
-    }
-
-    JsonNode *result = NULL;
-    gboolean ok = FALSE;
-    const gchar *failure_code = "UNSUPPORTED_REQUEST";
-
-    if (g_strcmp0(method, "system.getStatus") == 0) {
-        result = build_status_result();
-        ok = TRUE;
-    } else if (g_strcmp0(method, "apps.list") == 0) {
-        result = build_app_list_result();
-        ok = TRUE;
-    } else if (g_strcmp0(method, "apps.launch") == 0) {
-        JsonObject *params = json_object_get_object_member(request, "params");
-        const gchar *desktop_id = json_object_get_string_member(params, "desktopId");
-
-        if (redro_app_catalog_launch(desktop_id, &error)) {
-            JsonBuilder *builder = json_builder_new();
-            json_builder_begin_object(builder);
-            json_builder_set_member_name(builder, "launched");
-            json_builder_add_boolean_value(builder, TRUE);
-            json_builder_end_object(builder);
-            result = json_builder_get_root(builder);
-            g_object_unref(builder);
-            ok = TRUE;
-        } else {
-            failure_code = "APP_LAUNCH_FAILED";
-            g_clear_error(&error);
-        }
-    }
-
-    if (ok) {
-        send_bridge_response(host, request_id, TRUE, result, NULL);
-    } else {
-        send_bridge_response(host, request_id, FALSE, NULL, failure_code);
-    }
-    g_object_unref(parser);
-    g_free(message);
+    gtk_label_set_text(GTK_LABEL(host->status_label), "Application launched");
 }
 
-static gboolean on_decide_policy(WebKitWebView *web_view,
-                                 WebKitPolicyDecision *decision,
-                                 WebKitPolicyDecisionType type,
-                                 gpointer user_data) {
-    (void)web_view;
+static void populate_applications(RedroHost *host) {
+    GtkWidget *child;
+    while ((child = gtk_widget_get_first_child(host->app_list)) != NULL) {
+        gtk_list_box_remove(GTK_LIST_BOX(host->app_list), child);
+    }
+
+    const gchar *query = host->search_entry != NULL
+        ? gtk_editable_get_text(GTK_EDITABLE(host->search_entry)) : "";
+    for (guint i = 0; i < host->applications->len; i++) {
+        RedroAppInfo *app = g_ptr_array_index(host->applications, i);
+        if (query[0] != '\0' &&
+            g_str_match_string(query, app->name, TRUE) == FALSE) {
+            continue;
+        }
+
+        GtkWidget *row = gtk_list_box_row_new();
+        GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+        GtkWidget *name = gtk_label_new(app->name);
+        GtkWidget *button = gtk_button_new_with_label("Open");
+        gtk_widget_set_hexpand(name, TRUE);
+        gtk_label_set_xalign(GTK_LABEL(name), 0.0f);
+        gtk_box_append(GTK_BOX(line), name);
+        gtk_box_append(GTK_BOX(line), button);
+        gtk_list_box_row_set_child(GTK_LIST_BOX_ROW(row), line);
+        g_object_set_data_full(G_OBJECT(button), "desktop-id",
+                               g_strdup(app->desktop_id), g_free);
+        g_signal_connect(button, "clicked", G_CALLBACK(launch_application), host);
+        gtk_list_box_append(GTK_LIST_BOX(host->app_list), row);
+    }
+}
+
+static void on_search_changed(GtkEditable *editable, gpointer user_data) {
+    (void)editable;
+    populate_applications(user_data);
+}
+
+static void show_apps(RedroHost *host) {
+    clear_content(host);
+    GtkWidget *title = gtk_label_new("Applications");
+    gtk_widget_add_css_class(title, "title-1");
+    gtk_label_set_xalign(GTK_LABEL(title), 0.0f);
+    host->search_entry = gtk_search_entry_new();
+    gtk_search_entry_set_placeholder_text(GTK_SEARCH_ENTRY(host->search_entry),
+                                           "Search installed applications");
+    g_signal_connect(host->search_entry, "search-changed",
+                     G_CALLBACK(on_search_changed), host);
+    host->app_list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(host->app_list), GTK_SELECTION_NONE);
+    gtk_box_append(GTK_BOX(host->content), title);
+    gtk_box_append(GTK_BOX(host->content), host->search_entry);
+    gtk_box_append(GTK_BOX(host->content), host->app_list);
+    populate_applications(host);
+}
+
+static void show_page(GtkButton *button, gpointer user_data) {
     RedroHost *host = user_data;
-
-    if (type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
-        g_warning("Blocked requests to open a separate browser window");
-        webkit_policy_decision_ignore(decision);
-        return TRUE;
-    }
-
-    if (type != WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION) {
-        return FALSE;
-    }
-
-    WebKitNavigationPolicyDecision *navigation =
-        WEBKIT_NAVIGATION_POLICY_DECISION(decision);
-    WebKitNavigationAction *action =
-        webkit_navigation_policy_decision_get_navigation_action(navigation);
-    WebKitURIRequest *request = webkit_navigation_action_get_request(action);
-    const gchar *uri = webkit_uri_request_get_uri(request);
-
-    if (is_shell_resource_uri(uri, host->shell_root)) {
-        webkit_policy_decision_use(decision);
+    const gchar *page = g_object_get_data(G_OBJECT(button), "page");
+    if (g_strcmp0(page, "apps") == 0) {
+        show_apps(host);
     } else {
-        g_warning("Blocked navigation outside the packaged Redro shell");
-        webkit_policy_decision_ignore(decision);
+        show_dashboard(host);
     }
-
-    return TRUE;
-}
-
-static void on_web_process_terminated(WebKitWebView *web_view,
-                                      WebKitWebProcessTerminationReason reason,
-                                      gpointer user_data) {
-    (void)web_view;
-    (void)user_data;
-    g_warning("Redro web process terminated (reason %d)", reason);
 }
 
 static void on_activate(GtkApplication *application, gpointer user_data) {
     RedroHost *host = user_data;
-
     if (host->window != NULL) {
         gtk_window_present(GTK_WINDOW(host->window));
         return;
     }
 
+    host->applications = redro_app_catalog_list();
     host->window = gtk_application_window_new(application);
     gtk_window_set_title(GTK_WINDOW(host->window), "Redro OS");
-    gtk_window_set_default_size(GTK_WINDOW(host->window), 1280, 800);
+    gtk_window_set_default_size(GTK_WINDOW(host->window), 1120, 760);
 
-    WebKitWebContext *context = webkit_web_context_new();
-    WebKitSettings *settings = webkit_settings_new();
-    WebKitUserContentManager *content_manager = webkit_user_content_manager_new();
-    webkit_settings_set_enable_developer_extras(settings, FALSE);
+    GtkWidget *root = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    GtkWidget *sidebar = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    GtkWidget *brand = gtk_label_new("REDRO");
+    GtkWidget *home = gtk_button_new_with_label("Overview");
+    GtkWidget *apps = gtk_button_new_with_label("Applications");
+    GtkWidget *main = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+    GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *heading = gtk_label_new("Redro Desktop");
+    GtkWidget *scroller = gtk_scrolled_window_new();
 
-    if (!webkit_user_content_manager_register_script_message_handler(
-            content_manager, "redro", NULL)) {
-        g_critical("Could not register the Redro native message handler");
-        gtk_window_destroy(GTK_WINDOW(host->window));
-        host->window = NULL;
-        g_object_unref(content_manager);
-        g_object_unref(settings);
-        g_object_unref(context);
-        return;
-    }
+    gtk_widget_set_size_request(sidebar, 220, -1);
+    gtk_widget_add_css_class(sidebar, "redro-sidebar");
+    gtk_widget_add_css_class(brand, "title-1");
+    gtk_widget_add_css_class(heading, "title-2");
+    gtk_label_set_xalign(GTK_LABEL(heading), 0.0f);
+    gtk_widget_set_hexpand(heading, TRUE);
+    gtk_widget_set_margin_start(sidebar, 18);
+    gtk_widget_set_margin_end(sidebar, 18);
+    gtk_widget_set_margin_top(sidebar, 24);
+    gtk_widget_set_margin_bottom(sidebar, 18);
+    gtk_widget_set_margin_start(main, 24);
+    gtk_widget_set_margin_end(main, 24);
+    gtk_widget_set_margin_top(main, 20);
+    gtk_widget_set_margin_bottom(main, 20);
+    gtk_widget_set_hexpand(main, TRUE);
+    gtk_widget_set_vexpand(main, TRUE);
+    gtk_widget_set_hexpand(scroller, TRUE);
+    gtk_widget_set_vexpand(scroller, TRUE);
 
-    g_signal_connect(content_manager, "script-message-received::redro",
-                     G_CALLBACK(on_script_message), host);
+    gtk_box_append(GTK_BOX(sidebar), brand);
+    gtk_box_append(GTK_BOX(sidebar), home);
+    gtk_box_append(GTK_BOX(sidebar), apps);
+    gtk_box_append(GTK_BOX(header), heading);
+    host->status_label = gtk_label_new("Ready");
+    gtk_widget_add_css_class(host->status_label, "dim-label");
+    gtk_box_append(GTK_BOX(header), host->status_label);
+    host->content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+    gtk_widget_set_margin_top(host->content, 12);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroller), host->content);
+    gtk_box_append(GTK_BOX(main), header);
+    gtk_box_append(GTK_BOX(main), scroller);
+    gtk_box_append(GTK_BOX(root), sidebar);
+    gtk_box_append(GTK_BOX(root), main);
+    gtk_window_set_child(GTK_WINDOW(host->window), root);
 
-    host->web_view = WEBKIT_WEB_VIEW(g_object_new(
-        WEBKIT_TYPE_WEB_VIEW,
-        "web-context", context,
-        "user-content-manager", content_manager,
-        NULL));
-    webkit_web_view_set_settings(host->web_view, settings);
+    g_object_set_data(G_OBJECT(home), "page", "home");
+    g_object_set_data(G_OBJECT(apps), "page", "apps");
+    g_signal_connect(home, "clicked", G_CALLBACK(show_page), host);
+    g_signal_connect(apps, "clicked", G_CALLBACK(show_page), host);
 
-    g_signal_connect(host->web_view, "decide-policy",
-                     G_CALLBACK(on_decide_policy), host);
-    g_signal_connect(host->web_view, "web-process-terminated",
-                     G_CALLBACK(on_web_process_terminated), host);
+    GtkCssProvider *provider = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(provider,
+        "window { background: #171719; color: #f5f5f5; }"
+        ".redro-sidebar { background: #202023; }"
+        ".redro-card { background: #252529; border-radius: 12px; }"
+        "button { min-height: 38px; }"
+        "button:hover { background: #8f151d; }"
+        "label.title-1 { color: #f04452; }",
+        -1);
+    gtk_style_context_add_provider_for_display(
+        gdk_display_get_default(), GTK_STYLE_PROVIDER(provider),
+        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    g_object_unref(provider);
 
-    gtk_window_set_child(GTK_WINDOW(host->window), GTK_WIDGET(host->web_view));
-
-    gchar *shell_path = g_build_filename(host->shell_root, "index.html", NULL);
-    gchar *shell_uri = g_filename_to_uri(shell_path, NULL, NULL);
-
-    if (shell_uri == NULL) {
-        g_critical("Could not convert Redro shell path to a local URI");
-        gtk_window_destroy(GTK_WINDOW(host->window));
-        host->window = NULL;
-    } else {
-        webkit_web_view_load_uri(host->web_view, shell_uri);
-    }
-
-    g_free(shell_uri);
-    g_free(shell_path);
-    g_object_unref(content_manager);
-    g_object_unref(settings);
-    g_object_unref(context);
-
-    if (host->window != NULL) {
-        gtk_window_present(GTK_WINDOW(host->window));
-    }
+    show_dashboard(host);
+    gtk_window_present(GTK_WINDOW(host->window));
 }
 
 int main(int argc, char **argv) {
     RedroHost host = {0};
-    host.shell_root = g_canonicalize_filename(REDRO_SHELL_DIR, NULL);
-
-    host.recent_request_ids = g_hash_table_new_full(
-        g_str_hash, g_str_equal, g_free, NULL);
     host.application = gtk_application_new(
         "org.redro.desktop", G_APPLICATION_DEFAULT_FLAGS);
-
-    g_signal_connect(host.application, "activate",
-                     G_CALLBACK(on_activate), &host);
-
-    int status = g_application_run(G_APPLICATION(host.application),
-                                   argc, argv);
-
-    g_clear_pointer(&host.shell_root, g_free);
-    g_clear_pointer(&host.recent_request_ids, g_hash_table_unref);
+    g_signal_connect(host.application, "activate", G_CALLBACK(on_activate), &host);
+    int status = g_application_run(G_APPLICATION(host.application), argc, argv);
+    if (host.applications != NULL) {
+        g_ptr_array_unref(host.applications);
+    }
     g_object_unref(host.application);
     return status;
 }
