@@ -40,11 +40,8 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          name: redro-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: docs
 
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: redro-pages-${{ github.run_id }}-${{ github.run_attempt }}
