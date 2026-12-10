@@ -61,6 +61,12 @@ static gboolean on_decide_policy(WebKitWebView *web_view,
     (void)web_view;
     RedroHost *host = user_data;
 
+    if (type == WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION) {
+        g_warning("Blocked requests to open a separate browser window");
+        webkit_policy_decision_ignore(decision);
+        return TRUE;
+    }
+
     if (type != WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION) {
         return FALSE;
     }
