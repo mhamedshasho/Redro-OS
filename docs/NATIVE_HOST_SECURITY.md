@@ -8,6 +8,6 @@ This is a defense-in-depth boundary for the development checkout. A release pack
 
 ## Native bridge boundary
 
-The WebKit view does not currently expose a JavaScript-to-native message handler. The Rust validator is a separate crate and must be connected only after request/response handling, origin restrictions, duplicate in-flight request handling, rate limits, and error sanitization are implemented and tested.
+The WebKit view exposes a `redro` message handler only in the native host. Messages are stringified JSON and pass through the Rust validator before dispatch. The host returns versioned JSON responses with generic, sanitized errors. Request identifiers are tracked within a rolling one-minute window, and accepted requests are capped at 60 per minute. The browser-only preview does not register the handler.
 
 No arbitrary shell execution, unrestricted filesystem access, or privileged operations may be added to the web-facing bridge.
