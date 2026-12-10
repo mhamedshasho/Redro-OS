@@ -44,7 +44,7 @@ jobs:
           grep -q 'Requires=redro-live-user-setup.service' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -q 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -q 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
-          for package in shadow linux-firmware mesa networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal thunar gvfs pipewire pipewire-pulse wireplumber; do
+          for package in shadow linux-firmware mesa networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager mousepad ristretto thunar gvfs gvfs-mtp pipewire pipewire-pulse wireplumber; do
             grep -qx "$package" iso/profile/packages.x86_64
           done
           ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
