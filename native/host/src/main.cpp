@@ -24,6 +24,7 @@
 #include <QStandardPaths>
 #include <QRegularExpression>
 #include <QProcess>
+#include <QSettings>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -128,16 +129,8 @@ public:
         connect(settingsButton, &QPushButton::clicked, this, [this] { showDesktopSettings(); });
         showOverview();
 
-        setStyleSheet(
-            "QMainWindow,QWidget { background:#171719; color:#f4f4f5; }"
-            "#sidebar { background:#202023; }"
-            "#brand { color:#ef3f4d; font-size:26px; font-weight:800; padding:18px 8px; }"
-            "#heading { color:#ef3f4d; font-size:25px; font-weight:700; padding:8px; }"
-            "#navButton,QPushButton { background:#2b2b30; border:0; border-radius:8px; padding:11px; text-align:left; }"
-            "#navButton:hover,QPushButton:hover { background:#791c24; }"
-            "#metric { background:#252529; border:1px solid #39393f; border-radius:10px; padding:18px; }"
-            "QLineEdit,QListWidget { background:#222226; border:1px solid #3b3b42; border-radius:8px; padding:8px; }"
-        );
+        QSettings settings("Redro", "ControlCenter");
+        applyRedroStyle(settings.value("appearance", "dark").toString() == "dark");
     }
 
 ~RedroWindow() override {
@@ -260,17 +253,47 @@ private:
         }
     }
 
-    void setRedroTheme(const QString &theme) {
+    void applyRedroStyle(bool dark) {
+        if (dark) {
+            setStyleSheet(
+                "QMainWindow,QWidget { background:#171719; color:#f4f4f5; }"
+                "#sidebar { background:#202023; }"
+                "#brand { color:#ef3f4d; font-size:26px; font-weight:800; padding:18px 8px; }"
+                "#heading { color:#ef3f4d; font-size:25px; font-weight:700; padding:8px; }"
+                "#navButton,QPushButton { background:#2b2b30; border:0; border-radius:8px; padding:11px; text-align:left; }"
+                "#navButton:hover,QPushButton:hover { background:#791c24; }"
+                "#metric { background:#252529; border:1px solid #39393f; border-radius:10px; padding:18px; }"
+                "QLineEdit,QListWidget { background:#222226; border:1px solid #3b3b42; border-radius:8px; padding:8px; }"
+            );
+        } else {
+            setStyleSheet(
+                "QMainWindow,QWidget { background:#f5f5f6; color:#202024; }"
+                "#sidebar { background:#e8e8eb; }"
+                "#brand { color:#c92736; font-size:26px; font-weight:800; padding:18px 8px; }"
+                "#heading { color:#c92736; font-size:25px; font-weight:700; padding:8px; }"
+                "#navButton,QPushButton { background:#dedee3; color:#202024; border:0; border-radius:8px; padding:11px; text-align:left; }"
+                "#navButton:hover,QPushButton:hover { background:#f2c9cd; }"
+                "#metric { background:#ffffff; border:1px solid #d6d6dc; border-radius:10px; padding:18px; }"
+                "QLineEdit,QListWidget { background:#ffffff; color:#202024; border:1px solid #c9c9d0; border-radius:8px; padding:8px; }"
+            );
+        }
+    }
+
+    void setRedroTheme(bool dark) {
+        QSettings settings("Redro", "ControlCenter");
+        settings.setValue("appearance", dark ? "dark" : "light");
+
         const QString executable = QStandardPaths::findExecutable("xfconf-query");
-        if (executable.isEmpty()) {
-            QMessageBox::warning(this, "Redro OS", "XFCE settings service is unavailable.");
-            return;
+        if (!executable.isEmpty()) {
+            QProcess process;
+            const QString theme = dark ? "Adwaita-dark" : "Adwaita";
+            process.start(executable, {"-c", "xsettings", "-p", "/Net/ThemeName", "-s", theme});
+            if (!process.waitForFinished(3000) || process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+                QMessageBox::warning(this, "Redro OS",
+                    "Redro appearance was saved, but XFCE could not update its GTK theme.");
+            }
         }
-        QProcess process;
-        process.start(executable, {"-c", "xsettings", "-p", "/Net/ThemeName", "-s", theme});
-        if (!process.waitForFinished(3000) || process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
-            QMessageBox::warning(this, "Redro OS", "Could not apply the selected appearance.");
-        }
+        applyRedroStyle(dark);
     }
 
     void showDesktopSettings() {
@@ -288,8 +311,8 @@ private:
         auto *lightButton = new QPushButton("Redro Light", content);
         darkButton->setMinimumHeight(44);
         lightButton->setMinimumHeight(44);
-        connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme("Adwaita-dark"); });
-        connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme("Adwaita"); });
+        connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme(true); });
+        connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
 
@@ -302,6 +325,7 @@ private:
             {"Appearance and themes", "xfce4-appearance-settings"},
             {"Display and monitors", "xfce4-display-settings"},
             {"Window manager", "xfwm4-settings"},
+            {"Panel preferences", "xfce4-panel --preferences"},
             {"Window manager tweaks", "xfwm4-tweaks-settings"},
             {"Keyboard", "xfce4-keyboard-settings"},
             {"Mouse and touchpad", "xfce4-mouse-settings"},
@@ -318,7 +342,13 @@ private:
             button->setMinimumHeight(48);
             connect(button, &QPushButton::clicked, this,
                 [this, command = panel.second, label = panel.first] {
-                    launchSettingsTool(command, label);
+                    if (command == "xfce4-panel --preferences") {
+                        const QString executable = QStandardPaths::findExecutable("xfce4-panel");
+                        if (executable.isEmpty() || !QProcess::startDetached(executable, {"--preferences"}))
+                            QMessageBox::warning(this, "Redro OS", "Panel preferences are not available.");
+                    } else {
+                        launchSettingsTool(command, label);
+                    }
                 });
             contentLayout->addWidget(button);
         }
