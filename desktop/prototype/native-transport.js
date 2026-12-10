@@ -13,7 +13,8 @@
     enumerable: false,
     writable: false,
     value: response => {
-      if (!response || typeof response.requestId !== "string") {
+      if (!response || response.version !== 1 ||
+          typeof response.requestId !== "string") {
         return;
       }
 
@@ -27,9 +28,10 @@
       if (response.ok === true) {
         entry.resolve(response.result);
       } else {
-        entry.reject(new Error(
-          typeof response.error === "string" ? response.error : "Native request failed"
-        ));
+        const message = response.error && typeof response.error.message === "string"
+          ? response.error.message
+          : "Native request failed";
+        entry.reject(new Error(message));
       }
     }
   });
