@@ -18,7 +18,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - [ ] Ctrl+K opens the launcher.
 - [ ] Files, Store, Terminal, Browser, Office, Image Viewer, and Redro AI show honest preview-only states.
 - [ ] Settings opens from the launcher and can be closed and reopened.
-- [ ] Changing language inside Settings updates labels without breaking the Settings view.
+- [x] Changing language inside Settings updates labels and preserves the Settings controls.
 - [ ] Switching language repeatedly between English and Arabic continues to work.
 - [ ] Arabic mode sets RTL document direction and keeps controls usable.
 - [ ] Light and dark appearance can be switched.
@@ -39,6 +39,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - Static checks: JavaScript syntax, source/docs synchronization, and whitespace checks passed.
 - Browser test: the forwarded preview was loaded at 1280×1100; Arabic Settings labels were visible and the Midnight Citadel preset changed the wallpaper immediately with a confirmation toast.
 - Browser test: the built-in preset was read back from local storage after selection.
+- Browser test: switching Settings from English to Arabic preserved the language selector, wallpaper selector, upload control, and appearance controls.
 - Not yet tested: real touch gestures, a physical narrow viewport, and selecting a local image file through the upload control.
 
 ## Known limitations
