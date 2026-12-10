@@ -3,6 +3,7 @@ linux
 linux-firmware
 mkinitcpio-archiso
 redro-os
+zram-generator
 xorg-server
 xorg-xinit
 xorg-xauth
