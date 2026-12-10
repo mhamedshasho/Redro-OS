@@ -108,83 +108,6 @@ if(data){title.textContent=t(data[0]);title.dataset.app=name;appWindow.querySele
 document.getElementById('home').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('dockHome').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('open')?.addEventListener('click',()=>showLauncher(true));
-document.getElementById('closeApp').addEventListener('click',()=>{
-runningApps.delete(activeApp);
-const next=[...runningApps.keys()].at(-1);
-if(next)openApp(next);else{appWindow.hidden=true;renderRunningApps()}
-});
-document.getElementById('minimizeApp').addEventListener('click',()=>{appWindow.hidden=true;renderRunningApps()});
-let savedWindowGeometry=null;
-let activePointer=null;
-function setWindowGeometry(rect){
-const area=document.querySelector('.workspace').getBoundingClientRect();
-appWindow.style.left=Math.max(0,rect.left-area.left)+'px';
-appWindow.style.top=Math.max(0,rect.top-area.top)+'px';
-appWindow.style.right='auto';
-appWindow.style.bottom='auto';
-appWindow.style.width=Math.max(280,Math.min(rect.width,area.width))+'px';
-appWindow.style.height=Math.max(190,Math.min(rect.height,area.height))+'px';
-}
-function beginWindowDrag(event){
-if(event.button!==0||appWindow.classList.contains('maximized')||event.target.closest('button'))return;
-const rect=appWindow.getBoundingClientRect();
-const startX=event.clientX;
-const startY=event.clientY;
-const startLeft=rect.left;
-const startTop=rect.top;
-activePointer={id:event.pointerId,move:moveEvent=>{
-const area=document.querySelector('.workspace').getBoundingClientRect();
-const width=appWindow.offsetWidth;
-const height=appWindow.offsetHeight;
-const left=Math.max(area.left,Math.min(startLeft+moveEvent.clientX-startX,area.right-width));
-const top=Math.max(area.top,Math.min(startTop+moveEvent.clientY-startY,area.bottom-48));
-setWindowGeometry({left,top,width,height});
-}};
-event.currentTarget.setPointerCapture(event.pointerId);
-}
-function beginWindowResize(event){
-if(event.button!==0||appWindow.classList.contains('maximized'))return;
-event.preventDefault();
-const rect=appWindow.getBoundingClientRect();
-const startX=event.clientX;
-const startY=event.clientY;
-activePointer={id:event.pointerId,move:moveEvent=>{
-const area=document.querySelector('.workspace').getBoundingClientRect();
-const width=Math.max(300,Math.min(rect.width+moveEvent.clientX-startX,area.right-rect.left));
-const height=Math.max(210,Math.min(rect.height+moveEvent.clientY-startY,area.bottom-rect.top));
-setWindowGeometry({left:rect.left,top:rect.top,width,height});
-}};
-event.currentTarget.setPointerCapture(event.pointerId);
-}
-function moveWindowPointer(event){
-if(activePointer&&activePointer.id===event.pointerId)activePointer.move(event);
-}
-function endWindowPointer(event){
-if(activePointer&&activePointer.id===event.pointerId)activePointer=null;
-}
-const windowTitle=appWindow.querySelector('.window-title');
-const resizeHandle=document.getElementById('windowResizeHandle');
-windowTitle.addEventListener('pointerdown',beginWindowDrag);
-windowTitle.addEventListener('pointermove',moveWindowPointer);
-windowTitle.addEventListener('pointerup',endWindowPointer);
-windowTitle.addEventListener('pointercancel',endWindowPointer);
-resizeHandle.addEventListener('pointerdown',beginWindowResize);
-resizeHandle.addEventListener('pointermove',moveWindowPointer);
-resizeHandle.addEventListener('pointerup',endWindowPointer);
-resizeHandle.addEventListener('pointercancel',endWindowPointer);
-appWindow.addEventListener('pointerdown',()=>{document.querySelectorAll('.app-window').forEach(item=>item.style.zIndex='6');appWindow.style.zIndex='7'});
-document.getElementById('maximizeApp').addEventListener('click',()=>{
-if(!appWindow.classList.contains('maximized')){
-const rect=appWindow.getBoundingClientRect();
-const area=document.querySelector('.workspace').getBoundingClientRect();
-savedWindowGeometry={left:rect.left-area.left,top:rect.top-area.top,width:rect.width,height:rect.height};
-appWindow.classList.add('maximized');
-}else{
-appWindow.classList.remove('maximized');
-if(savedWindowGeometry)setWindowGeometry({left:document.querySelector('.workspace').getBoundingClientRect().left+savedWindowGeometry.left,top:document.querySelector('.workspace').getBoundingClientRect().top+savedWindowGeometry.top,width:savedWindowGeometry.width,height:savedWindowGeometry.height});
-savedWindowGeometry=null;
-}
-});
 document.getElementById('powerButton').addEventListener('click',()=>notify(t('powerMessage')));
 search.addEventListener('input',filterApps);
 document.querySelectorAll('.categories button[data-category]').forEach(button=>button.addEventListener('click',()=>{category=button.dataset.category;document.querySelectorAll('.categories button').forEach(item=>item.classList.toggle('active',item===button));filterApps()}));
@@ -326,44 +249,9 @@ body.append(panel);
 const controls=win.querySelectorAll('.window-title button');
 const [minimize,maximize,close]=controls;
 minimize.addEventListener('click',()=>{win.dataset.minimized='true';win.hidden=true;renderRunningApps()});
-maximize.addEventListener('click',()=>win.classList.toggle('maximized'));
 close.addEventListener('click',()=>redroClose(name));
 win.addEventListener('pointerdown',()=>redroFocus(name));
-const bar=win.querySelector('.window-title');
-let drag=null;
-bar.addEventListener('pointerdown',event=>{
-if(event.button!==0||event.target.closest('button')||win.classList.contains('maximized'))return;
-const rect=win.getBoundingClientRect();
-const area=redroWorkspace.getBoundingClientRect();
-drag={x:event.clientX,y:event.clientY,left:rect.left-area.left,top:rect.top-area.top};
-bar.setPointerCapture(event.pointerId);
-});
-bar.addEventListener('pointermove',event=>{
-if(!drag)return;
-const area=redroWorkspace.getBoundingClientRect();
-win.style.left=Math.max(0,Math.min(drag.left+event.clientX-(drag.x),area.width-win.offsetWidth))+'px';
-win.style.top=Math.max(0,Math.min(drag.top+event.clientY-(drag.y),area.height-60))+'px';
-win.style.right='auto';win.style.bottom='auto';
-});
-bar.addEventListener('pointerup',()=>drag=null);
-bar.addEventListener('pointercancel',()=>drag=null);
-let resize=win.querySelector('.window-resize-handle');
-if(!resize){resize=document.createElement('div');resize.className='window-resize-handle';resize.setAttribute('aria-label','Resize window');win.append(resize)}
-let sizing=null;
-resize.addEventListener('pointerdown',event=>{
-event.preventDefault();
-const rect=win.getBoundingClientRect();
-sizing={x:event.clientX,y:event.clientY,width:rect.width,height:rect.height};
-resize.setPointerCapture(event.pointerId);
-});
-resize.addEventListener('pointermove',event=>{
-if(!sizing)return;
-const area=redroWorkspace.getBoundingClientRect();
-win.style.width=Math.max(300,Math.min(sizing.width+event.clientX-sizing.x,area.width-parseFloat(win.style.left||0)))+'px';
-win.style.height=Math.max(210,Math.min(sizing.height+event.clientY-sizing.y,area.height-parseFloat(win.style.top||0)))+'px';
-});
-resize.addEventListener('pointerup',()=>sizing=null);
-resize.addEventListener('pointercancel',()=>sizing=null);
+window.RedroWindowGeometry.attach(win,redroWorkspace);
 }
 function redroCreateWindow(name){
 const win=redroTemplate.cloneNode(true);
