@@ -5,6 +5,7 @@
 - Native XFCE X11 session packages are now the live desktop foundation: XFCE session, panel, settings, desktop, window manager, application finder, Thunar, and XFCE Terminal.
 - The live user setup starts Xorg with startx and launches XFCE through a D-Bus session; it does not launch the HTML/WebKit desktop.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
+- Repository-root Redro artwork is copied into the ISO: the logo is installed as the XFCE live wallpaper and `/usr/share/pixmaps/redro-logo.png`; the supplied icon contact sheet is preserved at `/usr/share/redro/branding/redro-icon-sheet.jpeg` for later individual icon extraction.
 - Read-only `redro-hardware-scan` helper inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
 - CI smoke test executes the read-only scanner and validates the native XFCE session configuration.
 - Installer research covering Archinstall, Calamares, and Fedora Anaconda is recorded in `docs/DISTRO_RESEARCH.md`.
@@ -36,7 +37,7 @@ Routine updates should use signed package repositories. A new ISO is reserved fo
 ## Future direction
 1. Boot-test the native XFCE image in BIOS and UEFI.
 2. Build and validate a dedicated graphical installer.
-3. Add Redro GTK theme, icons, wallpaper, panel layout, and branding as native desktop configuration.
+3. Extract and map the supplied icon contact sheet into a proper native icon theme; then add a Redro GTK theme and refined panel layout.
 4. Implement secure in-place updates with changelogs and update history.
 5. Test low-memory and modern hardware and publish measured results.
 
