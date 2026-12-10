@@ -1,0 +1,66 @@
+# Redro OS Update System
+
+## Product rule
+**Install once. Update the installed system in place.**
+
+The ISO is an installation and recovery medium. It is not the routine update mechanism. An installed Redro system receives normal updates through signed package repositories without repeatedly downloading the ISO.
+
+## Update classes
+
+### Routine updates
+- Refresh repository metadata.
+- Resolve available package updates.
+- Download only the required package archives.
+- Verify repository signatures and package integrity.
+- Present a transaction summary before installation.
+- Apply the transaction through the system package manager.
+- Report completion, failures, and whether a reboot is required.
+
+No ISO download, reinstall, partition operation, or user-data reset belongs in this path.
+
+### Redro desktop and application updates
+Redro-owned shell files, native host, themes, and applications are shipped as versioned packages in a signed Redro repository. They update independently of the installation image.
+
+### Desktop editions
+Desktop choices are package groups or metapackages, not separate operating-system images. The edition manager can offer LXQt and future desktop options, calculate package additions/removals, show disk requirements, and ask for approval. It must not silently remove the current working desktop before the replacement is ready.
+
+A desktop switch may require logging out or rebooting, but not reinstalling Redro OS.
+
+### Major release transitions
+Use supported package upgrades and migration steps where possible. Before a major transition, check disk space, package conflicts, repository compatibility, and required migrations. If the upgrade is not safely supported, explain why and offer a separately labeled recovery/fresh-install path. Do not disguise an ISO reinstall as a routine update.
+
+## Proposed architecture
+- **Repository layer:** signed Arch-compatible repositories for upstream and Redro packages.
+- **Transaction engine:** libalpm/pacman performs package resolution, signature checks, downloads, and transactions. Avoid writing a second package manager.
+- **Graphical updater:** lightweight GTK-native or Redro-shell interface that checks, displays package counts/download size, requests approval, shows progress, and reports outcomes.
+- **Privileged boundary:** a narrowly scoped system service with polkit authorization. The UI sends structured operations only; it never sends shell commands, arbitrary executable paths, or arbitrary package-manager flags.
+- **Scheduling:** manual check by default initially; optional low-frequency checks can be added later. Do not keep a heavyweight daemon running.
+- **Recovery:** preserve package-manager logs, detect interrupted transactions, and provide clear recovery guidance. A future snapshot/rollback feature must be designed for the selected filesystem and storage budget; do not promise atomic rollback on ext4.
+
+## Security requirements
+- Verify repository database and package signatures.
+- Use trusted repository configuration; never use TrustAll for production repositories.
+- Serialize package transactions and detect an active package-manager lock.
+- Require explicit user approval before installing, removing, or switching desktop packages.
+- Do not allow arbitrary package names, flags, scripts, or command strings from the web UI to reach a privileged process.
+- Do not expose root filesystem access through the desktop bridge.
+- Handle power loss and interrupted transactions safely.
+- Never remove the running desktop/session components without a clear transition plan.
+
+## Low-memory requirements
+- Do not run a permanent heavyweight update daemon.
+- Run checks on demand or through a lightweight scheduled trigger.
+- Stream progress rather than loading full package metadata or logs into the WebKit UI.
+- Make update downloads resumable where the package manager supports it.
+- Keep the updater UI responsive on 2 GB RAM systems.
+
+## Current implementation status
+This document defines the intended architecture only. The graphical updater, privileged service, repository signing/release pipeline, edition manager, and upgrade/recovery flows are **not implemented yet**. The current native bridge intentionally has no package-installation method. Add package operations only after the privileged boundary and authorization design are implemented and reviewed.
+
+## Acceptance criteria
+- Routine updates never fetch an ISO.
+- A normal update downloads only package metadata and package archives required for the transaction.
+- The user can inspect and approve changes before installation.
+- A failed transaction reports a useful error and does not claim success.
+- Optional desktop editions can be installed or switched without reinstalling the base system.
+- A fresh ISO is needed only for first installation, recovery, or an explicitly documented exceptional migration.
