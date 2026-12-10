@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111113">
+<title>Redro Desktop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="desktop">
+<header class="topbar"><button class="brand" id="home">R <span>REDRO</span></button><span>Workspace 1</span><span id="clock">--:--</span></header>
+<section class="workspace">
+<div class="desktop-icons"><button data-app="files">▰<small>Files</small></button><button data-app="store">▦<small>Redro Store</small></button><button data-app="settings">⚙<small>Settings</small></button></div>
+<section class="welcome"><small>DESKTOP PREVIEW</small><h1>Welcome to <b>Redro.</b></h1><p>A focused workspace. Your system, your applications, your control.</p><button class="primary" id="open">Open applications ↗</button></section>
+<section class="launcher" id="launcher" hidden><div class="launcher-head"><h2>Applications</h2><button id="close">×</button></div><input id="search" placeholder="Search applications"><div class="apps"><button data-app="files">▰ <b>Files</b></button><button data-app="store">▦ <b>Redro Store</b></button><button data-app="settings">⚙ <b>Settings</b></button><button data-app="terminal">›_ <b>Terminal</b></button></div></section>
+<section class="app-window" id="appWindow" hidden><div><b id="appTitle">Application</b><button id="closeApp">×</button></div><article id="appDescription"></article></section>
+</section>
+<nav class="dock"><button id="dockHome">R</button><button data-app="files">▰</button><button data-app="store">▦</button><button data-app="settings">⚙</button></nav>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
