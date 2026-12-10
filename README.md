@@ -19,6 +19,8 @@ The repository contains a browser-based UI prototype, architecture documents, a 
 
 This repository does not yet contain a bootable ISO, native desktop host, working system bridge, or installer.
 
+The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and the current Redro emblem branding.
+
 ## Design principles
 
 1. Arch Linux as the system foundation.
@@ -34,6 +36,8 @@ This repository does not yet contain a bootable ISO, native desktop host, workin
 - [x] Record the system architecture and security boundaries.
 - [x] Build the first HTML/CSS/JavaScript desktop prototype.
 - [x] Add Arabic/English interface direction and theme switching to the prototype.
+- [x] Add responsive window management, workspaces, launcher search, and dock task switching.
+- [x] Add persistent wallpaper presets, custom wallpaper upload, and local theme profiles.
 - [x] Define a provisional native rendering-runtime direction.
 - [x] Define the version 0.1 system-bridge contract.
 - [ ] Build the GTK/WebKitGTK native host.
