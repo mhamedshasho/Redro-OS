@@ -20,7 +20,7 @@
 - Native host navigation is restricted to canonical local shell resources.
 - The live session is designed around an unprivileged ephemeral account.
 - CI checks package construction, ISO creation, ISO format, BIOS/UEFI El Torito entries, checksum generation, and artifact upload (Build #77); these checks do not replace VM boot testing.
-- Added a manually triggered QEMU smoke-test workflow for BIOS and UEFI boot attempts, with screenshots, OCR output, QEMU logs, and ISO checksum evidence; it has not yet been executed.
+- Added a manually triggered QEMU workflow for BIOS and UEFI boot attempts, requiring Redro desktop text in screenshot OCR and saving screenshots, OCR output, QEMU logs, and ISO checksum evidence; it has not yet been executed.
 
 These are implementation facts, not proof that the complete OS has passed runtime testing.
 
