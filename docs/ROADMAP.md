@@ -2,13 +2,13 @@
 
 ## Phase 0 — Development freeze and architecture
 - [x] Pause automatic ISO generation and release publishing.
-- [x] Keep the existing Arch Linux and XFCE foundation in source control.
-- [x] Establish that the production desktop frontend is native GTK4, not HTML/WebKit.
+- [x] Keep the existing Arch Linux foundation and move the live desktop to LXQt.
+- [x] Establish LXQt as the desktop environment and Qt 6 as the native Redro control-center toolkit.
 - [ ] Remove WebKit from the production host build path.
 - [ ] Keep the browser desktop as a non-production design reference only.
 
 ## Phase 1 — Native frontend
-- [ ] Build the GTK4 Redro application shell and main navigation.
+- [ ] Complete the native Qt 6 Redro control center integrated with LXQt.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [ ] Add native app categories, search, favorites, and launch feedback.
 - [ ] Build native settings surfaces with clear loading, empty, error, and confirmation states.
@@ -27,7 +27,7 @@
 - [ ] Keep privileged operations outside the unprivileged bridge.
 
 ## Phase 3 — Frontend/backend integration
-- [ ] Connect the native GTK frontend directly to the backend without WebKit.
+- [ ] Connect the native Qt frontend directly to the backend without WebKit or browser runtime.
 - [ ] Verify app listing, search, launch, system status, and error handling end-to-end.
 - [ ] Test restart/reconnect behavior and service failures.
 - [ ] Review security boundaries and user confirmations.
