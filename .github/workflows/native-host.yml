@@ -26,7 +26,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libjson-glib-dev
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config libgtk-4-dev libjson-glib-dev
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Test bridge validator
@@ -37,7 +37,7 @@ jobs:
       - name: Build bridge core for native linking
         working-directory: native/bridge-core
         run: cargo build --release
-      - name: Configure GTK and WebKitGTK host
+      - name: Configure native GTK4 host
         run: cmake -S native/host -B build/native-host -G Ninja -DREDRO_DATA_DIR="$GITHUB_WORKSPACE"
       - name: Build native host
         run: cmake --build build/native-host --parallel 2
