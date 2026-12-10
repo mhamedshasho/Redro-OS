@@ -69,7 +69,6 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
     WebKitWebContext *context = webkit_web_context_new();
     WebKitSettings *settings = webkit_settings_new();
     webkit_settings_set_enable_developer_extras(settings, FALSE);
-    webkit_settings_set_enable_write_console_messages_to_stdout(settings, FALSE);
 
     host->web_view = WEBKIT_WEB_VIEW(
         webkit_web_view_new_with_context(context));
