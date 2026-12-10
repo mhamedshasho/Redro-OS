@@ -32,7 +32,6 @@ document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=t(node.
 document.querySelectorAll('[data-i18n-placeholder]').forEach(node=>{node.placeholder=t(node.dataset.i18nPlaceholder)});
 document.querySelectorAll('.file-grid small,.file-sidebar button span').forEach(node=>{const key=node.dataset.key;if(key)node.textContent=t(key)});
 filterApps();
-if(typeof renderRunningApps==='function')renderRunningApps();
 if(title.dataset.app==='settings'&&!appWindow.hidden)renderSettings();
 }
 function showLauncher(open){launcher.hidden=!open;if(open){search.value='';category='all';document.querySelectorAll('.categories button').forEach(button=>button.classList.toggle('active',button.dataset.category==='all'));filterApps();search.focus()}}
@@ -134,14 +133,6 @@ translate();
 applyBranding();
 updateClock();
 window.setInterval(updateClock,30000);
-appWindow.hidden=false;
-launcher.hidden=false;
-runningApps.set('files',true);
-activeApp='files';
-title.dataset.app='files';
-renderRunningApps();
-
-
 const redroWorkspace=document.querySelector('.workspace');
 const redroTemplate=document.getElementById('appWindow').cloneNode(true);
 const redroWindows=new Map();
