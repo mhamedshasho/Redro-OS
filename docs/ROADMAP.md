@@ -38,7 +38,7 @@
 - [x] Produce the first x86_64 live ISO in CI.
 - [x] Configure automatic unprivileged `redro` live-session account creation and autologin.
 - [x] Build the experimental live ISO in CI (run [#70](https://github.com/mhamedshasho/Redro-OS/actions/runs/48640818056)); this confirms image creation only, not runtime boot.
-- [ ] Validate BIOS and UEFI El Torito boot catalog entries in CI (run [#71](https://github.com/mhamedshasho/Redro-OS/actions/runs/48642604384)).
+- [ ] Validate BIOS and UEFI El Torito boot catalog entries in CI. Build #71 created the ISO but its validation script used the wrong xorriso column name; the check is corrected in commit `046bf715fd23819648942b567fe88b47f58652a5` and will be rerun.
 - [ ] Boot-test in a virtual machine (follow [the VM test plan](VM_TEST_PLAN.md)).
 - [ ] Test UEFI and legacy BIOS where feasible.
 - [ ] Validate Wi-Fi, audio, graphics, storage, and application launching.
