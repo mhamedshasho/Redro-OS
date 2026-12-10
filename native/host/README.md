@@ -21,6 +21,7 @@ cmake --build build/native-host
 - Installed application discovery through GLib desktop-entry APIs.
 - Application launch by desktop-entry identifier.
 - XFCE provides the panel, session, window manager, file manager, and desktop settings.
+- A Desktop Widgets page in the control center enables or disables the three Conky gadgets at the next login.
 - Rust bridge-core remains a separate backend component and is tested independently.
 
 ## Current limitations
