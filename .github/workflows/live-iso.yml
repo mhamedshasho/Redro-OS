@@ -51,9 +51,20 @@ jobs:
       - name: Build bootable Redro live ISO
         run: |
           mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
-      - name: Upload live ISO
+      - name: Validate ISO output and generate checksum
+        run: |
+          shopt -s nullglob
+          images=(out/*.iso)
+          test "${#images[@]}" -eq 1
+          test -s "${images[0]}"
+          file "${images[0]}"
+          sha256sum "${images[0]}" > "${images[0]}.sha256"
+          cat "${images[0]}.sha256"
+      - name: Upload live ISO and checksum
         uses: actions/upload-artifact@v4
         with:
           name: redro-live-x86_64-iso
-          path: out/*.iso
+          path: |
+            out/*.iso
+            out/*.iso.sha256
           if-no-files-found: error
