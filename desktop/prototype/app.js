@@ -56,6 +56,13 @@ const used=Math.max(0,Math.min(total,total-available));
 document.getElementById('ramValue').textContent=formatSystemBytes(used)+' / '+formatSystemBytes(total);
 document.getElementById('ramMeter').style.width=Math.round(used/total*100)+'%';
 }
+const diskTotal=Number(result.diskTotalBytes);
+const diskAvailable=Number(result.diskAvailableBytes);
+if(Number.isFinite(diskTotal)&&diskTotal>0&&Number.isFinite(diskAvailable)){
+const diskUsed=Math.max(0,Math.min(diskTotal,diskTotal-diskAvailable));
+document.getElementById('diskValue').textContent=formatSystemBytes(diskUsed)+' / '+formatSystemBytes(diskTotal);
+document.getElementById('diskMeter').style.width=Math.round(diskUsed/diskTotal*100)+'%';
+}
 const details=[result.kernelRelease,result.hostname].filter(Boolean).join(' · ');
 if(details)document.getElementById('systemInfo').textContent=details;
 }).catch(()=>{});
