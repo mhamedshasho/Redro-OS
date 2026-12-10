@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Redro System Monitor
+Comment=Movable CPU, memory and disk monitor
+Exec=conky -c %h/.config/conky/system.conf --daemonize
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
