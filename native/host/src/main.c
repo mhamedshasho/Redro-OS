@@ -16,7 +16,37 @@ typedef struct {
     GtkWidget *window;
     WebKitWebView *web_view;
     gchar *shell_root;
+    GHashTable *recent_request_ids;
+    gint64 request_window_started;
+    guint request_count;
 } RedroHost;
+
+static gboolean accept_bridge_request(RedroHost *host,
+                                      const gchar *request_id,
+                                      gboolean *rate_limited) {
+    gint64 now = g_get_monotonic_time();
+    *rate_limited = FALSE;
+
+    if (host->request_window_started == 0 ||
+        now - host->request_window_started >= G_TIME_SPAN_MINUTE) {
+        host->request_window_started = now;
+        host->request_count = 0;
+        g_hash_table_remove_all(host->recent_request_ids);
+    }
+
+    if (g_hash_table_contains(host->recent_request_ids, request_id)) {
+        return FALSE;
+    }
+
+    if (host->request_count >= 60) {
+        *rate_limited = TRUE;
+        return FALSE;
+    }
+
+    g_hash_table_add(host->recent_request_ids, g_strdup(request_id));
+    host->request_count++;
+    return TRUE;
+}
 
 static gboolean is_shell_resource_uri(const gchar *uri, const gchar *shell_root) {
     if (uri == NULL || shell_root == NULL) {
@@ -64,7 +94,7 @@ static void send_bridge_response(RedroHost *host,
                                  const gchar *request_id,
                                  gboolean ok,
                                  JsonNode *result,
-                                 const gchar *error_message) {
+                                 const gchar *error_code) {
     if (host->web_view == NULL || request_id == NULL) {
         if (result != NULL) {
             json_node_unref(result);
@@ -74,6 +104,8 @@ static void send_bridge_response(RedroHost *host,
 
     JsonBuilder *builder = json_builder_new();
     json_builder_begin_object(builder);
+    json_builder_set_member_name(builder, "version");
+    json_builder_add_int_value(builder, 1);
     json_builder_set_member_name(builder, "requestId");
     json_builder_add_string_value(builder, request_id);
     json_builder_set_member_name(builder, "ok");
@@ -87,9 +119,13 @@ static void send_bridge_response(RedroHost *host,
             json_node_unref(result);
         }
         json_builder_set_member_name(builder, "error");
+        json_builder_begin_object(builder);
+        json_builder_set_member_name(builder, "code");
         json_builder_add_string_value(
-            builder,
-            error_message != NULL ? error_message : "Native request failed");
+            builder, error_code != NULL ? error_code : "NATIVE_OPERATION_FAILED");
+        json_builder_set_member_name(builder, "message");
+        json_builder_add_string_value(builder, "The native operation could not be completed.");
+        json_builder_end_object(builder);
     }
 
     json_builder_end_object(builder);
@@ -195,9 +231,19 @@ static void on_script_message(WebKitUserContentManager *manager,
     JsonObject *request = json_node_get_object(json_parser_get_root(parser));
     const gchar *request_id = json_object_get_string_member(request, "requestId");
     const gchar *method = json_object_get_string_member(request, "method");
+    gboolean rate_limited = FALSE;
+    if (!accept_bridge_request(host, request_id, &rate_limited)) {
+        if (rate_limited) {
+            send_bridge_response(host, request_id, FALSE, NULL, "RATE_LIMITED");
+        }
+        g_object_unref(parser);
+        g_free(message);
+        return;
+    }
+
     JsonNode *result = NULL;
-    gchar *failure = NULL;
     gboolean ok = FALSE;
+    const gchar *failure_code = "UNSUPPORTED_REQUEST";
 
     if (g_strcmp0(method, "system.getStatus") == 0) {
         result = build_status_result();
@@ -219,7 +265,7 @@ static void on_script_message(WebKitUserContentManager *manager,
             g_object_unref(builder);
             ok = TRUE;
         } else {
-            failure = g_strdup(error != NULL ? error->message : "Application launch failed");
+            failure_code = "APP_LAUNCH_FAILED";
             g_clear_error(&error);
         }
     }
@@ -227,11 +273,8 @@ static void on_script_message(WebKitUserContentManager *manager,
     if (ok) {
         send_bridge_response(host, request_id, TRUE, result, NULL);
     } else {
-        send_bridge_response(host, request_id, FALSE, NULL,
-                             failure != NULL ? failure : "Unsupported native request");
+        send_bridge_response(host, request_id, FALSE, NULL, failure_code);
     }
-
-    g_free(failure);
     g_object_unref(parser);
     g_free(message);
 }
@@ -351,6 +394,8 @@ int main(int argc, char **argv) {
         REDRO_DATA_DIR G_DIR_SEPARATOR_S "desktop" G_DIR_SEPARATOR_S "prototype",
         NULL);
 
+    host.recent_request_ids = g_hash_table_new_full(
+        g_str_hash, g_str_equal, g_free, NULL);
     host.application = gtk_application_new(
         "org.redro.desktop", G_APPLICATION_DEFAULT_FLAGS);
 
@@ -361,6 +406,7 @@ int main(int argc, char **argv) {
                                    argc, argv);
 
     g_clear_pointer(&host.shell_root, g_free);
+    g_clear_pointer(&host.recent_request_ids, g_hash_table_unref);
     g_object_unref(host.application);
     return status;
 }
