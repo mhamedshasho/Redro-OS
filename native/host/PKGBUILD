@@ -14,7 +14,8 @@ build() {
   cargo build --release --manifest-path native/bridge-core/Cargo.toml
   cmake -S native/host -B build/pkg -G Ninja \
     -DREDRO_DATA_DIR="$srcdir/redro-os" \
-    -DREDRO_SHELL_DIR=/usr/share/redro/desktop/prototype
+    -DREDRO_SHELL_DIR=/usr/share/redro/desktop/prototype \
+    -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build/pkg
 }
 
