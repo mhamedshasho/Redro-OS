@@ -1,15 +1,26 @@
 # Redro Desktop Prototype
 
-This folder will contain the first HTML/CSS/JavaScript desktop prototype.
+This folder contains the visual HTML/CSS/JavaScript desktop concept for Redro OS.
 
-The prototype is a UI-only milestone. It must not execute privileged commands or claim to control Linux until the native system bridge has been implemented and reviewed.
+## Run
 
-Planned UI areas:
-- Desktop workspace
-- Application launcher
-- Task switcher
-- System status panel
-- Settings
-- File manager interface
+Open `index.html` in a modern desktop browser. No build step or installation is required for this UI-only preview.
 
-Brand direction: charcoal/black surfaces with Redro red accents, responsive layouts, accessible contrast, and restrained motion.
+## Included in this prototype
+
+- Redro dark red-and-black desktop composition.
+- Top system bar with clock, date, status glyphs, and language control.
+- Desktop shortcuts and a pinned bottom dock.
+- Application launcher with categories and live search.
+- Home file-manager window mockup.
+- Resource widgets with illustrative, non-live values.
+- Application preview states for Files, Store, Terminal, Settings, browser, office, image viewer, and Redro AI.
+- Arabic/English interface direction and labels.
+- Responsive layout for narrow screens.
+- Keyboard shortcuts: `Ctrl+K` opens the launcher; `Escape` closes overlays.
+
+## Important limitations
+
+This is a visual prototype, not a functioning Linux desktop environment. Resource values are illustrative. The file manager does not access real files. The launcher does not start host applications. Power, network, audio, Bluetooth, terminal, and system settings are not connected.
+
+The native GTK/WebKitGTK host and the constrained system bridge are separate future milestones. See [the system bridge contract](../../docs/SYSTEM_BRIDGE.md).
