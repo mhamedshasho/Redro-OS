@@ -162,5 +162,5 @@ A manual GitHub Actions workflow is available at [VM boot smoke test](../.github
 4. Wait for the BIOS and UEFI QEMU sessions to finish.
 5. Download the `redro-vm-smoke-<build>` artifact and inspect both screenshots, OCR text files, QEMU logs, and the downloaded ISO checksum.
 
-The workflow captures visual evidence after a timed boot attempt and uses OCR to require visible Redro desktop text in both firmware modes. A passing OCR check is a useful smoke-test signal, not proof that every desktop control or hardware feature works. Review the screenshots and logs, then record the actual outcome in the test report above. This workflow does not install Redro OS to a disk.
+The workflow downloads the release ISO and its published SHA-256 sidecar, verifies the digest before booting, captures visual evidence after a timed boot attempt, and uses OCR to require visible Redro desktop text in both firmware modes. A passing OCR check is a useful smoke-test signal, not proof that every desktop control or hardware feature works. Review the screenshots and logs, then record the actual outcome in the test report above. This workflow does not install Redro OS to a disk.
 
