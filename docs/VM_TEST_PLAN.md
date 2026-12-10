@@ -157,10 +157,10 @@ A CI build is not a VM test result. A test is passed only when it has been run i
 A manual GitHub Actions workflow is available at [VM boot smoke test](../.github/workflows/vm-boot-smoke.yml).
 
 1. Open the repository's Actions tab.
-2. Select **Redro VM boot smoke test** and choose **Run workflow**.
+2. Select **Redro VM boot attempt and desktop evidence** and choose **Run workflow**.
 3. Enter the release build number (for example, `77`).
 4. Wait for the BIOS and UEFI QEMU sessions to finish.
 5. Download the `redro-vm-smoke-<build>` artifact and inspect both screenshots, OCR text files, QEMU logs, and the downloaded ISO checksum.
 
-The workflow captures visual evidence after a timed boot attempt. A screenshot being produced is not by itself proof that the live desktop reached a usable state. Review the screenshots and logs, then record the actual outcome in the test report above. This workflow does not install Redro OS to a disk.
+The workflow captures visual evidence after a timed boot attempt and uses OCR to require visible Redro desktop text in both firmware modes. A passing OCR check is a useful smoke-test signal, not proof that every desktop control or hardware feature works. Review the screenshots and logs, then record the actual outcome in the test report above. This workflow does not install Redro OS to a disk.
 
