@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Check prototype JavaScript syntax
         run: node --check desktop/prototype/appearance.js
+      - name: Check window manager JavaScript syntax
+        run: node --check desktop/prototype/window-manager.js
       - name: Check prototype application JavaScript syntax
         run: node --check desktop/prototype/app.js
       - name: Check native bridge JavaScript syntax
