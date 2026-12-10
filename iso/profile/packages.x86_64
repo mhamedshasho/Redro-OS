@@ -1,0 +1,13 @@
+base
+linux
+linux-firmware
+mkinitcpio-archiso
+redro-os
+xorg-server
+xorg-xinit
+openbox
+mesa
+networkmanager
+noto-fonts
+noto-fonts-emoji
+ttf-dejavu
