@@ -2,7 +2,7 @@
 
 ## Status
 
-Design proposal only. No installer is currently included in the live ISO, and no installation flow has been implemented or tested.
+Design proposal plus a read-only hardware inventory helper. No graphical installer is currently included in the live ISO, and no installation flow has been implemented or tested.
 
 ## User experience requirement
 
@@ -63,7 +63,7 @@ Do not put every optional vendor driver, development toolchain, printer stack, o
 
 ### Installer hardware scan
 
-Before installation, scan PCI, USB, and block-device hardware using maintained system tools and kernel device metadata. Match detected hardware against the distribution repository package metadata. Show the user a short summary of detected graphics, network, audio, and storage devices, then install only the matching supported firmware and driver packages into the target system.
+The live ISO now includes `redro-hardware-scan`, a read-only inventory helper using `pciutils`, `usbutils`, `iproute2`, and `lsblk`. It reports PCI graphics, network and audio devices, USB devices, block devices, network interfaces, and kernel/architecture information. It does not install drivers or modify disks. Before installation, the future installer must consume equivalent hardware inventory using maintained system tools and kernel device metadata. Match detected hardware against the distribution repository package metadata. Show the user a short summary of detected graphics, network, audio, and storage devices, then install only the matching supported firmware and driver packages into the target system.
 
 - Prefer in-kernel drivers and Mesa for supported Intel/AMD graphics.
 - Handle NVIDIA as a separately validated path; select a driver compatible with the target kernel and GPU generation. Do not promise universal NVIDIA support without testing.
@@ -103,7 +103,7 @@ Legacy BIOS support, encryption, advanced partition layouts, dual-boot handling,
 - [ ] UEFI installation succeeds in a disposable VM.
 - [ ] The installed system boots after the ISO is detached.
 - [ ] The first user session is non-root.
-- [ ] Hardware scan identifies PCI/USB graphics, network, audio, and storage devices.
+- [x] Add a read-only live-session hardware inventory helper for PCI/USB, graphics, network, audio, and storage devices.\n- [ ] Verify hardware scan identifies representative PCI/USB graphics, network, audio, and storage devices in VMs and on physical systems.
 - [ ] Installer selects only matching, repository-provided driver and firmware packages.
 - [ ] Installation reports missing network-dependent drivers when offline and provides a post-install path.
 - [ ] Network, graphics, storage, and desktop startup work after installation.
