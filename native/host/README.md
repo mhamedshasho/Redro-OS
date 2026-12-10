@@ -22,7 +22,8 @@ cmake --build build/native-host
 - Application launch by desktop-entry identifier.
 - XFCE provides the panel, session, window manager, file manager, and desktop settings.
 - A Desktop Widgets page in the control center enables or disables the three Conky gadgets at the next login.
-- A Desktop Settings page opens the installed native XFCE panels for wallpaper, appearance/themes, display, and window-manager settings.
+- A Desktop Settings page provides Redro Dark/Light appearance presets and shortcuts to native XFCE panels for wallpaper, themes, display, window manager, keyboard, mouse, power, notifications, preferred apps, session startup, accessibility, and Thunar.
+- The live-session skeleton includes initial XFCE channel defaults: Adwaita dark GTK theme, readable Noto Sans/DejaVu fonts, Adwaita icons/cursor, four workspaces, compositing, desktop icons, and logout confirmation.
 - Rust bridge-core remains a separate backend component and is tested independently.
 
 ## Current limitations
