@@ -55,10 +55,11 @@ Keep the ISO small while retaining the hardware support needed to boot the live 
 - Linux kernel and initramfs with the standard in-kernel drivers.
 - Mesa userspace graphics drivers for common Intel and AMD graphics.
 - The Arch Linux firmware package set required for common wireless, Bluetooth, GPU, and storage devices where redistribution is supported.
+- Intel and AMD CPU microcode packages for supported processor families.
+- NetworkManager and wpa_supplicant for network setup during installation.
 - Generic kernel modesetting rather than a collection of legacy Xorg vendor DDX drivers.
-- NetworkManager for network setup during installation.
 
-Do not put every optional vendor driver, development toolchain, printer stack, or AI component in the ISO. Keep build dependencies in the CI builder, not in the live image.
+Do not put every optional vendor driver, development toolchain, printer stack, or AI component in the ISO. The first release intentionally contains no AI packages or AI assistant. Keep build dependencies in the CI builder, not in the live image.
 
 ### Installer hardware scan
 
