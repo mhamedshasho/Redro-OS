@@ -6,7 +6,7 @@ arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
 depends=('gtk4' 'webkitgtk-6.0' 'json-glib')
 makedepends=('cmake' 'ninja' 'rust' 'pkgconf')
-source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#commit=2855a61f5e77a2d433d81d610a5e99ff3f361821")
+source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#commit=8aa6cb5bb4d9ab1413f150cabedadc9f2c5a62b1")
 sha256sums=('SKIP')
 
 build() {
