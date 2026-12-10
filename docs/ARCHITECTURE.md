@@ -1,55 +1,53 @@
 # Redro OS Architecture
 
-## 1. System layers
+## 1. Product boundary
 
-### Linux base
-Arch Linux provides the kernel, systemd, drivers, package management, networking, and standard Linux userspace.
+Redro OS is a real Arch Linux-based operating system. The website is documentation and download delivery only; it is not the operating system and must never simulate a booted desktop.
 
-### Display and window management
-The first prototype will evaluate a lightweight X11 session with Openbox. A Wayland session may be evaluated later, but should not be added until hardware compatibility and memory costs are measured.
+The installed system must use native Linux components for hardware, processes, permissions, files, networking, and package management. Do not ship an HTML/CSS/JavaScript desktop shell or a WebKit-based desktop as the production interface.
 
-### Redro desktop
-The desktop is a web-based interface built with HTML, CSS, and JavaScript. It must not run a separate Electron process for every application.
+## 2. Current desktop foundation
 
-The first UI prototype is intentionally separate from privileged operating-system operations. It can demonstrate the launcher, desktop layout, and application catalog without pretending that browser code can safely manage the host system.
+The current live-session foundation is native XFCE on X11. XFCE provides a working Linux desktop while Redro's own native desktop experience is developed and tested. Keep this baseline usable; do not replace it with a browser mockup.
 
-### System bridge
-A small native service will expose a narrow, documented set of operations to the desktop. It must:
-- Validate every request.
-- Enforce permissions and user confirmation.
-- Never expose a general-purpose root shell to the UI.
-- Keep privileged operations out of browser JavaScript.
-- Log security-relevant actions without collecting unnecessary personal data.
+## 3. Target Redro frontend
 
-### Native applications
-Normal Linux applications remain first-class citizens. Redro is a desktop environment, not a replacement for the Linux application ecosystem.
+The Redro-branded frontend will be a native GTK4 application/shell integrated with the Linux desktop. It should use native widgets, desktop-entry integration, GTK accessibility, keyboard navigation, and system theme facilities.
 
-## 2. Memory strategy
+The HTML/CSS/JavaScript prototype is reference material only. It may help communicate layout ideas, but it is not production UI and must not be installed or launched as the operating-system desktop.
 
-- Start only essential services.
-- Avoid Electron where a native application or shared web runtime is practical.
-- Load desktop panels and app views only when needed.
-- Suspend inactive web app views when safe.
-- Avoid background polling and unnecessary animations.
-- Provide a reduced-effects mode.
-- Measure idle, launcher, browser, and multitasking memory separately.
+## 4. Backend layers
 
-No RAM usage target is considered achieved until it has been measured on actual hardware.
+### Linux platform layer
+Arch Linux, systemd, kernel, drivers, NetworkManager, PipeWire, filesystem, and pacman remain responsible for platform operations.
 
-## 3. Low-memory mode
+### Redro native host
+A native GTK application owns the Redro shell, lifecycle, navigation, application catalog, and user-facing system status. It must not depend on WebKit to render the production desktop.
 
-A simplified mode is planned for machines with 2 GB RAM, but support must be validated. It may disable optional effects, live previews, and nonessential background components. It must not silently promise that every modern web application will run well on that hardware.
+### Bridge core
+The Rust bridge core validates bounded, versioned requests and responses. It must expose only explicit methods with exact parameter schemas. It must not provide a general shell, arbitrary command execution, or unrestricted filesystem access.
 
-## 4. Security boundaries
+### Privileged operations
+Package installation, partitioning, account changes, and power operations require separately designed authorization boundaries, explicit confirmation, and auditable narrow interfaces. They are not part of the initial unprivileged bridge.
 
-The desktop UI is untrusted input. All system operations must pass through a small native bridge with explicit allowlisted methods and permission checks. File access must be scoped and user-visible.
+## 5. Security requirements
 
-## 5. Installer and image
+- Treat all UI-originated values as untrusted.
+- Validate protocol version, request ID, method, parameters, and message size.
+- Resolve applications only through the installed desktop-entry catalog.
+- Never accept shell commands or executable paths from the UI.
+- Keep privileged operations outside the unprivileged desktop process.
+- Avoid collecting unnecessary personal data.
 
-The planned image builder is Archiso. The first installer milestone will focus on a reproducible bootable live image. A graphical installer such as Calamares is a later milestone, after the live environment and partitioning strategy are stable.
+## 6. Performance requirements
 
-Initial filesystem target: ext4. UEFI is the first validation target; legacy BIOS support will be tested separately.
+- Measure idle memory and CPU on actual hardware.
+- Avoid unnecessary background polling and animations.
+- Keep the shell responsive on modest hardware.
+- Do not publish RAM or hardware compatibility claims without measurements.
 
-## 6. Key architectural decision
+## 7. Build and release policy
 
-Do not embed the entire operating system inside a browser. The Linux system remains responsible for hardware, processes, permissions, and files. The Redro web interface is only the desktop shell and must communicate with the host through a constrained native interface.
+ISO generation is paused until the native frontend and backend milestones are complete and reviewed. CI must not generate, upload, or publish ISO files during this phase. Website and source-code checks may continue.
+
+An ISO can be re-enabled only after the frontend/backend completion gate is explicitly approved.
