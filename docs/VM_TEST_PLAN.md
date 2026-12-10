@@ -6,16 +6,44 @@ Virtual-machine testing is the primary validation gate before testing Redro OS o
 
 This plan is a test checklist, not a claim that any test has already passed.
 
+## Current test image
+
+- Workflow run: [GitHub Actions #44](https://github.com/mhamedshasho/Redro-OS/actions/runs/48595209657)
+- Artifact: [Download redro-live-x86_64-iso](https://github.com/mhamedshasho/Redro-OS/actions/runs/48595209657/artifacts/16428372167)
+- ISO filename: `redro-2026.12.10-x86_64.iso`
+- ISO SHA-256: `10a5c84356484ea3455b0ea84ad482f8e503e05487bdc3459806c031c02cab8c`
+
+Verify the extracted ISO checksum before booting it. On Linux, run:
+
+```bash
+sha256sum redro-2026.12.10-x86_64.iso
+```
+
+The output must match the SHA-256 value above.
+
+## First VM configuration
+
+Start with a conservative baseline so boot problems are easier to diagnose:
+
+- VM type: Linux, Arch Linux (64-bit) or Other Linux (64-bit).
+- Memory: 4096 MB.
+- Processors: 2 virtual CPUs.
+- Virtual disk: 30 GB, dynamically allocated; the live test does not install to it.
+- Firmware: UEFI for the first run.
+- Display: default virtual graphics adapter, with 128 MB video memory if configurable.
+- Network: NAT.
+- Optical drive: attach the extracted Redro ISO and boot from it.
+
+Do not install to a real disk. The current image is a live evaluation environment and does not include a graphical installer.
+
 ## Test environments
 
-Use a disposable VM with a virtual disk and a snapshot before installation. Keep the ISO attached only for the live-session and installer tests. After installation, detach the ISO and boot from the virtual disk.
-
-Run the test matrix with:
+After the first baseline run, repeat the relevant tests with:
 - 2 GB RAM: low-memory behavior and zram pressure.
 - 4 GB RAM: baseline usability.
 - 8 GB RAM: normal desktop behavior and comparison.
 - UEFI firmware; test legacy BIOS separately if the VM platform supports it.
-- At least one clean virtual disk with enough space for the chosen installation layout.
+- At least one clean virtual disk with enough space for future installation testing.
 
 Record the VM application/version, virtual CPU count, RAM, disk size, firmware mode, ISO checksum, and test date for every run.
 
