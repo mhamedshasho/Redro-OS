@@ -12,8 +12,8 @@ The installer must use sensible defaults and automatic hardware/firmware detecti
 
 ## Installer direction
 
-Evaluate Calamares as the first graphical installer candidate because it is a modular Linux distribution installer with a graphical workflow. Before adopting it:
-- Verify that the required Calamares modules are available and maintained for the chosen Arch package repositories.
+Evaluate Calamares as the first graphical installer candidate because it is a modular Linux distribution installer with a graphical workflow. Follow its maintained upstream at https://codeberg.org/Calamares/calamares; the former GitHub repository now directs users to Codeberg. Calamares uses an ordered `settings.conf` sequence plus separate branding and module configuration. Before adopting it:
+- Verify that the Calamares package and every required module are available and maintained for the chosen Arch package repositories.
 - Build a minimal configuration for Redro OS.
 - Confirm that it supports the selected UEFI bootloader path and the separately tested legacy BIOS path.
 - Verify user creation, locale, keyboard, timezone, bootloader installation, and filesystem setup.
