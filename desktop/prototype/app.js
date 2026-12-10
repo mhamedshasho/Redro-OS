@@ -50,6 +50,11 @@ if(!window.RedroBridge?.isAvailable()||loadNativeSystemStatus.pending)return;
 loadNativeSystemStatus.pending=true;
 window.RedroBridge.getStatus().then(result=>{
 if(!result||typeof result!=='object')return;
+const cpu=Number(result.cpuUsagePercent);
+if(Number.isFinite(cpu)&&cpu>=0&&cpu<=100){
+document.getElementById('cpuValue').textContent=Math.round(cpu)+'%';
+document.getElementById('cpuMeter').style.width=Math.round(cpu)+'%';
+}
 const total=Number(result.memoryTotalBytes);
 const available=Number(result.memoryAvailableBytes);
 if(Number.isFinite(total)&&total>0&&Number.isFinite(available)){
