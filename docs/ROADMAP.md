@@ -67,4 +67,4 @@
 - [ ] Fix regressions before release.
 
 ## Release rule
-Do not label an image stable or publish performance claims until boot, installation, hardware, update, and memory tests have passed.
+Every successful ISO build from the main branch is published automatically as a GitHub pre-release for traceability. Pull-request builds are not published. Do not label an image stable or publish performance claims until boot, installation, hardware, update, and memory tests have passed.
