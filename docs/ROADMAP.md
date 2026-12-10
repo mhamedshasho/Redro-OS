@@ -2,13 +2,13 @@
 
 ## Phase 0 — Development freeze and architecture
 - [x] Pause automatic ISO generation and release publishing.
-- [x] Keep the existing Arch Linux foundation and move the live desktop to LXQt.
-- [x] Establish LXQt as the desktop environment and Qt 6 as the native Redro control-center toolkit.
+- [x] Keep the existing Arch Linux foundation and restore XFCE as the live desktop.
+- [x] Establish XFCE as the desktop environment; keep Qt 6 for the optional Redro control-center application.
 - [ ] Remove WebKit from the production host build path.
 - [ ] Keep the browser desktop as a non-production design reference only.
 
 ## Phase 1 — Native frontend
-- [ ] Complete the native Qt 6 Redro control center integrated with LXQt.
+- [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [ ] Add native app categories, search, favorites, and launch feedback.
 - [ ] Build native settings surfaces with clear loading, empty, error, and confirmation states.
