@@ -1,6 +1,6 @@
 # Redro Desktop System Bridge Contract
 
-- Status: Design contract; not implemented
+- Status: Source-integrated; native runtime verification pending
 - Version: 0.1
 - Transport target: WebKitGTK user-content message handler inside the native GTK host
 
@@ -46,7 +46,7 @@ Errors use:
 }
 ```
 
-The host must return the same requestId and must not include stack traces, filesystem paths, secrets, or internal process details in errors.
+The host returns the same requestId and protocol version. Errors use a stable code and a generic message; stack traces, filesystem paths, secrets, and internal process details are not exposed.
 
 ## Initial methods
 
@@ -100,10 +100,12 @@ All initial methods run with the logged-in user's normal privileges. No method m
 
 ## Implementation status
 
-- The isolated Rust request-validation crate is present at `native/bridge-core/`.
-- It validates protocol version, request identifiers, method names, exact parameter shapes, desktop-entry identifier format, and message size.
-- The validator is not yet connected to a GTK/WebKitGTK message handler.
-- The crate has not yet been compiled or tested in a Linux build environment.
-- No method currently performs a host operation.
+- The Rust validator in `native/bridge-core/` validates protocol version, request identifiers, method names, exact parameter shapes, desktop-entry identifier format, and message size.
+- The GTK/WebKitGTK host registers the `redro` script-message handler and calls the Rust validator through a C ABI before dispatch.
+- `system.getStatus`, `apps.list`, and `apps.launch` have native dispatch implementations.
+- Application discovery and launch are resolved through visible `GAppInfo` desktop entries; the UI cannot supply executable paths or command strings.
+- The host rejects duplicate request identifiers within its rate-limit window and limits accepted requests to 60 per minute.
+- JavaScript transport tests cover request delivery, successful and failed responses, unknown response IDs, and browser-preview fallback.
+- GitHub Actions builds the Rust static library and GTK/WebKitGTK native host. A successful compile does not establish runtime correctness on Arch Linux.
 
-The browser prototype does not implement this protocol and cannot control the host operating system. A native GTK/WebKitGTK host, catalog-backed application launcher, and passing automated tests are required before these methods are considered functional.
+The browser preview remains UI-only because it has no WebKitGTK message handler. The native operations are available only when the packaged local shell is loaded by the GTK/WebKitGTK host. Actual Arch Linux session testing and application launch verification remain required.
