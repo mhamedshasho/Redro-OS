@@ -1,10 +1,10 @@
-name: Redro VM boot smoke test
+name: Redro VM boot attempt and desktop evidence
 
 on:
   workflow_dispatch:
     inputs:
       build_number:
-        description: GitHub Release build number to test
+        description: GitHub Release build number to attempt booting
         required: true
         default: "77"
 
@@ -60,7 +60,8 @@ jobs:
           kill "${qemu_pid}" 2>/dev/null || true
           wait "${qemu_pid}" 2>/dev/null || true
           test -s /tmp/redro-bios.ppm
-          tesseract /tmp/redro-bios.ppm stdout 2>/dev/null | tee /tmp/redro-bios-ocr.txt || true
+          tesseract /tmp/redro-bios.ppm stdout 2>/dev/null | tee /tmp/redro-bios-ocr.txt
+          grep -Eiq 'Redro|Lightweight|Powerful|Yours' /tmp/redro-bios-ocr.txt
 
       - name: Boot ISO with UEFI firmware
         run: |
@@ -87,7 +88,8 @@ jobs:
           kill "${qemu_pid}" 2>/dev/null || true
           wait "${qemu_pid}" 2>/dev/null || true
           test -s /tmp/redro-uefi.ppm
-          tesseract /tmp/redro-uefi.ppm stdout 2>/dev/null | tee /tmp/redro-uefi-ocr.txt || true
+          tesseract /tmp/redro-uefi.ppm stdout 2>/dev/null | tee /tmp/redro-uefi-ocr.txt
+          grep -Eiq 'Redro|Lightweight|Powerful|Yours' /tmp/redro-uefi-ocr.txt
 
       - name: Upload VM evidence
         if: always()
