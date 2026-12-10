@@ -16,6 +16,7 @@ Open `index.html` in a modern desktop browser. No build step or installation is 
 - Window focus, minimize, maximize, close, drag, resize, and taskbar-based switching.
 - Two virtual workspaces with independent application-window placement.
 - User-selectable desktop wallpaper and customizable text or image branding, saved locally in the browser profile.
+- Image type and size validation, localized save-error feedback, and a reset action that clears both saved branding and file-picker selections.
 - Workspace switching from the dock; taskbar selection jumps to the workspace containing that app.
 - Keyboard workspace switching with `Ctrl+Alt+Left` and `Ctrl+Alt+Right`.
 - GitHub Actions checks JavaScript syntax for the desktop shell and native bridge.
