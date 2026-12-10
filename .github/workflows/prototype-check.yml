@@ -30,5 +30,7 @@ jobs:
         run: node --check desktop/prototype/workspace-manager.js
       - name: Check prototype application JavaScript syntax
         run: node --check desktop/prototype/app.js
+      - name: Check launcher manager JavaScript syntax
+        run: node --check desktop/prototype/launcher-manager.js
       - name: Check native bridge JavaScript syntax
         run: node --check desktop/prototype/bridge.js
