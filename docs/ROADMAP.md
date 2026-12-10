@@ -17,8 +17,10 @@
 
 ## Phase 2 — Native host and integration
 - [x] Define the version 0.1 system bridge contract.
-- [ ] Create the GTK/WebKitGTK host application.
-- [ ] Load the packaged desktop shell from a controlled local origin.
+- [x] Add the initial GTK4/WebKitGTK 6.0 host source and CMake build definition.
+- [ ] Compile and run the host on Arch Linux; resolve API/version issues.
+- [x] Load the prototype shell from a local file URI in the initial host skeleton.
+- [ ] Package the shell in a fixed read-only data directory and restrict navigation to that exact origin.
 - [x] Implement isolated Rust bridge request validator for protocol v1.
 - [ ] Run Rust unit tests and review validation behavior on a Linux build host.
 - [ ] Connect the validator to the GTK/WebKitGTK host message handler.
