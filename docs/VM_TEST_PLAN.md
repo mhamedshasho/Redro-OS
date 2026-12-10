@@ -24,6 +24,9 @@ Record the VM application/version, virtual CPU count, RAM, disk size, firmware m
 - [ ] ISO boots to the live desktop in UEFI mode.
 - [ ] ISO boots in legacy BIOS mode, if supported.
 - [ ] No fatal boot, display-manager, WebKit, or native-host errors.
+- [ ] Automatic `redro` account setup completes before tty1 autologin.
+- [ ] Live desktop runs as the unprivileged `redro` user, not root.
+- [ ] Locked-password autologin works without exposing a password prompt.
 - [ ] Redro desktop appears without requiring the user to type commands.
 - [ ] Keyboard, pointer, window controls, launcher, and workspace controls respond.
 - [ ] Arabic and English can be selected; RTL layout is correct.
