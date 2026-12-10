@@ -38,4 +38,5 @@ target_link_libraries(redro-host PRIVATE
 target_compile_definitions(redro-host PRIVATE REDRO_SHELL_DIR="${REDRO_SHELL_DIR}")
 target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic -Werror)
 install(TARGETS redro-host RUNTIME DESTINATION bin)
+install(FILES redro.desktop DESTINATION share/applications)
 install(DIRECTORY "${REDRO_DATA_DIR}/desktop/prototype/" DESTINATION share/redro/desktop/prototype)
