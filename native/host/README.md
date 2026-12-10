@@ -1,34 +1,28 @@
-# Redro Native Host
+# Redro Native Desktop
 
-A native GTK4 desktop application for Redro OS. The production host does not embed a browser engine and does not load HTML, CSS, or JavaScript as its desktop interface.
+Redro OS uses the LXQt desktop environment as its desktop foundation. Redro's own control center is a native Qt 6 Widgets application.
+
+The production desktop does not use HTML, JavaScript, WebKit, Chromium, browser wrappers, VNC, or remote desktop streaming.
 
 ## Build dependencies
 
-GTK4, JSON-GLib, CMake, Ninja, Rust, pkgconf, and a C compiler toolchain.
+Qt 6 Base, GLib/GIO, CMake, Ninja, pkgconf, and a C/C++ compiler toolchain.
 
 ## Build
 
 ```sh
-cargo build --release --manifest-path native/bridge-core/Cargo.toml
-cmake -S native/host -B build/native-host -G Ninja -DREDRO_DATA_DIR="$PWD"
+cmake -S native/host -B build/native-host -G Ninja
 cmake --build build/native-host
-```
-
-## Run
-
-```sh
-./build/native-host/redro-host
 ```
 
 ## Current native features
 
-- Native GTK4 window and navigation.
-- System overview with memory, root storage, and kernel information.
+- Native Qt 6 Widgets application.
 - Installed application discovery through GLib desktop-entry APIs.
-- Application search and launch by validated desktop-entry identifier.
-- Rust bridge-core request validation remains the protocol security boundary.
-- No WebKit, browser runtime, remote UI, arbitrary shell command, or privileged package operations.
+- Application launch by desktop-entry identifier.
+- LXQt provides the panel, session, window manager integration, file manager, and desktop settings.
+- Rust bridge-core remains a separate backend component and is tested independently.
 
 ## Current limitations
 
-This is the first native UI implementation. Runtime testing on an actual Linux desktop is still required. Installer, package updater, power controls, and advanced settings are not implemented.
+This is an initial native control-center implementation, not a replacement for the LXQt desktop environment. Runtime testing on a real Linux session is still required. Installer, package updater, power controls, and advanced settings are not implemented.
