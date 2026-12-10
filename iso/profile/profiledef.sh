@@ -13,4 +13,5 @@ airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'xz' '-b' '1M')
 file_permissions=(
   ["/usr/local/libexec/redro-live-user-setup"]="0:0:755"
+  ["/usr/local/bin/redro-hardware-scan"]="0:0:755"
 )
