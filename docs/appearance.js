@@ -19,10 +19,12 @@ const wallpaper=read(keys.wallpaper);
 const preset=read(keys.wallpaperPreset);
 const logoText=read(keys.logoText)||'R';
 const logoImage=read(keys.logoImage);
+const defaultEmblem='assets/redro-emblem.png';
 const workspace=document.querySelector('.workspace');
 if(workspace){const background=wallpaper?'linear-gradient(#08070a55,#08070a55),url('+JSON.stringify(wallpaper)+')':wallpaperPresets[preset]||'';workspace.style.backgroundImage=background;workspace.style.backgroundSize=background?'cover':'';workspace.style.backgroundPosition='center'}
 ['.wallpaper-glow','.wallpaper-orb','.wallpaper-mountains','.wallpaper-castle'].forEach(selector=>{const node=document.querySelector(selector);if(node)node.hidden=!!(wallpaper||wallpaperPresets[preset])});
-document.querySelectorAll('.hero-logo,.brand-mark,.profile-logo,.dock-logo').forEach(node=>{node.textContent=logoImage?'':logoText;node.style.backgroundImage=logoImage?'url('+JSON.stringify(logoImage)+')':'';node.style.backgroundSize='contain';node.style.backgroundPosition='center';node.style.backgroundRepeat='no-repeat';node.style.color=logoImage?'transparent':'';node.style.textShadow=logoImage?'none':''});
+document.querySelectorAll('.brand-mark,.profile-logo,.dock-logo').forEach(node=>{const image=logoImage||defaultEmblem;node.textContent='';node.style.backgroundImage='url('+JSON.stringify(image)+')';node.style.backgroundSize='cover';node.style.backgroundPosition='center';node.style.backgroundRepeat='no-repeat';node.style.color='transparent';node.style.textShadow='none'});
+document.querySelectorAll('.hero-logo').forEach(node=>{node.textContent=logoImage?'':logoText;node.style.backgroundImage=logoImage?'url('+JSON.stringify(logoImage)+')':'';node.style.backgroundSize='contain';node.style.backgroundPosition='center';node.style.backgroundRepeat='no-repeat';node.style.color=logoImage?'transparent':'';node.style.textShadow=logoImage?'none':''});
 };
 const capture=light=>{const settings={};Object.entries(keys).forEach(([name,key])=>settings[name]=read(key));settings.light=!!light;return settings};
 const saveProfile=(name,light)=>{
