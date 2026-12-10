@@ -11,7 +11,8 @@
 - [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [ ] Add native app categories, search, favorites, and launch feedback.
-- [ ] Build native settings surfaces with clear loading, empty, error, and confirmation states.
+- [x] Add a native settings page that opens XFCE wallpaper, appearance, display, and window-manager panels.
+- [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
 - [ ] Implement Arabic RTL and English LTR layouts.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
 - [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
