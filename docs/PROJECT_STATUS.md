@@ -19,7 +19,7 @@
 - Applications are launched by validated desktop-entry ID.
 - Native host navigation is restricted to canonical local shell resources.
 - The live session is designed around an unprivileged ephemeral account.
-- CI checks package construction, ISO creation, and selected live-profile configuration.
+- CI checks package construction, ISO creation, ISO format, BIOS/UEFI El Torito entries, checksum generation, and artifact upload (Build #77); these checks do not replace VM boot testing.
 
 These are implementation facts, not proof that the complete OS has passed runtime testing.
 
@@ -27,7 +27,7 @@ These are implementation facts, not proof that the complete OS has passed runtim
 
 | Problem | Required fix / verification |
 |---|---|
-| Quiet boot and live-user service changes are awaiting a fresh ISO build and VM validation. | Confirm clean UEFI and BIOS startup, automatic login, and retained journal diagnostics. |
+| Build #77 passed CI checks for ISO creation, ISO 9660 format, and BIOS/UEFI boot-catalog entries; runtime boot is still unverified. | Boot the exact Build #77 ISO in UEFI and legacy BIOS VMs where feasible; verify automatic unprivileged login and retain journal diagnostics. |
 | No graphical installer exists yet; the current ISO remains live-only. | Verify Calamares packaging and modules for Arch, integrate a branded configuration, then test full installation and first boot in disposable VMs. |
 | Hardware inventory exists but is not connected to driver installation. | Validate the read-only scanner on real devices, then match hardware IDs against trusted repository package metadata. |
 | No graphical package updater exists yet. | Implement signed metadata, visible changelogs, transaction previews, and a narrowly scoped privileged service. |
