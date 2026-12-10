@@ -1,37 +1,23 @@
 cmake_minimum_required(VERSION 3.20)
-project(redro_native_host C)
+project(redro_native_host LANGUAGES CXX)
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-
-get_filename_component(REDRO_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-set(REDRO_DATA_DIR "${REDRO_REPOSITORY_ROOT}" CACHE PATH "Root directory containing the Redro source tree")
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
 
 find_package(PkgConfig REQUIRED)
-find_package(Threads REQUIRED)
-pkg_check_modules(GTK4 REQUIRED IMPORTED_TARGET gtk4)
-pkg_check_modules(JSON_GLIB REQUIRED IMPORTED_TARGET json-glib-1.0)
+pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-set(REDRO_BRIDGE_LIBRARY "${REDRO_DATA_DIR}/native/bridge-core/target/release/libredro_desktop_bridge_core.a")
-if(NOT EXISTS "${REDRO_BRIDGE_LIBRARY}")
-    message(FATAL_ERROR "Build native/bridge-core with cargo build --release before configuring the host")
-endif()
-
-add_executable(redro-host
-    src/main.c
+add_executable(redro-shell
+    src/main.cpp
     src/app_catalog.c
 )
-target_include_directories(redro-host PRIVATE "${REDRO_DATA_DIR}/native/bridge-core/include")
-target_link_libraries(redro-host PRIVATE
-    PkgConfig::GTK4
-    PkgConfig::JSON_GLIB
-    "${REDRO_BRIDGE_LIBRARY}"
-    Threads::Threads
-    ${CMAKE_DL_LIBS}
-    m
-    rt
-    util
+set_source_files_properties(src/app_catalog.c PROPERTIES LANGUAGE C)
+target_link_libraries(redro-shell PRIVATE Qt6::Widgets PkgConfig::GIO)
+target_compile_options(redro-shell PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic;-Werror>
+    $<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic;-Werror>
 )
-target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic -Werror)
-install(TARGETS redro-host RUNTIME DESTINATION bin)
+install(TARGETS redro-shell RUNTIME DESTINATION bin)
 install(FILES redro.desktop DESTINATION share/applications)
