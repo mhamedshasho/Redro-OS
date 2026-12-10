@@ -6,6 +6,7 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 
 - Support older and modern x86_64 PCs.
 - Keep the base system minimal and avoid unnecessary background services.
+- Use adaptive zram swap to improve behavior under memory pressure.
 - Provide a custom HTML/CSS/JavaScript desktop experience hosted by a native Linux application.
 - Keep native Linux applications available.
 - Work offline wherever practical.
@@ -16,6 +17,8 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 **Stage: First bootable live ISO built; runtime validation pending**
 
 The repository contains a browser-based UI prototype, a GTK4/WebKitGTK 6.0 native host, a Rust request validator linked through a C ABI, an asynchronous WebKit message transport, and a native desktop-application catalog. The host validates requests before handling status, application listing, and desktop-ID-based application launching. Requests are rate-limited and duplicate IDs are rejected.
+
+The live profile and installed desktop package now include systemd zram-generator with a capped RAM-sized compressed swap device using LZ4. This is a memory-pressure safety net, not a substitute for physical RAM; its CPU and compression behavior still require testing on target hardware.
 
 The native application catalog and Rust-validated system bridge are connected to the GTK/WebKitGTK host source. An Arch Linux PKGBUILD and package workflow successfully produced an x86_64 package artifact. The Archiso workflow has now successfully built and uploaded the first bootable x86_64 live ISO. The image starts an ephemeral root session and launches the Redro shell under Openbox. It is for evaluation only: it has no installer or persistent user setup. Successful CI image creation does not yet prove that the image boots correctly in a VM or on physical hardware.
 
