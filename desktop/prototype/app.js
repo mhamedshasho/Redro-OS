@@ -38,6 +38,28 @@ window.RedroBridge.listApps().then(result=>{
 if(result&&Array.isArray(result.apps))launcherManager.setNativeApps(result.apps);
 }).catch(()=>{});
 }
+function formatSystemBytes(value){
+const bytes=Number(value);
+if(!Number.isFinite(bytes)||bytes<=0)return '—';
+const units=['B','KB','MB','GB','TB'];
+const index=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);
+return (bytes/Math.pow(1024,index)).toFixed(index===0?0:1)+' '+units[index];
+}
+function loadNativeSystemStatus(){
+if(!window.RedroBridge?.isAvailable())return;
+window.RedroBridge.getStatus().then(result=>{
+if(!result||typeof result!=='object')return;
+const total=Number(result.memoryTotalBytes);
+const available=Number(result.memoryAvailableBytes);
+if(Number.isFinite(total)&&total>0&&Number.isFinite(available)){
+const used=Math.max(0,Math.min(total,total-available));
+document.getElementById('ramValue').textContent=formatSystemBytes(used)+' / '+formatSystemBytes(total);
+document.getElementById('ramMeter').style.width=Math.round(used/total*100)+'%';
+}
+const details=[result.kernelRelease,result.hostname].filter(Boolean).join(' · ');
+if(details)document.getElementById('systemInfo').textContent=details;
+}).catch(()=>{});
+}
 function t(key){return translations[language][key]||key}
 function notify(message){toast.textContent=message;toast.hidden=false;window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.hidden=true,2600)}
 function showSession(key){sessionKey=key;sessionMessage.textContent=t(key);sessionOverlay.hidden=false;launcherManager.show(false);document.getElementById('sessionDismiss').focus()}
@@ -269,6 +291,7 @@ redroActive='files';
 activeApp='files';
 renderRunningApps();
 loadNativeApplications();
+loadNativeSystemStatus();
 appearance.apply();
 document.documentElement.dataset.theme=light?'light':'dark';
 translate();
