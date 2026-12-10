@@ -6,6 +6,7 @@
 - Validated bridge methods for system status, application listing, and desktop-ID-based application launching.
 - Request size limits, method/parameter validation, rate limiting, and duplicate request rejection.
 - Archiso live profile and CI workflow for an x86_64 evaluation image.
+- Quiet boot parameters for BIOS and UEFI, plus explicit live-user setup service enablement in the generated image.
 - ZRAM configuration included; performance still requires measurement.
 
 ## Fixes and safeguards
@@ -21,8 +22,8 @@ These are implementation facts, not proof that the complete OS has passed runtim
 
 | Problem | Required fix / verification |
 |---|---|
-| Corrected live ISO has not yet passed a successful VM boot gate. | Build the latest image and test UEFI and BIOS in clean VMs. |
-| No graphical installer exists yet. | Implement and test a dedicated install and recovery flow. |
+| Quiet boot and live-user service changes are awaiting a fresh ISO build and VM validation. | Confirm clean UEFI and BIOS startup, automatic login, and retained journal diagnostics. |
+| No graphical installer exists yet; the current ISO remains live-only. | Integrate a maintained graphical installer only after package/module availability is verified, then test full installation and first boot in disposable VMs. |
 | No graphical package updater exists yet. | Implement signed metadata, visible changelogs, transaction previews, and a narrowly scoped privileged service. |
 | Hardware support is not established. | Test graphics, Wi-Fi, audio, storage, and session behavior on representative devices. |
 | 2 GB RAM operation is unverified. | Measure idle and workload memory; do not advertise compatibility until supported by results. |
