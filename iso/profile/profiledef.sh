@@ -12,7 +12,5 @@ pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'xz' '-b' '1M')
 file_permissions=(
-  ["/root"]="0:0:750"
-  ["/root/.bash_profile"]="0:0:644"
-  ["/root/.xinitrc"]="0:0:644"
+  ["/usr/local/libexec/redro-live-user-setup"]="0:0:755"
 )
