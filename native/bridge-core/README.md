@@ -28,3 +28,7 @@ cargo test
 ```
 
 This crate has not yet been compiled or tested in the Redro OS repository environment. It is deliberately isolated from GTK so its protocol logic can be tested independently before host integration.
+
+## Continuous integration
+
+The repository workflow at `.github/workflows/rust-bridge.yml` runs `cargo test` on pushes and pull requests that change this crate or its workflow. The first successful GitHub Actions run is still pending; adding the workflow does not itself prove that the crate compiles.
