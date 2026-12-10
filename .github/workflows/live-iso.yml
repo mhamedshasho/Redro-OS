@@ -1,16 +1,6 @@
 name: Redro live ISO
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "iso/**"
-      - ".github/workflows/live-iso.yml"
-  pull_request:
-    paths:
-      - "iso/**"
-      - ".github/workflows/live-iso.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +12,7 @@ concurrency:
 
 jobs:
   build-iso:
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     container:
