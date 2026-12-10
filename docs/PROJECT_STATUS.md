@@ -8,7 +8,7 @@
 
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
 - XFCE and SDDM packages are configured as the live desktop session.
-- Conky desktop widgets are configured for the XFCE live-session user: clock, date, calendar, CPU, memory, and root-disk usage. They launch automatically at login.
+- Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
@@ -41,7 +41,7 @@
 | Backend API | Minimal foundation | Define stable response schemas, complete validation/error handling, and add tests for each supported method. |
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
 | System status | Read-only CPU model, memory usage, uptime, kernel, desktop session, and root filesystem free space | Add automated parser tests and runtime verification on supported hardware. |
-| Desktop widgets | Initial Conky widgets configured | Verify appearance, scaling, calendar availability, and resource use in a real XFCE session. |
+| Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
 | Settings | Not implemented | Design native settings modules and connect only approved unprivileged operations. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
