@@ -1,0 +1,182 @@
+use serde::Deserialize;
+use serde_json::Value;
+use std::fmt;
+
+pub const PROTOCOL_VERSION: u8 = 1;
+pub const MAX_MESSAGE_BYTES: usize = 16 * 1024;
+pub const MAX_REQUEST_ID_BYTES: usize = 64;
+pub const MAX_DESKTOP_ID_BYTES: usize = 255;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BridgeMethod {
+    SystemGetStatus,
+    AppsList,
+    AppsLaunch { desktop_id: String },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidatedRequest {
+    pub request_id: String,
+    pub method: BridgeMethod,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ValidationError {
+    MessageTooLarge,
+    InvalidJson,
+    InvalidEnvelope,
+    UnsupportedVersion,
+    InvalidRequestId,
+    UnknownMethod,
+    InvalidParameters,
+    InvalidDesktopId,
+}
+
+impl fmt::Display for ValidationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let message = match self {
+            Self::MessageTooLarge => "message exceeds the allowed size",
+            Self::InvalidJson => "message is not valid JSON",
+            Self::InvalidEnvelope => "request envelope is invalid",
+            Self::UnsupportedVersion => "protocol version is unsupported",
+            Self::InvalidRequestId => "request identifier is invalid",
+            Self::UnknownMethod => "method is not supported",
+            Self::InvalidParameters => "method parameters are invalid",
+            Self::InvalidDesktopId => "desktop entry identifier is invalid",
+        };
+        f.write_str(message)
+    }
+}
+
+impl std::error::Error for ValidationError {}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRequest {
+    version: u8,
+    #[serde(rename = "requestId")]
+    request_id: String,
+    method: String,
+    params: Value,
+}
+
+pub fn validate_request(input: &[u8]) -> Result<ValidatedRequest, ValidationError> {
+    if input.len() > MAX_MESSAGE_BYTES {
+        return Err(ValidationError::MessageTooLarge);
+    }
+
+    let raw: RawRequest =
+        serde_json::from_slice(input).map_err(|_| ValidationError::InvalidJson)?;
+
+    if raw.version != PROTOCOL_VERSION {
+        return Err(ValidationError::UnsupportedVersion);
+    }
+
+    if raw.request_id.is_empty()
+        || raw.request_id.len() > MAX_REQUEST_ID_BYTES
+        || !raw.request_id.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || b"._:-".contains(&byte)
+        })
+    {
+        return Err(ValidationError::InvalidRequestId);
+    }
+
+    let method = match raw.method.as_str() {
+        "system.getStatus" | "apps.list" => {
+            let params = raw.params.as_object().ok_or(ValidationError::InvalidParameters)?;
+            if !params.is_empty() {
+                return Err(ValidationError::InvalidParameters);
+            }
+            if raw.method == "system.getStatus" {
+                BridgeMethod::SystemGetStatus
+            } else {
+                BridgeMethod::AppsList
+            }
+        }
+        "apps.launch" => {
+            let params = raw.params.as_object().ok_or(ValidationError::InvalidParameters)?;
+            if params.len() != 1 {
+                return Err(ValidationError::InvalidParameters);
+            }
+            let desktop_id = params
+                .get("desktopId")
+                .and_then(Value::as_str)
+                .ok_or(ValidationError::InvalidParameters)?;
+            if !is_valid_desktop_id(desktop_id) {
+                return Err(ValidationError::InvalidDesktopId);
+            }
+            BridgeMethod::AppsLaunch {
+                desktop_id: desktop_id.to_owned(),
+            }
+        }
+        _ => return Err(ValidationError::UnknownMethod),
+    };
+
+    Ok(ValidatedRequest {
+        request_id: raw.request_id,
+        method,
+    })
+}
+
+fn is_valid_desktop_id(value: &str) -> bool {
+    value.len() <= MAX_DESKTOP_ID_BYTES
+        && value.ends_with(".desktop")
+        && value.len() > ".desktop".len()
+        && value.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || b"._+-".contains(&byte)
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_status_request() {
+        let request = br#"{"version":1,"requestId":"req-1","method":"system.getStatus","params":{}}"#;
+        let parsed = validate_request(request).unwrap();
+        assert_eq!(parsed.request_id, "req-1");
+        assert_eq!(parsed.method, BridgeMethod::SystemGetStatus);
+    }
+
+    #[test]
+    fn accepts_application_launch_identifier() {
+        let request = br#"{"version":1,"requestId":"launch_2","method":"apps.launch","params":{"desktopId":"org.example.Editor.desktop"}}"#;
+        assert_eq!(
+            validate_request(request).unwrap().method,
+            BridgeMethod::AppsLaunch {
+                desktop_id: "org.example.Editor.desktop".to_owned()
+            }
+        );
+    }
+
+    #[test]
+    fn rejects_unknown_fields() {
+        let request = br#"{"version":1,"requestId":"x","method":"apps.list","params":{},"shell":"id"}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidJson));
+    }
+
+    #[test]
+    fn rejects_extra_parameters() {
+        let request = br#"{"version":1,"requestId":"x","method":"apps.list","params":{"path":"/etc"}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidParameters));
+    }
+
+    #[test]
+    fn rejects_shell_like_desktop_identifier() {
+        let request = br#"{"version":1,"requestId":"x","method":"apps.launch","params":{"desktopId":"../../bin/sh.desktop"}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::InvalidDesktopId));
+    }
+
+    #[test]
+    fn rejects_unsupported_version() {
+        let request = br#"{"version":2,"requestId":"x","method":"apps.list","params":{}}"#;
+        assert_eq!(validate_request(request), Err(ValidationError::UnsupportedVersion));
+    }
+
+    #[test]
+    fn rejects_oversized_payload() {
+        let request = vec![b'a'; MAX_MESSAGE_BYTES + 1];
+        assert_eq!(validate_request(&request), Err(ValidationError::MessageTooLarge));
+    }
+}
