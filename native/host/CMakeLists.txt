@@ -9,7 +9,7 @@ set(REDRO_DATA_DIR "${CMAKE_SOURCE_DIR}" CACHE PATH "Root directory containing t
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
 
-set(REDRO_BRIDGE_LIBRARY "${CMAKE_SOURCE_DIR}/native/bridge-core/target/release/libredro_desktop_bridge_core.a")
+set(REDRO_BRIDGE_LIBRARY "${REDRO_DATA_DIR}/native/bridge-core/target/release/libredro_desktop_bridge_core.a")
 if(NOT EXISTS "${REDRO_BRIDGE_LIBRARY}")
     message(FATAL_ERROR "Build native/bridge-core with cargo build --release before configuring the host")
 endif()
@@ -20,7 +20,7 @@ add_executable(redro-host
     src/main.c
     src/app_catalog.c
 )
-target_include_directories(redro-host PRIVATE "${CMAKE_SOURCE_DIR}/native/bridge-core/include")
+target_include_directories(redro-host PRIVATE "${REDRO_DATA_DIR}/native/bridge-core/include")
 target_link_libraries(redro-host PRIVATE
     PkgConfig::GTK4
     PkgConfig::WEBKITGTK
