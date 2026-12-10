@@ -7,7 +7,7 @@
 ## Implemented foundations
 
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
-- LXQt and SDDM packages are configured as the target live desktop session.
+- XFCE and SDDM packages are configured as the live desktop session.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
@@ -17,10 +17,10 @@
 
 ## Frontend decision
 
-- Production Redro desktop environment is LXQt; Redro-specific control-center UI is native Qt 6.
+- XFCE is the selected desktop environment; Redro-specific control-center UI is a separate native Qt 6 application.
 - The HTML/CSS/JavaScript desktop is a visual prototype only; it is not the OS and must not be presented as the production desktop.
-- The earlier GTK4 host has been superseded by the LXQt/Qt 6 architecture. No WebKit or browser runtime is part of the production desktop.
-- LXQt is the real desktop environment and remains the usable desktop baseline while Redro's own Qt control center is developed.
+- The earlier GTK4 host has been superseded by the XFCE/Qt 6 architecture. No WebKit or browser runtime is part of the production desktop.
+- XFCE is the real desktop environment and remains the usable desktop baseline while Redro's optional Qt control center is developed.
 - The GitHub Pages website remains a documentation/download portal only.
 
 ## Backend decision
@@ -35,7 +35,7 @@
 
 | Area | Current state | Required work |
 |---|---|---|
-| Native frontend | Not complete | Complete the native Qt 6 Redro control center and integrate it cleanly with LXQt. |
+| Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
 | Backend API | Minimal foundation | Define stable response schemas, complete validation/error handling, and add tests for each supported method. |
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
 | System status | Basic host/kernel/memory/CPU/disk snapshot | Add safe, clearly defined status fields and test unavailable metrics. |
@@ -46,7 +46,7 @@
 
 ## Completion gate before ISO resumes
 
-1. Native Qt 6 control center and LXQt integration build successfully.
+1. Native Qt 6 control center builds and launches in an XFCE session.
 2. Backend API contracts are documented and covered by automated tests.
 3. Frontend-to-backend integration works without WebKit or a browser runtime.
 4. App discovery and launch are verified in a real Linux session.
