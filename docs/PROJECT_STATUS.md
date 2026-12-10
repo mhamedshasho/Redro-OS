@@ -2,6 +2,7 @@
 
 ## Implemented foundations
 - Responsive Arabic/English desktop prototype with local appearance settings and window management.
+- Desktop first-run language now defaults to Arabic with RTL document direction; an explicit saved English or Arabic preference is respected.
 - First-release desktop scope explicitly excludes AI; launcher, translations, app metadata, and preview documentation no longer include an AI assistant.
 - GTK4/WebKitGTK native host direction and Rust request validator.
 - Validated bridge methods for system status, application listing, and desktop-ID-based application launching.
