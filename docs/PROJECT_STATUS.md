@@ -1,0 +1,50 @@
+# Redro OS — Project Status
+
+## Implemented foundations
+- Responsive Arabic/English desktop prototype with local appearance settings and window management.
+- GTK4/WebKitGTK native host direction and Rust request validator.
+- Validated bridge methods for system status, application listing, and desktop-ID-based application launching.
+- Request size limits, method/parameter validation, rate limiting, and duplicate request rejection.
+- Archiso live profile and CI workflow for an x86_64 evaluation image.
+- ZRAM configuration included; performance still requires measurement.
+
+## Fixes and safeguards
+- Native bridge requests are validated before dispatch; arbitrary shell commands and executable paths are not accepted.
+- Applications are launched by validated desktop-entry ID.
+- Native host navigation is restricted to canonical local shell resources.
+- The live session is designed around an unprivileged ephemeral account.
+- CI checks package construction, ISO creation, and selected live-profile configuration.
+
+These are implementation facts, not proof that the complete OS has passed runtime testing.
+
+## Known problems and required fixes
+
+| Problem | Required fix / verification |
+|---|---|
+| Corrected live ISO has not yet passed a successful VM boot gate. | Build the latest image and test UEFI and BIOS in clean VMs. |
+| No graphical installer exists yet. | Implement and test a dedicated install and recovery flow. |
+| No graphical package updater exists yet. | Implement signed metadata, visible changelogs, transaction previews, and a narrowly scoped privileged service. |
+| Hardware support is not established. | Test graphics, Wi-Fi, audio, storage, and session behavior on representative devices. |
+| 2 GB RAM operation is unverified. | Measure idle and workload memory; do not advertise compatibility until supported by results. |
+| Desktop switching is not implemented. | Design safe package-group transitions, including LXQt. |
+
+## Release and ISO policy
+Routine updates should use signed package repositories. A new ISO is reserved for initial installation, recovery, and major milestones where a consolidated image is useful. Every published ISO must include release notes, a checksum, and a clearly stated maturity level.
+
+## Future direction
+1. Pass VM boot and runtime validation.
+2. Build a dedicated graphical installer.
+3. Implement secure in-place updates with changelogs and update history.
+4. Add optional desktop editions without reinstalling.
+5. Test low-memory and modern hardware and publish measured results.
+6. Publish major milestone ISOs through GitHub Releases.
+
+## Costs
+The project currently relies on GitHub repository hosting, GitHub Pages, Actions, and Releases. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and test hardware. No paid subscription or user fee is currently announced. Costs must be reviewed if build volume, storage, signing infrastructure, or external services expand.
+
+## Team
+- **Mhamed Shasho** — project creator.
+- **Safaa Alkadoar (صفاء القدور)** — mother; acknowledged with love and gratitude.
+- **Husain Sha Sho (حسين شاشو)** — father; acknowledged with love and gratitude.
+
+**Redro** is the project/team identity. The family acknowledgements do not imply technical roles or endorsements beyond what is stated here.
