@@ -30,7 +30,7 @@ These are implementation facts, not proof that the complete OS has passed runtim
 | Desktop switching is not implemented. | Design safe package-group transitions, including LXQt. |
 
 ## Release and ISO policy
-Routine updates should use signed package repositories. A new ISO is reserved for initial installation, recovery, and major milestones where a consolidated image is useful. Every published ISO must include release notes, a checksum, and a clearly stated maturity level.
+Routine updates should use signed package repositories. A new ISO is reserved for initial installation, recovery, and major milestones where a consolidated image is useful. Every successful ISO build from the main branch is automatically published as a GitHub pre-release with its ISO, SHA-256 checksum, build number, commit, and testing warning. Pull-request builds remain temporary CI artifacts and are not published. A stable release still requires explicit validation and a deliberate release decision.
 
 ## Future direction
 1. Pass VM boot and runtime validation.
