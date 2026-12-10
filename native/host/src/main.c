@@ -1,3 +1,5 @@
+#define _XOPEN_SOURCE 700
+
 #include <gtk/gtk.h>
 #include <webkit/webkit.h>
 #include <glib/gstdio.h>
@@ -47,7 +49,6 @@ static gboolean is_shell_resource_uri(const gchar *uri, const gchar *shell_root)
     free(resolved_path);
     free(resolved_root);
     g_free(root_prefix);
-    g_free(canonical_path);
     g_free(hostname);
     g_free(path);
     return allowed;
