@@ -2,8 +2,14 @@
 
 #include <gtk/gtk.h>
 #include <webkit/webkit.h>
+#include <JavaScriptCore/JavaScript.h>
+#include <json-glib/json-glib.h>
 #include <glib/gstdio.h>
+#include <redro_bridge.h>
 #include <stdlib.h>
+#include <string.h>
+
+#include "app_catalog.h"
 
 typedef struct {
     GtkApplication *application;
@@ -52,6 +58,182 @@ static gboolean is_shell_resource_uri(const gchar *uri, const gchar *shell_root)
     g_free(hostname);
     g_free(path);
     return allowed;
+}
+
+static void send_bridge_response(RedroHost *host,
+                                 const gchar *request_id,
+                                 gboolean ok,
+                                 JsonNode *result,
+                                 const gchar *error_message) {
+    if (host->web_view == NULL || request_id == NULL) {
+        if (result != NULL) {
+            json_node_unref(result);
+        }
+        return;
+    }
+
+    JsonBuilder *builder = json_builder_new();
+    json_builder_begin_object(builder);
+    json_builder_set_member_name(builder, "requestId");
+    json_builder_add_string_value(builder, request_id);
+    json_builder_set_member_name(builder, "ok");
+    json_builder_add_boolean_value(builder, ok);
+
+    if (ok && result != NULL) {
+        json_builder_set_member_name(builder, "result");
+        json_builder_add_value(builder, result);
+    } else {
+        if (result != NULL) {
+            json_node_unref(result);
+        }
+        json_builder_set_member_name(builder, "error");
+        json_builder_add_string_value(
+            builder,
+            error_message != NULL ? error_message : "Native request failed");
+    }
+
+    json_builder_end_object(builder);
+
+    JsonGenerator *generator = json_generator_new();
+    JsonNode *response_node = json_builder_get_root(builder);
+    json_generator_set_root(generator, response_node);
+    gchar *response_json = json_generator_to_data(generator, NULL);
+    gchar *script = g_strdup_printf(
+        "window.__redroNativeResponse(%s);", response_json);
+
+    webkit_web_view_evaluate_javascript(
+        host->web_view, script, -1, NULL, NULL, NULL, NULL, NULL);
+
+    g_free(script);
+    g_free(response_json);
+    json_node_unref(response_node);
+    g_object_unref(generator);
+    g_object_unref(builder);
+}
+
+static JsonNode *build_status_result(void) {
+    JsonBuilder *builder = json_builder_new();
+    json_builder_begin_object(builder);
+    json_builder_set_member_name(builder, "platform");
+    json_builder_add_string_value(builder, "linux");
+    json_builder_set_member_name(builder, "nativeBridge");
+    json_builder_add_boolean_value(builder, TRUE);
+    json_builder_end_object(builder);
+
+    JsonNode *result = json_builder_get_root(builder);
+    g_object_unref(builder);
+    return result;
+}
+
+static JsonNode *build_app_list_result(void) {
+    GPtrArray *applications = redro_app_catalog_list();
+    JsonBuilder *builder = json_builder_new();
+
+    json_builder_begin_object(builder);
+    json_builder_set_member_name(builder, "apps");
+    json_builder_begin_array(builder);
+
+    for (guint index = 0; index < applications->len; index++) {
+        const RedroAppInfo *app = g_ptr_array_index(applications, index);
+        json_builder_begin_object(builder);
+        json_builder_set_member_name(builder, "desktopId");
+        json_builder_add_string_value(builder, app->desktop_id);
+        json_builder_set_member_name(builder, "name");
+        json_builder_add_string_value(builder, app->name);
+
+        if (app->icon != NULL && app->icon[0] != '\0') {
+            json_builder_set_member_name(builder, "icon");
+            json_builder_add_string_value(builder, app->icon);
+        }
+
+        json_builder_end_object(builder);
+    }
+
+    json_builder_end_array(builder);
+    json_builder_end_object(builder);
+
+    JsonNode *result = json_builder_get_root(builder);
+    g_object_unref(builder);
+    g_ptr_array_unref(applications);
+    return result;
+}
+
+static void on_script_message(WebKitUserContentManager *manager,
+                              JSCValue *value,
+                              gpointer user_data) {
+    (void)manager;
+    RedroHost *host = user_data;
+    gchar *message = jsc_value_to_string(value);
+
+    if (message == NULL) {
+        g_warning("Rejected an empty native bridge message");
+        return;
+    }
+
+    gsize message_length = strlen(message);
+    gint validation = redro_bridge_validate_request(
+        (const guint8 *)message, message_length);
+
+    if (validation != 0) {
+        g_warning("Rejected native bridge request (validator code %d)", validation);
+        g_free(message);
+        return;
+    }
+
+    JsonParser *parser = json_parser_new();
+    GError *error = NULL;
+
+    if (!json_parser_load_from_data(parser, message, (gssize)message_length, &error)) {
+        g_warning("Could not parse validated bridge request: %s",
+                  error != NULL ? error->message : "unknown parse error");
+        g_clear_error(&error);
+        g_object_unref(parser);
+        g_free(message);
+        return;
+    }
+
+    JsonObject *request = json_node_get_object(json_parser_get_root(parser));
+    const gchar *request_id = json_object_get_string_member(request, "requestId");
+    const gchar *method = json_object_get_string_member(request, "method");
+    JsonNode *result = NULL;
+    gchar *failure = NULL;
+    gboolean ok = FALSE;
+
+    if (g_strcmp0(method, "system.getStatus") == 0) {
+        result = build_status_result();
+        ok = TRUE;
+    } else if (g_strcmp0(method, "apps.list") == 0) {
+        result = build_app_list_result();
+        ok = TRUE;
+    } else if (g_strcmp0(method, "apps.launch") == 0) {
+        JsonObject *params = json_object_get_object_member(request, "params");
+        const gchar *desktop_id = json_object_get_string_member(params, "desktopId");
+
+        if (redro_app_catalog_launch(desktop_id, &error)) {
+            JsonBuilder *builder = json_builder_new();
+            json_builder_begin_object(builder);
+            json_builder_set_member_name(builder, "launched");
+            json_builder_add_boolean_value(builder, TRUE);
+            json_builder_end_object(builder);
+            result = json_builder_get_root(builder);
+            g_object_unref(builder);
+            ok = TRUE;
+        } else {
+            failure = g_strdup(error != NULL ? error->message : "Application launch failed");
+            g_clear_error(&error);
+        }
+    }
+
+    if (ok) {
+        send_bridge_response(host, request_id, TRUE, result, NULL);
+    } else {
+        send_bridge_response(host, request_id, FALSE, NULL,
+                             failure != NULL ? failure : "Unsupported native request");
+    }
+
+    g_free(failure);
+    g_object_unref(parser);
+    g_free(message);
 }
 
 static gboolean on_decide_policy(WebKitWebView *web_view,
@@ -110,11 +292,27 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
 
     WebKitWebContext *context = webkit_web_context_new();
     WebKitSettings *settings = webkit_settings_new();
+    WebKitUserContentManager *content_manager = webkit_user_content_manager_new();
     webkit_settings_set_enable_developer_extras(settings, FALSE);
+
+    if (!webkit_user_content_manager_register_script_message_handler(
+            content_manager, "redro", NULL)) {
+        g_critical("Could not register the Redro native message handler");
+        gtk_window_destroy(GTK_WINDOW(host->window));
+        host->window = NULL;
+        g_object_unref(content_manager);
+        g_object_unref(settings);
+        g_object_unref(context);
+        return;
+    }
+
+    g_signal_connect(content_manager, "script-message-received::redro",
+                     G_CALLBACK(on_script_message), host);
 
     host->web_view = WEBKIT_WEB_VIEW(g_object_new(
         WEBKIT_TYPE_WEB_VIEW,
         "web-context", context,
+        "user-content-manager", content_manager,
         NULL));
     webkit_web_view_set_settings(host->web_view, settings);
 
@@ -138,6 +336,7 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
 
     g_free(shell_uri);
     g_free(shell_path);
+    g_object_unref(content_manager);
     g_object_unref(settings);
     g_object_unref(context);
 
