@@ -7,6 +7,12 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(REDRO_DATA_DIR "${CMAKE_SOURCE_DIR}" CACHE PATH "Root directory containing the Redro desktop shell")
 
 find_package(PkgConfig REQUIRED)
+find_package(Threads REQUIRED)
+
+set(REDRO_BRIDGE_LIBRARY "${CMAKE_SOURCE_DIR}/native/bridge-core/target/release/libredro_desktop_bridge_core.a")
+if(NOT EXISTS "${REDRO_BRIDGE_LIBRARY}")
+    message(FATAL_ERROR "Build native/bridge-core with cargo build --release before configuring the host")
+endif()
 pkg_check_modules(GTK4 REQUIRED IMPORTED_TARGET gtk4)
 pkg_check_modules(WEBKITGTK REQUIRED IMPORTED_TARGET webkitgtk-6.0)
 
@@ -14,7 +20,17 @@ add_executable(redro-host
     src/main.c
     src/app_catalog.c
 )
-target_link_libraries(redro-host PRIVATE PkgConfig::GTK4 PkgConfig::WEBKITGTK)
+target_include_directories(redro-host PRIVATE "${CMAKE_SOURCE_DIR}/native/bridge-core/include")
+target_link_libraries(redro-host PRIVATE
+    PkgConfig::GTK4
+    PkgConfig::WEBKITGTK
+    "${REDRO_BRIDGE_LIBRARY}"
+    Threads::Threads
+    ${CMAKE_DL_LIBS}
+    m
+    rt
+    util
+)
 target_compile_definitions(redro-host PRIVATE REDRO_DATA_DIR="${REDRO_DATA_DIR}")
 target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic -Werror)
 install(TARGETS redro-host RUNTIME DESTINATION bin)
