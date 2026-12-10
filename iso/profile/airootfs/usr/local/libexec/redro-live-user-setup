@@ -8,12 +8,13 @@ fi
 install -d -o redro -g redro -m 0755 /home/redro
 cat > /home/redro/.bash_profile <<'EOF'
 if [[ -z "${DISPLAY:-}" && "$(tty)" == "/dev/tty1" ]]; then
+  xdg-user-dirs-update
   exec startx
 fi
 EOF
 
 cat > /home/redro/.xinitrc <<'EOF'
-exec dbus-run-session -- sh -c 'openbox-session & exec redro-host'
+exec dbus-run-session -- startxfce4
 EOF
 
 chown redro:redro /home/redro/.bash_profile /home/redro/.xinitrc
