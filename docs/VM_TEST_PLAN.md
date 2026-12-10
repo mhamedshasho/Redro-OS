@@ -21,6 +21,16 @@ sha256sum redro-2026.12.10-x86_64.iso
 
 The output must match the SHA-256 value above.
 
+### Observed run in the Manus QEMU test VM
+
+The artifact checksum was verified successfully. A BIOS QEMU run reached the
+Arch Linux initramfs, but stopped at `initrd-switch-root.service` and entered
+emergency mode instead of starting the live desktop. The cause was a missing
+Archiso `mkinitcpio` hook configuration in the profile; the next ISO build adds
+the official Archiso hook set and CI now checks that configuration before
+building. Gate A remains failed for this artifact until the rebuilt image is
+booted and the desktop checks below pass.
+
 ## First VM configuration
 
 Start with a conservative baseline so boot problems are easier to diagnose:

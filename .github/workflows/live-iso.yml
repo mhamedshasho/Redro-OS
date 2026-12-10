@@ -36,6 +36,9 @@ jobs:
         run: |
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
+          test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
+          grep -Fq 'archiso_loop_mnt' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
+          grep -Fq 'archiso_pxe_common' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
           grep -q 'Requires=redro-live-user-setup.service' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -q 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -q 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
