@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/sysinfo.h>
+#include <sys/statvfs.h>
 #include <sys/utsname.h>
 #include <unistd.h>
 
@@ -153,6 +154,7 @@ static void send_bridge_response(RedroHost *host,
 static JsonNode *build_status_result(void) {
     struct sysinfo memory_info = {0};
     struct utsname kernel_info = {0};
+    struct statvfs root_info = {0};
     gchar hostname[256] = "unknown";
     guint64 total_memory = 0;
     guint64 available_memory = 0;
@@ -184,6 +186,17 @@ static JsonNode *build_status_result(void) {
     json_builder_add_int_value(builder, (gint64)total_memory);
     json_builder_set_member_name(builder, "memoryAvailableBytes");
     json_builder_add_int_value(builder, (gint64)available_memory);
+
+    guint64 disk_total = 0;
+    guint64 disk_available = 0;
+    if (statvfs("/", &root_info) == 0) {
+        disk_total = (guint64)root_info.f_blocks * root_info.f_frsize;
+        disk_available = (guint64)root_info.f_bavail * root_info.f_frsize;
+    }
+    json_builder_set_member_name(builder, "diskTotalBytes");
+    json_builder_add_int_value(builder, (gint64)disk_total);
+    json_builder_set_member_name(builder, "diskAvailableBytes");
+    json_builder_add_int_value(builder, (gint64)disk_available);
     json_builder_end_object(builder);
 
     JsonNode *result = json_builder_get_root(builder);
