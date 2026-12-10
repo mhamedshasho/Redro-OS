@@ -32,6 +32,14 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+      - name: Validate live-session configuration
+        run: |
+          bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          test -x iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -q 'Requires=redro-live-user-setup.service' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+          grep -q 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+          grep -q 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
+          grep -qx 'shadow' iso/profile/packages.x86_64
       - name: Install ISO and package build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso git rust cmake ninja gtk4 webkitgtk-6.0 json-glib zram-generator pkgconf networkmanager xorg-server xorg-xinit xorg-xauth openbox mesa syslinux
