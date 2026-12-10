@@ -17,10 +17,62 @@
 #include <QList>
 #include <QString>
 #include <QByteArray>
+#include <QFile>
+#include <QStringList>
 #include <QListWidgetItem>
 #include <cstdlib>
 
 #include "app_catalog.h"
+
+static QString readCpuModel() {
+    QFile file("/proc/cpuinfo");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
+    while (!file.atEnd()) {
+        const QString line = QString::fromUtf8(file.readLine()).trimmed();
+        if (line.startsWith("model name") || line.startsWith("Hardware")) {
+            const qsizetype separator = line.indexOf(':');
+            if (separator >= 0) return line.mid(separator + 1).trimmed();
+        }
+    }
+    return "Unavailable";
+}
+
+static QString readMemorySummary() {
+    QFile file("/proc/meminfo");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
+    quint64 total = 0;
+    quint64 available = 0;
+    while (!file.atEnd()) {
+        const QString line = QString::fromUtf8(file.readLine());
+        const QStringList fields = line.split(' ', Qt::SkipEmptyParts);
+        if (fields.size() < 2) continue;
+        bool ok = false;
+        const quint64 value = fields[1].toULongLong(&ok);
+        if (!ok) continue;
+        if (fields[0] == "MemTotal:") total = value;
+        if (fields[0] == "MemAvailable:") available = value;
+    }
+    if (total == 0 || available > total) return "Unavailable";
+    const double totalGiB = static_cast<double>(total) / 1048576.0;
+    const double usedGiB = static_cast<double>(total - available) / 1048576.0;
+    return QString::number(usedGiB, 'f', 1) + " / " +
+        QString::number(totalGiB, 'f', 1) + " GiB used";
+}
+
+static QString readSystemUptime() {
+    QFile file("/proc/uptime");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
+    const QStringList fields = QString::fromUtf8(file.readAll()).split(' ', Qt::SkipEmptyParts);
+    if (fields.isEmpty()) return "Unavailable";
+    bool ok = false;
+    const quint64 seconds = static_cast<quint64>(fields[0].toDouble(&ok));
+    if (!ok) return "Unavailable";
+    const quint64 days = seconds / 86400;
+    const quint64 hours = (seconds % 86400) / 3600;
+    const quint64 minutes = (seconds % 3600) / 60;
+    return QString::number(days) + "d " + QString::number(hours) + "h " +
+        QString::number(minutes) + "m";
+}
 
 class RedroWindow final : public QMainWindow {
 public:
@@ -110,6 +162,9 @@ private:
         addMetric("Operating system", QSysInfo::prettyProductName().isEmpty()
             ? "Linux" : QSysInfo::prettyProductName());
         addMetric("Kernel", QSysInfo::kernelVersion());
+        addMetric("Processor", readCpuModel());
+        addMetric("Memory", readMemorySummary());
+        addMetric("System uptime", readSystemUptime());
         addMetric("Root filesystem free", storage.isValid()
             ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
             : "Unavailable");
