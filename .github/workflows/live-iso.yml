@@ -27,7 +27,9 @@ concurrency:
 jobs:
   build-iso:
     runs-on: ubuntu-24.04
-    container: archlinux:base-devel
+    container:
+      image: archlinux:base-devel
+      options: --privileged
     steps:
       - uses: actions/checkout@v4
       - name: Install ISO and package build dependencies
