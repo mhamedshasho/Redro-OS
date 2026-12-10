@@ -361,3 +361,10 @@ redroWindows.set('files',initialWindow);
 redroActive='files';
 activeApp='files';
 renderRunningApps();
+
+document.addEventListener('keydown',event=>{
+if(event.key==='Escape'&&redroActive){
+const win=redroWindows.get(redroActive);
+if(win){win.hidden=true;renderRunningApps()}
+}
+});
