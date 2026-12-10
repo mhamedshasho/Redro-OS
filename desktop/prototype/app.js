@@ -14,7 +14,8 @@ let light=false;
 const runningApps=new Map();
 let activeApp='files';
 const appData={files:['filesTitle','filesDescription'],store:['storeTitle','storeDescription'],terminal:['terminalTitle','terminalDescription'],browser:['browserTitle','browserDescription'],office:['officeTitle','officeDescription'],images:['imagesTitle','imagesDescription'],ai:['aiTitle','aiDescription']};
-const brandingKeys={wallpaper:'redro-wallpaper',logoText:'redro-logo-text',logoImage:'redro-logo-image',accent:'redro-accent',iconScale:'redro-icon-scale'};\nconst profileStorageKey='redro-theme-profiles';
+const brandingKeys={wallpaper:'redro-wallpaper',logoText:'redro-logo-text',logoImage:'redro-logo-image',accent:'redro-accent',iconScale:'redro-icon-scale'};
+const profileStorageKey='redro-theme-profiles';
 function readBranding(key){try{return localStorage.getItem(key)||''}catch{return ''}}
 function readThemeProfiles(){try{const value=JSON.parse(localStorage.getItem(profileStorageKey)||'[]');return Array.isArray(value)?value.filter(item=>item&&typeof item.name==='string'&&item.settings&&typeof item.settings==='object'):[]}catch{return []}}
 function captureTheme(){const settings={};Object.entries(brandingKeys).forEach(([name,key])=>settings[name]=readBranding(key));settings.light=light;return settings}
