@@ -5,7 +5,9 @@ mkinitcpio-archiso
 redro-os
 xorg-server
 xorg-xinit
+xorg-xauth
 openbox
+syslinux
 mesa
 networkmanager
 noto-fonts
