@@ -105,7 +105,7 @@ All initial methods run with the logged-in user's normal privileges. No method m
 - `system.getStatus`, `apps.list`, and `apps.launch` have native dispatch implementations.
 - Application discovery and launch are resolved through visible `GAppInfo` desktop entries; the UI cannot supply executable paths or command strings.
 - The host rejects duplicate request identifiers within its rate-limit window and limits accepted requests to 60 per minute.
-- JavaScript transport tests cover request delivery, successful and failed responses, unknown response IDs, and browser-preview fallback.
+- JavaScript transport tests cover successful responses, unanswered-request timeouts, transport exceptions, unknown response IDs, and browser-preview fallback. Each pending native request expires after 15 seconds so a missing host response cannot leave the UI waiting indefinitely.
 - GitHub Actions builds the Rust static library and GTK/WebKitGTK native host. A successful compile does not establish runtime correctness on Arch Linux.
 
 The browser preview remains UI-only because it has no WebKitGTK message handler. The native operations are available only when the packaged local shell is loaded by the GTK/WebKitGTK host. Actual Arch Linux session testing and application launch verification remain required.
