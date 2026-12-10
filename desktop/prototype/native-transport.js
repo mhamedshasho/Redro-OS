@@ -7,6 +7,7 @@
   }
 
   const pending = new Map();
+  const REQUEST_TIMEOUT_MS = 15000;
 
   Object.defineProperty(window, "__redroNativeResponse", {
     configurable: false,
@@ -24,6 +25,7 @@
       }
 
       pending.delete(response.requestId);
+      clearTimeout(entry.timeout);
 
       if (response.ok === true) {
         entry.resolve(response.result);
@@ -44,12 +46,18 @@
       return;
     }
 
-    pending.set(requestId, { resolve, reject });
+    const timeout = setTimeout(() => {
+      if (!pending.has(requestId)) return;
+      pending.delete(requestId);
+      reject(new Error("Native request timed out"));
+    }, REQUEST_TIMEOUT_MS);
+    pending.set(requestId, { resolve, reject, timeout });
 
     try {
       handler.postMessage(JSON.stringify(message));
     } catch (error) {
       pending.delete(requestId);
+      clearTimeout(timeout);
       reject(error);
     }
   }));
