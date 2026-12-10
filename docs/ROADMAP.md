@@ -26,7 +26,8 @@
 - [x] Add a development-stage local shell resource navigation boundary.
 - [x] Add a GLib GAppInfo desktop-entry catalog module.
 - [x] Resolve application launches only by validated desktop-entry identifier.
-- [ ] Compile and run the host and catalog on Arch Linux.
+- [x] Add a pinned Arch Linux PKGBUILD and package CI workflow.
+- [ ] Build and install the package on Arch Linux, then run the host and catalog.
 - [x] Connect the Rust validator to the GTK/WebKitGTK host message handler.
 - [x] Prepare the desktop launcher to render native application catalog results and dispatch desktop-ID launch requests.
 - [x] Expose catalog listing and launching through the validated bridge.
