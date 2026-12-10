@@ -219,8 +219,8 @@ let redroZ=20;
 function redroSwitchWorkspace(id){
 const next=Math.max(1,Math.min(2,Number(id)||1));
 redroCurrentWorkspace=next;
-redroWindows.forEach((win,name)=>{win.hidden=Number(win.dataset.workspace||1)!==next});
-const visible=[...redroWindows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===next);
+redroWindows.forEach((win,name)=>{win.hidden=Number(win.dataset.workspace||1)!==next||win.dataset.minimized==='true'});
+const visible=[...redroWindows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===next&&win.dataset.minimized!=='true');
 redroActive=visible.length?visible[visible.length-1][0]:'';
 if(redroActive){const win=redroWindows.get(redroActive);win.hidden=false;win.style.zIndex=String(++redroZ);activeApp=redroActive;}
 document.querySelectorAll('.workspace-switch').forEach((button,index)=>{
@@ -239,6 +239,7 @@ if(!win)return;
 const workspace=Number(win.dataset.workspace||1);
 if(workspace!==redroCurrentWorkspace)redroSwitchWorkspace(workspace);
 redroWindows.forEach((item,key)=>{item.style.zIndex=key===name?String(++redroZ):item.style.zIndex});
+win.dataset.minimized='false';
 win.hidden=false;
 redroActive=name;
 activeApp=name;
@@ -250,7 +251,7 @@ if(!win)return;
 win.remove();
 redroWindows.delete(name);
 runningApps.delete(name);
-const next=[...redroWindows.entries()].filter(([key,item])=>Number(item.dataset.workspace||1)===redroCurrentWorkspace).map(([key])=>key).at(-1);
+const next=[...redroWindows.entries()].filter(([key,item])=>Number(item.dataset.workspace||1)===redroCurrentWorkspace&&item.dataset.minimized!=='true').map(([key])=>key).at(-1);
 if(next)redroFocus(next);
 else{redroActive='';renderRunningApps()}
 }
@@ -289,7 +290,7 @@ body.append(panel);
 }
 const controls=win.querySelectorAll('.window-title button');
 const [minimize,maximize,close]=controls;
-minimize.addEventListener('click',()=>{win.hidden=true;renderRunningApps()});
+minimize.addEventListener('click',()=>{win.dataset.minimized='true';win.hidden=true;renderRunningApps()});
 maximize.addEventListener('click',()=>win.classList.toggle('maximized'));
 close.addEventListener('click',()=>redroClose(name));
 win.addEventListener('pointerdown',()=>redroFocus(name));
@@ -366,7 +367,7 @@ button.textContent=redroLabel(name);
 button.title=redroLabel(name);
 button.setAttribute('aria-label',redroLabel(name));
 button.addEventListener('click',()=>{
-if(name===redroActive&&!win.hidden){win.hidden=true;renderRunningApps()}
+if(name===redroActive&&!win.hidden){win.dataset.minimized='true';win.hidden=true;renderRunningApps()}
 else redroFocus(name);
 });
 host.append(button);
@@ -388,6 +389,6 @@ if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowRight'){event
 if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowLeft'){event.preventDefault();redroSwitchWorkspace(redroCurrentWorkspace===1?2:1)}
 if(event.key==='Escape'&&redroActive){
 const win=redroWindows.get(redroActive);
-if(win){win.hidden=true;renderRunningApps()}
+if(win){win.dataset.minimized='true';win.hidden=true;renderRunningApps()}
 }
 });
