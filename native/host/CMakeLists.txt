@@ -16,5 +16,5 @@ add_executable(redro-host
 )
 target_link_libraries(redro-host PRIVATE PkgConfig::GTK4 PkgConfig::WEBKITGTK)
 target_compile_definitions(redro-host PRIVATE REDRO_DATA_DIR="${REDRO_DATA_DIR}")
-target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic -Werror)
 install(TARGETS redro-host RUNTIME DESTINATION bin)
