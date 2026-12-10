@@ -53,7 +53,7 @@ The host returns the same requestId and protocol version. Errors use a stable co
 ### `system.getStatus`
 
 - Parameters: empty object.
-- Purpose: return a small snapshot of non-sensitive session information, such as hostname label, desktop session type, and whether the host is in low-memory mode.
+- Purpose: return the currently implemented non-sensitive snapshot (`platform: linux`, `nativeBridge: true`). Additional session information requires separate implementation and privacy review.
 - Must not expose usernames, environment variables, process command lines, or private hardware identifiers.
 - No background polling is implied. The UI requests a snapshot when it needs one.
 
@@ -76,7 +76,7 @@ The host returns the same requestId and protocol version. Errors use a stable co
 ## Validation rules
 
 - Accept only protocol version 1.
-- Require a bounded string requestId; reject missing, duplicate-in-flight, or oversized identifiers.
+- Require a bounded string requestId; reject missing, duplicate identifiers within the active one-minute window, or oversized identifiers.
 - Reject unknown methods and unexpected parameters.
 - Apply strict message-size limits.
 - Treat every value from the web view as untrusted.
