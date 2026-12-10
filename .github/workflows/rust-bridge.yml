@@ -26,4 +26,4 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Run unit tests
-        run: cargo test --locked
+        run: cargo test
