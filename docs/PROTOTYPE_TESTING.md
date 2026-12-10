@@ -18,6 +18,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - [ ] Ctrl+K opens the launcher.
 - [ ] Files, Store, Terminal, Browser, Office, Image Viewer, and Redro AI show honest preview-only states.
 - [ ] Settings opens from the launcher and can be closed and reopened.
+- [x] Power, Lock, Restart, and Shut Down open an explicit visual preview overlay without claiming native system control.
 - [x] Changing language inside Settings updates labels and preserves the Settings controls.
 - [ ] Switching language repeatedly between English and Arabic continues to work.
 - [ ] Arabic mode sets RTL document direction and keeps controls usable.
@@ -41,6 +42,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - Browser test: the built-in preset was read back from local storage after selection.
 - Browser test: the visual wallpaper cards displayed localized names and the Citadel card became active after selection.
 - Browser test: switching Settings from English to Arabic preserved the language selector, wallpaper selector, upload control, and appearance controls.
+- Browser test: the Power button opened the localized visual session overlay and its Close preview action dismissed it.
 - Not yet tested: real touch gestures, a physical narrow viewport, and selecting a local image file through the upload control.
 
 ## Known limitations
