@@ -66,6 +66,10 @@ jobs:
           grep -q 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -q 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
           grep -qx 'shadow' iso/profile/packages.x86_64
+          grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
+          grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
+          grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
+          grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
       - name: Install ISO and package build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso git rust cmake ninja gtk4 webkitgtk-6.0 json-glib zram-generator pkgconf networkmanager xorg-server xorg-xinit xorg-xauth openbox mesa syslinux
@@ -82,6 +86,8 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
           mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
           ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          test -L /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
       - name: Build bootable Redro live ISO
         run: |
           mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
