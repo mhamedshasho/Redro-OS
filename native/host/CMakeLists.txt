@@ -15,6 +15,7 @@ if(NOT EXISTS "${REDRO_BRIDGE_LIBRARY}")
 endif()
 pkg_check_modules(GTK4 REQUIRED IMPORTED_TARGET gtk4)
 pkg_check_modules(WEBKITGTK REQUIRED IMPORTED_TARGET webkitgtk-6.0)
+pkg_check_modules(JSON_GLIB REQUIRED IMPORTED_TARGET json-glib-1.0)
 
 add_executable(redro-host
     src/main.c
@@ -24,6 +25,7 @@ target_include_directories(redro-host PRIVATE "${REDRO_DATA_DIR}/native/bridge-c
 target_link_libraries(redro-host PRIVATE
     PkgConfig::GTK4
     PkgConfig::WEBKITGTK
+    PkgConfig::JSON_GLIB
     "${REDRO_BRIDGE_LIBRARY}"
     Threads::Threads
     ${CMAKE_DL_LIBS}
