@@ -24,6 +24,12 @@ static gboolean is_valid_desktop_id(const gchar *desktop_id) {
     return TRUE;
 }
 
+static gint compare_app_info(gconstpointer left, gconstpointer right) {
+    const RedroAppInfo *a = *(RedroAppInfo * const *)left;
+    const RedroAppInfo *b = *(RedroAppInfo * const *)right;
+    return g_utf8_collate(a->name, b->name);
+}
+
 static gchar *get_icon_name(GAppInfo *app_info) {
     GIcon *icon = g_app_info_get_icon(app_info);
     if (icon == NULL) {
@@ -60,6 +66,7 @@ GPtrArray *redro_app_catalog_list(void) {
     }
 
     g_list_free_full(installed, g_object_unref);
+    g_ptr_array_sort(applications, compare_app_info);
     return applications;
 }
 
