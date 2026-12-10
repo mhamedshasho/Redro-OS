@@ -13,11 +13,11 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 
 ## Current status
 
-**Stage: Desktop prototype and architecture**
+**Stage: Desktop prototype and native-host scaffold**
 
-The repository contains a browser-based UI prototype, architecture documents, a provisional GTK/WebKitGTK runtime decision, and a constrained system-bridge contract. The browser prototype is not connected to Linux system services.
+The repository contains a browser-based UI prototype, architecture documents, a GTK4/WebKitGTK 6.0 native-host source scaffold, an isolated Rust bridge validator, and a constrained system-bridge contract. The browser prototype is not connected to Linux system services.
 
-This repository does not yet contain a bootable ISO, native desktop host, working system bridge, or installer.
+The native host source has a development-stage navigation boundary that limits local navigation to the desktop shell resource directory. It has not yet been compiled or security-tested on Arch Linux. There is no connected native bridge, application launcher integration, installer, or bootable ISO.
 
 The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and the current Redro emblem branding.
 
@@ -40,14 +40,16 @@ The public browser preview is available at [mhamedshasho.github.io/Redro-OS](htt
 - [x] Add persistent wallpaper presets, custom wallpaper upload, and local theme profiles.
 - [x] Define a provisional native rendering-runtime direction.
 - [x] Define the version 0.1 system-bridge contract.
-- [ ] Build the GTK/WebKitGTK native host.
-- [ ] Implement and test the allowlisted application-launch bridge.
-- [ ] Add scoped file operations only after a separate security design.
+- [x] Add the initial GTK4/WebKitGTK host source scaffold.
+- [x] Restrict development-host navigation to local shell resources.
+- [ ] Compile and run the native host on Arch Linux.
+- [ ] Connect and test the validated native message bridge.
+- [ ] Implement and test allowlisted application discovery and launching.
 - [ ] Create an Archiso live image.
 - [ ] Test boot, installation, hardware support, and memory use.
 - [ ] Publish reproducible ISO build instructions.
 
-See [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the runtime decision](docs/decisions/0001-desktop-rendering-runtime.md), and [the system bridge contract](docs/SYSTEM_BRIDGE.md).
+See [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the runtime decision](docs/decisions/0001-desktop-rendering-runtime.md), [the system bridge contract](docs/SYSTEM_BRIDGE.md), and [native-host security notes](docs/NATIVE_HOST_SECURITY.md).
 
 ## Target platform
 
