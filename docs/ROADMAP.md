@@ -16,6 +16,7 @@
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
 - [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
+- [x] Add a native Qt 6 widget manager for enabling/disabling gadget autostart.
 - [ ] Validate keyboard navigation, scaling, and modest-hardware performance.
 
 ## Phase 2 — Backend foundation
