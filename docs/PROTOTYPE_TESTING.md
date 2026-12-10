@@ -11,14 +11,18 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 ## Manual checks
 
 - [ ] Desktop renders at 320 px, 768 px, and desktop widths.
-- [ ] Launcher opens from the welcome action, Redro button, and dock.
-- [ ] Launcher search filters the application tiles.
+- [ ] Launcher opens and closes from the top brand and dock logo.
+- [ ] Launcher search filters application tiles while typing.
+- [ ] Each launcher category filters the expected applications.
 - [ ] Escape closes the launcher and application window.
 - [ ] Ctrl+K opens the launcher.
-- [ ] Files, Store, and Terminal show honest preview-only states.
-- [ ] Settings opens and switches between English and Arabic.
+- [ ] Files, Store, Terminal, Browser, Office, Image Viewer, and Redro AI show honest preview-only states.
+- [ ] Settings opens from the launcher and can be closed and reopened.
+- [ ] Changing language inside Settings updates labels without breaking the Settings view.
+- [ ] Switching language repeatedly between English and Arabic continues to work.
 - [ ] Arabic mode sets RTL document direction and keeps controls usable.
 - [ ] Light and dark appearance can be switched.
+- [ ] Opening another app after Settings does not leave a broken or empty window.
 - [ ] Clock updates without frequent polling.
 - [ ] Reduced-motion preference is respected by CSS.
 
@@ -28,6 +32,7 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - No real file manager, package manager, terminal, notifications, Wi-Fi, Bluetooth, audio, or power controls.
 - No native window management.
 - No system bridge.
+- Resource widget values are illustrative, not live hardware measurements.
 - The browser timer is only for the preview clock and is not an operating-system service.
 
 ## Acceptance rule
