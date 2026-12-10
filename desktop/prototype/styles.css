@@ -132,3 +132,12 @@ body{background:#07070a}
 @media(max-width:700px){.dock .workspace-switch{width:29px;height:32px;font-size:11px}}
 
 .settings-content input[type=file],.settings-content input[type=text]{width:100%;max-width:340px;min-height:38px;padding:8px 10px;border:1px solid #ffffff25;border-radius:9px;background:#252126;color:#fff;font:inherit;font-size:12px}.settings-content input[type=file]::file-selector-button{margin-inline-end:10px;padding:6px 10px;border:0;border-radius:7px;background:#a90b25;color:#fff;cursor:pointer}.settings-content label small{color:#b9aeb3;font-size:11px}
+
+
+:root{--user-accent:#ed102e;--desktop-icon-scale:1}
+.dock .running-app.active{border-color:var(--user-accent);box-shadow:inset 0 -2px var(--user-accent)}
+.dock .workspace-switch.active{background:linear-gradient(145deg,var(--user-accent),color-mix(in srgb,var(--user-accent),#26030a 45%));border-color:var(--user-accent)}
+.settings-content select,.settings-content input[type=range]{accent-color:var(--user-accent)}
+.settings-content select:focus-visible,.settings-content input:focus-visible,.settings-content button:focus-visible{outline:2px solid var(--user-accent);outline-offset:2px}
+.desktop-icons .desk-icon{transform:scale(var(--desktop-icon-scale));transform-origin:center}
+.settings-content input[type=range]{width:100%;max-width:340px;cursor:pointer}
