@@ -4,7 +4,6 @@ pkgrel=1
 pkgdesc="Redro desktop shell and GTK/WebKitGTK host"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-license=('MIT')
 depends=('gtk4' 'webkitgtk-6.0' 'json-glib')
 makedepends=('cmake' 'ninja' 'rust' 'pkgconf')
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#commit=2855a61f5e77a2d433d81d610a5e99ff3f361821")
