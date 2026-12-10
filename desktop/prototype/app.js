@@ -5,8 +5,8 @@ const search=document.getElementById('search');
 const apps=document.getElementById('apps');
 const toast=document.getElementById('toast');
 const translations={
-en:{thisPc:'This PC',trash:'Recycle Bin',home:'Home',store:'Redro Store',motto:'Lightweight • Powerful • Yours',demoStats:'Illustrative preview values',user:'Redro User',welcome:'Welcome back!',search:'Search applications...',allApps:'All Apps',internet:'Internet',multimedia:'Multimedia',graphics:'Graphics',productivity:'Productivity',systemTools:'System Tools',settings:'Settings',power:'Power',appsGames:'Apps & Games',webBrowser:'Web Browser',files:'Files',fileManager:'File Manager',terminal:'Terminal',commandLine:'Command Line',systemSettings:'System Settings',officeSuite:'Office Suite',imageViewer:'Image Viewer',viewPictures:'View Pictures',assistant:'Smart Assistant',lock:'Lock',restart:'Restart',shutdown:'Shut Down',desktop:'Desktop',documents:'Documents',downloads:'Downloads',music:'Music',pictures:'Pictures',videos:'Videos',sixItems:'6 items',settingsTitle:'Desktop Settings',settingsDescription:'Personalize your Redro desktop.',language:'Interface language',appearance:'Appearance',dark:'Dark mode',light:'Light mode',filesTitle:'Home',filesDescription:'This is a visual file manager preview. Real filesystem access will be connected through the native system bridge.',storeTitle:'Redro Store',storeDescription:'Your application library will appear here when the package and update system is ready.',terminalTitle:'Terminal',terminalDescription:'The terminal is not connected in this preview. Redro will use a separately permissioned native terminal application.',browserTitle:'Firefox',browserDescription:'The browser application will be launched by the native desktop host when integration is implemented.',officeTitle:'LibreOffice',officeDescription:'Office applications will be launched as native Linux applications.',imagesTitle:'Image Viewer',imagesDescription:'The image viewer is a visual preview in this build.',aiTitle:'Redro AI',aiDescription:'Redro AI is optional and will not run as an always-on background service.',powerMessage:'Power controls are not connected in this preview.',lockMessage:'Screen locking will be connected to the Linux session.',restartMessage:'Restart is not connected in this preview.',shutdownMessage:'Shut down is not connected in this preview.',languageChanged:'Language updated',workspaceMessage:'Workspace switching is a visual preview.'},
-ar:{thisPc:'هذا الكمبيوتر',trash:'سلة المحذوفات',home:'الرئيسية',store:'متجر ريدرو',motto:'خفيف • قوي • ملكك',demoStats:'قيم توضيحية للمعاينة',user:'مستخدم ريدرو',welcome:'أهلاً بعودتك!',search:'ابحث عن التطبيقات...',allApps:'كل التطبيقات',internet:'الإنترنت',multimedia:'الوسائط',graphics:'الرسوميات',productivity:'الإنتاجية',systemTools:'أدوات النظام',settings:'الإعدادات',power:'الطاقة',appsGames:'تطبيقات وألعاب',webBrowser:'متصفح ويب',files:'الملفات',fileManager:'مدير الملفات',terminal:'الطرفية',commandLine:'سطر الأوامر',systemSettings:'إعدادات النظام',officeSuite:'حزمة مكتبية',imageViewer:'عارض الصور',viewPictures:'عرض الصور',assistant:'مساعد ذكي',lock:'قفل',restart:'إعادة التشغيل',shutdown:'إيقاف التشغيل',desktop:'سطح المكتب',documents:'المستندات',downloads:'التنزيلات',music:'الموسيقى',pictures:'الصور',videos:'الفيديوهات',sixItems:'6 عناصر',settingsTitle:'إعدادات سطح المكتب',settingsDescription:'خصص سطح مكتب ريدرو كما تحب.',language:'لغة الواجهة',appearance:'المظهر',dark:'الوضع الداكن',light:'الوضع الفاتح',filesTitle:'الرئيسية',filesDescription:'هذه معاينة مرئية لمدير الملفات. سيتم ربط ملفات النظام عبر الجسر الأصلي لاحقاً.',storeTitle:'متجر ريدرو',storeDescription:'ستظهر مكتبة التطبيقات عند اكتمال نظام الحزم والتحديثات.',terminalTitle:'الطرفية',terminalDescription:'الطرفية غير متصلة في هذه المعاينة. سيتم تشغيل تطبيق طرفية أصلي بصلاحيات منفصلة.',browserTitle:'فايرفوكس',browserDescription:'سيتم تشغيل المتصفح كتطبيق Linux أصلي عند تنفيذ الربط.',officeTitle:'LibreOffice',officeDescription:'سيتم تشغيل التطبيقات المكتبية كتطبيقات Linux أصلية.',imagesTitle:'عارض الصور',imagesDescription:'عارض الصور هنا مجرد معاينة مرئية.',aiTitle:'ريدرو AI',aiDescription:'الذكاء الاصطناعي اختياري ولن يعمل كخدمة دائمة في الخلفية.',powerMessage:'أدوات الطاقة غير متصلة في هذه المعاينة.',lockMessage:'سيتم ربط قفل الشاشة بجلسة Linux.',restartMessage:'إعادة التشغيل غير متصلة في هذه المعاينة.',shutdownMessage:'إيقاف التشغيل غير متصل في هذه المعاينة.',languageChanged:'تم تحديث اللغة',workspaceMessage:'تبديل مساحات العمل مجرد معاينة مرئية.'}
+en:{thisPc:'This PC',trash:'Recycle Bin',home:'Home',store:'Redro Store',motto:'Lightweight • Powerful • Yours',demoStats:'Illustrative preview values',user:'Redro User',welcome:'Welcome back!',search:'Search applications...',allApps:'All Apps',internet:'Internet',multimedia:'Multimedia',graphics:'Graphics',productivity:'Productivity',systemTools:'System Tools',settings:'Settings',power:'Power',appsGames:'Apps & Games',webBrowser:'Web Browser',files:'Files',fileManager:'File Manager',terminal:'Terminal',commandLine:'Command Line',systemSettings:'System Settings',officeSuite:'Office Suite',imageViewer:'Image Viewer',viewPictures:'View Pictures',assistant:'Smart Assistant',lock:'Lock',restart:'Restart',shutdown:'Shut Down',desktop:'Desktop',documents:'Documents',downloads:'Downloads',music:'Music',pictures:'Pictures',videos:'Videos',sixItems:'6 items',settingsTitle:'Desktop Settings',settingsDescription:'Personalize your Redro desktop.',language:'Interface language',appearance:'Appearance',dark:'Dark mode',light:'Light mode',filesTitle:'Home',filesDescription:'This is a visual file manager preview. Real filesystem access will be connected through the native system bridge.',storeTitle:'Redro Store',storeDescription:'Your application library will appear here when the package and update system is ready.',terminalTitle:'Terminal',terminalDescription:'The terminal is not connected in this preview. Redro will use a separately permissioned native terminal application.',browserTitle:'Firefox',browserDescription:'The browser application will be launched by the native desktop host when integration is implemented.',officeTitle:'LibreOffice',officeDescription:'Office applications will be launched as native Linux applications.',imagesTitle:'Image Viewer',imagesDescription:'The image viewer is a visual preview in this build.',aiTitle:'Redro AI',aiDescription:'Redro AI is optional and will not run as an always-on background service.',powerMessage:'Power controls are not connected in this preview.',lockMessage:'Screen locking will be connected to the Linux session.',restartMessage:'Restart is not connected in this preview.',shutdownMessage:'Shut down is not connected in this preview.',languageChanged:'Language updated',workspaceMessage:'Workspace switching is a visual preview.',workspaceOne:'Workspace 1',workspaceTwo:'Workspace 2',workspaceSwitched:'Switched to workspace '},
+ar:{thisPc:'هذا الكمبيوتر',trash:'سلة المحذوفات',home:'الرئيسية',store:'متجر ريدرو',motto:'خفيف • قوي • ملكك',demoStats:'قيم توضيحية للمعاينة',user:'مستخدم ريدرو',welcome:'أهلاً بعودتك!',search:'ابحث عن التطبيقات...',allApps:'كل التطبيقات',internet:'الإنترنت',multimedia:'الوسائط',graphics:'الرسوميات',productivity:'الإنتاجية',systemTools:'أدوات النظام',settings:'الإعدادات',power:'الطاقة',appsGames:'تطبيقات وألعاب',webBrowser:'متصفح ويب',files:'الملفات',fileManager:'مدير الملفات',terminal:'الطرفية',commandLine:'سطر الأوامر',systemSettings:'إعدادات النظام',officeSuite:'حزمة مكتبية',imageViewer:'عارض الصور',viewPictures:'عرض الصور',assistant:'مساعد ذكي',lock:'قفل',restart:'إعادة التشغيل',shutdown:'إيقاف التشغيل',desktop:'سطح المكتب',documents:'المستندات',downloads:'التنزيلات',music:'الموسيقى',pictures:'الصور',videos:'الفيديوهات',sixItems:'6 عناصر',settingsTitle:'إعدادات سطح المكتب',settingsDescription:'خصص سطح مكتب ريدرو كما تحب.',language:'لغة الواجهة',appearance:'المظهر',dark:'الوضع الداكن',light:'الوضع الفاتح',filesTitle:'الرئيسية',filesDescription:'هذه معاينة مرئية لمدير الملفات. سيتم ربط ملفات النظام عبر الجسر الأصلي لاحقاً.',storeTitle:'متجر ريدرو',storeDescription:'ستظهر مكتبة التطبيقات عند اكتمال نظام الحزم والتحديثات.',terminalTitle:'الطرفية',terminalDescription:'الطرفية غير متصلة في هذه المعاينة. سيتم تشغيل تطبيق طرفية أصلي بصلاحيات منفصلة.',browserTitle:'فايرفوكس',browserDescription:'سيتم تشغيل المتصفح كتطبيق Linux أصلي عند تنفيذ الربط.',officeTitle:'LibreOffice',officeDescription:'سيتم تشغيل التطبيقات المكتبية كتطبيقات Linux أصلية.',imagesTitle:'عارض الصور',imagesDescription:'عارض الصور هنا مجرد معاينة مرئية.',aiTitle:'ريدرو AI',aiDescription:'الذكاء الاصطناعي اختياري ولن يعمل كخدمة دائمة في الخلفية.',powerMessage:'أدوات الطاقة غير متصلة في هذه المعاينة.',lockMessage:'سيتم ربط قفل الشاشة بجلسة Linux.',restartMessage:'إعادة التشغيل غير متصلة في هذه المعاينة.',shutdownMessage:'إيقاف التشغيل غير متصل في هذه المعاينة.',languageChanged:'تم تحديث اللغة',workspaceMessage:'تبديل مساحات العمل مجرد معاينة مرئية.',workspaceOne:'مساحة العمل 1',workspaceTwo:'مساحة العمل 2',workspaceSwitched:'تم الانتقال إلى مساحة العمل '}
 };
 let language='en';
 let category='all';
@@ -181,7 +181,7 @@ document.getElementById('powerButton').addEventListener('click',()=>notify(t('po
 search.addEventListener('input',filterApps);
 document.querySelectorAll('.categories button[data-category]').forEach(button=>button.addEventListener('click',()=>{category=button.dataset.category;document.querySelectorAll('.categories button').forEach(item=>item.classList.toggle('active',item===button));filterApps()}));
 document.querySelectorAll('[data-app]').forEach(item=>item.addEventListener('click',()=>openApp(item.dataset.app)));
-document.querySelectorAll('.workspace-switch').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.workspace-switch').forEach(item=>item.classList.toggle('active',item===button));notify(t('workspaceMessage'))}));
+
 function updateClock(){
 const now=new Date();
 const locale=language==='ar'?'ar':'en-US';
@@ -214,11 +214,30 @@ const redroWorkspace=document.querySelector('.workspace');
 const redroTemplate=document.getElementById('appWindow').cloneNode(true);
 const redroWindows=new Map();
 let redroActive='files';
+let redroCurrentWorkspace=1;
 let redroZ=20;
+function redroSwitchWorkspace(id){
+const next=Math.max(1,Math.min(2,Number(id)||1));
+redroCurrentWorkspace=next;
+redroWindows.forEach((win,name)=>{win.hidden=Number(win.dataset.workspace||1)!==next});
+const visible=[...redroWindows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===next);
+redroActive=visible.length?visible[visible.length-1][0]:'';
+if(redroActive){const win=redroWindows.get(redroActive);win.hidden=false;win.style.zIndex=String(++redroZ);activeApp=redroActive;}
+document.querySelectorAll('.workspace-switch').forEach((button,index)=>{
+const active=index+1===next;
+button.classList.toggle('active',active);
+button.setAttribute('aria-pressed',String(active));
+button.setAttribute('aria-label',t(index===0?'workspaceOne':'workspaceTwo'));
+});
+renderRunningApps();
+}
+document.querySelectorAll('.workspace-switch').forEach((button,index)=>button.addEventListener('click',()=>redroSwitchWorkspace(index+1)));
 function redroLabel(name){return appLabel(name)}
 function redroFocus(name){
 const win=redroWindows.get(name);
 if(!win)return;
+const workspace=Number(win.dataset.workspace||1);
+if(workspace!==redroCurrentWorkspace)redroSwitchWorkspace(workspace);
 redroWindows.forEach((item,key)=>{item.style.zIndex=key===name?String(++redroZ):item.style.zIndex});
 win.hidden=false;
 redroActive=name;
@@ -231,7 +250,7 @@ if(!win)return;
 win.remove();
 redroWindows.delete(name);
 runningApps.delete(name);
-const next=[...redroWindows.keys()].at(-1);
+const next=[...redroWindows.entries()].filter(([key,item])=>Number(item.dataset.workspace||1)===redroCurrentWorkspace).map(([key])=>key).at(-1);
 if(next)redroFocus(next);
 else{redroActive='';renderRunningApps()}
 }
@@ -312,6 +331,7 @@ resize.addEventListener('pointercancel',()=>sizing=null);
 }
 function redroCreateWindow(name){
 const win=redroTemplate.cloneNode(true);
+win.dataset.workspace=String(redroCurrentWorkspace);
 win.hidden=false;
 win.style.zIndex=String(++redroZ);
 win.style.left=(28+redroWindows.size*24)+'px';
@@ -355,6 +375,7 @@ host.append(button);
 const firstWindow=document.getElementById('appWindow');
 firstWindow.replaceWith(redroTemplate.cloneNode(true));
 const initialWindow=redroWorkspace.querySelector('.app-window');
+initialWindow.dataset.workspace='1';
 initialWindow.hidden=false;
 redroBindWindow(initialWindow,'files');
 redroWindows.set('files',initialWindow);
@@ -363,6 +384,8 @@ activeApp='files';
 renderRunningApps();
 
 document.addEventListener('keydown',event=>{
+if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowRight'){event.preventDefault();redroSwitchWorkspace(redroCurrentWorkspace===2?1:2)}
+if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowLeft'){event.preventDefault();redroSwitchWorkspace(redroCurrentWorkspace===1?2:1)}
 if(event.key==='Escape'&&redroActive){
 const win=redroWindows.get(redroActive);
 if(win){win.hidden=true;renderRunningApps()}
