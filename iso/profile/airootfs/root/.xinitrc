@@ -1,2 +1,1 @@
-exec openbox-session &
-exec redro-host
+exec dbus-run-session -- sh -c 'openbox-session & exec redro-host'
