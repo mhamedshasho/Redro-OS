@@ -25,6 +25,8 @@
 #include <QRegularExpression>
 #include <QProcess>
 #include <QSettings>
+#include <QScreen>
+#include <QGuiApplication>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -64,6 +66,55 @@ static QString readMemorySummary() {
         QString::number(totalGiB, 'f', 1) + " GiB used";
 }
 
+static QString readBatterySummary() {
+    QDir power("/sys/class/power_supply");
+    const QStringList entries = power.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &entry : entries) {
+        QFile type(power.filePath(entry + "/type"));
+        if (!type.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
+        if (QString::fromUtf8(type.readAll()).trimmed() != "Battery") continue;
+        QFile capacity(power.filePath(entry + "/capacity"));
+        if (!capacity.open(QIODevice::ReadOnly | QIODevice::Text)) return "Battery detected";
+        const QString value = QString::fromUtf8(capacity.readAll()).trimmed();
+        bool ok = false;
+        const int percent = value.toInt(&ok);
+        return ok && percent >= 0 && percent <= 100 ? QString::number(percent) + "%" : "Battery detected";
+    }
+    return "Not available";
+}
+
+static QString readNetworkSummary() {
+    const QString executable = QStandardPaths::findExecutable("nmcli");
+    if (executable.isEmpty()) return "NetworkManager unavailable";
+    QProcess process;
+    process.start(executable, {"-t", "-f", "STATE,CONNECTIVITY", "general"});
+    if (!process.waitForFinished(1800) || process.exitCode() != 0) return "Status unavailable";
+    const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+    return result.isEmpty() ? "Status unavailable" : result;
+}
+
+static QString readAudioSummary() {
+    const QString executable = QStandardPaths::findExecutable("wpctl");
+    if (!executable.isEmpty()) {
+        QProcess process;
+        process.start(executable, {"get-volume", "@DEFAULT_AUDIO_SINK@"});
+        if (process.waitForFinished(1800) && process.exitCode() == 0) {
+            const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+            if (!result.isEmpty()) return result;
+        }
+    }
+    const QString pactl = QStandardPaths::findExecutable("pactl");
+    if (!pactl.isEmpty()) {
+        QProcess process;
+        process.start(pactl, {"get-sink-volume", "@DEFAULT_SINK@"});
+        if (process.waitForFinished(1800) && process.exitCode() == 0) {
+            const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+            if (!result.isEmpty()) return result;
+        }
+    }
+    return "Audio status unavailable";
+}
+
 static QString readSystemUptime() {
     QFile file("/proc/uptime");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
@@ -83,13 +134,15 @@ class RedroWindow final : public QMainWindow {
 public:
     RedroWindow() {
         setWindowTitle("Redro OS");
-        resize(1100, 720);
+        resize(980, 680);
+        setMinimumSize(360, 480);
 
         auto *root = new QWidget(this);
         auto *layout = new QHBoxLayout(root);
         auto *sidebar = new QWidget(root);
         sidebar->setObjectName("sidebar");
-        sidebar->setFixedWidth(220);
+        sidebar->setMinimumWidth(132);
+        sidebar->setMaximumWidth(220);
         auto *sideLayout = new QVBoxLayout(sidebar);
         auto *brand = new QLabel("REDRO");
         brand->setObjectName("brand");
@@ -122,6 +175,8 @@ public:
         layout->addWidget(sidebar);
         layout->addWidget(mainPanel, 1);
         setCentralWidget(root);
+        const QString locale = qEnvironmentVariable("LANG");
+        if (locale.startsWith("ar") || locale.startsWith("AR")) setLayoutDirection(Qt::RightToLeft);
 
         connect(overviewButton, &QPushButton::clicked, this, [this] { showOverview(); });
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
@@ -175,6 +230,9 @@ private:
             : "Unavailable");
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
         addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
+        addMetric("Battery", readBatterySummary());
+        addMetric("Network", readNetworkSummary());
+        addMetric("Audio output", readAudioSummary());
         contentLayout->addStretch();
     }
 
@@ -334,6 +392,8 @@ private:
             {"Preferred applications", "exo-preferred-applications"},
             {"Session and startup", "xfce4-session-settings"},
             {"Accessibility", "xfce4-accessibility-settings"},
+            {"Network connections", "nm-connection-editor"},
+            {"Audio mixer", "pavucontrol"},
             {"File manager", "thunar"}
         };
 
