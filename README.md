@@ -17,7 +17,7 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 
 The repository contains a browser-based UI prototype, a GTK4/WebKitGTK 6.0 native host, a Rust request validator linked through a C ABI, an asynchronous WebKit message transport, and a native desktop-application catalog. The host validates requests before handling status, application listing, and desktop-ID-based application launching. Requests are rate-limited and duplicate IDs are rejected.
 
-The catalog is compiled into the host target but is not yet exposed to the web UI. The Rust validator is not yet connected to the GTK/WebKitGTK message handler. Native host compilation is covered by GitHub Actions. Runtime behavior and application launching still need verification on an actual Arch Linux desktop session. There is no installer or bootable ISO.
+The native application catalog and Rust-validated system bridge are connected to the GTK/WebKitGTK host source. GitHub Actions covers the native build and Rust tests; runtime behavior and application launching still need verification on an actual Arch Linux desktop session. There is no installer or bootable ISO.
 
 The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and the current Redro emblem branding.
 
