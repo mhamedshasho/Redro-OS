@@ -8,11 +8,11 @@ The installed system must use native Linux components for hardware, processes, p
 
 ## 2. Current desktop foundation
 
-The current live-session foundation is native XFCE on X11. XFCE provides a working Linux desktop while Redro's own native desktop experience is developed and tested. Keep this baseline usable; do not replace it with a browser mockup.
+The current live-session foundation is native LXQt desktop on X11. XFCE provides a working Linux desktop while Redro's own native desktop experience is developed and tested. Keep this baseline usable; do not replace it with a browser mockup.
 
 ## 3. Target Redro frontend
 
-The Redro-branded frontend will be a native GTK4 application/shell integrated with the Linux desktop. It should use native widgets, desktop-entry integration, GTK accessibility, keyboard navigation, and system theme facilities.
+The production desktop environment is LXQt, built on Qt. Redro's own control center is a native Qt 6 Widgets application integrated with LXQt and Linux desktop-entry APIs.
 
 The HTML/CSS/JavaScript prototype is reference material only. It may help communicate layout ideas, but it is not production UI and must not be installed or launched as the operating-system desktop.
 
@@ -22,7 +22,7 @@ The HTML/CSS/JavaScript prototype is reference material only. It may help commun
 Arch Linux, systemd, kernel, drivers, NetworkManager, PipeWire, filesystem, and pacman remain responsible for platform operations.
 
 ### Redro native host
-A native GTK application owns the Redro shell, lifecycle, navigation, application catalog, and user-facing system status. It must not depend on WebKit to render the production desktop.
+LXQt owns the desktop session, panel, window management, and core desktop services. The native Qt 6 Redro control center provides Redro-specific navigation, application catalog, and user-facing system status.
 
 ### Bridge core
 The Rust bridge core validates bounded, versioned requests and responses. It must expose only explicit methods with exact parameter schemas. It must not provide a general shell, arbitrary command execution, or unrestricted filesystem access.
