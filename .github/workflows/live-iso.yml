@@ -38,6 +38,8 @@ jobs:
       - name: Validate live-session configuration
         run: |
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
+          grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
           test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
           grep -Fq 'archiso_loop_mnt' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
@@ -52,6 +54,9 @@ jobs:
           grep -qx 'wpa_supplicant' iso/profile/packages.x86_64
           grep -qx 'amd-ucode' iso/profile/packages.x86_64
           grep -qx 'intel-ucode' iso/profile/packages.x86_64
+          grep -qx 'pciutils' iso/profile/packages.x86_64
+          grep -qx 'usbutils' iso/profile/packages.x86_64
+          grep -qx 'iproute2' iso/profile/packages.x86_64
           ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
