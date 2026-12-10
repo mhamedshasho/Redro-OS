@@ -8,10 +8,12 @@ This plan is a test checklist, not a claim that any test has already passed.
 
 ## Current test image
 
-- Workflow run: [GitHub Actions #44](https://github.com/mhamedshasho/Redro-OS/actions/runs/48595209657)
-- Artifact: [Download redro-live-x86_64-iso](https://github.com/mhamedshasho/Redro-OS/actions/runs/48595209657/artifacts/16428372167)
+- Latest workflow run: [GitHub Actions #48631750764](https://github.com/mhamedshasho/Redro-OS/actions/runs/48631750764)
+- Artifact: [Download redro-live-x86_64-iso](https://github.com/mhamedshasho/Redro-OS/actions/runs/48631750764/artifacts/16450336182)
 - ISO filename: `redro-2026.12.10-x86_64.iso`
-- ISO SHA-256: `10a5c84356484ea3455b0ea84ad482f8e503e05487bdc3459806c031c02cab8c`
+- ISO SHA-256: `f9fb083868c587c412bc63f851bf729377d928b7626b0245e929cf6bd457eca5`
+- Artifact archive size: 1,219,282,779 bytes (about 1.22 GB).
+- Artifact archive SHA-256: `1f81915e0f1b9685a6693882892adbc520e8688e183c38ec6a1e885b91f74602`
 
 Verify the extracted ISO checksum before booting it. On Linux, run:
 
@@ -19,17 +21,13 @@ Verify the extracted ISO checksum before booting it. On Linux, run:
 sha256sum redro-2026.12.10-x86_64.iso
 ```
 
-The output must match the SHA-256 value above.
+The output must match the ISO SHA-256 value above.
 
-### Observed run in the Manus QEMU test VM
+The previous QEMU attempt documented below applies to the older artifact from run #44. This newer artifact was built after the Archiso hook configuration was added. It has passed CI image creation and checksum validation, but it has not yet passed a VM boot test.
 
-The artifact checksum was verified successfully. A BIOS QEMU run reached the
-Arch Linux initramfs, but stopped at `initrd-switch-root.service` and entered
-emergency mode instead of starting the live desktop. The cause was a missing
-Archiso `mkinitcpio` hook configuration in the profile; the next ISO build adds
-the official Archiso hook set and CI now checks that configuration before
-building. Gate A remains failed for this artifact until the rebuilt image is
-booted and the desktop checks below pass.
+### Previous VM failure (older artifact)
+
+The earlier artifact's BIOS QEMU run reached the Arch Linux initramfs, but stopped at `initrd-switch-root.service` and entered emergency mode. The cause was a missing Archiso `mkinitcpio` hook configuration in the profile. The profile was subsequently updated; the new artifact still needs to be boot-tested to verify the fix.
 
 ## First VM configuration
 
