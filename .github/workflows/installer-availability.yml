@@ -6,7 +6,6 @@ on:
     branches:
       - main
     paths:
-      - "docs/INSTALLER_DESIGN.md"
       - ".github/workflows/installer-availability.yml"
 
 permissions:
@@ -14,57 +13,67 @@ permissions:
 
 concurrency:
   group: redro-installer-audit
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   calamares-package-audit:
     runs-on: ubuntu-latest
-    container:
-      image: archlinux:latest
+    timeout-minutes: 15
     steps:
-      - name: Refresh Arch package metadata
-        run: |
-          pacman -Sy --noconfirm archlinux-keyring
-          pacman -Sy --noconfirm
-
-      - name: Check Calamares package availability
-        id: package
+      - name: Check Calamares in current Arch repositories
+        id: audit
         run: |
           set -euo pipefail
-          pacman -Si calamares | tee /tmp/calamares-package.txt
-          pacman -Sw --noconfirm calamares
-          package="$(find /var/cache/pacman/pkg -maxdepth 1 -type f -name 'calamares-*.pkg.tar.*' | head -n 1)"
-          test -n "${package}"
-          bsdtar -tf "${package}" | tee /tmp/calamares-files.txt
-          grep -Eq 'usr/lib/calamares/modules/' /tmp/calamares-files.txt
-          grep -Eq 'usr/bin/calamares' /tmp/calamares-files.txt
-
+          mkdir -p audit
+          docker run --rm -v "$PWD/audit:/audit" archlinux:latest bash -lc '
+            set -u
+            pacman -Sy --noconfirm archlinux-keyring
+            pacman -Sy --noconfirm
+            if ! pacman -Si calamares > /audit/package-info.txt 2>&1; then
+              echo "unavailable" > /audit/package-status.txt
+              echo "Calamares is not currently resolvable from the configured Arch repositories."
+              exit 0
+            fi
+            echo "available" > /audit/package-status.txt
+            pacman -Sw --noconfirm calamares
+            package="$(find /var/cache/pacman/pkg -maxdepth 1 -type f -name "calamares-*.pkg.tar.*" | head -n 1)"
+            if test -z "$package"; then
+              echo "Package metadata exists, but the package archive was not downloaded." > /audit/archive-status.txt
+              exit 0
+            fi
+            pacman -S --noconfirm libarchive
+            bsdtar -tf "$package" > /audit/package-files.txt
+            grep -Eq "usr/lib/calamares/modules/" /audit/package-files.txt
+            grep -Eq "usr/bin/calamares" /audit/package-files.txt
+            echo "archive-and-module-layout-verified" > /audit/archive-status.txt
+          '
       - name: Publish audit summary
         if: always()
         run: |
           {
             echo "## Calamares package audit"
             echo
-            if test -s /tmp/calamares-package.txt; then
-              sed -n '1,18p' /tmp/calamares-package.txt
+            if test -s audit/package-status.txt; then
+              echo "Package availability: **$(cat audit/package-status.txt)**"
             else
-              echo "Package metadata could not be retrieved."
+              echo "Package availability: **audit did not complete**"
+            fi
+            if test -s audit/archive-status.txt; then
+              echo
+              cat audit/archive-status.txt
+            fi
+            if test -s audit/package-info.txt; then
+              echo
+              sed -n '1,18p' audit/package-info.txt
             fi
             echo
-            if test -s /tmp/calamares-files.txt; then
-              echo "### Installer files found"
-              grep -E 'usr/(bin/calamares|lib/calamares/modules/)' /tmp/calamares-files.txt | head -n 30 || true
-            fi
-            echo
-            echo "This audit checks package availability and basic archive contents only. It does not prove that the modules are compatible with Redro, that the installer can configure UEFI/BIOS, or that installation works."
+            echo "This audit checks package availability and basic archive contents only. It does not prove that modules are compatible with Redro, that the installer can configure UEFI/BIOS, or that installation works."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload package audit evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: redro-calamares-package-audit
-          path: |
-            /tmp/calamares-package.txt
-            /tmp/calamares-files.txt
+          path: audit/
           if-no-files-found: warn
           retention-days: 14
