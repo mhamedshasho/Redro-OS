@@ -25,10 +25,21 @@ Open `desktop/prototype/index.html` in a modern browser. No package installation
 - [ ] Opening another app after Settings does not leave a broken or empty window.
 - [ ] Clock updates without frequent polling.
 - [ ] Reduced-motion preference is respected by CSS.
+- [ ] Mobile title bars capture touch dragging without scrolling the desktop page.
+- [ ] Mobile windows stay inside the workspace bounds and cascade without covering the dock controls.
+- [ ] Mobile resize handles remain reachable and use pointer capture to avoid stuck interactions.
+- [x] Multiple windows can be focused, minimized, restored, and closed from the dock in the desktop browser test.
+- [x] Workspace switching hides windows from the inactive workspace in the desktop browser test.
+
+## Verification notes
+
+- Static checks: JavaScript syntax, source/docs synchronization, and whitespace checks passed.
+- Browser test: the forwarded preview was loaded at 1280×1100; language switching, multiple windows, minimize, and workspace switching were exercised.
+- Not yet tested: real touch gestures and a physical narrow viewport.
 
 ## Known limitations
 
-- No persistent preference storage.
+- Preferences are persisted locally in the browser; native host settings are not persisted yet.
 - No real file manager, package manager, terminal, notifications, Wi-Fi, Bluetooth, audio, or power controls.
 - No native window management.
 - No system bridge.
