@@ -24,11 +24,11 @@ Redro adaptation:
 
 ### Calamares
 
-Source: https://calamares.io/
+Source: https://calamares.io/ and https://codeberg.org/Calamares/calamares\n\nUpstream maintenance has moved from the old GitHub repository to Codeberg; the old GitHub README explicitly directs users to the new forge. Redro should track the maintained Codeberg source and documentation, not treat the old GitHub mirror as the authoritative development location.
 
 Patterns worth adopting:
 - Use a distribution-independent installer framework rather than writing a partitioning engine from scratch.
-- Compose the workflow from modules and distribution configuration.
+- Compose the workflow from modules and distribution configuration.\n- Define the ordered view and execution phases in `settings.conf`; keep branding and module configuration in separate files.\n- Verify every selected module exists in the packaged build rather than copying an upstream example sequence blindly.
 - Keep branding and distribution policy separate from the installer framework.
 - Make destructive disk operations a clearly visible, deliberate stage.
 
