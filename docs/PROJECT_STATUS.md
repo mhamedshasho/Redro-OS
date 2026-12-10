@@ -12,7 +12,7 @@
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
 - Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
-- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers.
+- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted and shows an explicit empty-search state; catalog memory is released when the window closes.
 - The host and bridge have CI build/test workflows, but compilation is not runtime verification.
 
 ## Frontend decision
