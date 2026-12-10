@@ -46,7 +46,8 @@ const index=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);
 return (bytes/Math.pow(1024,index)).toFixed(index===0?0:1)+' '+units[index];
 }
 function loadNativeSystemStatus(){
-if(!window.RedroBridge?.isAvailable())return;
+if(!window.RedroBridge?.isAvailable()||loadNativeSystemStatus.pending)return;
+loadNativeSystemStatus.pending=true;
 window.RedroBridge.getStatus().then(result=>{
 if(!result||typeof result!=='object')return;
 const total=Number(result.memoryTotalBytes);
@@ -65,7 +66,7 @@ document.getElementById('diskMeter').style.width=Math.round(diskUsed/diskTotal*1
 }
 const details=[result.kernelRelease,result.hostname].filter(Boolean).join(' · ');
 if(details)document.getElementById('systemInfo').textContent=details;
-}).catch(()=>{});
+}).catch(()=>{}).finally(()=>{loadNativeSystemStatus.pending=false;});
 }
 function t(key){return translations[language][key]||key}
 function notify(message){toast.textContent=message;toast.hidden=false;window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.hidden=true,2600)}
@@ -299,6 +300,7 @@ activeApp='files';
 renderRunningApps();
 loadNativeApplications();
 loadNativeSystemStatus();
+window.setInterval(loadNativeSystemStatus,5000);
 appearance.apply();
 document.documentElement.dataset.theme=light?'light':'dark';
 translate();
