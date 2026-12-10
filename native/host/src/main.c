@@ -390,9 +390,7 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
 
 int main(int argc, char **argv) {
     RedroHost host = {0};
-    host.shell_root = g_canonicalize_filename(
-        REDRO_DATA_DIR G_DIR_SEPARATOR_S "desktop" G_DIR_SEPARATOR_S "prototype",
-        NULL);
+    host.shell_root = g_canonicalize_filename(REDRO_SHELL_DIR, NULL);
 
     host.recent_request_ids = g_hash_table_new_full(
         g_str_hash, g_str_equal, g_free, NULL);
