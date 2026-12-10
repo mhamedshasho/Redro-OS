@@ -113,3 +113,13 @@ body{background:#07070a}
 }
 @media(max-height:720px) and (min-width:701px){.launcher{transform:scale(.91);transform-origin:bottom left}.app-window{height:48vh;bottom:82px}.widgets{transform:scale(.92);transform-origin:top right}}
 @media(prefers-reduced-motion:no-preference){.dock button,.launcher button,.desktop-icons button{transition:background .16s ease,border-color .16s ease,transform .16s ease}.widget,.launcher,.app-window{animation:surface-in .28s ease-out both}@keyframes surface-in{from{opacity:.86;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+
+
+.app-window{z-index:6;touch-action:pan-y}
+.window-title{cursor:grab;user-select:none;touch-action:none}
+.window-title:active{cursor:grabbing}
+.window-title button{cursor:pointer}
+.window-resize-handle{position:absolute;z-index:8;right:3px;bottom:3px;width:19px;height:19px;cursor:nwse-resize;touch-action:none;border-radius:0 0 11px 0;background:linear-gradient(135deg,transparent 0 42%,#ed102e 44% 51%,transparent 53% 62%,#ed102e 64% 71%,transparent 73%);opacity:.8}
+.window-resize-handle:hover{opacity:1;filter:drop-shadow(0 0 4px #ff304b)}
+.app-window.maximized .window-resize-handle{display:none}
+@media(max-width:700px){.window-resize-handle{display:none}.window-title{cursor:default;touch-action:pan-y}}
