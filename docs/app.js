@@ -70,15 +70,25 @@ redroActive=name;
 activeApp=name;
 renderRunningApps();
 }
+function redroMinimize(name){
+const win=redroWindows.get(name);
+if(!win)return;
+win.dataset.minimized='true';
+win.hidden=true;
+redroActivateTopWindow();
+}
+function redroActivateTopWindow(){
+const next=[...redroWindows.entries()].filter(([name,win])=>Number(win.dataset.workspace||1)===workspaceManager.current()&&win.dataset.minimized!=='true'&&!win.hidden).sort((a,b)=>(Number(b[1].style.zIndex)||0)-(Number(a[1].style.zIndex)||0))[0];
+if(next)redroFocus(next[0]);
+else{redroActive='';activeApp='';renderRunningApps()}
+}
 function redroClose(name){
 const win=redroWindows.get(name);
 if(!win)return;
 win.remove();
 redroWindows.delete(name);
 runningApps.delete(name);
-const next=[...redroWindows.entries()].filter(([key,item])=>Number(item.dataset.workspace||1)===workspaceManager.current()&&item.dataset.minimized!=='true').map(([key])=>key).at(-1);
-if(next)redroFocus(next);
-else{redroActive='';renderRunningApps()}
+redroActivateTopWindow();
 }
 function redroBindWindow(win,name){
 win.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
@@ -141,7 +151,7 @@ body.append(panel);
 }
 const controls=win.querySelectorAll('.window-title button');
 const [minimize,maximize,close]=controls;
-minimize.addEventListener('click',()=>{win.dataset.minimized='true';win.hidden=true;renderRunningApps()});
+minimize.addEventListener('click',()=>redroMinimize(name));
 close.addEventListener('click',()=>redroClose(name));
 win.addEventListener('pointerdown',()=>redroFocus(name));
 window.RedroWindowGeometry.attach(win,redroWorkspace);
@@ -183,7 +193,7 @@ button.textContent=redroLabel(name);
 button.title=redroLabel(name);
 button.setAttribute('aria-label',redroLabel(name));
 button.addEventListener('click',()=>{
-if(name===redroActive&&!win.hidden){win.dataset.minimized='true';win.hidden=true;renderRunningApps()}
+if(name===redroActive&&!win.hidden)redroMinimize(name);
 else redroFocus(name);
 });
 host.append(button);
@@ -205,6 +215,6 @@ if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowRight'){event
 if((event.ctrlKey||event.metaKey)&&event.altKey&&event.key==='ArrowLeft'){event.preventDefault();redroSwitchWorkspace(workspaceManager.current()===1?2:1)}
 if(event.key==='Escape'&&redroActive){
 const win=redroWindows.get(redroActive);
-if(win){win.dataset.minimized='true';win.hidden=true;renderRunningApps()}
+if(win)redroMinimize(redroActive);
 }
 });
