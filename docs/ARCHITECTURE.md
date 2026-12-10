@@ -8,7 +8,7 @@ The installed system must use native Linux components for hardware, processes, p
 
 ## 2. Current desktop foundation
 
-The current live-session foundation is XFCE on X11. XFCE provides the real desktop session, panel, window manager, file manager, and settings. Redro's own native control-center application is developed alongside it. Keep this baseline usable; do not replace it with a browser mockup.
+The current live-session foundation is XFCE on X11. XFCE provides the real desktop session, panel, window manager, file manager, and settings. Conky supplies lightweight native desktop gadgets inspired by Windows 7: a clock, date, calendar, and live CPU, memory, and disk indicators. Redro's own native control-center application is developed alongside it. Keep this baseline usable; do not replace it with a browser mockup.
 
 ## 3. Target Redro frontend
 
