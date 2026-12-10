@@ -1,0 +1,40 @@
+name: Arch Linux package
+
+on:
+  push:
+    paths:
+      - "native/host/**"
+      - "native/bridge-core/**"
+      - "desktop/prototype/**"
+      - ".github/workflows/arch-package.yml"
+  pull_request:
+    paths:
+      - "native/host/**"
+      - "native/bridge-core/**"
+      - "desktop/prototype/**"
+      - ".github/workflows/arch-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git rust cmake ninja gtk4 webkitgtk-6.0 json-glib pkgconf
+      - name: Build package as an unprivileged user
+        run: |
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
+      - name: Upload Arch package
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-os-arch-x86_64
+          path: native/host/redro-os-*.pkg.tar.zst
+          if-no-files-found: error
