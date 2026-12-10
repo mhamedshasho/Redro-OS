@@ -2,6 +2,7 @@
 
 ## Implemented foundations
 - Responsive Arabic/English desktop prototype with local appearance settings and window management.
+- First-release desktop scope explicitly excludes AI; launcher, translations, app metadata, and preview documentation no longer include an AI assistant.
 - GTK4/WebKitGTK native host direction and Rust request validator.
 - Validated bridge methods for system status, application listing, and desktop-ID-based application launching.
 - Request size limits, method/parameter validation, rate limiting, and duplicate request rejection.
