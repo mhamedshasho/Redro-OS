@@ -11,6 +11,7 @@
 - [x] Create responsive Redro desktop UI.
 - [x] Add launcher and application previews.
 - [x] Add desktop language and appearance controls.
+- [x] Add locally saved wallpaper, logo, accent color presets, and desktop icon scaling.
 - [x] Add keyboard shortcuts and reduced-motion handling.
 - [x] Add a two-workspace prototype with per-window placement and taskbar switching.
 - [ ] Validate multi-window and workspace behavior in a real browser at desktop and mobile sizes.
