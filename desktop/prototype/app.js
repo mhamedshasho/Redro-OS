@@ -148,6 +148,7 @@ const redroWindows=new Map();
 let redroActive='files';
 let redroZ=20;
 const workspaceManager=window.RedroWorkspaceManager.create({getWindows:()=>redroWindows,setActive:name=>{redroActive=name;activeApp=name},nextZ:()=>++redroZ,render:()=>renderRunningApps(),translate:key=>t(key)});
+workspaceManager.bindButtons(document.querySelectorAll('.workspace-switch'));
 function redroSwitchWorkspace(id){workspaceManager.switchTo(id)}
 function redroLabel(name){return appLabel(name)}
 function redroFocus(name){
