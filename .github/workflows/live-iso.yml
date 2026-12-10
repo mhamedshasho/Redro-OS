@@ -41,7 +41,7 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: redro-live-iso-${{ github.ref }}
@@ -94,8 +94,24 @@ jobs:
           file "${images[0]}"
           sha256sum "${images[0]}" > "${images[0]}.sha256"
           cat "${images[0]}.sha256"
+      - name: Upload live ISO and checksum artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-live-x86_64-iso
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          if-no-files-found: error
+
+  publish-release:
+    if: ${{ inputs.publish_release }}
+    needs: build-iso
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
       - name: Validate release inputs
-        if: ${{ inputs.publish_release }}
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_NAME: ${{ inputs.release_name }}
@@ -105,16 +121,12 @@ jobs:
           test -n "$RELEASE_NAME"
           test -n "$RELEASE_NOTES"
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
-      - name: Upload live ISO and checksum artifact
-        uses: actions/upload-artifact@v4
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
         with:
           name: redro-live-x86_64-iso
-          path: |
-            out/*.iso
-            out/*.iso.sha256
-          if-no-files-found: error
+          path: release-assets
       - name: Publish GitHub Release
-        if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag }}
@@ -122,6 +134,6 @@ jobs:
           body: ${{ inputs.release_notes }}
           prerelease: ${{ inputs.prerelease }}
           files: |
-            out/*.iso
-            out/*.iso.sha256
+            release-assets/*.iso
+            release-assets/*.iso.sha256
           fail_on_unmatched_files: true
