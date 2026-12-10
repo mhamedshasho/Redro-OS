@@ -100,4 +100,10 @@ All initial methods run with the logged-in user's normal privileges. No method m
 
 ## Implementation status
 
-The current browser prototype does not implement this protocol and cannot control the host operating system. A native GTK/WebKitGTK host and automated protocol tests are required before these methods are considered functional.
+- The isolated Rust request-validation crate is present at `native/bridge-core/`.
+- It validates protocol version, request identifiers, method names, exact parameter shapes, desktop-entry identifier format, and message size.
+- The validator is not yet connected to a GTK/WebKitGTK message handler.
+- The crate has not yet been compiled or tested in a Linux build environment.
+- No method currently performs a host operation.
+
+The browser prototype does not implement this protocol and cannot control the host operating system. A native GTK/WebKitGTK host, catalog-backed application launcher, and passing automated tests are required before these methods are considered functional.
