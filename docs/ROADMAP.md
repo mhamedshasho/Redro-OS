@@ -43,6 +43,11 @@
 - [ ] Validate Wi-Fi, audio, graphics, storage, and application launching.
 
 ## Phase 4 — Installer
+- [x] Review installer patterns from Archinstall, Calamares, and Fedora Anaconda; record Redro-specific decisions in [DISTRO_RESEARCH.md](DISTRO_RESEARCH.md).
+- [x] Add a read-only hardware inventory helper to the live image.
+- [ ] Verify Calamares package availability, dependencies, and module compatibility for the selected Arch repositories.
+- [ ] Build and brand a minimal graphical installer configuration.
+- [ ] Connect hardware inventory to repository-based driver and firmware selection.
 - [ ] Decide partitioning defaults.
 - [ ] Produce a clearly labeled install ISO for first-time installation and recovery.\n- [ ] Add installation flow.
 - [ ] Add bootloader configuration.
