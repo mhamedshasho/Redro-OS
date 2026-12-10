@@ -28,6 +28,7 @@
 - [x] Resolve application launches only by validated desktop-entry identifier.
 - [ ] Compile and run the host and catalog on Arch Linux.
 - [ ] Connect the Rust validator to the GTK/WebKitGTK host message handler.
+- [x] Prepare the desktop launcher to render native application catalog results and dispatch desktop-ID launch requests.
 - [ ] Expose catalog listing and launching through the validated bridge.
 - [ ] Add request de-duplication, rate limiting, and origin checks at the bridge boundary.
 - [ ] Add scoped file operations only after a separate security review.
