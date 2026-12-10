@@ -15,8 +15,12 @@
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
 - Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
 - Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted and shows an explicit empty-search state; catalog memory is released when the window closes.
-- The overview reads processor model, memory usage, system uptime, kernel, desktop session, and root filesystem free space from read-only Linux system interfaces (`/proc` and Qt system APIs).
+- The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
+- Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
+- Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
+- The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
 - The host and bridge have CI build/test workflows, but compilation is not runtime verification.
+- `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
 
 ## Frontend decision
 
@@ -39,11 +43,11 @@
 | Area | Current state | Required work |
 |---|---|---|
 | Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
-| Backend API | Minimal foundation | Define stable response schemas, complete validation/error handling, and add tests for each supported method. |
+| Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
-| System status | Read-only CPU model, memory usage, uptime, kernel, desktop session, and root filesystem free space | Add automated parser tests and runtime verification on supported hardware. |
+| System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, GTK theme switching, and native settings launchers | Verify theme availability, panel commands, persistence, and behavior in a real XFCE session. |
+| Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify theme availability, panel commands, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
