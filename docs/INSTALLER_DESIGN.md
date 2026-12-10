@@ -1,0 +1,79 @@
+# Redro OS Graphical Installer Design
+
+## Status
+
+Design proposal only. No installer is currently included in the live ISO, and no installation flow has been implemented or tested.
+
+## User experience requirement
+
+A normal user must be able to install Redro OS through a graphical interface. Terminal commands, shell scripts typed by the user, manual partition commands, and hand-written configuration files are not part of the supported installation experience.
+
+The installer must use sensible defaults and automatic hardware/firmware detection, while clearly showing choices that can erase data.
+
+## Installer direction
+
+Evaluate Calamares as the first graphical installer candidate because it is a modular Linux distribution installer with a graphical workflow. Before adopting it:
+- Verify that the required Calamares modules are available and maintained for the chosen Arch package repositories.
+- Build a minimal configuration for Redro OS.
+- Confirm that it supports the selected UEFI bootloader path and the separately tested legacy BIOS path.
+- Verify user creation, locale, keyboard, timezone, bootloader installation, and filesystem setup.
+- Test the installer in disposable VMs before including it in a public image.
+
+Do not build a custom partitioning engine in the Redro desktop. Reuse a maintained installer and keep the desktop/native host separate from privileged installation operations.
+
+## First installation flow
+
+1. Welcome screen with Redro OS identity and language selection.
+2. Keyboard layout selection with a live test field.
+3. Time zone selection with automatic detection and user confirmation.
+4. Installation destination selection with clear disk model, size, and warning.
+5. Guided installation using the whole selected disk as the simple default.
+6. Advanced/manual partitioning only as an explicitly advanced path.
+7. User account creation with a normal, non-root account.
+8. Summary of all destructive and system-changing operations.
+9. Explicit final confirmation before writing to disk.
+10. Installation progress with meaningful stages and recoverable error reporting.
+11. Completion screen with restart action and instruction to remove the installation media.
+
+Every step should have clear labels, keyboard accessibility, and Arabic/English localization. The installer must never silently choose a disk or erase data.
+
+## Live session and privilege boundary
+
+- The live desktop should run as an unprivileged live user, not as root.
+- Privileged installation actions belong to the installer and its controlled helper, not to JavaScript in the Redro desktop.
+- Do not expose arbitrary shell execution or raw partition commands through the WebKit bridge.
+- The installed system must create and use a normal non-root user.
+- Administrative actions after installation must use a narrowly scoped authorization mechanism.
+
+The current live profile still documents an ephemeral root session. Replacing it with an unprivileged live session is a prerequisite before calling the live environment suitable for broad public testing.
+
+## Initial installation scope
+
+The first installer release should support:
+- x86_64 systems.
+- UEFI installation as the primary path.
+- ext4 as the initial filesystem.
+- A guided whole-disk installation path.
+- Normal user creation.
+- Locale and keyboard configuration.
+- Bootloader installation and first-boot startup.
+
+Legacy BIOS support, encryption, advanced partition layouts, dual-boot handling, and additional filesystems must be separately tested before being advertised.
+
+## Acceptance tests
+
+- [ ] Installer opens from the live desktop without terminal input.
+- [ ] Language and keyboard choices work in Arabic and English.
+- [ ] The selected disk is identified clearly by model and capacity.
+- [ ] The installer never erases a disk before an explicit final confirmation.
+- [ ] Cancelling before confirmation leaves the disk unchanged.
+- [ ] UEFI installation succeeds in a disposable VM.
+- [ ] The installed system boots after the ISO is detached.
+- [ ] The first user session is non-root.
+- [ ] Network, graphics, storage, and desktop startup work after installation.
+- [ ] Installer failures are visible and do not falsely report success.
+- [ ] The process is repeated from a clean VM snapshot.
+
+## Release rule
+
+Do not describe Redro OS as installable until the complete graphical install and first-boot path passes the VM acceptance tests. A package compiling or an ISO building is not installer validation.
