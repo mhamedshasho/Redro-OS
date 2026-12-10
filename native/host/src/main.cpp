@@ -20,6 +20,9 @@
 #include <QFile>
 #include <QStringList>
 #include <QListWidgetItem>
+#include <QCheckBox>
+#include <QStandardPaths>
+#include <QRegularExpression>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -92,10 +95,13 @@ public:
 
         auto *overviewButton = new QPushButton("Overview");
         auto *appsButton = new QPushButton("Applications");
+        auto *widgetsButton = new QPushButton("Desktop Widgets");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
+        widgetsButton->setObjectName("navButton");
         sideLayout->addWidget(overviewButton);
         sideLayout->addWidget(appsButton);
+        sideLayout->addWidget(widgetsButton);
         sideLayout->addStretch();
 
         auto *mainPanel = new QWidget(root);
@@ -114,6 +120,7 @@ public:
 
         connect(overviewButton, &QPushButton::clicked, this, [this] { showOverview(); });
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
+        connect(widgetsButton, &QPushButton::clicked, this, [this] { showWidgets(); });
         showOverview();
 
         setStyleSheet(
@@ -170,6 +177,68 @@ private:
             : "Unavailable");
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
         addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
+        contentLayout->addStretch();
+    }
+
+
+    QString autostartDirectory() const {
+        return QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/autostart";
+    }
+
+    bool widgetEnabled(const QString &id) const {
+        const QString path = autostartDirectory() + "/redro-" + id + ".desktop";
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
+        const QString contents = QString::fromUtf8(file.readAll());
+        return !contents.contains(QRegularExpression("(^|\\n)Hidden=true(\\n|$)"));
+    }
+
+    bool setWidgetEnabled(const QString &id, bool enabled) {
+        const QString path = autostartDirectory() + "/redro-" + id + ".desktop";
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
+        QString contents = QString::fromUtf8(file.readAll());
+        file.close();
+        contents.remove(QRegularExpression("(^|\\n)Hidden=(true|false)(?=\\n|$)"));
+        if (!contents.endsWith('\n')) contents += '\n';
+        if (!enabled) contents += "Hidden=true\n";
+        if (!QDir().mkpath(autostartDirectory())) return false;
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) return false;
+        const QByteArray bytes = contents.toUtf8();
+        return file.write(bytes) == bytes.size();
+    }
+
+    void showWidgets() {
+        clearContent();
+        auto *intro = new QLabel("Manage the Redro desktop gadgets. Startup changes take effect at your next login.");
+        intro->setWordWrap(true);
+        contentLayout->addWidget(intro);
+
+        const QList<QPair<QString, QString>> widgets = {
+            {"clock", "Clock and date"},
+            {"system", "CPU, memory and disk monitor"},
+            {"calendar", "Calendar"}
+        };
+
+        for (const auto &widget : widgets) {
+            auto *toggle = new QCheckBox(widget.second, content);
+            toggle->setChecked(widgetEnabled(widget.first));
+            toggle->setStyleSheet("QCheckBox { padding:12px; font-size:16px; }");
+            connect(toggle, &QCheckBox::toggled, this,
+                [this, id = widget.first, toggle](bool enabled) {
+                    if (!setWidgetEnabled(id, enabled)) {
+                        QMessageBox::warning(this, "Redro OS", "Could not update this widget's startup setting.");
+                        toggle->blockSignals(true);
+                        toggle->setChecked(!enabled);
+                        toggle->blockSignals(false);
+                    }
+                });
+            contentLayout->addWidget(toggle);
+        }
+
+        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.");
+        note->setWordWrap(true);
+        contentLayout->addWidget(note);
         contentLayout->addStretch();
     }
 
