@@ -11,6 +11,8 @@ ar:{thisPc:'هذا الكمبيوتر',trash:'سلة المحذوفات',home:'�
 let language='en';
 let category='all';
 let light=false;
+const runningApps=new Map();
+let activeApp='files';
 const appData={files:['filesTitle','filesDescription'],store:['storeTitle','storeDescription'],terminal:['terminalTitle','terminalDescription'],browser:['browserTitle','browserDescription'],office:['officeTitle','officeDescription'],images:['imagesTitle','imagesDescription'],ai:['aiTitle','aiDescription']};
 function t(key){return translations[language][key]||key}
 function notify(message){toast.textContent=message;toast.hidden=false;window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.hidden=true,2600)}
@@ -62,19 +64,47 @@ function restoreFilesWindow(){
 appWindow.querySelector('.window-toolbar').hidden=false;
 const old=appWindow.querySelector('.settings-content');
 if(old){const layout=document.createElement('div');layout.className='file-layout';layout.innerHTML='<nav class="file-sidebar"><button class="selected">⌂ <span data-key="home">'+t('home')+'</span></button><button>▣ <span data-key="desktop">'+t('desktop')+'</span></button><button>▤ <span data-key="documents">'+t('documents')+'</span></button><button>⇩ <span data-key="downloads">'+t('downloads')+'</span></button><button>♫ <span data-key="music">'+t('music')+'</span></button><button>▧ <span data-key="pictures">'+t('pictures')+'</span></button><button>▶ <span data-key="videos">'+t('videos')+'</span></button><button>▤ <span data-key="trash">'+t('trash')+'</span></button></nav><div class="file-grid"><button><span>▶</span><small data-key="desktop">'+t('desktop')+'</small></button><button><span>▤</span><small data-key="documents">'+t('documents')+'</small></button><button><span>▰</span><small data-key="downloads">'+t('downloads')+'</small></button><button><span>♫</span><small data-key="music">'+t('music')+'</small></button><button><span>▧</span><small data-key="pictures">'+t('pictures')+'</small></button><button><span>▶</span><small data-key="videos">'+t('videos')+'</small></button></div></div>';old.replaceWith(layout);}}
+function appLabel(name){
+const keys={files:'files',store:'store',terminal:'terminal',browser:'browser',office:'officeSuite',images:'imageViewer',ai:'assistant',settings:'settings'};
+return t(keys[name]||name);
+}
+function renderRunningApps(){
+const host=document.getElementById('runningApps');
+host.replaceChildren();
+runningApps.forEach((state,name)=>{
+const button=document.createElement('button');
+button.type='button';
+button.className='running-app'+(name===activeApp&&!appWindow.hidden?' active':'');
+button.textContent=appLabel(name);
+button.title=appLabel(name);
+button.setAttribute('aria-label',appLabel(name));
+button.addEventListener('click',()=>{
+if(name===activeApp&&!appWindow.hidden){appWindow.hidden=true;renderRunningApps();return}
+openApp(name);
+});
+host.append(button);
+});
+}
 function openApp(name){
 if(name==='trash')name='files';
 if(['power','lock','restart','shutdown'].includes(name)){const key={power:'powerMessage',lock:'lockMessage',restart:'restartMessage',shutdown:'shutdownMessage'}[name];notify(t(key));return}
+runningApps.set(name,true);
+activeApp=name;
 restoreFilesWindow();
-if(name==='settings'){renderSettings();appWindow.hidden=false;showLauncher(false);return}
+if(name==='settings'){renderSettings();appWindow.hidden=false;showLauncher(false);renderRunningApps();return}
 const data=appData[name];
-if(data){title.textContent=t(data[0]);title.dataset.app=name;appWindow.querySelector('.file-layout').innerHTML='<div class="app-placeholder">'+t(data[1])+'</div>';appWindow.hidden=false;showLauncher(false);return}
+if(data){title.textContent=t(data[0]);title.dataset.app=name;appWindow.querySelector('.file-layout').innerHTML='<div class="app-placeholder">'+t(data[1])+'</div>';appWindow.hidden=false;showLauncher(false);renderRunningApps();return}
 }
+
 document.getElementById('home').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('dockHome').addEventListener('click',()=>showLauncher(launcher.hidden));
 document.getElementById('open')?.addEventListener('click',()=>showLauncher(true));
-document.getElementById('closeApp').addEventListener('click',()=>{appWindow.hidden=true});
-document.getElementById('minimizeApp').addEventListener('click',()=>{appWindow.hidden=true});
+document.getElementById('closeApp').addEventListener('click',()=>{
+runningApps.delete(activeApp);
+const next=[...runningApps.keys()].at(-1);
+if(next)openApp(next);else{appWindow.hidden=true;renderRunningApps()}
+});
+document.getElementById('minimizeApp').addEventListener('click',()=>{appWindow.hidden=true;renderRunningApps()});
 let savedWindowGeometry=null;
 let activePointer=null;
 function setWindowGeometry(rect){
@@ -173,4 +203,7 @@ updateClock();
 window.setInterval(updateClock,30000);
 appWindow.hidden=false;
 launcher.hidden=false;
+runningApps.set('files',true);
+activeApp='files';
 title.dataset.app='files';
+renderRunningApps();
