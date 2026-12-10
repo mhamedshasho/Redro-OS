@@ -17,6 +17,7 @@ Open `index.html` in a modern desktop browser. No build step or installation is 
 - Two virtual workspaces with independent application-window placement.
 - User-selectable desktop wallpaper and customizable text or image branding, saved locally in the browser profile.
 - User-selectable accent color presets and desktop icon scaling, persisted locally.
+- Save, apply, overwrite, and delete up to 12 named desktop theme profiles, including wallpaper and logo selections.
 - Image type and size validation, localized save-error feedback, and a reset action that clears both saved branding and file-picker selections.
 - Workspace switching from the dock; taskbar selection jumps to the workspace containing that app.
 - Keyboard workspace switching with `Ctrl+Alt+Left` and `Ctrl+Alt+Right`.
