@@ -1,50 +1,65 @@
 # Redro OS — Project Status
 
+## Current development phase
+
+**ISO builds and ISO releases are paused.** The project is now focused on completing and validating the native frontend and backend before producing another image. The ISO workflow is intentionally disabled; do not enable it as part of routine frontend/backend work.
+
 ## Implemented foundations
-- Archiso live profile and CI workflow for an x86_64 evaluation image.
-- Native XFCE X11 session packages are now the live desktop foundation: XFCE session, panel, settings, desktop, window manager, application finder, Thunar, and XFCE Terminal.
-- The live user setup starts Xorg with startx and launches XFCE through a D-Bus session; it does not launch the HTML/WebKit desktop.
+
+- Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
+- Native XFCE X11 packages and session startup are configured as the current live desktop fallback.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
-- Repository-root Redro artwork is copied into the ISO: the logo is installed as the XFCE live wallpaper and `/usr/share/pixmaps/redro-logo.png`; the supplied icon contact sheet is preserved at `/usr/share/redro/branding/redro-icon-sheet.jpeg` for later individual icon extraction.
-- Read-only `redro-hardware-scan` helper inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
-- CI smoke test executes the read-only scanner and validates the native XFCE session configuration.
-- Installer research covering Archinstall, Calamares, and Fedora Anaconda is recorded in `docs/DISTRO_RESEARCH.md`.
+- Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
+- Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
+- Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
+- Native host code can report basic system status, enumerate visible desktop applications, and launch an application through its desktop-entry identifier.
+- The host and bridge have CI build/test workflows, but compilation is not runtime verification.
 
-## Explicitly not part of the live desktop
-- The previous GTK4/WebKitGTK host and browser-based desktop prototype are not installed or launched by the live ISO build.
-- The HTML prototype and boot simulation are not the operating system and must not be used as evidence of a working Linux desktop.
-- No AI components are included in the initial ISO.
+## Frontend decision
 
-## Fixes and safeguards
-- The live session uses an unprivileged ephemeral `redro` account with a locked password and automatic tty1 login.
-- The hardware scanner is read-only and does not install drivers or modify partitions.
-- The ISO workflow validates required native desktop packages, session startup configuration, ISO format, BIOS/UEFI boot catalog entries, checksum generation, and artifact upload.
-- These CI checks do not replace a real QEMU or physical boot test.
+- Production Redro desktop UI must be native GTK4/Linux UI.
+- The HTML/CSS/JavaScript desktop is a visual prototype only; it is not the OS and must not be presented as the production desktop.
+- The current GTK/WebKit host is an integration experiment, not the final frontend architecture.
+- The existing XFCE session remains the usable desktop baseline until the native Redro frontend is ready.
+- The GitHub Pages website remains a documentation/download portal only.
 
-## Known problems and required fixes
+## Backend decision
 
-| Problem | Required fix / verification |
-|---|---|
-| Native XFCE packages and startup are configured, but the rebuilt ISO has not yet been boot-tested. | Boot the new image in BIOS and UEFI VMs; verify XFCE, input devices, audio, network, and session logs. |
-| No graphical installer exists yet; the current ISO remains live-only. | Verify Calamares packaging and modules for Arch, integrate a branded configuration, then test full installation and first boot in disposable VMs. |
-| Hardware support is not established. | Test graphics, Wi-Fi, audio, storage, and session behavior on representative devices. |
-| 2 GB RAM operation is unverified. | Measure idle and workload memory; do not advertise compatibility until supported by results. |
-| No graphical package updater exists yet. | Implement signed metadata, visible changelogs, transaction previews, and a narrowly scoped privileged service. |
+- Keep the Rust bridge core small and strictly validated.
+- Keep normal user-session operations separate from privileged administration.
+- Do not add arbitrary shell execution, arbitrary file access, package-manager commands, or root access to the UI bridge.
+- Package updates, installer operations, power controls, and account management need independent authorization designs and explicit user confirmation.
+- No AI components are part of the initial OS.
 
-## Release and ISO policy
-Routine updates should use signed package repositories. A new ISO is reserved for initial installation, recovery, and major milestones where a consolidated image is useful. Every successful ISO build from the main branch is automatically published as a GitHub pre-release with its ISO, SHA-256 checksum, build number, commit, and testing warning. Pull-request builds remain temporary CI artifacts and are not published. A stable release still requires explicit validation and a deliberate release decision.
+## Known gaps
 
-## Future direction
-1. Boot-test the native XFCE image in BIOS and UEFI.
-2. Build and validate a dedicated graphical installer.
-3. Extract and map the supplied icon contact sheet into a proper native icon theme; then add a Redro GTK theme and refined panel layout.
-4. Implement secure in-place updates with changelogs and update history.
-5. Test low-memory and modern hardware and publish measured results.
+| Area | Current state | Required work |
+|---|---|---|
+| Native frontend | Not complete | Build the GTK4 Redro shell, navigation, launcher, settings surfaces, and accessible states. |
+| Backend API | Minimal foundation | Define stable response schemas, complete validation/error handling, and add tests for each supported method. |
+| App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
+| System status | Basic host/kernel/memory/CPU/disk snapshot | Add safe, clearly defined status fields and test unavailable metrics. |
+| Settings | Not implemented | Design native settings modules and connect only approved unprivileged operations. |
+| Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
+| Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
+| Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
+
+## Completion gate before ISO resumes
+
+1. Native GTK4 frontend is implemented and builds successfully.
+2. Backend API contracts are documented and covered by automated tests.
+3. Frontend-to-backend integration works without WebKit or a browser runtime.
+4. App discovery and launch are verified in a real Linux session.
+5. Error handling, accessibility, keyboard navigation, and RTL behavior are reviewed.
+6. No unsafe privileged operation is exposed through the unprivileged bridge.
+7. Project owner explicitly approves resuming ISO builds.
 
 ## Costs
+
 The project currently relies on GitHub repository hosting, GitHub Pages, Actions, and Releases. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and test hardware. No paid subscription or user fee is currently announced.
 
 ## Team
+
 - **Mhamed Shasho** — project creator.
 - **Safaa Alkadoar (صفاء القدور)** — mother; acknowledged with love and gratitude.
 - **Husain Sha Sho (حسين شاشو)** — father; acknowledged with love and gratitude.
