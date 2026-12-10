@@ -8,6 +8,7 @@
 
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
 - XFCE and SDDM packages are configured as the live desktop session.
+- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
 - Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
@@ -42,7 +43,7 @@
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
 | System status | Read-only CPU model, memory usage, uptime, kernel, desktop session, and root filesystem free space | Add automated parser tests and runtime verification on supported hardware. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | Initial native XFCE settings launcher | Build Redro-native settings modules gradually; verify XFCE panel availability and behavior in a real session. |
+| Settings | XFCE default channel configuration plus Redro Dark/Light presets and native settings launchers | Verify theme availability, panel commands, persistence, and behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
