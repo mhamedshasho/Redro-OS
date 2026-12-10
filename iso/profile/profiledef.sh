@@ -15,5 +15,4 @@ file_permissions=(
   ["/root"]="0:0:750"
   ["/root/.bash_profile"]="0:0:644"
   ["/root/.xinitrc"]="0:0:644"
-  ["/etc/shadow"]="0:0:400"
 )
