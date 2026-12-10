@@ -19,7 +19,9 @@
 - [x] Define the version 0.1 system bridge contract.
 - [ ] Create the GTK/WebKitGTK host application.
 - [ ] Load the packaged desktop shell from a controlled local origin.
-- [ ] Implement strict bridge message validation and protocol tests.
+- [x] Implement isolated Rust bridge request validator for protocol v1.
+- [ ] Run Rust unit tests and review validation behavior on a Linux build host.
+- [ ] Connect the validator to the GTK/WebKitGTK host message handler.
 - [ ] Implement allowlisted desktop-entry application discovery and launching.
 - [ ] Add scoped file operations only after a separate security review.
 - [ ] Add network status and settings integration.
