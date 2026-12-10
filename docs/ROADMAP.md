@@ -12,7 +12,8 @@
 - [ ] Implement native application launcher and desktop-entry integration.
 - [ ] Add native app categories, search, favorites, and launch feedback.
 - [x] Add baseline XFCE appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
-- [x] Add Redro Dark/Light presets and native XFCE settings shortcuts.
+- [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through xfconf.
+- [x] Add native XFCE panel preferences to the settings shortcuts.
 - [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
 - [ ] Implement Arabic RTL and English LTR layouts.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
