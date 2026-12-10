@@ -19,9 +19,9 @@ The repository contains a browser-based UI prototype, a GTK4/WebKitGTK 6.0 nativ
 
 The live profile and installed desktop package include systemd zram-generator with a capped RAM-sized compressed swap device using LZ4. This is a memory-pressure safety net, not a substitute for physical RAM; its CPU and compression behavior still require testing on target hardware.
 
-The Archiso workflow builds and uploads an x86_64 live ISO. The image starts an ephemeral root session and launches the Redro shell under Openbox. It is for evaluation only: it has no installer or persistent user setup. Successful CI image creation does not yet prove that the image boots correctly in a VM or on physical hardware.
+The Archiso workflow builds and uploads an x86_64 live ISO. The live profile creates an ephemeral, unprivileged `redro` account and launches the Redro shell under Openbox. It is for evaluation only: it has no installer or persistent user setup. A BIOS QEMU test of the earlier image reached initramfs but failed during `initrd-switch-root`; the profile now includes the Archiso mkinitcpio hook configuration and CI checks it. The corrected profile still needs a fresh ISO build and a successful VM boot before the boot gate can pass.
 
-Runtime behavior, application launching, boot compatibility, and hardware support still need verification on actual systems. The live image is not a production release. Virtual-machine testing is the primary validation gate; see [the VM test plan](docs/VM_TEST_PLAN.md).
+Runtime behavior, application launching, boot compatibility, and hardware support still need verification in VMs and on actual systems. The live image is not a production release. Virtual-machine testing is the primary validation gate; see [the VM test plan](docs/VM_TEST_PLAN.md).
 
 The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and Redro branding.
 
