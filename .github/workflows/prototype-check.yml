@@ -23,6 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Enforce no-AI first-release scope
+        run: |
+          if grep -Eiq 'data-app="ai"|Redro AI|aiTitle|aiDescription' desktop/prototype/index.html desktop/prototype/app.js; then
+            echo "AI UI must remain excluded from the first release."
+            exit 1
+          fi
       - name: Check prototype JavaScript syntax
         run: node --check desktop/prototype/appearance.js
       - name: Check window manager JavaScript syntax
