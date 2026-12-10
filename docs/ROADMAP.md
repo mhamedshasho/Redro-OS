@@ -44,14 +44,14 @@
 
 ## Phase 4 — Installer
 - [ ] Decide partitioning defaults.
-- [ ] Add installation flow.
+- [ ] Produce a clearly labeled install ISO for first-time installation and recovery.\n- [ ] Add installation flow.
 - [ ] Add bootloader configuration.
 - [ ] Test install and first boot on clean virtual disks (follow [the VM test plan](VM_TEST_PLAN.md)).
 
 ## Phase 5 — In-place updates and editions
 - [x] Define the install-once/update-in-place policy.
 - [x] Document package-based updates and desktop-edition architecture.
-- [ ] Implement graphical update checking and transaction summaries.
+- [ ] Define signed release metadata format and changelog generation for every Redro release.\n- [ ] Design updater entries with version/date/type and a visible **What's included in this update** list directly underneath.\n- [ ] Implement graphical update checking, changelog display, and transaction summaries.\n- [ ] Add installed-update history / What's new view.
 - [ ] Implement a narrowly scoped privileged package transaction service with polkit authorization.
 - [ ] Verify package signatures and repository trust.
 - [ ] Add download progress, logs, failure recovery, and reboot-required status.
