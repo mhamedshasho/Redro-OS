@@ -34,6 +34,16 @@ jobs:
         run: |
           mkdir -p docs/preview
           cp desktop/prototype/index.html desktop/prototype/styles.css desktop/prototype/bridge.js desktop/prototype/native-transport.js desktop/prototype/appearance.js desktop/prototype/window-manager.js desktop/prototype/workspace-manager.js desktop/prototype/launcher-manager.js desktop/prototype/app.js docs/preview/
+      - name: Validate online experience files
+        run: |
+          test -s docs/experience.html
+          test -s docs/preview/index.html
+          for file in styles.css bridge.js native-transport.js appearance.js window-manager.js workspace-manager.js launcher-manager.js app.js; do
+            test -s "docs/preview/$file"
+          done
+          grep -q 'id="desktop"' docs/experience.html
+          grep -q 'preview/index.html' docs/experience.html
+          grep -q 'جرّب Redro عبر الإنترنت' docs/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
