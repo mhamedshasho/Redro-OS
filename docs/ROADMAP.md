@@ -3,20 +3,25 @@
 ## Phase 0 — Foundation
 - [x] Create repository.
 - [x] Record architecture and constraints.
-- [ ] Choose and document the initial display stack.
+- [x] Select a provisional GTK/WebKitGTK desktop-host direction.
+- [ ] Validate the selected runtime against current Arch packages and target hardware.
 - [ ] Define supported hardware test matrix.
 
 ## Phase 1 — Desktop prototype
-- [ ] Create responsive Redro desktop UI.
-- [ ] Add launcher and application grid.
-- [ ] Add desktop settings mockup.
-- [ ] Add keyboard navigation and accessibility.
-- [ ] Verify layout at low resolutions.
+- [x] Create responsive Redro desktop UI.
+- [x] Add launcher and application previews.
+- [x] Add desktop language and appearance controls.
+- [x] Add keyboard shortcuts and reduced-motion handling.
+- [x] Document manual prototype tests.
+- [ ] Verify layout at low resolutions and with keyboard-only navigation.
 
-## Phase 2 — Native integration
-- [ ] Define the system bridge API.
-- [ ] Implement safe application launching.
-- [ ] Implement scoped file operations.
+## Phase 2 — Native host and integration
+- [x] Define the version 0.1 system bridge contract.
+- [ ] Create the GTK/WebKitGTK host application.
+- [ ] Load the packaged desktop shell from a controlled local origin.
+- [ ] Implement strict bridge message validation and protocol tests.
+- [ ] Implement allowlisted desktop-entry application discovery and launching.
+- [ ] Add scoped file operations only after a separate security review.
 - [ ] Add network status and settings integration.
 - [ ] Add notifications and session controls.
 
