@@ -4,6 +4,7 @@ linux-firmware
 mkinitcpio-archiso
 redro-os
 zram-generator
+shadow
 xorg-server
 xorg-xinit
 xorg-xauth
