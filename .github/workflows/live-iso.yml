@@ -54,6 +54,9 @@ jobs:
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
+          test -s "file_000000000d5482128af9d40d6d2cf02a.png"
+          test -s "images (2).jpeg"
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux
@@ -72,6 +75,15 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          install -d /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
+          install -d /tmp/redro-profile/airootfs/usr/share/pixmaps
+          install -d /tmp/redro-profile/airootfs/usr/share/redro/branding
+          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
+          install -m 0644 "$GITHUB_WORKSPACE/images (2).jpeg" /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          test -s /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
+          test -s /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
           mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
           ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
           ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
