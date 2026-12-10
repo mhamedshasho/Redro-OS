@@ -272,7 +272,6 @@ private:
             {"Appearance and themes", "xfce4-appearance-settings"},
             {"Display and monitors", "xfce4-display-settings"},
             {"Window manager", "xfwm4-settings"},
-            {"Panel settings", "xfce4-panel"}
         };
 
         for (const auto &panel : panels) {
