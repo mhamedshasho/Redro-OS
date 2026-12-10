@@ -9,11 +9,9 @@ shadow
 xorg-server
 xorg-xinit
 xorg-xauth
-lxqt
+xfce4
+xfce4-goodies
 sddm
-qterminal
-pcmanfm-qt
-pavucontrol-qt
 gvfs-mtp
 gvfs
 file-roller
