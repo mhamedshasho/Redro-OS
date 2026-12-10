@@ -7,6 +7,7 @@
 #include <glib/gstdio.h>
 #include <redro_bridge.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/sysinfo.h>
 #include <sys/statvfs.h>
