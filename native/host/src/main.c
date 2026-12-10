@@ -6,16 +6,43 @@ typedef struct {
     GtkApplication *application;
     GtkWidget *window;
     WebKitWebView *web_view;
+    gchar *shell_root;
 } RedroHost;
 
-static gboolean is_local_shell_uri(const gchar *uri) {
-    if (uri == NULL) {
+static gboolean is_shell_resource_uri(const gchar *uri, const gchar *shell_root) {
+    if (uri == NULL || shell_root == NULL) {
         return FALSE;
     }
 
     gchar *scheme = g_uri_parse_scheme(uri);
-    gboolean allowed = scheme != NULL && g_strcmp0(scheme, "file") == 0;
+    gboolean is_file = g_strcmp0(scheme, "file") == 0;
     g_free(scheme);
+
+    if (!is_file) {
+        return FALSE;
+    }
+
+    gchar *hostname = NULL;
+    GError *error = NULL;
+    gchar *path = g_filename_from_uri(uri, &hostname, &error);
+
+    if (path == NULL || error != NULL || (hostname != NULL && hostname[0] != '\0')) {
+        g_clear_error(&error);
+        g_free(hostname);
+        g_free(path);
+        return FALSE;
+    }
+
+    gchar *canonical_path = g_canonicalize_filename(path, NULL);
+    gchar *root_prefix = g_str_has_suffix(shell_root, G_DIR_SEPARATOR_S)
+        ? g_strdup(shell_root)
+        : g_strconcat(shell_root, G_DIR_SEPARATOR_S, NULL);
+    gboolean allowed = g_str_has_prefix(canonical_path, root_prefix);
+
+    g_free(root_prefix);
+    g_free(canonical_path);
+    g_free(hostname);
+    g_free(path);
     return allowed;
 }
 
@@ -24,7 +51,7 @@ static gboolean on_decide_policy(WebKitWebView *web_view,
                                  WebKitPolicyDecisionType type,
                                  gpointer user_data) {
     (void)web_view;
-    (void)user_data;
+    RedroHost *host = user_data;
 
     if (type != WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION) {
         return FALSE;
@@ -36,10 +63,10 @@ static gboolean on_decide_policy(WebKitWebView *web_view,
         webkit_navigation_policy_decision_get_request(navigation);
     const gchar *uri = webkit_uri_request_get_uri(request);
 
-    if (is_local_shell_uri(uri)) {
+    if (is_shell_resource_uri(uri, host->shell_root)) {
         webkit_policy_decision_use(decision);
     } else {
-        g_warning("Blocked non-local navigation from Redro desktop shell");
+        g_warning("Blocked navigation outside the packaged Redro shell");
         webkit_policy_decision_ignore(decision);
     }
 
@@ -81,9 +108,7 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
 
     gtk_window_set_child(GTK_WINDOW(host->window), GTK_WIDGET(host->web_view));
 
-    gchar *shell_path = g_build_filename(REDRO_DATA_DIR,
-                                         "desktop", "prototype", "index.html",
-                                         NULL);
+    gchar *shell_path = g_build_filename(host->shell_root, "index.html", NULL);
     gchar *shell_uri = g_filename_to_uri(shell_path, NULL, NULL);
 
     if (shell_uri == NULL) {
@@ -106,6 +131,10 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
 
 int main(int argc, char **argv) {
     RedroHost host = {0};
+    host.shell_root = g_canonicalize_filename(
+        REDRO_DATA_DIR G_DIR_SEPARATOR_S "desktop" G_DIR_SEPARATOR_S "prototype",
+        NULL);
+
     host.application = gtk_application_new(
         "org.redro.desktop", G_APPLICATION_DEFAULT_FLAGS);
 
@@ -115,6 +144,7 @@ int main(int argc, char **argv) {
     int status = g_application_run(G_APPLICATION(host.application),
                                    argc, argv);
 
+    g_clear_pointer(&host.shell_root, g_free);
     g_object_unref(host.application);
     return status;
 }
