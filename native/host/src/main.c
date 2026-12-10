@@ -67,8 +67,9 @@ static gboolean on_decide_policy(WebKitWebView *web_view,
 
     WebKitNavigationPolicyDecision *navigation =
         WEBKIT_NAVIGATION_POLICY_DECISION(decision);
-    WebKitURIRequest *request =
-        webkit_navigation_policy_decision_get_request(navigation);
+    WebKitNavigationAction *action =
+        webkit_navigation_policy_decision_get_navigation_action(navigation);
+    WebKitURIRequest *request = webkit_navigation_action_get_request(action);
     const gchar *uri = webkit_uri_request_get_uri(request);
 
     if (is_shell_resource_uri(uri, host->shell_root)) {
@@ -105,8 +106,10 @@ static void on_activate(GtkApplication *application, gpointer user_data) {
     WebKitSettings *settings = webkit_settings_new();
     webkit_settings_set_enable_developer_extras(settings, FALSE);
 
-    host->web_view = WEBKIT_WEB_VIEW(
-        webkit_web_view_new_with_context(context));
+    host->web_view = WEBKIT_WEB_VIEW(g_object_new(
+        WEBKIT_TYPE_WEB_VIEW,
+        "web-context", context,
+        NULL));
     webkit_web_view_set_settings(host->web_view, settings);
 
     g_signal_connect(host->web_view, "decide-policy",
