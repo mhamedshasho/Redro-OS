@@ -37,7 +37,8 @@
 - [x] Add the initial Archiso profile and CI build workflow.
 - [x] Produce the first x86_64 live ISO in CI.
 - [x] Configure automatic unprivileged `redro` live-session account creation and autologin.
-- [x] Build and validate the updated live ISO in CI (run [#44](https://github.com/mhamedshasho/Redro-OS/actions/runs/48595209657)).
+- [x] Build the experimental live ISO in CI (run [#70](https://github.com/mhamedshasho/Redro-OS/actions/runs/48640818056)); this confirms image creation only, not runtime boot.
+- [ ] Validate BIOS and UEFI El Torito boot catalog entries in CI (run [#71](https://github.com/mhamedshasho/Redro-OS/actions/runs/48642604384), currently running).
 - [ ] Boot-test in a virtual machine (follow [the VM test plan](VM_TEST_PLAN.md)).
 - [ ] Test UEFI and legacy BIOS where feasible.
 - [ ] Validate Wi-Fi, audio, graphics, storage, and application launching.
