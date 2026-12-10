@@ -1,6 +1,6 @@
 # Redro live ISO profile
 
-This profile builds a live x86_64 evaluation image with the Redro GTK/WebKitGTK desktop host.
+This profile currently builds a live x86_64 evaluation image with the Redro GTK/WebKitGTK desktop host. The planned install ISO will be a separate first-install/recovery medium; routine updates will be delivered through signed packages and will not require downloading a new ISO.
 
 ## Latest CI build
 
@@ -27,7 +27,7 @@ Current scope:
 - zram-generator configuration.
 - Native bridge for system status and desktop application discovery/launching.
 - The live session uses an automatically created, locked-password, unprivileged account; this is not a persistent installed-user setup.
-- No graphical disk installer, signed Redro package repository, graphical updater, or desktop edition manager yet.
+- No graphical disk installer, signed Redro package repository, graphical updater, release-note feed/history, or desktop edition manager yet. The current ISO is not yet an installable release.
 
 ## Validation status
 
