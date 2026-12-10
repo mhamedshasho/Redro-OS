@@ -30,13 +30,13 @@
 - [ ] Install and run the host on an actual Arch Linux desktop.
 - [ ] Add scoped file operations only after security review.
 - [ ] Add network status, notifications, and session controls.
-- [ ] Validate zram on 2 GB and 4 GB hardware.
+- [ ] Validate zram on 2 GB and 4 GB hardware; record VM memory measurements using [the VM test plan](VM_TEST_PLAN.md).
 - [ ] Add optional Wine prefix management.
 
 ## Phase 3 — Live system
 - [x] Add the initial Archiso profile and CI build workflow.
 - [x] Produce the first x86_64 live ISO in CI.
-- [ ] Boot-test in a virtual machine.
+- [ ] Boot-test in a virtual machine (follow [the VM test plan](VM_TEST_PLAN.md)).
 - [ ] Test UEFI and legacy BIOS where feasible.
 - [ ] Validate Wi-Fi, audio, graphics, storage, and application launching.
 
@@ -44,7 +44,7 @@
 - [ ] Decide partitioning defaults.
 - [ ] Add installation flow.
 - [ ] Add bootloader configuration.
-- [ ] Test install and first boot on clean virtual disks.
+- [ ] Test install and first boot on clean virtual disks (follow [the VM test plan](VM_TEST_PLAN.md)).
 
 ## Phase 5 — In-place updates and editions
 - [x] Define the install-once/update-in-place policy.
