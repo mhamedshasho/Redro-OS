@@ -1,4 +1,4 @@
-name: Native host build
+name: Native desktop build
 
 on:
   push:
@@ -26,18 +26,15 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build pkg-config libgtk-4-dev libjson-glib-dev
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-dev libglib2.0-dev
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Test bridge validator
         working-directory: native/bridge-core
         run: cargo test
-      - name: Test JavaScript native bridge transport
+      - name: Test JavaScript prototype transport
         run: node --test desktop/prototype/tests/*.test.js
-      - name: Build bridge core for native linking
-        working-directory: native/bridge-core
-        run: cargo build --release
-      - name: Configure native GTK4 host
-        run: cmake -S native/host -B build/native-host -G Ninja -DREDRO_DATA_DIR="$GITHUB_WORKSPACE"
-      - name: Build native host
+      - name: Configure native Qt 6 desktop
+        run: cmake -S native/host -B build/native-host -G Ninja
+      - name: Build native Qt 6 desktop
         run: cmake --build build/native-host --parallel 2
