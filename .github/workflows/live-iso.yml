@@ -1,0 +1,53 @@
+name: Redro live ISO
+
+on:
+  push:
+    paths:
+      - "iso/**"
+      - "native/host/**"
+      - "native/bridge-core/**"
+      - "desktop/prototype/**"
+      - ".github/workflows/live-iso.yml"
+  pull_request:
+    paths:
+      - "iso/**"
+      - "native/host/**"
+      - "native/bridge-core/**"
+      - "desktop/prototype/**"
+      - ".github/workflows/live-iso.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ISO and package build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed archiso git rust cmake ninja gtk4 webkitgtk-6.0 json-glib pkgconf networkmanager xorg-server xorg-xinit xorg-xauth openbox mesa syslinux
+      - name: Build Redro package
+        run: |
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
+      - name: Prepare local package repository and live profile
+        run: |
+          mkdir -p /tmp/redro-repo "$GITHUB_WORKSPACE/out"
+          cp "$GITHUB_WORKSPACE"/native/host/redro-os-*.pkg.tar.zst /tmp/redro-repo/
+          repo-add /tmp/redro-repo/redro-local.db.tar.gz /tmp/redro-repo/*.pkg.tar.zst
+          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
+          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+      - name: Build bootable Redro live ISO
+        run: |
+          mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
+      - name: Upload live ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-live-x86_64-iso
+          path: out/*.iso
+          if-no-files-found: error
