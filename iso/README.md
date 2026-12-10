@@ -2,26 +2,26 @@
 
 This profile builds a bootable x86_64 live environment with the Redro GTK/WebKitGTK desktop host.
 
-## Latest build
+## Build status
 
-The first live ISO build and artifact upload completed successfully in GitHub Actions.
+The live ISO workflow builds the Redro Arch package, places it in a temporary local pacman repository, and runs Archiso with this profile. The workflow validates that exactly one non-empty ISO was produced, calculates a SHA-256 checksum, and uploads both as an artifact.
 
-- Workflow: [Redro live ISO](https://github.com/mhamedshasho/Redro-OS/actions/runs/48564536365)
-- Artifact: `redro-live-x86_64-iso`
-- Approximate artifact size: 1.14 GB
-- Artifact expiration: 2027-03-10
-
-Download it from the workflow run's **Artifacts** section. The artifact is a CI output, not a published stable release.
+- Workflow: [Redro live ISO](https://github.com/mhamedshasho/Redro-OS/actions/workflows/live-iso.yml)
+- Artifact name: `redro-live-x86_64-iso`
+- Latest build results are available from the workflow run history.
 
 ## Scope and limitations
 
-The live image currently starts an ephemeral root session automatically and launches Redro under Openbox. It is intended for virtual-machine and hardware evaluation only. It is not an installer and must not be treated as a production operating system.
-
-The ISO workflow builds the pinned Arch package, places it in a temporary local pacman repository, and then runs `mkarchiso` with this profile.
+The image is an ephemeral live environment for evaluation. It is not yet an installer or a production release.
 
 Current scope:
-- BIOS and UEFI boot entries from Archiso.
+- Archiso BIOS and UEFI boot entries.
 - Xorg + Openbox + GTK/WebKitGTK Redro shell.
-- NetworkManager service enabled in the live image.
-- No disk installer, partitioning workflow, persistent user setup, or release signing yet.
-- Successful image creation in CI; actual VM and physical-hardware boot tests remain pending.
+- NetworkManager enabled in the live image.
+- zram-generator configuration.
+- Native bridge for system status and desktop application discovery/launching.
+- No graphical disk installer, persistent user setup, signed Redro package repository, graphical updater, or desktop edition manager yet.
+
+## Validation status
+
+CI image creation is successful, but actual VM and physical-hardware boot tests remain pending. Follow [the VM test plan](../docs/VM_TEST_PLAN.md). Do not treat an uploaded artifact as proof of successful runtime validation.
