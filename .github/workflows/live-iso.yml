@@ -2,6 +2,8 @@ name: Redro live ISO
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "iso/**"
       - "native/host/**"
@@ -16,29 +18,6 @@ on:
       - "desktop/prototype/**"
       - ".github/workflows/live-iso.yml"
   workflow_dispatch:
-    inputs:
-      publish_release:
-        description: Publish this ISO as a GitHub Release after a successful build
-        required: true
-        type: boolean
-        default: false
-      release_tag:
-        description: Release tag, for example v0.2.0
-        required: false
-        type: string
-      release_name:
-        description: Human-readable release title
-        required: false
-        type: string
-      release_notes:
-        description: Full release notes. State test status and known issues honestly.
-        required: false
-        type: string
-      prerelease:
-        description: Mark this as a pre-release
-        required: true
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -101,7 +80,7 @@ jobs:
           file "${images[0]}"
           sha256sum "${images[0]}" > "${images[0]}.sha256"
           cat "${images[0]}.sha256"
-      - name: Upload live ISO and checksum artifact
+      - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: redro-live-x86_64-iso
@@ -109,37 +88,43 @@ jobs:
             out/*.iso
             out/*.iso.sha256
           if-no-files-found: error
+          retention-days: 30
 
   publish-release:
-    if: ${{ inputs.publish_release }}
+    if: ${{ needs.build-iso.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     needs: build-iso
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: read
     steps:
-      - name: Validate release inputs
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
-          RELEASE_NAME: ${{ inputs.release_name }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
-        run: |
-          test -n "$RELEASE_TAG"
-          test -n "$RELEASE_NAME"
-          test -n "$RELEASE_NOTES"
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
       - name: Download ISO artifact
         uses: actions/download-artifact@v4
         with:
           name: redro-live-x86_64-iso
           path: release-assets
-      - name: Publish GitHub Release
+      - name: Publish build to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag }}
-          name: ${{ inputs.release_name }}
-          body: ${{ inputs.release_notes }}
-          prerelease: ${{ inputs.prerelease }}
+          tag_name: redro-build-${{ github.run_number }}
+          name: Redro OS — ISO Build ${{ github.run_number }}
+          body: |
+            ## إصدار بناء تلقائي من Redro OS
+
+            - رقم البناء: ${{ github.run_number }}
+            - Commit: \`${{ github.sha }}\`
+            - الفرع: \`${{ github.ref_name }}\`
+            - المعمارية: x86_64
+            - الملفات: ISO وصمة SHA-256
+
+            ### حالة الاختبار
+            هذا إصدار تجريبي تلقائي. نجاح البناء لا يثبت نجاح الإقلاع أو التثبيت أو توافق العتاد. راجع صفحة المشروع وحالة الاختبارات قبل الاستخدام.
+
+            ### التحقق
+            استخدم ملف SHA-256 المرفق للتحقق من سلامة التنزيل.
+          prerelease: true
+          draft: false
+          make_latest: false
           files: |
             release-assets/*.iso
             release-assets/*.iso.sha256
