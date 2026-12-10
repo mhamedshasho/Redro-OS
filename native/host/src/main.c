@@ -8,6 +8,9 @@
 #include <redro_bridge.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/sysinfo.h>
+#include <sys/utsname.h>
+#include <unistd.h>
 
 #include "app_catalog.h"
 
@@ -148,12 +151,39 @@ static void send_bridge_response(RedroHost *host,
 }
 
 static JsonNode *build_status_result(void) {
+    struct sysinfo memory_info = {0};
+    struct utsname kernel_info = {0};
+    gchar hostname[256] = "unknown";
+    guint64 total_memory = 0;
+    guint64 available_memory = 0;
+
+    gethostname(hostname, sizeof(hostname) - 1);
+    hostname[sizeof(hostname) - 1] = '\0';
+
+    if (sysinfo(&memory_info) == 0) {
+        total_memory = (guint64)memory_info.totalram * memory_info.mem_unit;
+        available_memory = ((guint64)memory_info.freeram +
+                            (guint64)memory_info.bufferram) * memory_info.mem_unit;
+    }
+
     JsonBuilder *builder = json_builder_new();
     json_builder_begin_object(builder);
     json_builder_set_member_name(builder, "platform");
     json_builder_add_string_value(builder, "linux");
     json_builder_set_member_name(builder, "nativeBridge");
     json_builder_add_boolean_value(builder, TRUE);
+    json_builder_set_member_name(builder, "hostname");
+    json_builder_add_string_value(builder, hostname);
+
+    if (uname(&kernel_info) == 0) {
+        json_builder_set_member_name(builder, "kernelRelease");
+        json_builder_add_string_value(builder, kernel_info.release);
+    }
+
+    json_builder_set_member_name(builder, "memoryTotalBytes");
+    json_builder_add_int_value(builder, (gint64)total_memory);
+    json_builder_set_member_name(builder, "memoryAvailableBytes");
+    json_builder_add_int_value(builder, (gint64)available_memory);
     json_builder_end_object(builder);
 
     JsonNode *result = json_builder_get_root(builder);
