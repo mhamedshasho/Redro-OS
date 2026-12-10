@@ -19,7 +19,7 @@ The live profile and installed desktop package include systemd zram-generator wi
 
 The Archiso workflow builds and uploads an x86_64 live ISO. The image starts an ephemeral root session and launches the Redro shell under Openbox. It is for evaluation only: it has no installer or persistent user setup. Successful CI image creation does not yet prove that the image boots correctly in a VM or on physical hardware.
 
-Runtime behavior, application launching, boot compatibility, and hardware support still need verification on actual systems. The live image is not a production release.
+Runtime behavior, application launching, boot compatibility, and hardware support still need verification on actual systems. The live image is not a production release. Virtual-machine testing is the primary validation gate; see [the VM test plan](docs/VM_TEST_PLAN.md).
 
 The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and Redro branding.
 
@@ -66,7 +66,7 @@ The graphical updater and privileged transaction service are planned work, not i
 - [ ] Implement optional desktop-edition management, including LXQt, without reinstalling.
 - [ ] Validate supported major-release upgrade and recovery paths.
 
-See [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the system bridge contract](docs/SYSTEM_BRIDGE.md), [native-host security notes](docs/NATIVE_HOST_SECURITY.md), and [live ISO notes](iso/README.md).
+See [the VM test plan](docs/VM_TEST_PLAN.md), [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the system bridge contract](docs/SYSTEM_BRIDGE.md), [native-host security notes](docs/NATIVE_HOST_SECURITY.md), and [live ISO notes](iso/README.md).
 
 ## Target platform
 - Architecture: x86_64
