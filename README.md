@@ -15,9 +15,9 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 
 **Stage: Desktop prototype and native-host scaffold**
 
-The repository contains a browser-based UI prototype, architecture documents, a GTK4/WebKitGTK 6.0 native-host source scaffold, an isolated Rust bridge validator, and a constrained system-bridge contract. The browser prototype is not connected to Linux system services.
+The repository contains a browser-based UI prototype, architecture documents, a GTK4/WebKitGTK 6.0 native-host source scaffold, an isolated Rust bridge validator, and a native desktop-application catalog module. The native host has a development-stage local navigation boundary and a catalog capable of listing visible desktop entries and launching an entry by validated desktop ID.
 
-The native host source has a development-stage navigation boundary that limits local navigation to the desktop shell resource directory. It has not yet been compiled or security-tested on Arch Linux. There is no connected native bridge, application launcher integration, installer, or bootable ISO.
+The catalog is compiled into the host target but is not yet exposed to the web UI. The Rust validator is not yet connected to the GTK/WebKitGTK message handler. Native compilation and runtime behavior have not yet been verified on Arch Linux. There is no installer or bootable ISO.
 
 The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and the current Redro emblem branding.
 
@@ -35,19 +35,19 @@ The public browser preview is available at [mhamedshasho.github.io/Redro-OS](htt
 
 - [x] Record the system architecture and security boundaries.
 - [x] Build the first HTML/CSS/JavaScript desktop prototype.
-- [x] Add Arabic/English interface direction and theme switching to the prototype.
-- [x] Add responsive window management, workspaces, launcher search, and dock task switching.
-- [x] Add persistent wallpaper presets, custom wallpaper upload, and local theme profiles.
-- [x] Define a provisional native rendering-runtime direction.
+- [x] Add Arabic/English RTL support and responsive window management.
+- [x] Add local appearance profiles, wallpaper presets, and custom branding.
+- [x] Define a provisional GTK/WebKitGTK runtime direction.
 - [x] Define the version 0.1 system-bridge contract.
 - [x] Add the initial GTK4/WebKitGTK host source scaffold.
-- [x] Restrict development-host navigation to local shell resources.
+- [x] Add a development-stage local shell navigation boundary.
+- [x] Add a native catalog for visible desktop entries and ID-based launching.
 - [ ] Compile and run the native host on Arch Linux.
-- [ ] Connect and test the validated native message bridge.
-- [ ] Implement and test allowlisted application discovery and launching.
+- [ ] Connect the Rust validator to a WebKitGTK message handler.
+- [ ] Expose the catalog through the validated bridge.
+- [ ] Test application discovery and launching on a clean Arch Linux user session.
 - [ ] Create an Archiso live image.
 - [ ] Test boot, installation, hardware support, and memory use.
-- [ ] Publish reproducible ISO build instructions.
 
 See [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the runtime decision](docs/decisions/0001-desktop-rendering-runtime.md), [the system bridge contract](docs/SYSTEM_BRIDGE.md), and [native-host security notes](docs/NATIVE_HOST_SECURITY.md).
 
