@@ -23,6 +23,7 @@
 #include <QCheckBox>
 #include <QStandardPaths>
 #include <QRegularExpression>
+#include <QProcess>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -96,12 +97,15 @@ public:
         auto *overviewButton = new QPushButton("Overview");
         auto *appsButton = new QPushButton("Applications");
         auto *widgetsButton = new QPushButton("Desktop Widgets");
+        auto *settingsButton = new QPushButton("Desktop Settings");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
         widgetsButton->setObjectName("navButton");
+        settingsButton->setObjectName("navButton");
         sideLayout->addWidget(overviewButton);
         sideLayout->addWidget(appsButton);
         sideLayout->addWidget(widgetsButton);
+        sideLayout->addWidget(settingsButton);
         sideLayout->addStretch();
 
         auto *mainPanel = new QWidget(root);
@@ -121,6 +125,7 @@ public:
         connect(overviewButton, &QPushButton::clicked, this, [this] { showOverview(); });
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
         connect(widgetsButton, &QPushButton::clicked, this, [this] { showWidgets(); });
+        connect(settingsButton, &QPushButton::clicked, this, [this] { showDesktopSettings(); });
         showOverview();
 
         setStyleSheet(
@@ -241,6 +246,47 @@ private:
         }
 
         auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.");
+        note->setWordWrap(true);
+        contentLayout->addWidget(note);
+        contentLayout->addStretch();
+    }
+
+
+    void launchSettingsTool(const QString &tool, const QString &label) {
+        const QString executable = QStandardPaths::findExecutable(tool);
+        if (executable.isEmpty() || !QProcess::startDetached(executable, {})) {
+            QMessageBox::warning(this, "Redro OS",
+                label + " is not available in this installation.");
+        }
+    }
+
+    void showDesktopSettings() {
+        clearContent();
+        auto *intro = new QLabel(
+            "Open the native XFCE settings panels. These tools change the actual Linux desktop, not a web preview.");
+        intro->setWordWrap(true);
+        contentLayout->addWidget(intro);
+
+        const QList<QPair<QString, QString>> panels = {
+            {"Desktop background", "xfdesktop-settings"},
+            {"Appearance and themes", "xfce4-appearance-settings"},
+            {"Display and monitors", "xfce4-display-settings"},
+            {"Window manager", "xfwm4-settings"},
+            {"Panel settings", "xfce4-panel"}
+        };
+
+        for (const auto &panel : panels) {
+            auto *button = new QPushButton(panel.first, content);
+            button->setMinimumHeight(48);
+            connect(button, &QPushButton::clicked, this,
+                [this, command = panel.second, label = panel.first] {
+                    launchSettingsTool(command, label);
+                });
+            contentLayout->addWidget(button);
+        }
+
+        auto *note = new QLabel(
+            "Redro keeps XFCE's native configuration tools so wallpaper, theme, display, and panel changes remain compatible with the desktop environment.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
