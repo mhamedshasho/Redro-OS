@@ -14,7 +14,8 @@
 - [ ] Build native settings surfaces with clear loading, empty, error, and confirmation states.
 - [ ] Implement Arabic RTL and English LTR layouts.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
-- [x] Add native Windows 7-inspired desktop gadgets using Conky (clock, calendar, CPU, memory, disk).
+- [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
+- [x] Split gadgets into separate normal windows so they can be moved and managed independently.
 - [ ] Validate keyboard navigation, scaling, and modest-hardware performance.
 
 ## Phase 2 — Backend foundation
