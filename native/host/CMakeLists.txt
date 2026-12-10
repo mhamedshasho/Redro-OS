@@ -5,7 +5,8 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 get_filename_component(REDRO_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-set(REDRO_DATA_DIR "${REDRO_REPOSITORY_ROOT}" CACHE PATH "Root directory containing the Redro desktop shell")
+set(REDRO_DATA_DIR "${REDRO_REPOSITORY_ROOT}" CACHE PATH "Root directory containing the Redro source tree")
+set(REDRO_SHELL_DIR "${REDRO_DATA_DIR}/desktop/prototype" CACHE PATH "Installed Redro desktop shell directory")
 
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
@@ -34,6 +35,7 @@ target_link_libraries(redro-host PRIVATE
     rt
     util
 )
-target_compile_definitions(redro-host PRIVATE REDRO_DATA_DIR="${REDRO_DATA_DIR}")
+target_compile_definitions(redro-host PRIVATE REDRO_SHELL_DIR="${REDRO_SHELL_DIR}")
 target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic -Werror)
 install(TARGETS redro-host RUNTIME DESTINATION bin)
+install(DIRECTORY "${REDRO_DATA_DIR}/desktop/prototype/" DESTINATION share/redro/desktop/prototype)
