@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "desktop/prototype/**/*.js"
+      - "desktop/prototype/**/*.html"
       - ".github/workflows/prototype-check.yml"
   pull_request:
     paths:
@@ -22,6 +23,8 @@ jobs:
         with:
           node-version: 22
       - name: Check prototype JavaScript syntax
+        run: node --check desktop/prototype/appearance.js
+      - name: Check prototype application JavaScript syntax
         run: node --check desktop/prototype/app.js
       - name: Check native bridge JavaScript syntax
         run: node --check desktop/prototype/bridge.js
