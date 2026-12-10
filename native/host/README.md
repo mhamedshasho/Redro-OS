@@ -1,6 +1,6 @@
 # Redro Native Desktop
 
-Redro OS uses the LXQt desktop environment as its desktop foundation. Redro's own control center is a native Qt 6 Widgets application.
+Redro OS uses the XFCE desktop environment. Redro's optional control center is a native Qt 6 Widgets application.
 
 The production desktop does not use HTML, JavaScript, WebKit, Chromium, browser wrappers, VNC, or remote desktop streaming.
 
@@ -20,9 +20,9 @@ cmake --build build/native-host
 - Native Qt 6 Widgets application.
 - Installed application discovery through GLib desktop-entry APIs.
 - Application launch by desktop-entry identifier.
-- LXQt provides the panel, session, window manager integration, file manager, and desktop settings.
+- XFCE provides the panel, session, window manager, file manager, and desktop settings.
 - Rust bridge-core remains a separate backend component and is tested independently.
 
 ## Current limitations
 
-This is an initial native control-center implementation, not a replacement for the LXQt desktop environment. Runtime testing on a real Linux session is still required. Installer, package updater, power controls, and advanced settings are not implemented.
+This is an initial native control-center implementation, not a replacement for the XFCE desktop environment. Runtime testing on a real Linux session is still required. Installer, package updater, power controls, and advanced settings are not implemented.
