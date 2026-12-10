@@ -1,6 +1,8 @@
 # Redro OS
 
-A lightweight Arch Linux-based desktop distribution with a custom Redro interface.
+**Built in Syria.**
+
+A Syrian Linux desktop project built on Arch Linux foundations, with a custom Redro interface and Arabic-first design goals.
 
 ## Project goals
 - Support older and modern x86_64 PCs.
