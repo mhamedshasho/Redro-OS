@@ -2,7 +2,7 @@
 
 #include <gtk/gtk.h>
 #include <webkit/webkit.h>
-#include <JavaScriptCore/JavaScript.h>
+#include <jsc/jsc.h>
 #include <json-glib/json-glib.h>
 #include <glib/gstdio.h>
 #include <redro_bridge.h>
