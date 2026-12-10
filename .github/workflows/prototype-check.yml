@@ -34,5 +34,7 @@ jobs:
         run: node --check desktop/prototype/launcher-manager.js
       - name: Check native bridge JavaScript syntax
         run: node --check desktop/prototype/bridge.js
+      - name: Check native transport JavaScript syntax
+        run: node --check desktop/prototype/native-transport.js
       - name: Test native bridge protocol
-        run: node --test desktop/prototype/bridge.test.cjs
+        run: node --test desktop/prototype/bridge.test.cjs desktop/prototype/native-transport.test.cjs
