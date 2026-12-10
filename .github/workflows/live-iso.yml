@@ -36,6 +36,7 @@ jobs:
           grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
           grep -q 'exec dbus-run-session -- startxfce4' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -qx 'exec dbus-run-session -- startxfce4' iso/profile/airootfs/root/.xinitrc
           grep -q 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
           grep -Fq 'archiso_loop_mnt' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
@@ -47,7 +48,99 @@ jobs:
             grep -qx "$package" iso/profile/packages.x86_64
           done
           ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
-          ! grep -Eq '^(redro-os|openbox|webkitgtk|gtk4)$' iso/profile/packages.x86_64
+          ! grep -Eq '^(redro-os|openbox|webkitgtk|gtk4)          grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
+          grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
+          grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
+          grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
+      - name: Install ISO build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed archiso syslinux
+      - name: Smoke-test read-only hardware inventory
+        run: |
+          report="$(bash iso/profile/airootfs/usr/local/bin/redro-hardware-scan)"
+          grep -Fq 'Redro OS hardware inventory' <<< "$report"
+          grep -Fq 'PCI graphics devices' <<< "$report"
+          grep -Fq 'PCI network devices' <<< "$report"
+          grep -Fq 'PCI audio devices' <<< "$report"
+          grep -Fq 'USB devices' <<< "$report"
+          grep -Fq 'Storage devices' <<< "$report"
+          grep -Fq 'Network interfaces' <<< "$report"
+          grep -Fq 'This report is read-only' <<< "$report"
+      - name: Prepare live profile
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
+          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          test -L /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+      - name: Build bootable Redro live ISO
+        run: |
+          mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
+      - name: Validate ISO output and boot catalog
+        run: |
+          shopt -s nullglob
+          images=(out/*.iso)
+          test "${#images[@]}" -eq 1
+          test -s "${images[0]}"
+          file "${images[0]}"
+          xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
+          sha256sum "${images[0]}" > "${images[0]}.sha256"
+          cat "${images[0]}.sha256"
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-live-x86_64-iso
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: ${{ needs.build-iso.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    needs: build-iso
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: redro-live-x86_64-iso
+          path: release-assets
+      - name: Publish build to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: redro-build-${{ github.run_number }}
+          name: Redro OS — ISO Build ${{ github.run_number }}
+          body: |
+            ## إصدار بناء تلقائي من Redro OS
+
+            - رقم البناء: ${{ github.run_number }}
+            - Commit: \`${{ github.sha }}\`
+            - الفرع: \`${{ github.ref_name }}\`
+            - المعمارية: x86_64
+            - سطح المكتب: XFCE أصلي (X11)
+            - الملفات: ISO وصمة SHA-256
+
+            ### حالة الاختبار
+            هذا إصدار تجريبي تلقائي. نجاح البناء لا يثبت نجاح الإقلاع أو التثبيت أو توافق العتاد. راجع صفحة المشروع وحالة الاختبارات قبل الاستخدام.
+
+            ### التحقق
+            استخدم ملف SHA-256 المرفق للتحقق من سلامة التنزيل.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: |
+            release-assets/*.iso
+            release-assets/*.iso.sha256
+          fail_on_unmatched_files: true
+ iso/profile/packages.x86_64
+          ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
