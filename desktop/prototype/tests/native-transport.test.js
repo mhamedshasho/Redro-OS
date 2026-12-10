@@ -55,6 +55,7 @@ test('resolves a native response and clears its timeout', async () => {
   let posted;
   const harness = createHarness(message => { posted = JSON.parse(message); });
   const request = harness.window.RedroBridge.getStatus();
+  await Promise.resolve();
   assert.equal(harness.timers.size, 1);
   harness.window.__redroNativeResponse({
     version: 1,
