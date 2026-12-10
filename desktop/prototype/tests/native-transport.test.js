@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'native-transport.js'), 'utf8');
+const bridgeSource = fs.readFileSync(path.join(__dirname, '..', 'bridge.js'), 'utf8');
+const transportSource = fs.readFileSync(path.join(__dirname, '..', 'native-transport.js'), 'utf8');
 
 function createHarness(postMessage = () => {}) {
   const timers = new Map();
@@ -17,13 +18,16 @@ function createHarness(postMessage = () => {}) {
     }
   };
 
-  vm.runInNewContext(source, {
+  const context = {
     window,
     Map,
     Object,
     Promise,
     Error,
     JSON,
+    Date,
+    Number,
+    TypeError,
     setTimeout(callback, delay) {
       const id = ++nextTimer;
       timers.set(id, { callback, delay });
@@ -32,7 +36,9 @@ function createHarness(postMessage = () => {}) {
     clearTimeout(id) {
       timers.delete(id);
     }
-  });
+  };
+  vm.runInNewContext(bridgeSource, context);
+  vm.runInNewContext(transportSource, context);
 
   return {
     window,
@@ -48,7 +54,7 @@ function createHarness(postMessage = () => {}) {
 test('resolves a native response and clears its timeout', async () => {
   let posted;
   const harness = createHarness(message => { posted = JSON.parse(message); });
-  const request = harness.window.__redroAttachNativeTransport({ requestId: 'success-1' });
+  const request = harness.window.RedroBridge.getStatus();
   assert.equal(harness.timers.size, 1);
   harness.window.__redroNativeResponse({
     version: 1,
@@ -62,8 +68,7 @@ test('resolves a native response and clears its timeout', async () => {
 
 test('rejects a request when the native host does not answer', async () => {
   const harness = createHarness();
-  const attach = harness.window.__redroAttachNativeTransport;
-  const request = attach({ requestId: 'timeout-1' });
+  const request = harness.window.RedroBridge.getStatus();
   assert.equal(harness.timers.size, 1);
   harness.expireTimers();
   await assert.rejects(request, /timed out/);
@@ -72,7 +77,7 @@ test('rejects a request when the native host does not answer', async () => {
 
 test('rejects and clears timeout when postMessage throws', async () => {
   const harness = createHarness(() => { throw new Error('transport unavailable'); });
-  const request = harness.window.__redroAttachNativeTransport({ requestId: 'throw-1' });
+  const request = harness.window.RedroBridge.getStatus();
   await assert.rejects(request, /transport unavailable/);
   assert.equal(harness.timers.size, 0);
 });
