@@ -13,11 +13,11 @@ A lightweight Arch Linux-based desktop distribution with a custom Redro interfac
 
 ## Current status
 
-**Stage: Desktop prototype and native-host scaffold**
+**Stage: Desktop prototype with source-integrated native bridge**
 
-The repository contains a browser-based UI prototype, architecture documents, a GTK4/WebKitGTK 6.0 native-host source scaffold, an isolated Rust bridge validator, and a native desktop-application catalog module. The native host has a development-stage local navigation boundary and a catalog capable of listing visible desktop entries and launching an entry by validated desktop ID.
+The repository contains a browser-based UI prototype, a GTK4/WebKitGTK 6.0 native host, a Rust request validator linked through a C ABI, an asynchronous WebKit message transport, and a native desktop-application catalog. The host validates requests before handling status, application listing, and desktop-ID-based application launching. Requests are rate-limited and duplicate IDs are rejected.
 
-The catalog is compiled into the host target but is not yet exposed to the web UI. The Rust validator is not yet connected to the GTK/WebKitGTK message handler. Native compilation and runtime behavior have not yet been verified on Arch Linux. There is no installer or bootable ISO.
+The catalog is compiled into the host target but is not yet exposed to the web UI. The Rust validator is not yet connected to the GTK/WebKitGTK message handler. Native host compilation is covered by GitHub Actions. Runtime behavior and application launching still need verification on an actual Arch Linux desktop session. There is no installer or bootable ISO.
 
 The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and the current Redro emblem branding.
 
@@ -43,8 +43,8 @@ The public browser preview is available at [mhamedshasho.github.io/Redro-OS](htt
 - [x] Add a development-stage local shell navigation boundary.
 - [x] Add a native catalog for visible desktop entries and ID-based launching.
 - [ ] Compile and run the native host on Arch Linux.
-- [ ] Connect the Rust validator to a WebKitGTK message handler.
-- [ ] Expose the catalog through the validated bridge.
+- [x] Connect the Rust validator to a WebKitGTK message handler.
+- [x] Expose the catalog through the validated bridge.
 - [ ] Test application discovery and launching on a clean Arch Linux user session.
 - [ ] Create an Archiso live image.
 - [ ] Test boot, installation, hardware support, and memory use.
