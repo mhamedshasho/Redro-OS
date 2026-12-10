@@ -64,7 +64,18 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
       - name: Install ISO and package build dependencies
         run: |
-          pacman -Syu --noconfirm --needed archiso git rust cmake ninja gtk4 webkitgtk-6.0 json-glib zram-generator pkgconf networkmanager xorg-server xorg-xinit xorg-xauth openbox mesa syslinux
+          pacman -Syu --noconfirm --needed archiso git rust cmake ninja gtk4 webkitgtk-6.0 json-glib zram-generator pkgconf networkmanager xorg-server xorg-xinit xorg-xauth openbox mesa syslinux pciutils usbutils iproute2
+      - name: Smoke-test read-only hardware inventory
+        run: |
+          report="$(bash iso/profile/airootfs/usr/local/bin/redro-hardware-scan)"
+          grep -Fq 'Redro OS hardware inventory' <<< "$report"
+          grep -Fq 'PCI graphics devices' <<< "$report"
+          grep -Fq 'PCI network devices' <<< "$report"
+          grep -Fq 'PCI audio devices' <<< "$report"
+          grep -Fq 'USB devices' <<< "$report"
+          grep -Fq 'Storage devices' <<< "$report"
+          grep -Fq 'Network interfaces' <<< "$report"
+          grep -Fq 'This report is read-only' <<< "$report"
       - name: Build Redro package
         run: |
           useradd --create-home builder
