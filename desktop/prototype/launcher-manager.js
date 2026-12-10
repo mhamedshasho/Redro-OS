@@ -28,7 +28,34 @@ category=button.dataset.category;
 launcher.querySelectorAll('.categories button').forEach(item=>item.classList.toggle('active',item===button));
 filter();
 }));
-return Object.freeze({show,filter});
+function setNativeApps(items){
+apps.querySelectorAll('[data-native-app="true"]').forEach(item=>item.remove());
+if(!Array.isArray(items))return;
+const fragment=document.createDocumentFragment();
+items.forEach(item=>{
+if(!item||typeof item.desktopId!=='string'||typeof item.name!=='string')return;
+if(!/^[A-Za-z0-9._+-]+\.desktop$/.test(item.desktopId)||item.name.length===0||item.name.length>120)return;
+const button=document.createElement('button');
+button.type='button';
+button.dataset.nativeApp='true';
+button.dataset.group='system';
+const icon=document.createElement('span');
+icon.className='app-icon native-icon';
+icon.textContent='▣';
+const labels=document.createElement('span');
+const title=document.createElement('b');
+title.textContent=item.name;
+const subtitle=document.createElement('small');
+subtitle.textContent='Linux application';
+labels.append(title,subtitle);
+button.append(icon,labels);
+button.addEventListener('click',()=>onOpen(item.name,item.desktopId));
+fragment.append(button);
+});
+apps.append(fragment);
+filter();
+}
+return Object.freeze({show,filter,setNativeApps});
 }
 window.RedroLauncher=Object.freeze({create});
 })();
