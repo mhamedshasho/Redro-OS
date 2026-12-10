@@ -31,4 +31,4 @@ This crate has not yet been compiled or tested in the Redro OS repository enviro
 
 ## Continuous integration
 
-The repository workflow at `.github/workflows/rust-bridge.yml` runs `cargo test` on pushes and pull requests that change this crate or its workflow. The first successful GitHub Actions run is still pending; adding the workflow does not itself prove that the crate compiles.
+The repository workflow at `.github/workflows/rust-bridge.yml` runs `cargo test` on pushes and pull requests that change this crate or its workflow. The workflow runs `cargo test` without `--locked` so the first CI run can generate a lockfile. The CI result must be checked before treating the crate as validated.
