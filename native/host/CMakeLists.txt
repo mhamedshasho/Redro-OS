@@ -10,7 +10,10 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK4 REQUIRED IMPORTED_TARGET gtk4)
 pkg_check_modules(WEBKITGTK REQUIRED IMPORTED_TARGET webkitgtk-6.0)
 
-add_executable(redro-host src/main.c)
+add_executable(redro-host
+    src/main.c
+    src/app_catalog.c
+)
 target_link_libraries(redro-host PRIVATE PkgConfig::GTK4 PkgConfig::WEBKITGTK)
 target_compile_definitions(redro-host PRIVATE REDRO_DATA_DIR="${REDRO_DATA_DIR}")
 target_compile_options(redro-host PRIVATE -Wall -Wextra -Wpedantic)
