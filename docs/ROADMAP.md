@@ -38,7 +38,8 @@
 - [ ] Add notifications and session controls.
 
 ## Phase 3 — Live system
-- [ ] Create reproducible Archiso profile.
+- [x] Add the initial Archiso profile and CI build workflow.
+- [ ] Produce and validate a bootable live ISO.
 - [ ] Boot-test in a virtual machine.
 - [ ] Test UEFI boot.
 - [ ] Test legacy BIOS if feasible.
