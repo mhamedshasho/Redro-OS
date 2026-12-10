@@ -4,7 +4,8 @@ project(redro_native_host C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(REDRO_DATA_DIR "${CMAKE_SOURCE_DIR}" CACHE PATH "Root directory containing the Redro desktop shell")
+get_filename_component(REDRO_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+set(REDRO_DATA_DIR "${REDRO_REPOSITORY_ROOT}" CACHE PATH "Root directory containing the Redro desktop shell")
 
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
