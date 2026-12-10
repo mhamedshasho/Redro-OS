@@ -41,7 +41,6 @@ test("native transport posts a request and resolves its matching response", asyn
 
   window.__redroNativeResponse({
     version: 1,
-    version: 1,
     requestId: sent[0].requestId,
     ok: true,
     result: { platform: "linux", nativeBridge: true }
@@ -85,6 +84,7 @@ test("native transport ignores responses for unknown requests", async () => {
   });
 
   window.__redroNativeResponse({
+    version: 1,
     requestId: sent[0].requestId,
     ok: true,
     result: { apps: [] }
