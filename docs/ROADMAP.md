@@ -1,39 +1,50 @@
 # Redro OS Roadmap
 
-## Phase 0 — Linux foundation
-- [x] Arch Linux base and Archiso live profile.
-- [x] BIOS and UEFI boot image generation in CI.
-- [x] Unprivileged live user and automatic tty1 login.
-- [x] Replace the WebKit desktop in the live image with native XFCE X11 packages and session startup.
-- [ ] Boot the new XFCE image in BIOS and UEFI VMs and retain evidence.
-- [ ] Validate keyboard, pointer, display modes, audio, Wi-Fi, and power handling.
+## Phase 0 — Development freeze and architecture
+- [x] Pause automatic ISO generation and release publishing.
+- [x] Keep the existing Arch Linux and XFCE foundation in source control.
+- [x] Establish that the production desktop frontend is native GTK4, not HTML/WebKit.
+- [ ] Remove WebKit from the production host build path.
+- [ ] Keep the browser desktop as a non-production design reference only.
 
-## Phase 1 — Redro native desktop identity
-- [ ] Create a Redro GTK theme based on a maintained GTK theme.
-- [ ] Create or select a consistent Redro icon theme.
-- [ ] Add Redro wallpaper and native XFCE panel layout.
-- [ ] Configure Arabic locale and RTL defaults where applications support them.
-- [ ] Configure application menu, pinned launchers, notifications, and power actions.
-- [ ] Validate usability at 1024x768 and 1366x768.
+## Phase 1 — Native frontend
+- [ ] Build the GTK4 Redro application shell and main navigation.
+- [ ] Implement native application launcher and desktop-entry integration.
+- [ ] Add native app categories, search, favorites, and launch feedback.
+- [ ] Build native settings surfaces with clear loading, empty, error, and confirmation states.
+- [ ] Implement Arabic RTL and English LTR layouts.
+- [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
+- [ ] Validate keyboard navigation, scaling, and modest-hardware performance.
 
-## Phase 2 — Installation
-- [ ] Verify Calamares availability, dependencies, and module compatibility in Arch repositories.
-- [ ] Create a branded graphical installer with explicit disk review and confirmation.
-- [ ] Test installation and first boot on disposable VM disks.
-- [ ] Add safe recovery and install documentation.
+## Phase 2 — Backend foundation
+- [x] Rust protocol validator foundation.
+- [x] Native application discovery and launch foundation.
+- [x] Basic system status snapshot.
+- [ ] Freeze versioned API request and response schemas.
+- [ ] Add complete tests for malformed messages, unknown methods, permission failures, and unavailable system data.
+- [ ] Add structured, privacy-conscious logging.
+- [ ] Define a safe backend service lifecycle and frontend reconnection behavior.
+- [ ] Keep privileged operations outside the unprivileged bridge.
 
-## Phase 3 — Native system management
-- [ ] Add signed package repository metadata and a graphical updater.
+## Phase 3 — Frontend/backend integration
+- [ ] Connect the native GTK frontend directly to the backend without WebKit.
+- [ ] Verify app listing, search, launch, system status, and error handling end-to-end.
+- [ ] Test restart/reconnect behavior and service failures.
+- [ ] Review security boundaries and user confirmations.
+- [ ] Run automated build and integration tests on every relevant change.
+
+## Phase 4 — System management
+- [ ] Design a signed package metadata and update workflow.
 - [ ] Add transaction previews, changelogs, and update history.
-- [ ] Add a narrowly scoped privileged package service with polkit authorization.
-- [ ] Integrate read-only hardware inventory with trusted repository package matching.
-- [ ] Add edition management only after the base desktop is stable.
+- [ ] Design a narrowly scoped privileged package service with polkit authorization.
+- [ ] Add installer and recovery design only after frontend/backend foundations are stable.
 
-## Phase 4 — Hardware and performance
-- [ ] Test 2 GB, 4 GB, and 8 GB RAM configurations.
-- [ ] Measure idle and workload memory, CPU, and boot time.
-- [ ] Validate graphics, networking, audio, storage, suspend, and reboot.
-- [ ] Publish only measured compatibility claims.
+## Phase 5 — ISO readiness (locked)
+- [ ] Complete native frontend and backend completion gate.
+- [ ] Complete integration, security, accessibility, and runtime verification.
+- [ ] Obtain explicit project-owner approval to resume ISO builds.
+- [ ] Only then test BIOS/UEFI boot and installer flows.
 
 ## Release rule
-A successful ISO build proves that the image was assembled. It does not prove that the system boots or that the desktop works. Do not mark Redro stable until BIOS/UEFI boot, desktop, installer, hardware, and update gates have passed.
+
+No ISO is generated or published while the frontend/backend completion gate is open. A successful compile does not prove runtime correctness. Do not mark Redro stable until native desktop, backend integration, installer, hardware, and update gates have passed.
