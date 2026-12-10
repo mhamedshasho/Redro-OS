@@ -180,3 +180,50 @@ mod tests {
         assert_eq!(validate_request(&request), Err(ValidationError::MessageTooLarge));
     }
 }
+
+
+#[no_mangle]
+pub unsafe extern "C" fn redro_bridge_validate_request(
+    input: *const u8,
+    input_len: usize,
+) -> i32 {
+    if input.is_null() || input_len == 0 || input_len > MAX_MESSAGE_BYTES {
+        return match validate_request(&[]) {
+            Err(ValidationError::MessageTooLarge) => 1,
+            _ => 1,
+        };
+    }
+
+    let bytes = std::slice::from_raw_parts(input, input_len);
+    match validate_request(bytes) {
+        Ok(_) => 0,
+        Err(ValidationError::MessageTooLarge) => 1,
+        Err(ValidationError::InvalidJson) => 2,
+        Err(ValidationError::InvalidEnvelope) => 3,
+        Err(ValidationError::UnsupportedVersion) => 4,
+        Err(ValidationError::InvalidRequestId) => 5,
+        Err(ValidationError::UnknownMethod) => 6,
+        Err(ValidationError::InvalidParameters) => 7,
+        Err(ValidationError::InvalidDesktopId) => 8,
+    }
+}
+
+#[cfg(test)]
+mod ffi_tests {
+    use super::*;
+
+    #[test]
+    fn c_abi_validator_accepts_valid_request() {
+        let request = br#"{"version":1,"requestId":"ffi-1","method":"apps.list","params":{}}"#;
+        let result = unsafe {
+            redro_bridge_validate_request(request.as_ptr(), request.len())
+        };
+        assert_eq!(result, 0);
+    }
+
+    #[test]
+    fn c_abi_validator_rejects_null_and_empty_input() {
+        assert_ne!(unsafe { redro_bridge_validate_request(std::ptr::null(), 0) }, 0);
+        assert_ne!(unsafe { redro_bridge_validate_request([].as_ptr(), 0) }, 0);
+    }
+}
