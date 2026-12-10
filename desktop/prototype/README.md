@@ -14,6 +14,9 @@ Open `index.html` in a modern desktop browser. No build step or installation is 
 - Application launcher with categories and live search.
 - Independent application windows for Files, Store, Terminal, Settings, browser, office, image viewer, and Redro AI previews.
 - Window focus, minimize, maximize, close, drag, resize, and taskbar-based switching.
+- Two virtual workspaces with independent application-window placement.
+- Workspace switching from the dock; taskbar selection jumps to the workspace containing that app.
+- Keyboard workspace switching with `Ctrl+Alt+Left` and `Ctrl+Alt+Right`.
 - Home file-manager window mockup.
 - Resource widgets with illustrative, non-live values.
 - Application preview states for Files, Store, Terminal, Settings, browser, office, image viewer, and Redro AI.
