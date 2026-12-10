@@ -55,7 +55,8 @@ themeButton.addEventListener('click',()=>{light=!light;document.documentElement.
 themeLabel.append(themeButton);
 content.append(intro,languageLabel,themeLabel);
 appWindow.querySelector('.window-toolbar').hidden=true;
-appWindow.querySelector('.file-layout').replaceWith(content);
+const current=appWindow.querySelector('.settings-content')||appWindow.querySelector('.file-layout')||appWindow.querySelector('.app-placeholder');
+if(current)current.replaceWith(content);
 }
 function restoreFilesWindow(){
 appWindow.querySelector('.window-toolbar').hidden=false;
