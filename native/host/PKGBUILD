@@ -1,18 +1,17 @@
 pkgname=redro-os
 pkgver=0.1.0
-pkgrel=2
-pkgdesc="Redro native GTK4 desktop host"
+pkgrel=3
+pkgdesc="Redro OS native LXQt desktop integration"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-depends=('gtk4' 'json-glib' 'zram-generator')
-makedepends=('cmake' 'ninja' 'rust' 'pkgconf')
+depends=('lxqt' 'sddm' 'qt6-base' 'glib2' 'zram-generator')
+makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git")
 sha256sums=('SKIP')
 
 build() {
   cd "$srcdir/redro-os"
-  cargo build --release --manifest-path native/bridge-core/Cargo.toml
-  cmake -S native/host -B build/pkg -G Ninja -DREDRO_DATA_DIR="$srcdir/redro-os" -DCMAKE_INSTALL_PREFIX=/usr
+  cmake -S native/host -B build/pkg -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build/pkg
 }
 
