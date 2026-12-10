@@ -15,6 +15,7 @@ const appData={files:['filesTitle','filesDescription'],store:['storeTitle','stor
 function t(key){return translations[language][key]||key}
 function notify(message){toast.textContent=message;toast.hidden=false;window.clearTimeout(notify.timer);notify.timer=window.setTimeout(()=>toast.hidden=true,2600)}
 function translate(){
+document.getElementById('languageButton').textContent=language==='en'?'عربي':'English';
 document.documentElement.lang=language;
 document.documentElement.dir=language==='ar'?'rtl':'ltr';
 document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=t(node.dataset.i18n)});
