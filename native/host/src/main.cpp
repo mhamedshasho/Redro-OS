@@ -532,6 +532,7 @@ private:
     QWidget *content{};
     QVBoxLayout *contentLayout{};
     GPtrArray *applications{redro_app_catalog_list()};
+    quint64 contentGeneration{0};
 
     void showPage(const QString &page) {
         if (page == "overview") showOverview();
@@ -546,6 +547,7 @@ private:
     }
 
     void clearContent() {
+        ++contentGeneration;
         while (auto *item = contentLayout->takeAt(0)) {
             if (item->widget()) item->widget()->deleteLater();
             delete item;
@@ -935,18 +937,20 @@ private:
         profilesLayout->addLayout(profileActions);
         contentLayout->addWidget(profilesCard);
 
-        const auto refresh = [this, status, profiles] {
+        const quint64 generation = contentGeneration;
+        const auto refresh = [this, status, profiles, generation] {
             status->setText(redroText("Loading network status…", "جارٍ تحميل حالة الشبكة…"));
             runRedroCommand(this, "nmcli", {"-t", "-f", "STATE,CONNECTIVITY", "general"},
-                [this, status, profiles](const QString &state, bool ok) {
-                    if (!this) return;
+                [this, status, profiles, generation](const QString &state, bool ok) {
+                    if (generation != contentGeneration) return;
                     QString displayState = state;
                     displayState.replace("disconnected", redroText("Disconnected", "غير متصل"));
                     displayState.replace("connected", redroText("Connected", "متصل"));
                     status->setText(ok && !state.isEmpty() ? displayState :
                         redroText("NetworkManager is unavailable or not responding.", "NetworkManager غير متاح أو لا يستجيب."));
                     runRedroCommand(this, "nmcli", {"-t", "-f", "NAME,TYPE", "connection", "show"},
-                        [profiles](const QString &rows, bool profilesOk) {
+                        [this, profiles, generation](const QString &rows, bool profilesOk) {
+                            if (generation != contentGeneration) return;
                             profiles->clear();
                             if (profilesOk) {
                                 for (const QString &line : rows.split('\n', Qt::SkipEmptyParts)) {
@@ -1028,13 +1032,14 @@ private:
         inputLayout->addWidget(muteInput);
         contentLayout->addWidget(inputCard);
 
-        const auto refresh = [this, outputs, inputs, volumeLabel] {
+        const quint64 generation = contentGeneration;
+        const auto refresh = [this, outputs, inputs, volumeLabel, generation] {
             volumeLabel->setText(redroText("Loading audio devices…", "جارٍ تحميل أجهزة الصوت…"));
             outputs->clear();
             inputs->clear();
             runRedroCommand(this, "pactl", {"list", "short", "sinks"},
-                [this, outputs, inputs, volumeLabel](const QString &sinkRows, bool sinksOk) {
-                    if (!this) return;
+                [this, outputs, inputs, volumeLabel, generation](const QString &sinkRows, bool sinksOk) {
+                    if (generation != contentGeneration) return;
                     if (sinksOk) {
                         for (const QString &line : sinkRows.split('\n', Qt::SkipEmptyParts)) {
                             const QStringList fields = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
@@ -1042,13 +1047,15 @@ private:
                         }
                     }
                     runRedroCommand(this, "pactl", {"get-default-sink"},
-                        [this, outputs, inputs, volumeLabel](const QString &defaultSink, bool) {
+                        [this, outputs, inputs, volumeLabel, generation](const QString &defaultSink, bool) {
+                            if (generation != contentGeneration) return;
                             const int sinkIndex = outputs->findData(defaultSink);
                             if (sinkIndex >= 0) outputs->setCurrentIndex(sinkIndex);
                             if (outputs->count() == 0)
                                 outputs->addItem(redroText("No output devices found", "لم يتم العثور على أجهزة إخراج"), QString());
                             runRedroCommand(this, "pactl", {"list", "short", "sources"},
-                                [this, outputs, inputs, volumeLabel](const QString &sourceRows, bool sourcesOk) {
+                                [this, outputs, inputs, volumeLabel, generation](const QString &sourceRows, bool sourcesOk) {
+                                    if (generation != contentGeneration) return;
                                     if (sourcesOk) {
                                         for (const QString &line : sourceRows.split('\n', Qt::SkipEmptyParts)) {
                                             const QStringList fields = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
@@ -1057,7 +1064,8 @@ private:
                                         }
                                     }
                                     runRedroCommand(this, "pactl", {"get-default-source"},
-                                        [this, outputs, inputs, volumeLabel](const QString &defaultSource, bool) {
+                                        [this, outputs, inputs, volumeLabel, generation](const QString &defaultSource, bool) {
+                                            if (generation != contentGeneration) return;
                                             const int sourceIndex = inputs->findData(defaultSource);
                                             if (sourceIndex >= 0) inputs->setCurrentIndex(sourceIndex);
                                             if (inputs->count() == 0)
