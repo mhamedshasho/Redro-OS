@@ -39,6 +39,7 @@
 #include <QDialogButtonBox>
 #include <QPixmap>
 #include <QFileInfo>
+#include <QResizeEvent>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -421,7 +422,8 @@ public:
         auto *layout = new QHBoxLayout(root);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
-        auto *sidebar = new QWidget(root);
+        sidebarPanel = new QWidget(root);
+        auto *sidebar = sidebarPanel;
         sidebar->setObjectName("sidebar");
         sidebar->setMinimumWidth(172);
         sidebar->setMaximumWidth(228);
@@ -446,15 +448,11 @@ public:
             button->setMinimumHeight(42);
             sideLayout->addWidget(button);
             connect(button, &QPushButton::clicked, this, [this, page = item.second] {
-                if (page == "overview") showOverview();
-                else if (page == "appearance") showAppearance();
-                else if (page == "devices") showDevices();
-                else if (page == "network") showNetwork();
-                else if (page == "sound") showSound();
-                else if (page == "applications") showApplications();
-                else if (page == "widgets") showWidgets();
-                else if (page == "system") showSystem();
-                else if (page == "about") showAbout();
+                showPage(page);
+                if (mobileNavigation) {
+                    const int index = mobileNavigation->findData(page);
+                    if (index >= 0) mobileNavigation->setCurrentIndex(index);
+                }
             });
         }
         sideLayout->addStretch();
@@ -465,6 +463,12 @@ public:
         auto *mainLayout = new QVBoxLayout(mainPanel);
         mainLayout->setContentsMargins(24, 22, 24, 20);
         mainLayout->setSpacing(14);
+        mobileNavigation = new QComboBox(mainPanel);
+        for (const auto &item : navigation) mobileNavigation->addItem(item.first, item.second);
+        mobileNavigation->hide();
+        mainLayout->addWidget(mobileNavigation);
+        connect(mobileNavigation, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this](int) { showPage(mobileNavigation->currentData().toString()); });
         auto *heading = new QLabel(redroText("Redro Control Center", "مركز تحكم Redro"));
         heading->setObjectName("heading");
         mainLayout->addWidget(heading);
@@ -489,10 +493,32 @@ public:
         if (applications) g_ptr_array_unref(applications);
     }
 
+protected:
+    void resizeEvent(QResizeEvent *event) override {
+        QMainWindow::resizeEvent(event);
+        const bool compact = width() < 760;
+        if (sidebarPanel) sidebarPanel->setVisible(!compact);
+        if (mobileNavigation) mobileNavigation->setVisible(compact);
+    }
+
 private:
+    QWidget *sidebarPanel{};
+    QComboBox *mobileNavigation{};
     QWidget *content{};
     QVBoxLayout *contentLayout{};
     GPtrArray *applications{redro_app_catalog_list()};
+
+    void showPage(const QString &page) {
+        if (page == "overview") showOverview();
+        else if (page == "appearance") showAppearance();
+        else if (page == "devices") showDevices();
+        else if (page == "network") showNetwork();
+        else if (page == "sound") showSound();
+        else if (page == "applications") showApplications();
+        else if (page == "widgets") showWidgets();
+        else if (page == "system") showSystem();
+        else if (page == "about") showAbout();
+    }
 
     void clearContent() {
         while (auto *item = contentLayout->takeAt(0)) {
