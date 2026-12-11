@@ -153,14 +153,18 @@ static QList<RedroRegion> redroRegions() {
     return {
         {"aleppo", "Aleppo", "حلب", "Historic northern city and Redro's default home.", "مدينة الشمال العريقة، وهي الاختيار الافتراضي في Redro.", "aleppo.png"},
         {"damascus", "Damascus", "دمشق", "The historic capital, known for its old city.", "العاصمة التاريخية ومعروفة بمدينتها القديمة.", "damascus.png"},
-        {"deir-ez-zor", "Deir ez-Zor", "دير الزور", "An eastern Syrian city on the Euphrates.", "مدينة سورية شرقية على نهر الفرات.", "deir ez zor.png"},
-        {"hama", "Hama", "حماة", "Known for its historic water wheels.", "تشتهر بالنواعير ومعالمها التاريخية.", "hama.png"},
-        {"hasakah", "Hasakah", "الحسكة", "A northeastern governorate with diverse communities.", "محافظة في شمال شرق سوريا بتنوعها الثقافي.", "hasakah.png"},
-        {"homs", "Homs", "حمص", "A central Syrian city connecting several regions.", "مدينة سورية وسطى تصل بين عدة مناطق.", "homs.png"},
-        {"lattakia", "Latakia", "اللاذقية", "A coastal city on the Mediterranean.", "مدينة ساحلية على البحر المتوسط.", "lattakia.png"},
+        {"rural-damascus", "Rural Damascus", "ريف دمشق", "The governorate surrounding the capital.", "المحافظة المحيطة بالعاصمة دمشق.", ""},
+        {"daraa", "Daraa", "درعا", "A southern Syrian governorate.", "محافظة سورية في الجنوب.", ""},
+        {"suwayda", "As-Suwayda", "السويداء", "A southern governorate known for its mountain landscape.", "محافظة جنوبية تشتهر بطبيعتها الجبلية.", ""},
         {"quneitra", "Quneitra", "القنيطرة", "A southwestern governorate in the Golan region.", "محافظة جنوبية غربية في منطقة الجولان.", "quneitra.png"},
-        {"raqqa", "Raqqa", "الرقة", "A northern city on the Euphrates.", "مدينة شمالية على نهر الفرات.", "raqqa.png"},
+        {"homs", "Homs", "حمص", "A central Syrian city connecting several regions.", "مدينة سورية وسطى تصل بين عدة مناطق.", "homs.png"},
+        {"hama", "Hama", "حماة", "Known for its historic water wheels.", "تشتهر بالنواعير ومعالمها التاريخية.", "hama.png"},
+        {"lattakia", "Latakia", "اللاذقية", "A coastal city on the Mediterranean.", "مدينة ساحلية على البحر المتوسط.", "lattakia.png"},
         {"tartus", "Tartus", "طرطوس", "A Mediterranean coastal governorate.", "محافظة ساحلية على البحر المتوسط.", "tartus.png"},
+        {"idlib", "Idlib", "إدلب", "A northwestern Syrian governorate.", "محافظة سورية في الشمال الغربي.", ""},
+        {"raqqa", "Raqqa", "الرقة", "A northern city on the Euphrates.", "مدينة شمالية على نهر الفرات.", "raqqa.png"},
+        {"deir-ez-zor", "Deir ez-Zor", "دير الزور", "An eastern Syrian city on the Euphrates.", "مدينة سورية شرقية على نهر الفرات.", "deir ez zor.png"},
+        {"hasakah", "Hasakah", "الحسكة", "A northeastern governorate with diverse communities.", "محافظة في شمال شرق سوريا بتنوعها الثقافي.", "hasakah.png"},
         {"other", "Other region", "منطقة أخرى", "No regional artwork yet — uses the Aleppo default image.", "لا تتوفر صورة خاصة حالياً — ستُستخدم صورة حلب الافتراضية.", ""}
     };
 }
@@ -182,11 +186,11 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
     QString image = base + "aleppo.png";
     QString selectedName = "aleppo";
     for (const auto &region : regions) {
-        if (region.id == regionId && !region.image.isEmpty()) {
-            const QString candidate = base + region.image;
-            if (QFileInfo::exists(candidate)) {
-                image = candidate;
-                selectedName = region.id;
+        if (region.id == regionId) {
+            selectedName = region.id;
+            if (!region.image.isEmpty()) {
+                const QString candidate = base + region.image;
+                if (QFileInfo::exists(candidate)) image = candidate;
             }
             break;
         }
