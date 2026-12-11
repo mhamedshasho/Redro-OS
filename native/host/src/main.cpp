@@ -220,6 +220,8 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString
     settings.setValue("region", selectedName);
     settings.setValue("welcomeCompleted", true);
     settings.setValue("fileManager", fileManager);
+    settings.setValue("browser", browser);
+    settings.setValue("textEditor", textEditor);
     settings.setValue("iconTheme", iconChoice);
     settings.setValue("wallpaper", wallpaperChoice);
     settings.setValue("widgets/clock", clockWidget);
@@ -233,6 +235,12 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString
     QProcess mime;
     mime.start(QStandardPaths::findExecutable("xdg-mime"), {"default", fileManagerDesktop, "inode/directory", "application/x-gnome-saved-search"});
     if (!mime.waitForFinished(3000) || mime.exitCode() != 0) success = false;
+    QProcess browserMime;
+    browserMime.start(QStandardPaths::findExecutable("xdg-mime"), {"default", "firefox.desktop", "text/html", "x-scheme-handler/http", "x-scheme-handler/https"});
+    if (!browserMime.waitForFinished(3000) || browserMime.exitCode() != 0) success = false;
+    QProcess editorMime;
+    editorMime.start(QStandardPaths::findExecutable("xdg-mime"), {"default", "mousepad.desktop", "text/plain"});
+    if (!editorMime.waitForFinished(3000) || editorMime.exitCode() != 0) success = false;
     QDir().mkpath(QDir::homePath() + "/.config");
     QFile widgetFile(QDir::homePath() + "/.config/redro-widgets.conf");
     if (widgetFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -416,6 +424,14 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     fileManager->addItem("Nemo", "nemo");
     fileManager->addItem("Thunar", "thunar");
     fileManager->setCurrentIndex(fileManager->findData(settings.value("fileManager", "nemo").toString()));
+    auto *browserLabel = new QLabel(arabic ? "متصفح الإنترنت" : "Web browser", defaultsSection);
+    auto *browser = new QComboBox(defaultsSection);
+    browser->addItem("Firefox", "firefox");
+    browser->setCurrentIndex(browser->findData(settings.value("browser", "firefox").toString()));
+    auto *editorLabel = new QLabel(arabic ? "محرر النصوص" : "Text editor", defaultsSection);
+    auto *textEditor = new QComboBox(defaultsSection);
+    textEditor->addItem("Mousepad", "mousepad");
+    textEditor->setCurrentIndex(textEditor->findData(settings.value("textEditor", "mousepad").toString()));
     auto *iconsLabel = new QLabel(arabic ? "حزمة الأيقونات" : "Icon theme", defaultsSection);
     auto *icons = new QComboBox(defaultsSection);
     icons->addItem("Redro Papirus", "redro");
@@ -429,6 +445,10 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     defaultsLayout->addWidget(defaultsTitle);
     defaultsLayout->addWidget(fileManagerLabel);
     defaultsLayout->addWidget(fileManager);
+    defaultsLayout->addWidget(browserLabel);
+    defaultsLayout->addWidget(browser);
+    defaultsLayout->addWidget(editorLabel);
+    defaultsLayout->addWidget(textEditor);
     defaultsLayout->addWidget(iconsLabel);
     defaultsLayout->addWidget(icons);
     defaultsLayout->addWidget(wallpaperLabel);
@@ -475,7 +495,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     QObject::connect(finish, &QPushButton::clicked, &dialog, &QDialog::accept);
 
     if (dialog.exec() != QDialog::Accepted) return false;
-    return applyRedroFirstRun(region->currentData().toString(), dark->isChecked(), fileManager->currentData().toString(), icons->currentData().toString(), wallpaper->currentData().toString(), clockWidget->isChecked(), calendarWidget->isChecked(), systemWidget->isChecked());
+    return applyRedroFirstRun(region->currentData().toString(), dark->isChecked(), fileManager->currentData().toString(), browser->currentData().toString(), textEditor->currentData().toString(), icons->currentData().toString(), wallpaper->currentData().toString(), clockWidget->isChecked(), calendarWidget->isChecked(), systemWidget->isChecked());
 }
 
 class RedroWindow final : public QMainWindow {
