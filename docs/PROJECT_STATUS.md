@@ -8,8 +8,9 @@
 
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
 - XFCE and SDDM packages are configured as the live desktop session.
-- Initial XFCE defaults are staged in the skeleton user's xfconf channels:- Nemo and Papirus icon-theme packages are staged in the live package list. New-user XFCE defaults select Nemo as the preferred file manager and Papirus-Dark as the icon theme; source-level configuration is committed, but clean-package and live-session validation remain pending.
- Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
+- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
+- Nemo and Papirus icon-theme packages are staged in the live package list. New-user XFCE defaults select Nemo as the preferred file manager and Papirus-Dark as the icon theme; source-level configuration is committed, while clean-image and live-session validation remain pending.
+- A native XFCE panel profile is staged with the Whisker application menu, Redro-branded start icon, task list, system tray, and 24-hour clock. The Whisker plugin is explicitly included in the live package list; the image workflow stages `images/logo for start.png` into the hicolor icon theme.
 - Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
@@ -17,6 +18,7 @@
 - Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
 - Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted, refreshed when the Applications page opens, displays available themed icons, and shows an explicit empty-search state; catalog memory is released when the window closes.
 - The Control Center's file-manager shortcut launches Nemo, matching the XFCE preferred-application and XDG folder defaults.
+- The installed-app catalog now captures application descriptions. Control Center search matches both application names and descriptions, and the launcher ignores the non-actionable empty-results row.
 - The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
 - Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
 - Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
@@ -46,10 +48,10 @@
 |---|---|---|
 | Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
 | Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
-| App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
+| App catalog | Sorted discovery, name/description search, themed icons, launch feedback, and empty state | Add categories/favorites and verify desktop-entry icon resolution and launch behavior in a real XFCE session. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify theme availability, panel commands, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
+| Settings | XFCE defaults, Redro-branded panel profile, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify panel plugin loading, start-menu icon, theme availability, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
