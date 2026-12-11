@@ -33,9 +33,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPixmap>
-#include <QDir>
 #include <QFileInfo>
-#include <QApplication>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -281,7 +279,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
             break;
         }
     };
-    QObject::connect(region, &QComboBox::currentIndexChanged, &dialog, updateRegion);
+    QObject::connect(region, qOverload<int>(&QComboBox::currentIndexChanged), &dialog, updateRegion);
     updateRegion();
 
     auto *themeLabel = new QLabel(arabic ? "اختر مظهر النظام" : "Choose your system appearance", &dialog);
