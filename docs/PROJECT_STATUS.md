@@ -56,8 +56,8 @@
 | Settings | XFCE defaults, Redro-branded panel, first-run regional welcome wizard, Redro Dark/Light presets, Papirus variants, native settings launchers | Verify panel plugin loading, regional wallpaper selection/fallback, GTK palette, theme persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research and authorization design; perform manual disposable-VM validation when implementation begins. |
-| Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
-| Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design and test an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports. |
+| Hardware validation | Scanner only | Manually verify representative graphics, Wi-Fi, audio, storage, and power behavior. |
+| Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports; validate manually before release. |
 
 ## Completion gate before ISO resumes
 
@@ -71,7 +71,7 @@
 
 ## Costs
 
-The project currently relies on GitHub repository hosting, GitHub Pages, Actions, and Releases. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and test hardware. No paid subscription or user fee is currently announced.
+The project currently relies on GitHub repository hosting, GitHub Pages, Actions, and Releases. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and validation hardware. No paid subscription or user fee is currently announced.
 
 ## Team
 
