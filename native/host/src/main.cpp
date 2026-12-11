@@ -898,8 +898,8 @@ private:
         const auto refresh = [=] {
             const QString state = run("nmcli", {"-t", "-f", "STATE,CONNECTIVITY", "general"});
             QString displayState = state;
-            displayState.replace("connected", redroText("Connected", "متصل"));
             displayState.replace("disconnected", redroText("Disconnected", "غير متصل"));
+            displayState.replace("connected", redroText("Connected", "متصل"));
             status->setText(state.isEmpty()
                 ? redroText("NetworkManager is unavailable or not responding.", "NetworkManager غير متاح أو لا يستجيب.")
                 : displayState);
