@@ -50,8 +50,7 @@
 
 static bool redroArabic() {
     QSettings settings("Redro", "ControlCenter");
-    const QString language = settings.value("language",
-        QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+    const QString language = settings.value("language", "ar").toString();
     return language == "ar";
 }
 
@@ -223,8 +222,6 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString
     settings.setValue("region", selectedName);
     settings.setValue("welcomeCompleted", true);
     settings.setValue("fileManager", fileManager);
-    settings.setValue("browser", browser);
-    settings.setValue("textEditor", textEditor);
     settings.setValue("browser", browser);
     settings.setValue("textEditor", textEditor);
     settings.setValue("iconTheme", iconChoice);
@@ -927,8 +924,7 @@ private:
         languageSelect->addItem("العربية", "ar");
         languageSelect->addItem("English", "en");
         QSettings languageSettings("Redro", "ControlCenter");
-        const QString savedLanguage = languageSettings.value("language",
-            QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+        const QString savedLanguage = languageSettings.value("language", "ar").toString();
         languageSelect->setCurrentIndex(languageSelect->findData(savedLanguage));
         auto *languageNote = new QLabel(redroText("Choose the language used across Redro Control Center.", "اختر لغة جميع صفحات مركز تحكم Redro. سيُعاد فتح المركز لتطبيق التغيير."), languageCard);
         languageNote->setWordWrap(true);
@@ -1804,8 +1800,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("Redro OS");
     QSettings languageSettings("Redro", "ControlCenter");
-    const QString interfaceLanguage = languageSettings.value("language",
-        QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+    const QString interfaceLanguage = languageSettings.value("language", "ar").toString();
     QApplication::setLayoutDirection(interfaceLanguage == "ar" ? Qt::RightToLeft : Qt::LeftToRight);
 
     const QStringList arguments = app.arguments();
