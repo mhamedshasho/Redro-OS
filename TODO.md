@@ -20,7 +20,7 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Removed automated test, VM boot, installer-audit, and prototype-check workflows at the project owner's request.
 - [x] Removed test steps from the native desktop workflow; it now builds the Qt desktop application only.
 - [x] Removed website validation commands from the Pages deployment workflow; it now syncs and deploys website files.
-- [x] Replaced the removed ISO workflow with a build-only experimental ISO workflow; stable release publishing remains gated.
+- [x] Replaced the removed ISO workflow with a build-only ISO workflow; successful main-branch builds now trigger a separate development-prerelease publisher.
 - [x] Keep GitHub Actions limited to build/package/deployment work; all real boot, install, desktop, and hardware testing is performed by the project owner.
 
 ## Package build workflow
@@ -171,7 +171,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 - [x] Refreshed the GitHub Pages homepage from the current main-branch architecture, implemented features, update behavior, compatibility policy, and honest development status.
 - [ ] Record real test results only when the project owner reports them, including commit, device/VM environment, and outcome.
-- [ ] Publish ISO checksum and build metadata only for the exact artifact being distributed.
+- [x] Add automatic GitHub development prerelease publishing for the exact successful ISO artifact, including its SHA256 checksum and build metadata.\n- [ ] Verify the first automated development prerelease is published and its assets are downloadable.
 - [ ] Define licensing before the first stable public release.
 - [ ] Keep release status explicitly marked as development until all Critical gates pass.
 
