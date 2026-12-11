@@ -4,16 +4,17 @@
 
 Redro OS is an Arch Linux-based desktop operating system project focused on a practical, customizable XFCE experience with a native Qt 6 Redro Control Center.
 
-> **Development status: active development — not a stable release.** The repository contains an Archiso profile. ISO generation is currently paused while the native desktop and backend are developed. GitHub Actions are limited to builds, package creation, and website deployment; real testing is performed by the project owner.
+> **Development status: active development — not a stable release.** Production ISO publishing is paused. A build-only experimental ISO workflow is available for project-owner evaluation; it does not run automated tests or publish a stable release. GitHub Actions are limited to builds, package creation, and website deployment. Real boot, installation, desktop, and hardware testing is performed by the project owner.
 
 ## Current desktop
 
 - **Desktop environment:** XFCE on X11.
 - **File manager:** Nemo.
-- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Its next milestone is a searchable, Windows-Settings-style system-control hub; see [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
+- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings launches available native XFCE/Linux tools; it is not yet full Windows Settings parity. See [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
 - **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro wallpaper.
 - **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
 - **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
+- **Regional wallpapers:** First-login setup offers Syrian governorates; users outside Syria can select the Redro default wallpaper.
 
 ## Included applications
 
