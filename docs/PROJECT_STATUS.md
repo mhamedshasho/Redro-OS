@@ -51,6 +51,7 @@
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
+| Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design and test an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports. |
 
 ## Completion gate before ISO resumes
 
