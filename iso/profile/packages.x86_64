@@ -63,7 +63,8 @@ nm-connection-editor
 pavucontrol
 
 qt6-base
-glib2firefox
+glib2
+firefox
 gimp
 vlc
 libreoffice-fresh
