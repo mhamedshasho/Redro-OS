@@ -34,7 +34,8 @@ Last reviewed: 2026-12-11
 ## Control Center and updates
 
 - The native Qt 6 Control Center compiles in CI, but interactive runtime behavior has not been validated on physical hardware.
-- The update action runs `sudo pacman -Syu` in a terminal. It updates the configured Arch repositories; there is no signed Redro repository, graphical transaction preview, or changelog service yet.
+- The update action runs `sudo pacman -Syu` in a terminal. Before launch, the UI checks for `/var/lib/pacman/db.lck`, verifies `sudo` and `pacman` are available, and checks that root storage is ready.
+- It updates the configured Arch repositories; there is no signed Redro repository, graphical transaction preview, or changelog service yet. The new preflight path is source-level only until the project owner tries it.
 - Some system-information and update checks currently use synchronous process waits; slow commands or repositories can temporarily make the Control Center appear unresponsive. This needs asynchronous process handling and live testing.
 - Audio/network quick actions depend on their respective XFCE tools being installed.
 - Battery status is available only when the kernel exposes a battery under `/sys/class/power_supply`.
