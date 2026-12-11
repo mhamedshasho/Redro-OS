@@ -15,6 +15,7 @@
 #include <QStorageInfo>
 #include <QFont>
 #include <QPalette>
+#include <QColor>
 #include <QFrame>
 #include <QList>
 #include <QString>
