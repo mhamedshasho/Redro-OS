@@ -1,6 +1,6 @@
 # Redro OS — Project Status
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 ## Current development state
 
@@ -11,10 +11,11 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 - XFCE is the actual desktop session.
 - Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings now groups available XFCE tools under Windows-Settings-style categories and includes search; Accounts and Privacy/Security explicitly disclose missing integration. This is a first navigation and launch integration step, not full parity or runtime-verified behavior.
 - Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro SVG wallpaper.
-- XFCE defaults for Nemo, panel layout, desktop icons, wallpaper, and autostart.
+- XFCE defaults for Nemo, the Redro Start logo, panel layout, desktop icons, wallpaper, and autostart. Live-user provisioning now copies the complete `/etc/skel` tree into the live account so these defaults are actually present in the live home directory; the current ISO build is pending.
 - Conky clock, calendar, and system monitor; show/hide is immediate and reversible, drag positions are tracked, and trusted Conky configuration files can be imported.
 - Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget. Wine and Bottles are planned as optional user-installed components and are not in the default ISO.
-- Welcome screen is launched on first login and explains the installer, Software Update Center, and included applications.
+- First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates have dedicated photographs; Rural Damascus, Idlib, Daraa, and As-Suwayda currently use the Redro default until their images are added.
+- Welcome screen is launched on first login and explains the installer, Software Update Center, and included applications. The live user's desktop receives an installer shortcut from a dedicated package path; the installed system does not inherit that live-only shortcut.
 
 ## Desktop crash and recovery work
 
@@ -46,7 +47,7 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 
 ## Installer
 
-- Live desktop provides an Install Redro OS shortcut and application-menu entry.
+- Live desktop provides an Install Redro OS shortcut and application-menu entry. The live provisioning service copies the complete Redro skeleton and then installs the live-only desktop shortcut; the desktop-entry command quoting has been corrected.
 - Installer currently launches Archinstall's interactive text interface. It is not a graphical installer.
 - After Archinstall returns with the target mounted at `/mnt`, the wrapper installs the bundled Redro package, enables NetworkManager and SDDM, applies user defaults, and configures the Redro GRUB theme when GRUB is present.
 - The post-install path still requires complete disposable-disk and physical-machine validation.
@@ -56,9 +57,10 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 - Native workflow: builds the Qt 6 desktop application; it does not run tests.
 - First ISO build attempt `48871059554` stopped during the native package compile because of an ambiguous Qt `QList::append` initializer in System Settings. Fixed in commit `1336294`; the next build is running. No ISO artifact was produced by the failed attempt.
 - Package workflow: builds the Arch package as an unprivileged user.
-- Pages workflow: synchronizes and deploys the website; it does not run validation/test commands.
-- Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts. The initial Archiso assembly found duplicate ownership of assets staged both in the package and the airootfs overlay; duplicate overlay copies have been removed in commit `4eecb8c`.
-- Build/package success is not runtime acceptance. The project owner performs and reports real testing.
+- Pages workflow: copies the root homepage into the deployed `docs/` site, synchronizes the browser desktop preview, and deploys the website; root `index.html` changes now trigger deployment. It does not run validation/test commands.
+- The homepage now displays the 2026.5 milestone and selects the newest development prerelease rather than the older stable release; it exposes the ISO, checksum, and build metadata links.
+- Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts. Successful main-branch ISO builds now trigger a development prerelease containing the ISO, SHA-256 checksum, and build metadata. The publisher validates the source commit and checksum, skips duplicate tags, and skips stale builds when a newer main ISO run exists. First published prerelease: `v2026.5-dev.43`. The latest hardened build is run 52 and remains in progress.
+- Latest observed build evidence: native Qt build 469 and Arch package build 342 succeeded; ISO build 52 is still in progress. Shell syntax checks passed locally for live-user provisioning and release publication. These are build/static results only, not runtime acceptance. The project owner performs and reports real testing.
 
 ## Release gate
 
