@@ -36,7 +36,8 @@ jobs:
       - name: Prepare local Redro package repository
         run: |
           set -euo pipefail
-          sed -i '/^\[core\]/i [redro]\nSigLevel = Optional TrustAll\nServer = file:///tmp/redro-repo\n' iso/profile/pacman.conf
+          { printf '%s\n' '[redro]' 'SigLevel = Optional TrustAll' 'Server = file:///tmp/redro-repo' ''; cat iso/profile/pacman.conf; } > /tmp/redro-pacman.conf
+          install -m 0644 /tmp/redro-pacman.conf iso/profile/pacman.conf
           install -d iso/profile/airootfs/usr/share/redro/installer
           install -m 0644 /tmp/redro-repo/redro-os-*.pkg.tar.zst iso/profile/airootfs/usr/share/redro/installer/redro-os.pkg.tar.zst
       - name: Build bootable Archiso image
