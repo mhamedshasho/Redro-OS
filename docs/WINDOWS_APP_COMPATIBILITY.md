@@ -9,7 +9,7 @@ Redro OS is a Linux distribution. Windows applications are not converted into Li
 
 ## Current repository facts
 
-The Archiso pacman.conf includes the [multilib] repository section. However, the current iso/profile/packages.x86_64 list does not include wine, winetricks, bottles, dxvk, or vkd3d-proton. Therefore the current live image does not provide these tools by default. The plan is to make the compatibility stack optional so users who do not need Windows applications do not pay the ISO size, disk, and maintenance cost.
+The Archiso pacman.conf includes the [multilib] repository section. However, the current iso/profile/packages.x86_64 list does not include wine or bottles. Therefore the current live image does not provide these tools by default. The project scope is limited to Wine and Bottles as optional user-installed components; neither is forced into the default ISO.
 
 On a normal Arch Linux installation, Wine can be installed from the distribution's enabled repositories using current package instructions. Do not treat those manual Arch commands as a Redro graphical feature or proof that Redro has implemented a supported package manager.
 
