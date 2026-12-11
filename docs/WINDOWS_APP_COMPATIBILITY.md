@@ -15,7 +15,7 @@ On a normal Arch Linux installation, Wine can be installed from the distribution
 
 ## Graphics paths
 
-WineD3D can translate Direct3D calls through OpenGL. DXVK and VKD3D-Proton require a Vulkan-capable GPU and working Vulkan drivers. They cannot add Vulkan support to hardware that lacks it.
+Wine's graphics compatibility depends on the application's requirements, Wine version, GPU, and available Linux graphics drivers. Older or lightweight applications may work on more modest hardware; compatibility is never guaranteed.
 
 The legacy Radeon X1500 target is not suitable for modern Vulkan-based DXVK/VKD3D paths. Some older or lightweight applications may work through WineD3D/OpenGL, but modern 3D games may be limited or unsupported.
 
