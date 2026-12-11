@@ -4,15 +4,14 @@
 VM testing is required before physical-device testing. CI can prove that packages and an ISO were produced; it cannot prove that the ISO boots or that the desktop works.
 
 ## Current desktop target
-The live image is being migrated to a native XFCE X11 session:
-- Xorg started by `startx`.
-- XFCE started by `startxfce4` inside a D-Bus session.
-- Window manager: xfwm4.
-- Panel and application menu: xfce4-panel and xfce4-appfinder.
-- File manager: Thunar.
-- Terminal: XFCE Terminal.
-
-The old HTML/WebKit prototype is not the live desktop and is not an acceptable desktop test target.
+The live image targets a native XFCE X11 session with the Redro Qt 6 Control Center:
+- Xorg started by the configured live-session startup path.
+- XFCE session and xfwm4 window manager.
+- xfce4-panel with the Redro-branded Whisker application menu, task list, system tray, and clock.
+- **Nemo is the default file manager** and must be used by the panel launcher, Control Center shortcut, and XDG folder defaults.
+- Papirus-derived Redro icon variants must resolve in the live session, including the selected dark variant.
+- XFCE Terminal opens a real shell.
+- The HTML/WebKit prototype is not the live desktop and is not an acceptable desktop test target.
 
 ## Boot test configuration
 - Memory: 4096 MB.
@@ -26,14 +25,17 @@ The old HTML/WebKit prototype is not the live desktop and is not an acceptable d
 - [ ] ISO reaches the live session in UEFI.
 - [ ] ISO reaches the live session in legacy BIOS.
 - [ ] Automatic login creates and uses the unprivileged `redro` account.
-- [ ] Xorg starts successfully on tty1.
-- [ ] XFCE session starts without WebKitGTK or `redro-host`.
+- [ ] Xorg and XFCE start without WebKitGTK or the retired `redro-host` prototype.
 - [ ] xfwm4 manages windows and keyboard shortcuts.
-- [ ] xfce4-panel and application menu respond.
-- [ ] Thunar opens and browses the actual live filesystem.
+- [ ] xfce4-panel and Whisker application menu respond.
+- [ ] Nemo opens, browses the actual live filesystem, and handles home, desktop, documents, downloads, music, pictures, and videos folders.
+- [ ] The Control Center file-manager shortcut and XFCE preferred-application setting both launch Nemo.
+- [ ] Papirus-derived Redro icons load without missing-theme errors; fallback to upstream Papirus is clean.
 - [ ] XFCE Terminal opens a real shell.
 - [ ] NetworkManager applet reports network state.
 - [ ] Audio devices are visible to PipeWire / WirePlumber where supported.
+- [ ] Conky clock, calendar, and system monitor widgets start independently and remain movable.
+- [ ] Redro welcome wizard opens on first login, saves language/region/appearance, and does not reappear unexpectedly.
 - [ ] Reboot and shutdown actions work safely.
 
 ## Gate B — Hardware
@@ -48,7 +50,7 @@ The old HTML/WebKit prototype is not the live desktop and is not an acceptable d
 Run at 2 GB, 4 GB, and 8 GB:
 1. Boot and wait for the desktop to settle.
 2. Record idle RAM and zram status.
-3. Open Thunar, Terminal, settings, and several windows.
+3. Open Nemo, Terminal, Control Center, and several windows.
 4. Launch a browser only if installed.
 5. Close applications and observe memory recovery.
 
