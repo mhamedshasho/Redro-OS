@@ -21,13 +21,13 @@ cmake --build build/native-host
 - Region choice updates the XFCE desktop wallpaper; appearance choice applies Redro GTK accent colors and selects Papirus-Dark or Papirus icons.
 - `redro-shell --welcome` reopens the wizard; first-run completion is persisted through QSettings.
 
-- Native Qt 6 Widgets application.
+- Native Qt 6 Widgets Control Center with scrollable content, compact navigation, and dedicated Overview, Personalization, Devices, Network, Sound, Applications, Desktop Widgets, System, and About pages.
 - Installed application discovery through GLib desktop-entry APIs, refreshed whenever the Applications page is opened.
 - Desktop-entry themed icons are resolved through GLib and rendered in the native application list.
 - Application launch by desktop-entry identifier.
 - XFCE provides the panel, session, window manager, file manager, and desktop settings.
 - A Desktop Widgets page in the control center enables or disables the three Conky gadgets at the next login.
-- A Desktop Settings page provides persistent Redro Dark/Light appearance presets and shortcuts to native XFCE panels for wallpaper, themes, display, window manager, keyboard, mouse, power, notifications, preferred apps, session startup, accessibility, panel preferences, and Nemo.
+- Personalization provides persistent Redro Dark/Light appearance presets and shortcuts to native XFCE panels for wallpaper, themes and window decorations. Dedicated Devices, Network and Sound pages expose relevant live status and launch the native settings tools. System reports OS, kernel, architecture, CPU, memory, storage, uptime and battery where available.
 - The live-session skeleton includes initial XFCE channel defaults: Adwaita dark GTK theme, readable Noto Sans/DejaVu fonts, Adwaita icons/cursor, four workspaces, compositing, desktop icons, and logout confirmation.
 - Rust bridge-core remains a separate backend component and is tested independently.
 
