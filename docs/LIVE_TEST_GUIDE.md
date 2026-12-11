@@ -1,34 +1,62 @@
 # Redro OS — first live test guide
 
-This image is intended for manual evaluation by the project owner. It includes a Calamares graphical installer, but the installer is still experimental and must be validated in a disposable virtual machine before any real-machine installation.
+This image is an experimental x86_64 live system for manual evaluation. It includes the Calamares graphical installer, but installation has not yet passed a complete virtual-machine acceptance test. Do not install it on a physical computer.
 
-## 1. Get the image
+## 1. Get the released image
 
-1. Open the Redro OS GitHub repository and select Actions.
-2. Open the latest successful Redro live ISO workflow run for the development branch.
-3. Download the artifact named redro-live-x86_64-...
-4. Extract the artifact and keep the ISO and matching SHA-256 file together.
-5. Verify the checksum before writing the image to removable media.
+Release: [Redro OS 2026.1](https://github.com/mhamedshasho/Redro-OS/releases/tag/v2026.1)
 
-On Linux, run:
+Direct ISO: [redro-2026.1-x86_64.iso](https://github.com/mhamedshasho/Redro-OS/releases/download/v2026.1/redro-2026.1-x86_64.iso)
 
-    sha256sum -c redro-*.iso.sha256
+SHA-256:
 
-If the checksum file names the ISO using a path, run the command from the directory containing that ISO or adjust only the filename in the checksum file.
+```
+407bd0805d25b192efff2593c1826bc54c9931df2c5ceb351b6122f873d5c686
+```
 
-## 2. Prepare removable media
+On Linux, verify the downloaded ISO with:
 
-Use a trusted ISO-writing utility. Writing an image erases the selected USB drive, so verify the target device carefully and back up anything on it first. Do not select an internal system disk.
+    sha256sum redro-2026.1-x86_64.iso
+
+Compare the printed digest with the value above. The release also includes a `.sha256` checksum file.
+
+Build workflow: https://github.com/mhamedshasho/Redro-OS/actions/runs/48755978050
+
+## 2. First test: use a disposable virtual machine
+
+Do not write this image to a USB drive or install it on a physical computer for the first test. Use a new VM with a disposable virtual disk. Do not attach host disks or physical partitions.
+
+Suggested baseline:
+
+- 2 virtual CPUs.
+- 4 GB RAM.
+- 40 GB dynamically allocated virtual disk.
+- 128 MB virtual display memory where supported.
+- Network adapter enabled with the hypervisor's default NAT mode.
+- Test BIOS and UEFI as separate VM configurations; do not change firmware mode mid-install.
+
+### VirtualBox
+
+- Use a 64-bit Linux guest profile.
+- Start with the default VMSVGA graphics controller.
+- Leave 3D acceleration disabled for the first boot; test it separately only after the baseline works.
+- After the live desktop appears, check pointer movement and display resizing.
+- If the guest service is active, inspect it with `systemctl status vboxservice`.
+
+### QEMU/KVM and VMware
+
+- For QEMU/KVM, check the guest agent and SPICE agent when those devices are configured: `systemctl status qemu-guest-agent spice-vdagentd`.
+- For VMware, check the tools daemon: `systemctl status vmtoolsd`.
+- A service being installed does not prove that the corresponding virtual device is exposed by the VM; record the hypervisor configuration and service state.
 
 ## 3. Boot the live desktop
 
-1. Connect the USB drive.
-2. Open the computer's one-time boot-device menu.
-3. Select the USB device in the intended firmware mode.
-4. Choose Redro OS Live Desktop.
-5. Allow the live session to start.
+1. Attach the ISO to the VM's virtual optical drive.
+2. Start the VM and select **Redro OS Live Desktop**.
+3. Allow the live session to start.
+4. Confirm that the XFCE desktop appears and remains responsive.
 
-The desktop includes an **Install Redro OS** shortcut and an Applications-menu entry. Open it to verify that the Calamares wizard starts and displays Redro branding. Do not write to a real computer's disk yet. Complete an installation only inside a disposable VM with a throwaway virtual disk and no host-disk passthrough.
+The current 2026.1 image uses quiet kernel boot parameters, but the requested custom Redro red progress-line Plymouth splash has not yet been implemented. Do not treat the current boot screen as the final visual design.
 
 ## 4. Check the desktop
 
@@ -51,17 +79,37 @@ The desktop includes an **Install Redro OS** shortcut and an Applications-menu e
 - Does the partition page start with no disk action preselected?
 - Does the summary clearly show the selected target and destructive operations?
 
-For VM installation testing, take a VM snapshot first, use only its disposable virtual disk, and record whether installation completes, whether the VM boots from its virtual disk after detaching the ISO, whether LightDM appears, and whether the created user can log in. Do not attach or pass through a physical host disk.
+## 5. Installer and account acceptance test
 
-## 5. Collect hardware information
+1. Take a VM snapshot before starting installation.
+2. Open Calamares and proceed to the user-creation page.
+3. Create a test account with a non-empty password that meets the installer's policy.
+4. Before confirming partition changes, verify that the target is the VM's disposable virtual disk and that no host disk is visible or selected.
+5. Complete installation.
+6. Shut down, detach the ISO, and boot from the VM disk.
+7. Confirm that LightDM lists the created account and that the account can sign in with the password created during installation.
+8. Reboot once more and confirm that the installed system returns to the login screen.
 
-Open the terminal and run:
+Record whether the last-used account is automatically selected separately from whether the account list is displayed. The latter is configured; last-used-account selection has not yet been runtime-verified.
+
+## 6. Check package updates
+
+Only after a successful VM installation and first login:
+
+    pacman -Q redro-os
+    sudo pacman -Syu
+
+The package repository is currently a testing channel. Repository/package signatures and a graphical updater/rollback are not yet implemented. Record any package-manager error exactly; do not force package replacement or bypass signature checks.
+
+## 7. Collect hardware information
+
+Open a terminal and run:
 
     redro-hardware-scan
 
 The report is read-only. It lists detected PCI, USB, storage, and network devices. Review it before sharing because device identifiers can be sensitive.
 
-For more details, record the output of:
+For more details, record:
 
     uname -a
     lspci -nnk
@@ -70,59 +118,21 @@ For more details, record the output of:
 
 Do not publish serial numbers, MAC addresses, or other personal identifiers.
 
-## 6. Record results
+## 8. Record results
 
-Use docs/LIVE_TEST_REPORT.md and docs/HARDWARE_COMPATIBILITY.md. Record failures as well as successes, including the exact device model and firmware mode.
+Use `docs/LIVE_TEST_REPORT.md` and `docs/HARDWARE_COMPATIBILITY.md`. Record failures as well as successes, including the exact hypervisor, VM configuration, firmware mode, and ISO checksum.
 
-Keep the ISO filename, commit, and checksum with the report. If the screen goes black or the session fails, note the last visible message and hardware details rather than guessing at the cause.
+Record each test as pass, fail, or not tested. A successful ISO build and boot-catalog check are not substitutes for runtime checks.
 
-## 7. Virtual-machine acceptance test
+## Current acceptance status
 
-Run this test before attempting installation on physical hardware. Use a new VM with a disposable virtual disk and do not attach host disks or physical partitions.
+- ISO build and ISO boot-catalog validation: passed in CI.
+- Calamares and Redro theme presence in the final SquashFS: passed in CI.
+- Native desktop build and CTest suite: passed in CI.
+- Live boot in a VM: not yet verified.
+- Calamares installation in a VM: not yet verified.
+- Installed-system first boot and account login: not yet verified.
+- Package update on an installed VM: not yet verified.
+- Physical hardware compatibility: not certified.
 
-Suggested baseline for the first pass:
-
-- 2 virtual CPUs.
-- 4 GB RAM.
-- 40 GB dynamically allocated virtual disk.
-- 128 MB virtual display memory where supported.
-- Network adapter enabled with the hypervisor's default NAT mode.
-- Test BIOS and UEFI as separate VM configurations; do not change firmware mode mid-install.
-
-### VirtualBox
-
-- Use a 64-bit Linux guest profile.
-- Start with the default VMSVGA graphics controller.
-- Leave 3D acceleration disabled for the first boot; test it separately only after the baseline works.
-- After the live desktop appears, check that the pointer can move smoothly and that the display can be resized.
-- If the guest service is active, inspect it with `systemctl status vboxservice`.
-
-### QEMU/KVM and VMware
-
-- For QEMU/KVM, check the guest agent and SPICE agent when those devices are configured: `systemctl status qemu-guest-agent spice-vdagentd`.
-- For VMware, check the tools daemon: `systemctl status vmtoolsd`.
-- A service being installed does not prove that the corresponding virtual device is exposed by the VM; record the hypervisor configuration and service state.
-
-### Installer and account checks
-
-1. Open Calamares and proceed to the user-creation page.
-2. Create a test account with a non-empty password that meets the installer's policy.
-3. Before confirming partition changes, verify that the target is the VM's disposable virtual disk and that no host disk is visible or selected.
-4. Complete installation, shut down, detach the ISO, and boot from the VM disk.
-5. Confirm that LightDM lists the created account and that the account can sign in with the password created during installation.
-6. Reboot once more and confirm the installed system returns to the login screen.
-
-Record each result as pass, fail, or not tested. A successful ISO build and boot-catalog check are not substitutes for these runtime checks.
-
-## 8. Current development image reference
-
-The development image produced by workflow run 150 was uploaded as the GitHub Actions artifact `redro-live-x86_64-150`. The artifact download is available from the workflow run page. The artifact metadata SHA-256 digest refers to the downloaded ZIP archive, not the ISO inside it; verify the ISO using the matching `.sha256` file included in the archive.
-
-## Scope of this image
-
-- Live desktop evaluation only.
-- Calamares is included in the development build but has not yet passed a complete VM installation test.
-- No certified physical-hardware installation compatibility.
-- No promise of persistence across live-session reboot.
-- No certified hardware compatibility.
-- No stable-release or upgrade path.
+A successful build is not proof that the installer works or that installation is safe.
