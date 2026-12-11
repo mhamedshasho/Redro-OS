@@ -20,8 +20,9 @@ package() {
   cd "$srcdir/redro-os"
   DESTDIR="$pkgdir" cmake --install build/pkg
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/systemd/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
-  install -d "$pkgdir/usr/share/themes" "$pkgdir/usr/share/backgrounds/redro" "$pkgdir/usr/share/grub/themes/redro" "$pkgdir/usr/share/pixmaps" "$pkgdir/etc/skel"
+  install -d "$pkgdir/usr/share/themes" "$pkgdir/usr/share/backgrounds/redro" "$pkgdir/usr/share/grub/themes/redro" "$pkgdir/usr/share/pixmaps" "$pkgdir/usr/share/icons/hicolor/256x256/apps" "$pkgdir/etc/skel"
   install -Dm644 "$srcdir/redro-os/images/logo for start.png" "$pkgdir/usr/share/pixmaps/redro-start-logo.png"
+  install -Dm644 "$srcdir/redro-os/images/logo for start.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/redro-start-logo.png"
   install -Dm644 "$srcdir/redro-os/images/aleppo.png" "$pkgdir/usr/share/backgrounds/redro/aleppo.png"
   install -Dm644 "$srcdir/redro-os/images/damascus.png" "$pkgdir/usr/share/backgrounds/redro/damascus.png"
   install -Dm644 "$srcdir/redro-os/images/deir ez zor.png" "$pkgdir/usr/share/backgrounds/redro/deir-ez-zor.png"
