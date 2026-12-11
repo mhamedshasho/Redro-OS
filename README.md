@@ -11,7 +11,7 @@ Redro OS is an Arch Linux-based desktop operating system project. Its desktop is
 The current milestone is an experimental x86_64 live ISO with a Calamares graphical installer. It is intended for VM testing before any physical installation.
 
 The image includes:
-- Arch Linux live base and XFCE desktop.
+- Arch Linux live base and XFCE desktop, with Nemo as the default file manager and Thunar retained for compatibility.
 - Native Qt 6 Redro Control Center installed as the managed `redro-os` package.
 - Conky clock/date, calendar, and system-monitor widgets.
 - NetworkManager and wpa_supplicant.
