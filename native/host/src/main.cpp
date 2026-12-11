@@ -3,6 +3,7 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QDateTime>
 #include <QPushButton>
 #include <QLineEdit>
 #include <QVBoxLayout>
@@ -152,14 +153,17 @@ public:
         auto *appsButton = new QPushButton("Applications");
         auto *widgetsButton = new QPushButton("Desktop Widgets");
         auto *settingsButton = new QPushButton("Desktop Settings");
+        auto *updatesButton = new QPushButton("System Updates");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
         widgetsButton->setObjectName("navButton");
         settingsButton->setObjectName("navButton");
+        updatesButton->setObjectName("navButton");
         sideLayout->addWidget(overviewButton);
         sideLayout->addWidget(appsButton);
         sideLayout->addWidget(widgetsButton);
         sideLayout->addWidget(settingsButton);
+        sideLayout->addWidget(updatesButton);
         sideLayout->addStretch();
 
         auto *mainPanel = new QWidget(root);
@@ -182,6 +186,7 @@ public:
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
         connect(widgetsButton, &QPushButton::clicked, this, [this] { showWidgets(); });
         connect(settingsButton, &QPushButton::clicked, this, [this] { showDesktopSettings(); });
+        connect(updatesButton, &QPushButton::clicked, this, [this] { showUpdates(); });
         showOverview();
 
         QSettings settings("Redro", "ControlCenter");
@@ -279,12 +284,22 @@ private:
         if (!QDir().mkpath(autostartDirectory())) return false;
         if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) return false;
         const QByteArray bytes = contents.toUtf8();
-        return file.write(bytes) == bytes.size();
+        if (file.write(bytes) != bytes.size()) return false;
+        file.close();
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::HomeLocation) + "/.config/conky/" +
+            (id == "clock" ? "conky.conf" : id == "calendar" ? "calendar.conf" : "system.conf");
+        if (enabled) {
+            if (!QProcess::startDetached("conky", {"-c", config, "--daemonize"})) return false;
+        } else {
+            const QString pattern = QString("[c]onky -c %1").arg(config);
+            QProcess::execute("pkill", {"-f", pattern});
+        }
+        return true;
     }
 
     void showWidgets() {
         clearContent();
-        auto *intro = new QLabel("Manage the Redro desktop gadgets. Startup changes take effect at your next login.");
+        auto *intro = new QLabel("Manage Redro desktop widgets. Changes apply immediately and are also saved for your next login.");
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
@@ -310,7 +325,7 @@ private:
             contentLayout->addWidget(toggle);
         }
 
-        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.");
+        auto *note = new QLabel("Hide and show are reversible. Re-enabling a widget starts it now and restores its automatic startup. Drag widgets to reposition them.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
@@ -408,7 +423,7 @@ private:
             {"Accessibility", "xfce4-accessibility-settings"},
             {"Network connections", "nm-connection-editor"},
             {"Audio mixer", "pavucontrol"},
-            {"File manager", "thunar"}
+            {"File manager", "nemo"}
         };
 
         for (const auto &panel : panels) {
@@ -431,6 +446,39 @@ private:
             "Redro keeps XFCE's native configuration tools so wallpaper, theme, display, and panel changes remain compatible with the desktop environment.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
+        contentLayout->addStretch();
+    }
+
+    void showUpdates() {
+        clearContent();
+        auto *title = new QLabel("SYSTEM UPDATES", content);
+        title->setStyleSheet("color:#ef3f4d;font-size:20px;font-weight:800;padding:8px;");
+        contentLayout->addWidget(title);
+        auto *status = new QLabel("Redro currently uses the signed Arch Linux repositories for system package updates. The dedicated signed Redro repository is not active yet.", content);
+        status->setWordWrap(true);
+        contentLayout->addWidget(status);
+        auto *details = new QLabel("Select Check and install updates to open the package manager in a terminal. Review the package transaction and confirm it there. No ISO download or reinstall is required for routine package updates.", content);
+        details->setWordWrap(true);
+        contentLayout->addWidget(details);
+        auto *updateButton = new QPushButton("Check and install system updates", content);
+        updateButton->setMinimumHeight(52);
+        connect(updateButton, &QPushButton::clicked, this, [this] {
+            const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+            const QString pkexec = QStandardPaths::findExecutable("pkexec");
+            const QString pacman = QStandardPaths::findExecutable("pacman");
+            if (terminal.isEmpty() || pkexec.isEmpty() || pacman.isEmpty()) {
+                QMessageBox::warning(this, "Redro OS", "The terminal, PolicyKit authorization tool, or pacman is unavailable.");
+                return;
+            }
+            if (!QProcess::startDetached(terminal, {"--title=Redro System Updates", "--command=pkexec pacman -Syu"})) {
+                QMessageBox::warning(this, "Redro OS", "Could not open the system update terminal.");
+            }
+        });
+        contentLayout->addWidget(updateButton);
+        auto *warning = new QLabel("Important: this is a working terminal-based Arch package updater, not the planned graphical Redro updater. Review removals and package changes before approving. Do not interrupt pacman while it is applying a transaction.", content);
+        warning->setWordWrap(true);
+        warning->setStyleSheet("color:#ef3f4d;padding:12px;");
+        contentLayout->addWidget(warning);
         contentLayout->addStretch();
     }
 
