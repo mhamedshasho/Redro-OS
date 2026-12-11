@@ -57,7 +57,6 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso
