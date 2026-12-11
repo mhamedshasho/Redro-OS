@@ -20,6 +20,8 @@ The image includes:
 - Read-only redro-hardware-scan inventory command.
 - BIOS and UEFI boot entries.
 - Calamares graphical installer and account creation.
+- Syrian province wallpaper collection (Aleppo, Damascus, Deir ez-Zor, Hama, Hasakah, Homs, Lattakia, Quneitra, Raqqa, and Tartus), available from the Redro Wallpapers application.
+- Redro Start menu icon shared by the live desktop and installed package.
 - Pacman configuration for the Redro testing package repository.
 
 This is an experimental testing release, not a stable release. A successful ISO build does not prove that the installer works correctly. Test in a disposable virtual machine first.
