@@ -1,40 +1,26 @@
-# Arch Linux package
+# Arch Linux package — native Redro host
 
-The native desktop host is packaged separately from the browser preview.
+The current native application is a Qt 6 Widgets application integrated with XFCE and GLib/GIO. The older GTK4/WebKit host documentation is obsolete; the HTML desktop remains a browser preview only.
 
 ## Build
 
-From an Arch Linux x86_64 system with the Arch base development tools installed:
+On an Arch Linux x86_64 build environment with base-devel, CMake, Ninja, Qt 6 Base, GLib 2, and pkgconf installed:
 
 ```bash
 cd native/host
-makepkg --syncdeps --cleanbuild
+cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
 ```
 
-The package build checks out the exact source commit pinned in `PKGBUILD`, builds the Rust bridge static library, compiles the GTK4/WebKitGTK host, and installs the local desktop shell.
+The repository PKGBUILD performs the CMake/Ninja build and installs the native application and desktop entry. The current CMake target is redro-shell.
 
-## Install
+## Package workflow
 
-```bash
-sudo pacman -U redro-os-*.pkg.tar.zst
-```
+The GitHub Actions workflow named **Arch Linux package** builds the Arch package and uploads it as a workflow artifact. A published package artifact is not a complete OS installer or ISO.
 
-Launch **Redro Desktop** from the desktop environment's application menu, or run:
+## Current limitations
 
-```bash
-redro-host
-```
-
-Installed paths:
-
-- Executable: `/usr/bin/redro-host`
-- Desktop entry: `/usr/share/applications/redro.desktop`
-- Desktop shell: `/usr/share/redro/desktop/prototype/`
-
-This package adds Redro as an application inside an existing graphical Linux session. It does not yet install a complete desktop session, display manager, bootloader, or operating system image.
-
-## Build artifact
-
-The GitHub Actions workflow named **Arch Linux package** builds an x86_64 package and uploads it as a workflow artifact when the relevant source or packaging files change.
-
-The package recipe pins an exact source commit. When publishing a new package revision, update that commit in `PKGBUILD` after the required source changes have landed.
+- The Qt application still requires runtime verification inside a real XFCE session.
+- The Rust bridge-core validator is not yet a running service and is not fully connected end-to-end to the Qt frontend.
+- The package does not install a complete desktop session, display manager, bootloader, or operating system image.
+- The installer and graphical updater are not implemented.
