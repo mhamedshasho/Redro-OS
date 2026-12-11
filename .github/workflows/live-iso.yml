@@ -116,7 +116,7 @@ jobs:
           set -euo pipefail
           image="$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)"
           test -n "$image"
-          xorriso -osirrox on -indev "$image" -extract /arch/x86_64/airootfs.sfs /tmp/redro-airootfs.sfs
+          xorriso -osirrox on -indev "$image" -extract /redro/x86_64/airootfs.sfs /tmp/redro-airootfs.sfs
           unsquashfs -ll /tmp/redro-airootfs.sfs > /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/usr/bin/calamares$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/calamares/settings.conf$' /tmp/redro-live-files.txt
