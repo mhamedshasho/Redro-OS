@@ -50,6 +50,18 @@ jobs:
             grep -Eq "usr/bin/calamares" /audit/package-files.txt
             echo "archive-and-module-layout-verified" > /audit/archive-status.txt
           '
+      - name: Inspect Calamares AUR packaging recipe
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p aur-review
+          git clone --depth 1 https://aur.archlinux.org/calamares.git /tmp/calamares-aur
+          git -C /tmp/calamares-aur rev-parse HEAD > aur-review/aur-commit.txt
+          cp /tmp/calamares-aur/PKGBUILD aur-review/PKGBUILD
+          cp /tmp/calamares-aur/.SRCINFO aur-review/SRCINFO
+          echo "Calamares AUR commit: $(cat aur-review/aur-commit.txt)"
+          cat aur-review/PKGBUILD
+          cat aur-review/SRCINFO
       - name: Publish audit summary
         if: always()
         run: |
@@ -77,6 +89,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: redro-calamares-package-audit
-          path: audit/
+          path: |
+            audit/
+            aur-review/
           if-no-files-found: warn
           retention-days: 14
