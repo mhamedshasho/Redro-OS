@@ -471,7 +471,7 @@ private:
             auto *heading = new QLabel(name.toUpper(), content);
             heading->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:14px;");
             contentLayout->addWidget(heading);
-            categories.append({heading, {}});
+            categories.append(qMakePair(heading, QList<QWidget *>{}));
             activeCategory = categories.size() - 1;
         };
         const auto addSetting = [this, &settingButtons, &categories, &activeCategory](const QString &name,
