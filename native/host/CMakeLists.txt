@@ -31,6 +31,7 @@ if(BUILD_TESTING)
         src/app_catalog.c
     )
     target_link_libraries(redro-app-catalog-tests PRIVATE PkgConfig::GIO)
+    target_include_directories(redro-app-catalog-tests PRIVATE src)
     target_compile_options(redro-app-catalog-tests PRIVATE
         -Wall -Wextra -Wpedantic -Werror
     )
