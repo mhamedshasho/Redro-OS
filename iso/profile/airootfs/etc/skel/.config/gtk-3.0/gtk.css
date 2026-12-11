@@ -1,0 +1,66 @@
+@define-color accent_color #e23b49;
+@define-color accent_bg_color #bd2635;
+@define-color accent_fg_color #ffffff;
+@define-color destructive_color #e5484d;
+@define-color success_color #30a46c;
+@define-color warning_color #f5a524;
+@define-color theme_bg_color #19191d;
+@define-color theme_fg_color #f4f4f5;
+@define-color theme_base_color #111114;
+@define-color theme_text_color #f4f4f5;
+@define-color theme_selected_bg_color #9f1d2b;
+@define-color theme_selected_fg_color #ffffff;
+
+window, dialog {
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
+}
+
+button {
+  background-image: none;
+  background-color: #29292f;
+  color: @theme_fg_color;
+  border: 1px solid #414149;
+  border-radius: 9px;
+  padding: 7px 13px;
+  min-height: 20px;
+}
+
+button:hover {
+  background-color: #37373f;
+  border-color: #a92b39;
+}
+
+button:checked,
+button.suggested-action,
+.primary-toolbar button:checked {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+  border-color: @accent_bg_color;
+}
+
+entry, spinbutton, combobox,
+treeview.view, textview text {
+  background-color: @theme_base_color;
+  color: @theme_text_color;
+  border-color: #414149;
+  border-radius: 7px;
+}
+
+*:selected {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+#XfcePanelWindow {
+  background-color: #19191d;
+  color: @theme_fg_color;
+  border-bottom: 1px solid #38383f;
+}
+
+tooltip {
+  background-color: #25252b;
+  color: @theme_fg_color;
+  border: 1px solid #494950;
+  border-radius: 7px;
+}
