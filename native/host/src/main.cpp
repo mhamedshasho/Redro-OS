@@ -1548,7 +1548,7 @@ private:
                 status->setText(redroText("The package manager was opened. Review and approve its transaction in the terminal.", "تم فتح مدير الحزم. راجع عملية التحديث ووافق عليها من نافذة الطرفية."));
             });
         contentLayout->addStretch();
-        (*check)();
+        check();
     }
 
     void showSystem() {
