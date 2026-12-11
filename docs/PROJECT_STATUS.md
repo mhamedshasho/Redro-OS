@@ -10,6 +10,7 @@ The ISO workflow builds a versioned image. Release branches publish the ISO and 
 
 - Arch Linux / Archiso x86_64 base.
 - XFCE desktop on X11 with Redro panel and Conky widgets.
+- Nemo as the default file manager, with Thunar retained for XFCE compatibility.
 - Native Qt 6 Redro Control Center installed and tracked as the `redro-os` Pacman package.
 - NetworkManager and wpa_supplicant.
 - PipeWire, pipewire-pulse, and WirePlumber.
