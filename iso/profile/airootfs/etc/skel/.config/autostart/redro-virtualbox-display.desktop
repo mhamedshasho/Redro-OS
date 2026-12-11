@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VirtualBox Display Integration
+Comment=Enable automatic guest display resizing
+Exec=VBoxClient --display
+TryExec=VBoxClient
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
