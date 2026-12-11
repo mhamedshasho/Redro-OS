@@ -4,6 +4,8 @@ linux-firmware
 amd-ucode
 intel-ucode
 mkinitcpio-archiso
+mkinitcpio-nfs-utils
+nbd
 zram-generator
 shadow
 xorg-server
