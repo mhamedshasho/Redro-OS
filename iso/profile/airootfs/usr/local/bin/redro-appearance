@@ -5,7 +5,7 @@ mode="${1:-dark}"
 case "$mode" in
   dark)
     gtk_theme="Adwaita-dark"
-    icon_theme="Papirus-Dark"
+    icon_theme="Redro-Papirus-Dark"
     bg="#171719"
     surface="#202024"
     raised="#29292f"
@@ -18,7 +18,7 @@ case "$mode" in
     ;;
   light)
     gtk_theme="Adwaita"
-    icon_theme="Papirus"
+    icon_theme="Redro-Papirus"
     bg="#f5f5f6"
     surface="#ffffff"
     raised="#eeeeF1"
