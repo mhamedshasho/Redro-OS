@@ -13,9 +13,13 @@ permissions:
   actions: read
   contents: write
 
+concurrency:
+  group: redro-development-release-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
 jobs:
   publish:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     steps:
       - name: Download ISO artifact
@@ -25,29 +29,43 @@ jobs:
           path: release-files
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
-      - name: Publish GitHub prerelease
+      - name: Verify and publish development prerelease
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          mapfile -t files < <(find release-files -maxdepth 2 -type f | sort)
-          if (( ${#files[@]} < 3 )); then
-            printf 'Expected ISO, checksum, and build metadata; found %s files\n' "${#files[@]}" >&2
+          shopt -s nullglob
+          isos=(release-files/*.iso)
+          checksums=(release-files/*.iso.sha256)
+          metadata=(release-files/BUILD-INFO.txt)
+
+          if (( ${#isos[@]} != 1 || ${#checksums[@]} != 1 || ${#metadata[@]} != 1 )); then
+            printf 'Expected exactly one ISO, one checksum, and one BUILD-INFO.txt; found ISO=%s checksum=%s metadata=%s\n' \
+              "${#isos[@]}" "${#checksums[@]}" "${#metadata[@]}" >&2
             exit 1
           fi
-          iso_count=0
-          for file in "${files[@]}"; do
-            [[ "$file" != *.iso ]] || ((iso_count+=1))
-          done
-          if (( iso_count != 1 )); then
-            printf 'Expected exactly one ISO, found %s\n' "$iso_count" >&2
-            exit 1
-          fi
+
+          iso_name="$(basename "${isos[0]}")"
+          checksum_name="$(basename "${checksums[0]}")"
+          [[ "$checksum_name" == "$iso_name.sha256" ]]
+          grep -Fqx "ISO: $iso_name" "${metadata[0]}"
+          grep -Fqx "Commit: $SOURCE_SHA" "${metadata[0]}"
+          (cd release-files && sha256sum --check "$checksum_name")
+
+          expected_sha="$(awk '{print $1}' "${checksums[0]}")"
+          grep -Fqx "SHA256: $expected_sha" "${metadata[0]}"
+
           tag="v2026.5-dev.${RUN_NUMBER}"
-          gh release create "$tag" "${files[@]}" \
-            --repo "${GITHUB_REPOSITORY}" \
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            printf 'Development release %s already exists; skipping duplicate publication.\n' "$tag"
+            exit 0
+          fi
+
+          gh release create "$tag" "${isos[0]}" "${checksums[0]}" "${metadata[0]}" \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$SOURCE_SHA" \
             --title "Redro OS 2026.5 Development ${RUN_NUMBER}" \
             --prerelease \
