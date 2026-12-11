@@ -84,7 +84,7 @@ The project currently relies on GitHub repository hosting, GitHub Pages, Actions
 
 ## Redro-native network and sound surfaces
 
-- Network page: NetworkManager status, saved connection profiles, connect/disconnect actions, Wi-Fi radio enable/disable, and manual refresh. The Arch package now declares NetworkManager, PipeWire, WirePlumber, pipewire-pulse and libpulse runtime dependencies. Commands are invoked with argument arrays through QProcess; no shell command concatenation is used.
+- Network page: NetworkManager status, saved connection profiles, connect/disconnect actions, Wi-Fi radio enable/disable, and manual refresh. The Arch package now declares NetworkManager, PipeWire, WirePlumber, pipewire-pulse and libpulse runtime dependencies. Page commands run asynchronously through QProcess, with stale callbacks ignored after navigation; no shell command concatenation is used.
 - Sound page: lists PipeWire/PulseAudio-compatible output and input devices, switches the default sink/source, adjusts the default output in 5% increments, and toggles output/microphone mute through WirePlumber's `wpctl`.
 - These are Redro-owned Qt interfaces; NetworkManager and PipeWire remain the system services underneath. No network or audio settings daemon is replaced.
 - Limitations before device validation: saved network profiles only (no new Wi-Fi password onboarding yet); audio controls depend on `wpctl` and `pactl`; application-specific mixer controls and Bluetooth pairing UI are not yet implemented.
