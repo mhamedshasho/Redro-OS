@@ -4,7 +4,7 @@ Name=Install Redro OS
 Name[ar]=تثبيت Redro OS
 Comment=Launch the guided Redro OS installer
 Comment[ar]=تشغيل معالج تثبيت Redro OS
-Exec=xfce4-terminal --title='Install Redro OS' --command=/usr/local/bin/redro-installer
+Exec=xfce4-terminal --title="Install Redro OS" --command=/usr/local/bin/redro-installer
 Icon=system-software-install
 Terminal=false
 Categories=System;
