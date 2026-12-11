@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Redro OS
+Name[ar]=تثبيت Redro OS
+Comment=Install Redro OS on this computer
+Comment[ar]=تثبيت نظام Redro OS على هذا الحاسوب
+Exec=pkexec calamares
+Icon=system-software-install
+Terminal=false
+Categories=System;
+StartupNotify=true
