@@ -333,7 +333,6 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
         }
     };
     QObject::connect(region, qOverload<int>(&QComboBox::currentIndexChanged), &dialog, updateRegion);
-    QObject::connect(&dialog, &QDialog::resizeEvent, &dialog, updateRegion);
     updateRegion();
 
     auto *appearanceSection = new QFrame(&dialog);
