@@ -2,84 +2,58 @@
 
 **Built in Syria.**
 
-Redro OS is an Arch Linux-based desktop operating system project. Its production desktop is XFCE, with a separate native Qt 6 Redro Control Center and a small Rust bridge foundation.
+Redro OS is an Arch Linux-based desktop operating system project. Its desktop is XFCE on X11, with a native Qt 6 Redro Control Center and a small Rust bridge foundation.
 
-## Architecture
+## First live ISO milestone
 
-- **Base:** Arch Linux, x86_64.
-- **Desktop:** XFCE on X11. XFCE owns the desktop session, panel, window manager, file manager, and settings.
-- **Control Center:** Native Qt 6 Widgets application. It is not a browser wrapper.
-- **Backend foundation:** Rust bridge-core request validator with a C ABI.
-- **Desktop widgets:** Three independent Conky windows for clock/date, calendar, and system monitoring.
-- **Website:** GitHub Pages documentation and download portal only.
+The current milestone is to build an experimental x86_64 live ISO so the project owner can test it on real hardware.
 
-The HTML/CSS/JavaScript desktop prototype is retained as a design reference. It is not the production desktop. The old GTK host source is not part of the current Qt 6 CMake target.
+The image includes:
+- Arch Linux live base and XFCE desktop.
+- Native Qt 6 Redro Control Center, compiled from the current repository commit during the ISO build.
+- Conky clock/date, calendar, and system-monitor widgets.
+- NetworkManager and wpa_supplicant.
+- PipeWire and WirePlumber audio stack.
+- Mesa, linux-firmware, CPU microcode, and ZRAM.
+- Read-only redro-hardware-scan inventory command.
+- BIOS and UEFI boot entries.
 
-## Current development status
+**This is a live testing image, not a stable release. There is no graphical installer.** Boot it to evaluate the desktop only; do not attempt disk installation or partitioning.
 
-**Development phase: native desktop and backend completion. ISO builds and publishing are paused.**
+The ISO workflow uploads a GitHub Actions artifact. It does not publish a GitHub Release.
 
-Implemented foundations include:
-- XFCE live-session configuration and initial user defaults.
-- Native Qt 6 Control Center with Overview, application catalog, widget toggles, and XFCE settings shortcuts.
-- Application discovery and launching through GLib/GIO desktop-entry APIs.
-- Read-only overview information for CPU, memory, uptime, kernel, storage, battery, NetworkManager, and audio output.
-- Persistent Redro Dark/Light appearance selection.
-- Rust protocol v1 request validation and edge-case tests.
-- Documentation for architecture, bridge security, project status, fixes, known problems, and roadmap.
+## Current implementation
 
-Not yet complete:
-- A Redro-specific XFCE panel profile is now committed; headless session and physical-hardware validation remain pending.
-- Full Arabic translations and screen-by-screen RTL review.
-- In-app network and audio device management.
-- A running Rust bridge service and frozen response schemas.
-- Qt-to-Rust end-to-end communication.
-- Runtime verification in a real XFCE session and on representative hardware.
-- Installer, updater, recovery, and hardware compatibility validation.
+- XFCE is the actual desktop environment and owns the panel, session, window manager, file manager, and desktop settings.
+- The Redro Control Center is a native Qt 6 Widgets application.
+- Application discovery and launching use GLib/GIO desktop-entry APIs.
+- The overview provides read-only CPU, memory, uptime, kernel, storage, battery, network, and audio information where available.
+- Three independent Conky widgets are configured for the live-session user.
+- Rust bridge-core validates protocol v1 requests, but is not yet a running service and is not connected end-to-end to Qt.
+- Arabic locale detection applies RTL direction, but full Arabic translations and complete RTL review are unfinished.
 
-A headless XFCE session smoke test is now included in CI; it does not replace physical-hardware runtime validation. A successful CI compile or unit test is not proof of desktop runtime behavior.
+## Build the native Control Center locally
 
-## Build the native Control Center
-
-Build dependencies: Qt 6 Base, GLib/GIO, CMake, Ninja, pkgconf, and a C/C++ compiler.
-
-```sh
-cmake -S native/host -B build/native-host -G Ninja
-cmake --build build/native-host
-```
+    cmake -S native/host -B build/native-host -G Ninja
+    cmake --build build/native-host
 
 ## Test the Rust bridge core
 
-```sh
-cd native/bridge-core
-cargo test
-```
+    cd native/bridge-core
+    cargo test
 
-The Rust crate currently validates requests only. It is not yet a running service and is not yet integrated with the Qt frontend.
+## Live testing
 
-## ISO and release policy
+- First live test guide: docs/LIVE_TEST_GUIDE.md
+- Live test report: docs/LIVE_TEST_REPORT.md
+- Hardware compatibility and limitations: docs/HARDWARE_COMPATIBILITY.md
+- Runtime QA checklist: docs/QA_CHECKLIST.md
+- Known problems: docs/KNOWN_PROBLEMS.md
+- VM testing plan: docs/VM_TEST_PLAN.md
 
-The ISO workflow remains disabled. Do not generate or publish an ISO until:
-1. The native Qt Control Center is complete and runtime-tested in XFCE.
-2. The Rust service, response contract, and Qt integration are implemented and tested.
-3. Application launching, settings, widgets, Arabic/English layouts, and hardware-dependent status are verified.
-4. Security boundaries and failure handling are reviewed.
-5. The project owner explicitly approves resuming ISO work.
+## Development status
 
-The current live profile is an experimental development baseline, not a stable installer or production release.
-
-## Project documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Project status](docs/PROJECT_STATUS.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Bridge API](docs/BRIDGE_API.md)
-- [Bridge implementation status](docs/SYSTEM_BRIDGE.md)
-- [Known problems](docs/KNOWN_PROBLEMS.md)
-- [Verified fixes](docs/FIXES.md)
-- [VM test plan](docs/VM_TEST_PLAN.md)
-- [Runtime QA checklist](docs/QA_CHECKLIST.md)
-- [ISO profile notes](iso/README.md)
+The first live ISO is for hands-on testing. The installer, updater, recovery flow, full Rust service integration, complete Arabic translations, and broad hardware compatibility are not complete. Do not call the project stable until these areas are implemented and verified.
 
 ## Project team
 

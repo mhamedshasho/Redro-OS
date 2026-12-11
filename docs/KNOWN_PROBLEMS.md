@@ -2,31 +2,48 @@
 
 Last reviewed: 2026-12-11
 
-## Native desktop
+## First live ISO
 
-- The Qt 6 control center has not yet been verified in a live XFCE session on physical hardware.
-- A Redro-specific XFCE panel profile is now committed with an applications menu, launchers, task list, workspace switcher, system tray, audio indicator, clock, and session actions. Its headless XFCE session smoke test and physical-hardware behavior still need verification.
-- Arabic locale detection switches layout direction, but a complete Arabic translation catalogue and per-screen RTL review are not finished.
-- Small-window sizing has been improved, but responsive behavior still needs visual testing at multiple resolutions and scaling factors.
-- Conky clock, calendar, and system monitor autostart entries need verification in a real XFCE login session.
-- The old GTK host source file remains in the repository but is not part of the current Qt 6 CMake target. It is legacy code and must not be used as the production desktop.
+- The image is experimental and intended for live-session evaluation.
+- The graphical installer is not integrated. Do not treat this image as installable.
+- Live-session persistence is not guaranteed; keep test notes outside the live session.
+- The ISO workflow builds and uploads an artifact only. It does not publish a stable release.
+- A successful build and boot-catalog check do not prove that the image boots on physical hardware.
 
-## System status and controls
+## Desktop
 
-- Battery information is available only when the kernel exposes a battery under `/sys/class/power_supply`.
-- Network status depends on NetworkManager and `nmcli`; it does not provide in-app connection editing, Wi-Fi selection, or device management.
-- Audio status depends on `wpctl` or `pactl` and an available audio server. Device switching and volume controls are not yet implemented inside Redro Control Center.
-- Network and audio settings currently open external native settings tools when those utilities are installed.
+- XFCE is the actual desktop environment; its behavior on the owner's hardware has not yet been recorded.
+- The Redro panel profile includes an applications menu, launchers, task list, workspace switcher, system tray, audio indicator, clock, and session actions. Physical behavior remains to be verified.
+- The native Qt 6 Control Center is compiled into the live image, but its launch and runtime behavior have not yet been verified in the live session.
+- Arabic locale detection applies RTL direction, but a complete Arabic translation catalogue and per-screen RTL review are unfinished.
+- Small-window sizing has been improved, but visual behavior at different resolutions and scaling factors is unverified.
+- Conky clock, calendar, and system monitor startup need live-session verification.
 
-## Backend and integration
+## Hardware
 
-- Rust bridge-core validates protocol v1 requests and has edge-case tests, but it is still a library rather than a running desktop service.
-- Response schemas, transport lifecycle, timeout/reconnect behavior, and service error mapping remain to be finalized.
-- The Qt frontend is not yet connected end-to-end to the Rust bridge. Current app listing/launch and system overview use native host-side APIs directly.
-- CI compilation and unit tests do not establish end-to-end runtime correctness.
+- Only x86_64 is targeted.
+- Intel and AMD graphics use the kernel/Mesa baseline; exact device support and acceleration are unverified.
+- Proprietary NVIDIA drivers are not bundled. Nouveau compatibility and performance are unverified.
+- Wi-Fi depends on the device's kernel driver and available linux-firmware; chipset-specific behavior is unverified.
+- PipeWire/WirePlumber are included, but audio output and microphone input are unverified.
+- Bluetooth and printing are outside the first live-image package scope.
+- Battery information is available only when the kernel exposes a battery under /sys/class/power_supply.
+- Secure Boot, suspend/resume, touchscreens, and unusual storage controllers are not verified.
 
-## Release status
+## Control Center and backend
 
-- ISO generation and publishing remain intentionally paused.
-- Installer, updater, recovery flow, and broad hardware compatibility validation are not complete.
-- No stable-release or hardware-support claim should be made until the corresponding runtime tests pass.
+- Network status depends on NetworkManager and nmcli; in-app Wi-Fi selection and device management are not implemented.
+- Audio status depends on wpctl or pactl; device switching and volume controls are not implemented inside Redro Control Center.
+- Network and audio settings open external native tools when installed.
+- Rust bridge-core validates protocol v1 requests but is still a library, not a running desktop service.
+- The Qt frontend is not connected end-to-end to the Rust bridge.
+- The updater, rollback, recovery flow, and graphical installer are not implemented.
+
+## Test record
+
+No physical-hardware test results have been recorded yet. Use:
+- LIVE_TEST_GUIDE.md
+- LIVE_TEST_REPORT.md
+- HARDWARE_COMPATIBILITY.md
+
+Do not mark a device supported until its exact model and observed test result are recorded.

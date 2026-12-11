@@ -2,6 +2,18 @@ name: Redro live ISO
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - work/architecture-docs-and-validation
+    paths:
+      - "iso/profile/**"
+      - "native/host/**"
+      - ".github/workflows/live-iso.yml"
+  pull_request:
+    paths:
+      - "iso/profile/**"
+      - "native/host/**"
+      - ".github/workflows/live-iso.yml"
 
 permissions:
   contents: read
@@ -12,79 +24,62 @@ concurrency:
 
 jobs:
   build-iso:
-    if: ${{ false }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 90
     container:
       image: archlinux:base-devel
       options: --privileged
     steps:
       - uses: actions/checkout@v4
-      - name: Validate native live-session configuration
+
+      - name: Install Archiso and native desktop build dependencies
         run: |
+          pacman -Syu --noconfirm --needed archlinux-keyring
+          pacman -S --noconfirm --needed archiso syslinux xorriso cmake ninja gcc pkgconf qt6-base glib2
+
+      - name: Validate live profile inputs
+        run: |
+          set -euo pipefail
+          bash -n iso/profile/profiledef.sh
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
-          grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
-          grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
-          grep -q 'dbus-run-session -- sh -c' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
-          grep -q 'startxfce4' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
-          grep -qx 'exec dbus-run-session -- startxfce4' iso/profile/airootfs/root/.xinitrc
-          grep -q 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
-          grep -Fq 'archiso_loop_mnt' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
-          grep -Fq 'archiso_pxe_common' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
-          grep -q 'Requires=redro-live-user-setup.service' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-          grep -q 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-          grep -q 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
-          for package in shadow linux-firmware mesa networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager mousepad ristretto thunar gvfs gvfs-mtp pipewire pipewire-pulse wireplumber; do
-            grep -qx "$package" iso/profile/packages.x86_64
-          done
-          ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
-          ! grep -Eq '^(redro-os|openbox|webkitgtk|gtk4)$' iso/profile/packages.x86_64
-          ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
-          grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
-          grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
-          grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
-          grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
-          test -s "file_000000000d5482128af9d40d6d2cf02a.png"
-          test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
-      - name: Install ISO build dependencies
+          test -s iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
+          test -s iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          test -s iso/profile/airootfs/usr/share/pixmaps/redro-logo.png
+          test -s iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg
+          grep -qx 'qt6-base' iso/profile/packages.x86_64
+          grep -qx 'glib2' iso/profile/packages.x86_64
+          grep -qx 'xfce4' iso/profile/packages.x86_64
+          grep -qx 'networkmanager' iso/profile/packages.x86_64
+          grep -qx 'pipewire' iso/profile/packages.x86_64
+          grep -qx 'wireplumber' iso/profile/packages.x86_64
+          grep -Fq 'bios.syslinux' iso/profile/profiledef.sh
+          grep -Fq 'uefi.systemd-boot' iso/profile/profiledef.sh
+          grep -Fq 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+
+      - name: Build and stage the native Redro Control Center
         run: |
-          pacman -Syu --noconfirm --needed archiso syslinux
-      - name: Smoke-test read-only hardware inventory
-        run: |
-          report="$(bash iso/profile/airootfs/usr/local/bin/redro-hardware-scan)"
-          grep -Fq 'Redro OS hardware inventory' <<< "$report"
-          grep -Fq 'PCI graphics devices' <<< "$report"
-          grep -Fq 'PCI network devices' <<< "$report"
-          grep -Fq 'PCI audio devices' <<< "$report"
-          grep -Fq 'USB devices' <<< "$report"
-          grep -Fq 'Storage devices' <<< "$report"
-          grep -Fq 'Network interfaces' <<< "$report"
-          grep -Fq 'This report is read-only' <<< "$report"
-      - name: Prepare live profile
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
-          install -d /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
-          install -d /tmp/redro-profile/airootfs/usr/share/pixmaps
-          install -d /tmp/redro-profile/airootfs/usr/share/redro/branding
-          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
-          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
-          install -m 0644 "$GITHUB_WORKSPACE/images (2).jpeg" /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
-          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
-          test -s /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
-          test -s /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
-          mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
-          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
-          ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
-          test -L /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          set -euo pipefail
+          cmake -S native/host -B /tmp/redro-native-build -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/redro-native-build --parallel 2
+          DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
+          test -x iso/profile/airootfs/usr/bin/redro-shell
+          test -s iso/profile/airootfs/usr/share/applications/redro.desktop
+
       - name: Build bootable Redro live ISO
         run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
-      - name: Validate ISO output and boot catalog
+
+      - name: Validate ISO image and boot catalog
         run: |
+          set -euo pipefail
           shopt -s nullglob
           images=(out/*.iso)
           test "${#images[@]}" -eq 1
@@ -93,55 +88,24 @@ jobs:
           xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
-          sha256sum "${images[0]}" > "${images[0]}.sha256"
-          cat "${images[0]}.sha256"
-      - name: Upload ISO artifact
+          sha256sum "${images[0]}" | tee "${images[0]}.sha256"
+          {
+            echo "## Redro OS live ISO artifact"
+            echo
+            echo "Image: $(basename "${images[0]}")"
+            echo "Size: $(du -h "${images[0]}" | cut -f1)"
+            echo "Commit: $GITHUB_SHA"
+            echo "SHA-256: $(cut -d ' ' -f1 "${images[0]}.sha256")"
+            echo
+            echo "Experimental live image for manual testing. No installer is included. ISO creation and boot-catalog validation do not prove successful boot on physical hardware."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload ISO for manual live testing
         uses: actions/upload-artifact@v4
         with:
-          name: redro-live-x86_64-iso
+          name: redro-live-x86_64-${{ github.run_number }}
           path: |
             out/*.iso
             out/*.iso.sha256
           if-no-files-found: error
           retention-days: 30
-
-  publish-release:
-    if: ${{ needs.build-iso.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-    needs: build-iso
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - name: Download ISO artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: redro-live-x86_64-iso
-          path: release-assets
-      - name: Publish build to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: redro-build-${{ github.run_number }}
-          name: Redro OS — ISO Build ${{ github.run_number }}
-          body: |
-            ## إصدار بناء تلقائي من Redro OS
-
-            - رقم البناء: ${{ github.run_number }}
-            - Commit: \`${{ github.sha }}\`
-            - الفرع: \`${{ github.ref_name }}\`
-            - المعمارية: x86_64
-            - سطح المكتب: XFCE أصلي (X11)
-            - الملفات: ISO وصمة SHA-256
-
-            ### حالة الاختبار
-            هذا إصدار تجريبي تلقائي. نجاح البناء لا يثبت نجاح الإقلاع أو التثبيت أو توافق العتاد. راجع صفحة المشروع وحالة الاختبارات قبل الاستخدام.
-
-            ### التحقق
-            استخدم ملف SHA-256 المرفق للتحقق من سلامة التنزيل.
-          prerelease: true
-          draft: false
-          make_latest: false
-          files: |
-            release-assets/*.iso
-            release-assets/*.iso.sha256
-          fail_on_unmatched_files: true

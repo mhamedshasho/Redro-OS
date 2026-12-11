@@ -13,7 +13,6 @@ xfce4
 xfce4-goodies
 xfce4-pulseaudio-plugin
 conky
-sddm
 gvfs-mtp
 gvfs
 file-roller
@@ -48,3 +47,5 @@ xfce4-taskmanager
 mousepad
 ristretto
 thunar
+qt6-base
+glib2

@@ -1,75 +1,82 @@
 # Redro OS — Project Status
 
-## Current development phase
+## Current milestone
 
-**ISO builds and ISO releases are paused.** The project is now focused on completing and validating the native frontend and backend before producing another image. The ISO workflow is intentionally disabled; do not enable it as part of routine frontend/backend work.
+**Build the first experimental x86_64 live ISO for owner-led real-hardware testing.**
 
-## Implemented foundations
+The project is moving from source-only development toward a bootable live test image. The ISO workflow builds an artifact only; it does not publish a release. The owner will perform the first real-machine boot and record observed results.
 
-- Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
-- XFCE and SDDM packages are configured as the live desktop session.
-- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
-- Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
-- NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
-- Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
-- Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
-- Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
-- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted, displays theme icons when available, searches both display names and desktop IDs, supports keyboard activation, distinguishes an empty catalog from no search matches, and can be refreshed; catalog memory is released when the window closes. A CTest target validates desktop-entry identifier rules.
-- The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
-- Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
-- Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
-- The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
-- The host and bridge have CI build/test workflows, but compilation is not runtime verification.
-- `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
+## Included in the live image
 
-## Frontend decision
+- Arch Linux / Archiso x86_64 base.
+- XFCE desktop on X11 with the Redro panel profile.
+- Native Qt 6 Redro Control Center, compiled from the current checkout during ISO creation.
+- Three Conky widgets: clock/date, calendar, and system monitor.
+- NetworkManager and wpa_supplicant.
+- PipeWire, pipewire-pulse, and WirePlumber.
+- Mesa, linux-firmware, CPU microcode, and ZRAM.
+- Read-only hardware inventory script.
+- BIOS Syslinux and UEFI systemd-boot boot entries.
 
-- XFCE is the selected desktop environment; Redro-specific control-center UI is a separate native Qt 6 application.
-- The HTML/CSS/JavaScript desktop is a visual prototype only; it is not the OS and must not be presented as the production desktop.
-- The earlier GTK4 host has been superseded by the XFCE/Qt 6 architecture. No WebKit or browser runtime is part of the production desktop.
-- XFCE is the real desktop environment and remains the usable desktop baseline while Redro's optional Qt control center is developed.
-- The GitHub Pages website remains a documentation/download portal only.
+## Deliberately outside this milestone
 
-## Backend decision
+- Graphical disk installer: not integrated.
+- Installed-system configuration and first-boot installer: not implemented.
+- Updater, rollback, and recovery workflow: not implemented.
+- Persistent live-session storage: not guaranteed.
+- Proprietary NVIDIA drivers: not bundled.
+- Full Arabic translation and complete RTL review: not finished.
+- Rust bridge service and Qt-to-Rust end-to-end integration: not finished.
+- In-app network and audio device management: not implemented.
 
-- Keep the Rust bridge core small and strictly validated.
-- Keep normal user-session operations separate from privileged administration.
-- Do not add arbitrary shell execution, arbitrary file access, package-manager commands, or root access to the UI bridge.
-- Package updates, installer operations, power controls, and account management need independent authorization designs and explicit user confirmation.
-- No AI components are part of the initial OS.
+## Build and test workflow
+
+1. GitHub Actions validates required profile inputs.
+2. It builds the native Qt 6 Control Center from the same commit.
+3. It stages the application in the live root filesystem.
+4. It runs mkarchiso and checks the resulting image and BIOS/UEFI boot catalog.
+5. It calculates SHA-256 and uploads an artifact.
+6. The project owner downloads the artifact, boots it as a live session, and records the actual hardware results.
+
+The CI build does not claim the ISO has been boot-tested. Physical hardware results remain unrecorded until the owner completes the live test.
+
+## Current code foundations
+
+- Native Qt 6 application with Overview, Applications, Desktop Widgets, and Desktop Settings pages.
+- Application discovery and launch through GLib/GIO.
+- Read-only system overview using kernel/system interfaces and optional native status tools.
+- Persistent Redro Dark/Light preference.
+- Rust bridge-core request validation and documented protocol v1 request envelope.
+- XFCE panel, session, desktop, and Conky defaults.
+- Automated build and source-level checks in GitHub Actions.
 
 ## Known gaps
 
-| Area | Current state | Required work |
+| Area | State | Next work |
 |---|---|---|
-| Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
-| Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
-| App catalog | Discovery, deterministic sorting, theme icons, name/ID search, refresh, keyboard activation, empty states, and launch feedback | Add categories/favorites and verify icon rendering and launch behavior in a live XFCE session. |
-| System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
-| Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, a Redro panel profile, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify panel plugin loading, theme availability, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
-| Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
-| Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
-| Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
+| First live ISO | Workflow prepared to build an artifact | Produce artifact and let owner boot it |
+| XFCE runtime | Not verified on target hardware | Record panel, session, and widget behavior |
+| Control Center runtime | Compiled into image; not yet live-tested | Verify launch, pages, app catalog, and settings |
+| Graphics | Mesa and kernel stack included | Record actual adapter, driver, resolution, and acceleration |
+| Network | NetworkManager and wpa_supplicant included | Verify Ethernet and Wi-Fi on target devices |
+| Audio | PipeWire/WirePlumber included | Verify output, microphone, and volume controls |
+| Installer | Not integrated | Separate future milestone; not required for this live test |
+| Backend service | Rust validator only | Implement service and local IPC after live-image baseline |
+| Arabic UI | RTL detection only | Complete translation and RTL review |
+| Hardware support | No certified devices | Maintain the hardware compatibility report |
 
-## Completion gate before ISO resumes
+## Release policy
 
-1. Native Qt 6 control center builds and launches in an XFCE session.
-2. Backend API contracts are documented and covered by automated tests.
-3. Frontend-to-backend integration works without WebKit or a browser runtime.
-4. App discovery and launch are verified in a real Linux session.
-5. Error handling, accessibility, keyboard navigation, and RTL behavior are reviewed.
-6. No unsafe privileged operation is exposed through the unprivileged bridge.
-7. Project owner explicitly approves resuming ISO builds.
+The first ISO is an experimental live testing artifact, not a stable release. No public stable release or installer claim should be made until the live-session findings, installation design, recovery path, update strategy, and hardware limitations are documented.
 
 ## Costs
 
-The project currently relies on GitHub repository hosting, GitHub Pages, Actions, and Releases. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and test hardware. No paid subscription or user fee is currently announced.
+The project currently relies on GitHub repository hosting, Actions, and artifact storage. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and test hardware. No paid subscription or user fee is currently announced.
 
-## Team
+## Project team
 
 - **Mhamed Shasho** — project creator.
 - **Safaa Alkadoar (صفاء القدور)** — mother; acknowledged with love and gratitude.
 - **Husain Sha Sho (حسين شاشو)** — father; acknowledged with love and gratitude.
 
-**Redro** is the project/team identity. The family acknowledgements do not imply technical roles or endorsements beyond what is stated here.
+**Redro** is the project/team identity.

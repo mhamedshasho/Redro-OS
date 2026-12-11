@@ -1,40 +1,46 @@
 # Redro OS live profile
 
-This directory contains the Archiso profile for the experimental Redro OS live environment. ISO generation and publishing are currently locked and must remain disabled until the native desktop/backend completion gate is passed and the project owner approves resuming ISO work.
+This is the Archiso profile for the experimental Redro OS live environment.
 
-## Intended live desktop
+## First live-image target
 
-- Arch Linux x86_64.
-- XFCE on X11 as the actual desktop environment.
-- Native Qt 6 Redro Control Center as a separate desktop application.
-- Conky clock/date, calendar, and system-monitor widgets.
-- NetworkManager, PipeWire/WirePlumber, firmware, Mesa, and ZRAM where included by the package profile.
+The current goal is a bootable x86_64 live ISO that the project owner can boot and evaluate on real hardware. This is a testing image, not a stable release.
 
-The production desktop is not Openbox, GTK/WebKit, or an HTML application. The browser prototype is not shipped as the operating-system desktop.
+- Base: Arch Linux and Archiso.
+- Desktop: XFCE on X11.
+- Control Center: native Qt 6 application, built from native/host during the ISO workflow and staged into the live image.
+- Widgets: Conky clock/date, calendar, and system monitor.
+- Network: NetworkManager and wpa_supplicant.
+- Audio: PipeWire, pipewire-pulse, and WirePlumber.
+- Graphics: Mesa, kernel drivers, and linux-firmware packages available in the Arch repositories.
+- Hardware inventory: read-only redro-hardware-scan command.
+- Boot targets: BIOS via Syslinux and UEFI via systemd-boot.
 
-## Current limitations
+The live image has no graphical installer. It boots into a temporary live session for evaluation only.
 
-- The live profile is experimental and is not a stable release.
-- There is no completed graphical disk installer.
-- A Redro-specific XFCE panel profile is present. Headless session smoke testing and physical-hardware verification remain pending.
-- The Qt Control Center and Conky startup behavior have not been fully validated in a real XFCE session.
-- The Rust bridge is not yet a running service and is not integrated end-to-end with Qt.
-- Hardware compatibility has not been established across representative systems.
+## Build behavior
 
-## ISO workflow lock
+The GitHub Actions workflow builds the ISO and uploads it as a workflow artifact. It does not publish a GitHub Release and does not create a stable version tag.
 
-The GitHub Actions ISO workflow is intentionally guarded by a false job condition. Do not remove that guard, add a release trigger, publish ISO artifacts, or create a GitHub Release as part of routine development.
+The workflow validates the profile and artwork, compiles the native Qt 6 Control Center from the checked-out commit, stages the application into the live filesystem, builds the ISO with mkarchiso, checks the image and BIOS/UEFI boot catalog, calculates SHA-256, and uploads the artifact.
 
-When the owner explicitly approves ISO work, the release process must first:
-1. Revalidate the profile and package list.
-2. Build in CI without publishing.
-3. Boot-test UEFI and BIOS modes where supported.
-4. Verify the XFCE session, Control Center, network, audio, widgets, and shutdown.
-5. Test installation only after an installer exists, using a disposable VM disk.
-6. Review checksums, release notes, and recovery instructions.
+A successful build proves only that the image was assembled and its boot catalog was found. It does not prove that the image boots, that all devices work, or that it is safe to install.
 
-A successful image build does not prove that the image boots or works on physical hardware.
+## Manual testing
 
-## Diagnostics
+Follow the first live test guide in docs/LIVE_TEST_GUIDE.md and record results in docs/LIVE_TEST_REPORT.md. Test the live environment without attempting installation or partition changes.
 
-Keep boot diagnostics available in the system journal. Quiet console output must not discard diagnostic information.
+## Known limitations
+
+- x86_64 only.
+- No graphical installer, installed-system setup, updater, recovery workflow, or persistence guarantee.
+- Secure Boot compatibility is not verified.
+- Hardware support is not yet certified. See docs/HARDWARE_COMPATIBILITY.md.
+- Proprietary NVIDIA drivers are not bundled.
+- The Rust bridge is not yet a running service and is not connected end-to-end to the Qt Control Center.
+- Network and audio device management inside Redro Control Center is not implemented; native XFCE tools are used.
+- Full Arabic translations and complete RTL review are not finished.
+
+## Safety and data
+
+Use the ISO as a live test image only. Do not select disk installation or partitioning workflows. There is no installer in this image. Treat the live session as temporary and keep test notes on a separate device or storage location.
