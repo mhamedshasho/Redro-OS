@@ -28,6 +28,7 @@
 #include <QRegularExpression>
 #include <QProcess>
 #include <QSettings>
+#include <QSharedPointer>
 #include <QScreen>
 #include <QScrollArea>
 #include <QGuiApplication>
@@ -880,7 +881,7 @@ private:
         applications = redro_app_catalog_list();
 
         QSettings settings("Redro", "ControlCenter");
-        QStringList favorites = settings.value("favoriteApplications").toStringList();
+        auto favorites = QSharedPointer<QStringList>::create(settings.value("favoriteApplications").toStringList());
 
         addSectionTitle("Applications", "Browse installed software, organize it by category and keep your daily apps close.");
         auto *toolbar = new QFrame(content);
@@ -948,7 +949,7 @@ private:
                 const QString description = app->description
                     ? QString::fromUtf8(app->description) : QString("Installed application");
                 selectedDescription->setText(applicationCategory(app) + "  ·  " + description);
-                const bool isFavorite = favorites.contains(desktopId);
+                const bool isFavorite = favorites->contains(desktopId);
                 favorite->setText(isFavorite ? "★ Remove favorite" : "☆ Add to favorites");
                 favorite->setEnabled(true);
                 launch->setEnabled(true);
@@ -956,7 +957,7 @@ private:
             }
         };
         const auto populate = [this, list, search, category, favoriteOnly,
-                               &favorites, updateDetails](const QString &) {
+                               favorites, updateDetails](const QString &) {
             list->clear();
             if (!applications) return;
             const QString query = search->text().trimmed();
@@ -997,13 +998,13 @@ private:
                 [populate](bool) { populate({}); });
         connect(list, &QListWidget::currentItemChanged, this,
                 [updateDetails](QListWidgetItem *, QListWidgetItem *) { updateDetails(); });
-        connect(favorite, &QPushButton::clicked, this, [this, selectedDesktopId, &favorites, populate] {
+        connect(favorite, &QPushButton::clicked, this, [this, selectedDesktopId, favorites, populate] {
             const QString desktopId = selectedDesktopId();
             if (desktopId.isEmpty()) return;
-            if (favorites.contains(desktopId)) favorites.removeAll(desktopId);
-            else favorites.append(desktopId);
-            favorites.removeDuplicates();
-            QSettings("Redro", "ControlCenter").setValue("favoriteApplications", favorites);
+            if (favorites.contains(desktopId)) favorites->removeAll(desktopId);
+            else favorites->append(desktopId);
+            favorites->removeDuplicates();
+            QSettings("Redro", "ControlCenter").setValue("favoriteApplications", *favorites);
             populate({});
         });
         connect(launch, &QPushButton::clicked, this, [this, selectedDesktopId] {
