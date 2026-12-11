@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if ! id redro >/dev/null 2>&1; then
-  useradd --create-home --user-group --groups audio,video --shell /bin/bash redro
+  useradd --create-home --user-group --groups audio,video,wheel --shell /bin/bash redro
 fi
 
 install -d -o redro -g redro -m 0755 /home/redro
