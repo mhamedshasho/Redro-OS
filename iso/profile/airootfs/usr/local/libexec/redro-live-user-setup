@@ -24,8 +24,31 @@ for attempt in $(seq 1 20); do
   fi
   sleep 1
 done
-xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s /usr/share/backgrounds/redro/redro-wallpaper.svg
-xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/image-style --create -t int -s 5
+wallpaper=/usr/share/backgrounds/redro/redro-wallpaper.svg
+properties="$(xfconf-query -c xfce4-desktop -l 2>/dev/null || true)"
+while IFS= read -r property; do
+  case "$property" in
+    */last-image)
+      xfconf-query -c xfce4-desktop -p "$property" -s "$wallpaper"
+      style_property="${property%last-image}image-style"
+      xfconf-query -c xfce4-desktop -p "$style_property" --create -t int -s 5
+      ;;
+  esac
+done <<EOF_PROPERTIES
+$properties
+EOF_PROPERTIES
+if ! printf "%s\\n" "$properties" | grep -q '/last-image
+wait "$session_pid"
+'
+EOF
+
+chown redro:redro /home/redro/.bash_profile /home/redro/.xinitrc
+chmod 0644 /home/redro/.bash_profile /home/redro/.xinitrc
+passwd --lock redro
+; then
+  xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s "$wallpaper"
+  xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/image-style --create -t int -s 5
+fi
 xfdesktop --reload
 wait "$session_pid"
 '
