@@ -10,20 +10,23 @@ This is the project's active work queue and source of truth for the next enginee
 1. Read this file before starting a task.
 2. Work on the highest-priority unblocked item first unless the project owner changes the priority.
 3. Inspect the current repository and runtime behavior before changing code; do not assume a feature is present or correct.
-4. After every meaningful change, update this file in the same work session: mark verified work, record test evidence, add newly discovered issues, and identify the next task.
+4. After every meaningful change, update this file in the same work session: record implemented work, source/build evidence when available, user-owned runtime test notes when supplied, newly discovered issues, and the next task.
 5. Never mark runtime, installation, hardware, or recovery acceptance complete based only on compilation, static checks, or an ISO build.
 6. Do not call an ISO stable or recommend broad physical installation while Critical release gates remain open.
 7. Preserve user data and the ability to recover the desktop during updates, display changes, and failures.
 
-## Documentation consistency follow-up
+## GitHub Actions policy
 
-- [ ] Resolve the ISO lifecycle mismatch before describing build/release automation: `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` say ISO generation is paused, while `.github/workflows/live-iso.yml` still triggers ISO builds on pushes to `main` and manual dispatch, and `docs/PROJECT_STATUS.md` describes active ISO integration.
-- [ ] Reconcile the ISO workflow, roadmap, architecture policy, project status, and website after the project owner confirms whether ISO generation should remain enabled.
+- [x] Removed automated test, VM boot, installer-audit, and prototype-check workflows at the project owner's request.
+- [x] Removed test steps from the native desktop workflow; it now builds the Qt desktop application only.
+- [x] Removed website validation commands from the Pages deployment workflow; it now syncs and deploys website files.
+- [x] Removed the ISO workflow while ISO generation remains paused by the architecture and roadmap policy.
+- [ ] Keep GitHub Actions limited to useful build/package/deployment work; all real boot, install, desktop, and hardware testing is performed by the project owner.
 
-## Package CI source-ref review
+## Package build workflow
 
-- [x] Corrected the package recipe and workflow so feature-branch CI builds the exact triggering branch instead of silently cloning main.
-- [ ] Verify package CI from this branch and a pull request; the source-ref correction is not accepted until the workflow run passes.
+- [x] Corrected the package recipe and workflow so a build uses the triggering branch instead of silently cloning main.
+- [ ] Keep package workflow focused on producing the Arch package artifact; no test job is required.
 
 ## Branch consolidation notes
 
@@ -45,10 +48,10 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Desktop application bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, archive tools, Htop, Fastfetch, Git, curl, and wget.
 - [ ] Keep Wine and Bottles as user-selectable optional compatibility software; do not add them or other specialist apps to the default ISO.
 - [x] Live installer entry launches Archinstall's interactive text interface and runs a Redro post-install wrapper.
-- [x] CI workflows exist for native desktop, Arch package, and ISO build/validation.
-- [x] Added a manual XFCE desktop recovery helper and Applications-menu launcher; package and ISO workflow checks are updated.
+- [x] Build/deployment workflows exist for the native Qt application, Arch package, and GitHub Pages; ISO generation is paused.
+- [x] Added a manual XFCE desktop recovery helper and Applications-menu launcher.
 - [x] Expanded the XFCE panel profile with Redro, Nemo, terminal, task list, workspace pager, tray, audio, clock, and session actions.
-- [x] Added a static validator for panel plugins, launcher IDs, required packages, Conky autostart, and XFCE XML.
+- [x] Added source-side configuration validation tooling for panel plugins, launcher IDs, required packages, Conky autostart, and XFCE XML; it is no longer run by GitHub Actions.
 - [x] Made Control Center page content scrollable to prevent content clipping on shorter displays; runtime layout validation remains open.
 
 These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
@@ -172,12 +175,12 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - [ ] Define licensing before the first stable public release.
 - [ ] Keep release status explicitly marked as development until all Critical gates pass.
 
-## Test evidence log
+## Build and user-test evidence log
 
 | Date | Commit / run | Environment | Result |
 |---|---|---|---|
 | 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
-| 2026-12-11 | 48867012579 | GitHub Actions / linux-build | Native Qt 6 configure and compile passed; XFCE panel validation, Rust bridge tests, and JavaScript prototype transport tests passed. Compile/static CI only; no live XFCE runtime test. |
+| 2026-12-11 | Historical Actions run 48867012579 | GitHub Actions / linux-build | Historical build/test evidence only; Actions test jobs have since been removed at the project owner's request.ort tests passed. Compile/static CI only; no live XFCE runtime test. |
 | 2026-12-11 | 37fb421 | Native Qt System Settings | Search now hides category headings with no matching controls and filters informational states for Accounts, Privacy/Security, and Gaming. CI run 48867661809 is in progress; runtime UI behavior remains unverified. |\n| 2026-12-11 | 1d19ef6, 545a787 | GitHub Pages homepage | Rebuilt bilingual homepage from main-branch architecture and current implementation; added a source-tree map, Control Center target, update behavior, app policy, installer status, and validation gaps. Source commits verified; live Pages deployment not yet verified. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
