@@ -6,7 +6,7 @@ Redro OS is an Arch Linux-based desktop distribution project. Its current deskto
 
 ## Project status
 
-**Development status: in progress — not a stable release.** ISO generation and publishing are intentionally paused until the native frontend, backend contracts, integration, security review, accessibility, and runtime validation gates are complete. The repository has an Archiso profile, but there is no currently approved production ISO or completed graphical installer.
+**Development status: in progress — not a stable release.** Production ISO publishing remains paused. An opt-in testing ISO workflow is available on the `work/iso-testing-readiness` branch; it produces a temporary Actions artifact only and does not publish a release. The workflow must complete and the image must pass VM tests before any hardware testing. The repository has an Archiso profile, but no completed graphical installer.
 
 The HTML/CSS/JavaScript desktop is a browser preview and design reference only. It is not the production desktop. XFCE is the actual desktop environment; Qt 6 is used for Redro's native control-center application. The Rust bridge-core currently validates bounded protocol v1 requests; it is not yet a running daemon and the frontend is not fully integrated end-to-end with it.
 
@@ -25,7 +25,7 @@ These foundations still require runtime testing. A successful package build or u
 
 ## Updates
 
-The project follows the target principle **install once, update in place**. Routine updates should use signed package repositories, show a changelog and exact transaction preview, and never require downloading a new ISO. The graphical updater, privileged package service, signed Redro repository pipeline, installer, and recovery workflow are not implemented yet. See [the update-system design](docs/UPDATE_SYSTEM.md) and [the What's New page](https://mhamedshasho.github.io/Redro-OS/updates/).
+The project follows the target principle **install once, update in place**. Routine updates should use signed package repositories, show a changelog and exact transaction preview, and never require downloading a new ISO. The graphical updater, privileged package service, signed Redro repository pipeline, installer, and recovery workflow are not implemented yet. See the [ISO testing guide](docs/ISO_TESTING_GUIDE.md) for the opt-in build and VM process. See [the update-system design](docs/UPDATE_SYSTEM.md) and [the What's New page](https://mhamedshasho.github.io/Redro-OS/updates/).
 
 ## Windows application compatibility
 
@@ -50,6 +50,7 @@ Wine support is a planned optional compatibility layer, not a feature currently 
 - [Known problems](docs/KNOWN_PROBLEMS.md)
 - [Fixes log](docs/FIXES.md)
 - [VM test plan](docs/VM_TEST_PLAN.md)
+- [ISO testing guide](docs/ISO_TESTING_GUIDE.md)
 
 ## Design principles
 
