@@ -198,6 +198,16 @@ public:
         applyRedroStyle(settings.value("appearance", "dark").toString() == "dark");
     }
 
+    void showWelcome() {
+        QMessageBox welcome(this);
+        welcome.setWindowTitle("Welcome to Redro OS");
+        welcome.setIcon(QMessageBox::Information);
+        welcome.setTextFormat(Qt::RichText);
+        welcome.setText("<h2 style=\"color:#ef3f4d\">Welcome to Redro OS</h2><p>Your desktop, your tools, your control.</p><p><b>Getting started</b><br>• Open Applications to launch installed software.<br>• Use Desktop Widgets to show or hide the clock, calendar and system monitor.<br>• Open Desktop Settings to configure displays, appearance, sound and network.<br>• Use System Updates to update installed packages without downloading a new ISO.</p><p>Redro is under active development. The dedicated Redro package repository and graphical updater are not available yet.</p>");
+        welcome.setStandardButtons(QMessageBox::Ok);
+        welcome.exec();
+    }
+
 ~RedroWindow() override {
         if (applications) g_ptr_array_unref(applications);
     }
