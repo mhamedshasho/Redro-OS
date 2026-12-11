@@ -58,12 +58,18 @@
 - [ ] Test representative applications and document exact versions, graphics paths, limitations, and results.
 - [ ] Keep DXVK/VKD3D-Proton optional and enable them only when Vulkan hardware and drivers are suitable.
 
-## Phase 5 — ISO readiness (locked)
-- [ ] Complete native frontend and backend completion gate.
-- [ ] Complete integration, security, accessibility, and runtime verification.
-- [ ] Obtain explicit project-owner approval to resume ISO builds.
-- [ ] Only then test BIOS/UEFI boot and installer flows.
+## Phase 5 — Testing ISO and validation
+- [x] Add an explicit opt-in Archiso testing workflow on `work/iso-testing-readiness`.
+- [x] Keep testing builds artifact-only; do not publish GitHub Releases automatically.
+- [x] Build the native Redro package from the selected branch and stage it in a temporary CI-only local package repository.
+- [x] Include Nemo as the default file manager and Papirus-Dark as the live icon theme.
+- [x] Add a VM test guide covering checksum verification, UEFI, legacy BIOS, and live-session checks.
+- [ ] Run the workflow and produce a successful testing ISO artifact.
+- [ ] Boot the artifact in UEFI and legacy BIOS virtual machines.
+- [ ] Verify XFCE, Nemo, Papirus, Redro Control Center, network, audio, and hardware scan at runtime.
+- [ ] Complete a graphical installer before testing installation to a disposable VM disk.
+- [ ] Complete frontend/backend, security, accessibility, update, and hardware gates before any stable release.
 
 ## Release rule
 
-No ISO is generated or published while the frontend/backend completion gate is open. A successful compile does not prove runtime correctness. Do not mark Redro stable until native desktop, backend integration, installer, hardware, and update gates have passed.
+Opt-in testing ISOs may be generated as non-release artifacts for validation. No stable ISO is published while the frontend/backend, installer, security, update, and hardware gates are open. A successful compile does not prove runtime correctness.
