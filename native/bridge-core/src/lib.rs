@@ -188,10 +188,7 @@ pub unsafe extern "C" fn redro_bridge_validate_request(
     input_len: usize,
 ) -> i32 {
     if input.is_null() || input_len == 0 || input_len > MAX_MESSAGE_BYTES {
-        return match validate_request(&[]) {
-            Err(ValidationError::MessageTooLarge) => 1,
-            _ => 1,
-        };
+        return 1;
     }
 
     let bytes = std::slice::from_raw_parts(input, input_len);
