@@ -26,3 +26,35 @@ Papirus-Dark is the default icon theme. The theme is selected through XFCE XSett
 - Verify icon rendering at common display scales and in Arabic RTL sessions.
 
 This configuration is source-level integration only. It is not evidence of a boot-tested ISO.
+
+## Nemo appearance and workflow
+
+- Nemo inherits Redro's GTK appearance and Papirus-Dark icon theme through XFCE XSettings and the shared Redro appearance helper.
+- A first-login XFCE autostart helper applies a curated Nemo preference set when the Nemo GSettings schema is available: list view by default, double-click navigation, local-only thumbnails and directory counts, and a compact location bar.
+- Hidden files remain hidden by default. Nemo's native shortcut `Ctrl+H` toggles hidden files without changing the saved default.
+- Nemo context actions are installed under `/usr/share/nemo/actions`: open the selected folder in the XFCE terminal, or open Redro Control Center.
+- The terminal package is included explicitly so the folder context action does not depend on incidental XFCE group membership.
+
+## Useful Nemo keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+L` | Enter a location or path |
+| `Ctrl+H` | Toggle hidden files |
+| `Ctrl+Shift+N` | Create a folder |
+| `Alt+Up` | Open the parent folder |
+| `Ctrl+1` | Icon view |
+| `Ctrl+2` | List view |
+| `Ctrl+3` | Compact view |
+| `F2` | Rename selected item |
+| `Delete` | Move selected item to Trash |
+| `Shift+Delete` | Delete permanently (Nemo confirmation applies) |
+
+These are Nemo's standard shortcuts; Redro does not override them. The context actions add workflow integration without replacing Nemo's native keyboard model.
+
+## Validation still required
+
+- Confirm the installed Nemo version exposes each configured GSettings key; the setup helper checks key writability before changing it.
+- Confirm both Nemo actions appear and launch their intended targets from a folder context menu.
+- Confirm the setup helper runs for a newly created live user and does not interrupt login when Nemo settings are unavailable.
+- Verify GTK theme, icon scaling, sidebar and toolbar rendering in both Redro appearance modes and Arabic RTL sessions.
