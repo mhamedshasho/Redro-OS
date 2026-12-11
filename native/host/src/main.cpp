@@ -120,38 +120,6 @@ static QString readBatterySummary() {
     return redroText("Not available", "غير متوفر");
 }
 
-static QString readNetworkSummary() {
-    const QString executable = QStandardPaths::findExecutable("nmcli");
-    if (executable.isEmpty()) return redroText("NetworkManager unavailable", "خدمة NetworkManager غير متاحة");
-    QProcess process;
-    process.start(executable, {"-t", "-f", "STATE,CONNECTIVITY", "general"});
-    if (!process.waitForFinished(1800) || process.exitCode() != 0) return redroText("Status unavailable", "الحالة غير متاحة");
-    const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
-    return result.isEmpty() ? redroText("Status unavailable", "الحالة غير متاحة") : result;
-}
-
-static QString readAudioSummary() {
-    const QString executable = QStandardPaths::findExecutable("wpctl");
-    if (!executable.isEmpty()) {
-        QProcess process;
-        process.start(executable, {"get-volume", "@DEFAULT_AUDIO_SINK@"});
-        if (process.waitForFinished(1800) && process.exitCode() == 0) {
-            const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
-            if (!result.isEmpty()) return result;
-        }
-    }
-    const QString pactl = QStandardPaths::findExecutable("pactl");
-    if (!pactl.isEmpty()) {
-        QProcess process;
-        process.start(pactl, {"get-sink-volume", "@DEFAULT_SINK@"});
-        if (process.waitForFinished(1800) && process.exitCode() == 0) {
-            const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
-            if (!result.isEmpty()) return result;
-        }
-    }
-    return redroText("Audio status unavailable", "حالة الصوت غير متاحة");
-}
-
 static void runRedroCommand(QObject *context, const QString &program, const QStringList &args,
                              std::function<void(const QString &, bool)> callback) {
     const QString executable = QStandardPaths::findExecutable(program);
