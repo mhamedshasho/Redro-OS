@@ -32,7 +32,7 @@ From an Arch Linux checkout of the development branch:
 sudo pacman -S --needed archiso base-devel git cmake ninja gcc pkgconf qt6-base glib2 zram-generator pacman-contrib syslinux xorriso
 git checkout work/desktop-welcome-shell-fixes
 git pull
-sudo ./scripts/build-iso.sh
+sudo bash scripts/build-iso.sh
 ```
 
 The script builds the Redro native package from the selected Git branch, stages it in a temporary local package repository, and builds the ISO into out/. It does not publish a GitHub Release. To choose another output folder, set REDRO_ISO_OUT.
