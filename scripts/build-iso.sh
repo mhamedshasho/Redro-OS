@@ -10,7 +10,7 @@ PACKAGE_DIR="$WORK_DIR/package"
 LOCAL_REPO="$WORK_DIR/repo"
 
 if [[ "$EUID" -ne 0 ]]; then
-    exec sudo -E env REDRO_BUILD_REF="$BRANCH" REDRO_ISO_OUT="$OUT_DIR" REDRO_ISO_WORK="$WORK_DIR" "$0" "$@"
+    exec sudo -E env REDRO_BUILD_REF="$BRANCH" REDRO_ISO_OUT="$OUT_DIR" REDRO_ISO_WORK="$WORK_DIR" bash "$0" "$@
 fi
 
 for command in mkarchiso makepkg repo-add runuser git; do
