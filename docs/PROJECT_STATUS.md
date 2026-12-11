@@ -2,21 +2,23 @@
 
 ## Current milestone
 
-**Prepare the first experimental x86_64 live ISO with a graphical installer for owner-led VM and hardware evaluation.**
+**Build Redro OS 2026.1 as an experimental x86_64 live ISO with a graphical installer and a managed package-based update path.**
 
-The ISO workflow builds a testing artifact only. It does not publish a stable release. The owner must first boot the image in a virtual machine, inspect the live desktop and installer, and validate a complete installation on a disposable virtual disk.
+The ISO workflow builds a versioned image. Release branches publish the ISO and SHA-256 file as a GitHub Release. This is still an experimental release, not a stable release. The owner must first boot the image in a virtual machine, inspect the live desktop and installer, and validate a complete installation on a disposable virtual disk.
 
 ## Included in the development image
 
 - Arch Linux / Archiso x86_64 base.
 - XFCE desktop on X11 with Redro panel and Conky widgets.
-- Native Qt 6 Redro Control Center.
+- Native Qt 6 Redro Control Center installed and tracked as the `redro-os` Pacman package.
 - NetworkManager and wpa_supplicant.
 - PipeWire, pipewire-pulse, and WirePlumber.
 - Mesa, linux-firmware, CPU microcode, and ZRAM.
 - Read-only hardware inventory script.
 - BIOS Syslinux and UEFI systemd-boot live boot entries.
 - Calamares 3.4.2 built from a pinned upstream source archive.
+- Redro `redro-os` package built from the same commit and installed into the live filesystem through Pacman.
+- Redro testing repository configured for package updates.
 - Redro-branded Calamares settings, guided ext4 defaults, GRUB bootloader configuration, LightDM, and target cleanup.
 - Installer launchers in the application menu and live desktop.
 - Redro dark GTK styling, red-accent Control Center styling, and a branded LightDM greeter.
@@ -32,7 +34,8 @@ The Calamares integration is experimental. CI must verify that the final SquashF
 - [x] Publish machine-readable update metadata with package version, archive size, SHA-256, and source commit.
 - [x] Document package-based updates with pacman.
 - [ ] Sign repository databases and packages and provision a trusted key.
-- [ ] Integrate the repository and package into the installed-system installer.
+- [x] Integrate the repository and `redro-os` package into the ISO's installed package database; verify Calamares target receives the package and repository configuration.
+- [ ] Verify `pacman -Syu` on an installed VM after first boot.
 - [ ] Add update UI, changelog, progress, failure recovery, and rollback.
 
 ## Deliberately incomplete
@@ -74,11 +77,11 @@ CI does not perform a VM boot or a complete installation. A successful build is 
 
 | Area | State | Next work |
 |---|---|---|
-| Live ISO | Build pipeline prepared with installer | Produce and verify the current artifact |
+| Live ISO | Versioned build and release workflow prepared | Verify the current 2026.1 artifact and test in a VM |
 | XFCE runtime | Not yet boot-tested by owner | Record panel, session, and widget behavior |
 | Control Center runtime | Compiled into image; live test pending | Verify launch, pages, app catalog, and settings |
 | Installer | Calamares configuration staged; VM acceptance pending | Verify wizard, safe disk defaults, installation, and first boot |
-| Installed system | Cleanup, initramfs, and LightDM setup configured | Verify in a disposable VM |
+| Installed system | Installer, account creation, and managed Redro package configured | Verify first boot, LightDM login, and package updates in a disposable VM |
 | Graphics | Mesa and kernel stack included | Record actual adapter, driver, resolution, and acceleration |
 | Network | NetworkManager and wpa_supplicant included | Verify Ethernet and Wi-Fi |
 | Audio | PipeWire/WirePlumber included | Verify output, microphone, and volume controls |
