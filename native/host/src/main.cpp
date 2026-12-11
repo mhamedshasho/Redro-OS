@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QLabel>
+#include <QIcon>
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
@@ -478,6 +479,8 @@ private:
                 if (!query.isEmpty() && !name.contains(query, Qt::CaseInsensitive)) continue;
                 auto *row = new QListWidgetItem(name, list);
                 row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
+                const QString iconName = QString::fromUtf8(app->icon ? app->icon : "");
+                if (!iconName.isEmpty()) row->setIcon(QIcon::fromTheme(iconName));
             }
             if (list->count() == 0) {
                 auto *empty = new QListWidgetItem("No matching applications found", list);
