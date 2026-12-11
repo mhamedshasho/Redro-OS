@@ -28,9 +28,11 @@ Use a trusted ISO-writing utility. Writing an image erases the selected USB driv
 4. Choose Redro OS Live Desktop.
 5. Allow the live session to start.
 
-The desktop includes an **Install Redro OS** shortcut and an Applications-menu entry. Open it to verify that the Calamares wizard starts and displays Redro branding. Do not write to a real computer's disk yet. Complete an installation only inside a disposable VM with a throwaway virtual disk and no host-disk passthrough.
+The next development image is being updated with a Redro-branded SVG wallpaper, Papirus-Dark icons, a first-session Welcome dialog, and a restricted passwordless launcher for the live-session installer. These changes are not runtime-verified until the new ISO has booted in a VM. The desktop includes an **Install Redro OS** shortcut and an Applications-menu entry. Open it to verify that the Calamares wizard starts and displays Redro branding. Do not write to a real computer's disk yet. Complete an installation only inside a disposable VM with a throwaway virtual disk and no host-disk passthrough.
 
 ## 4. Check the desktop
+
+The Calamares **Locale** page asks you to choose the installed system's region and time zone. This is an installer configuration step, not an Arch boot requirement; choose the time zone for the machine where Redro will be installed. The live desktop itself should start without an interactive time-zone prompt.
 
 - Does the display reach the XFCE desktop without a black screen or repeated restart?
 - Do the mouse, keyboard, display resolution, and panel work?
@@ -45,7 +47,10 @@ The desktop includes an **Install Redro OS** shortcut and an Applications-menu e
 - Can you connect to Wi-Fi or Ethernet?
 - Does audio output work? Does microphone input work if present?
 - Does shutdown complete normally?
-- Does the **Install Redro OS** desktop shortcut open Calamares?
+- Does the first-session Redro Welcome dialog appear once after the desktop starts?
+- Does the Papirus-Dark icon theme appear consistently in the panel, desktop, file manager, and applications menu?
+- Does the Redro-branded wallpaper load in both the desktop and login greeter?
+- Does the **Install Redro OS** desktop shortcut open Calamares without asking for an unknown live-user password?
 - Does the installer show Redro branding and the expected welcome page?
 - Are language and keyboard pages usable?
 - Does the partition page start with no disk action preselected?
@@ -95,12 +100,15 @@ Suggested baseline for the first pass:
 - Start with the default VMSVGA graphics controller.
 - Leave 3D acceleration disabled for the first boot; test it separately only after the baseline works.
 - After the live desktop appears, check that the pointer can move smoothly and that the display can be resized.
+- Confirm the VirtualBox guest display integration starts in the XFCE session.
 - If the guest service is active, inspect it with `systemctl status vboxservice`.
 
 ### QEMU/KVM and VMware
 
 - For QEMU/KVM, check the guest agent and SPICE agent when those devices are configured: `systemctl status qemu-guest-agent spice-vdagentd`.
+- Confirm the SPICE user agent starts in the XFCE session when SPICE display integration is enabled.
 - For VMware, check the tools daemon: `systemctl status vmtoolsd`.
+- Confirm the VMware user integration starts in the XFCE session when VMware Tools is available.
 - A service being installed does not prove that the corresponding virtual device is exposed by the VM; record the hypervisor configuration and service state.
 
 ### Installer and account checks
