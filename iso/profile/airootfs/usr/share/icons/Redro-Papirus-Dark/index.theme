@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Redro-Papirus-Dark
+Comment=Redro branded icon identity with Papirus-Dark inheritance
+Inherits=Papirus-Dark
+Directories=scalable/apps,scalable/places
+
+[scalable/apps]
+Size=64
+Context=Applications
+Type=Scalable
+MinSize=16
+MaxSize=256
