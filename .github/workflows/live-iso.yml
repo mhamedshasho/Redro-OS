@@ -44,6 +44,8 @@ jobs:
           grep -Fq 'redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq 'Add more widgets' native/host/src/main.cpp
           grep -Fq 'showRedroWelcome' native/host/src/main.cpp
+          grep -Fq 'arch-chroot /mnt pacman -U' iso/profile/airootfs/usr/local/bin/redro-installer
+          grep -Fq 'grub-mkconfig' iso/profile/airootfs/usr/local/bin/redro-installer
           grep -Fq 'redro-widget-position-watch' native/host/src/main.cpp
           grep -Fq 'Redro-Dark' native/host/src/main.cpp
           test -s iso/profile/airootfs/usr/share/themes/Redro-Dark/gtk-3.0/gtk.css
@@ -74,7 +76,17 @@ jobs:
         run: |
           set -euo pipefail
           cp -a iso/profile /tmp/redro-profile
-          sed -i "/^\[core\]/i [redro-local]\nSigLevel = Optional DatabaseOptional\nServer = file:///tmp/redro-local\n" /tmp/redro-profile/pacman.conf
+          install -d /tmp/redro-profile/airootfs/usr/share/redro/installer
+          install -m 0644 /tmp/redro-local/*.pkg.tar.zst /tmp/redro-profile/airootfs/usr/share/redro/installer/redro-os.pkg.tar.zst
+          python3 - <<'PY'
+          from pathlib import Path
+          config = Path("/tmp/redro-profile/pacman.conf")
+          text = config.read_text()
+          stanza = "[redro-local]\\nSigLevel = Optional DatabaseOptional\\nServer = file:///tmp/redro-local\\n\\n"
+          if "[redro-local]" not in text:
+              text = text.replace("[core]", stanza + "[core]", 1)
+          config.write_text(text)
+          PY
           grep -Fq '[redro-local]' /tmp/redro-profile/pacman.conf
 
       - name: Build Redro bootable ISO
