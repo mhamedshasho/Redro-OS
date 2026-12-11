@@ -29,7 +29,7 @@ Implemented foundations include:
 - Documentation for architecture, bridge security, project status, fixes, known problems, and roadmap.
 
 Not yet complete:
-- A Redro-specific default XFCE panel profile and runtime validation of panel plugins.
+- A Redro-specific XFCE panel profile is now committed; headless session and physical-hardware validation remain pending.
 - Full Arabic translations and screen-by-screen RTL review.
 - In-app network and audio device management.
 - A running Rust bridge service and frozen response schemas.
@@ -37,7 +37,7 @@ Not yet complete:
 - Runtime verification in a real XFCE session and on representative hardware.
 - Installer, updater, recovery, and hardware compatibility validation.
 
-A successful CI compile or unit test is not proof of desktop runtime behavior.
+A headless XFCE session smoke test is now included in CI; it does not replace physical-hardware runtime validation. A successful CI compile or unit test is not proof of desktop runtime behavior.
 
 ## Build the native Control Center
 
