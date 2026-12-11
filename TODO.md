@@ -30,7 +30,9 @@ This is the project's active work queue and source of truth for the next enginee
 ## Current implementation snapshot
 
 - [x] XFCE/X11 is the real desktop baseline; Nemo is the configured file manager.
-- [x] Native Qt 6 Redro Control Center includes Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates.
+- [x] Native Qt 6 Redro Control Center includes Overview, Applications, Desktop Widgets, System Settings, and Software Updates.
+- [x] Replaced the flat Desktop Settings list with a searchable, categorized System Settings page; wired available XFCE tools and clearly marked Accounts and Privacy/Security gaps.
+- [ ] Expand each category into dedicated Redro-native pages and detect actual device/service availability.
 - [x] Redro Dark/Light GTK themes, Papirus icon selection, XFWM defaults, and Redro wallpaper are configured.
 - [x] Conky clock, calendar, and system monitor widgets have show/hide, position tracking, and configuration import support.
 - [x] Native first-login Welcome screen has shortcuts to Control Center, installer, and file manager; it can be reopened from Applications.
@@ -133,8 +135,8 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ## Redro Control Center — Windows-style system settings parity
 
-- [ ] Replace the narrow Desktop Settings page with a structured System Control experience inspired by Windows Settings, while retaining native Linux/XFCE tools.
-- [ ] Add searchable settings navigation and clear categories: System, Bluetooth & devices, Network & internet, Personalization, Apps, Accounts, Time & language, Gaming (only relevant Linux controls), Accessibility, Privacy & security, and System updates.
+- [x] Replace the narrow Desktop Settings page with a structured System Control experience inspired by Windows Settings, while retaining native Linux/XFCE tools.
+- [x] Add searchable settings controls and category groupings for System, Bluetooth & devices, Network & internet, Personalization, Apps, Accounts, Time & language, Gaming, Accessibility, Privacy & security, and System updates.
 - [ ] System: display/resolution/scaling, sound/input/output, notifications, power/battery, storage, nearby/removable devices, multitasking/workspaces, and system information.
 - [ ] Bluetooth & devices: Bluetooth adapter/devices, printers/scanners, mouse, keyboard, touchpad, USB/removable media, and connected devices; show unavailable hardware honestly.
 - [ ] Network & internet: Wi-Fi, Ethernet, VPN, proxy, hotspot where supported, connection details, and network status.
