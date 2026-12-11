@@ -64,3 +64,8 @@ libpwquality
 qt6-declarative
 qt6-svg
 yaml-cpp
+accountsservice
+virtualbox-guest-utils
+qemu-guest-agent
+spice-vdagent
+open-vm-tools

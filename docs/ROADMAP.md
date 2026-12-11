@@ -18,7 +18,11 @@
 - [x] Produce an earlier successful ISO artifact.
 - [ ] Build and verify the current Calamares-enabled ISO.
 - [ ] Owner boots the image in a virtual machine and records the result.
+- [x] Include guest integration packages for VirtualBox, QEMU/KVM, SPICE, and VMware.
+- [x] Gate guest services by detected virtualization platform.
+- [x] Include AccountsService and configure LightDM to show existing user accounts.
 - [ ] Record graphics, display, input, network, audio, widgets, Control Center, installer launch, and shutdown results.
+- [ ] Validate VirtualBox, VMware, and QEMU/KVM guest display resizing, pointer integration, network, audio, and shutdown.
 - [ ] Fix issues discovered during the first live test.
 
 ## Phase 2 — Stabilize the live desktop
@@ -66,6 +70,9 @@
 - [x] Add Redro branding, installer launcher, and guided ext4 partition defaults.
 - [x] Configure UEFI/GRUB, LightDM, user creation, and target cleanup.
 - [ ] Verify Calamares package and settings inside the final ISO.
+- [x] Keep the Calamares user-creation page in the installation sequence with wheel-group membership and no automatic login.
+- [ ] Add and validate a Redro-branded Plymouth boot splash with a red progress bar and changing boot-stage status.
+- [ ] Verify the greeter selects the most recently used account and displays all eligible local accounts.
 - [ ] Open the installer and inspect every page in a disposable VM.
 - [ ] Complete a UEFI installation to a disposable virtual disk.
 - [ ] Verify the installed VM boots after detaching the ISO.

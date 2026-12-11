@@ -18,6 +18,13 @@ run_or_note() {
 
 printf '%s\n' 'Redro OS hardware inventory' "Kernel: $(uname -r)" "Architecture: $(uname -m)"
 
+print_section 'Virtual machine platform'
+if command -v systemd-detect-virt >/dev/null 2>&1; then
+  systemd-detect-virt --vm || printf '%s\\n' 'No virtual machine detected.'
+else
+  printf '%s\\n' 'systemd-detect-virt is not available.'
+fi
+
 print_section 'PCI graphics devices'
 if command -v lspci >/dev/null 2>&1; then
   lspci -nn | grep -Ei 'VGA compatible controller|3D controller|Display controller' || true

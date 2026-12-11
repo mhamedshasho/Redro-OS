@@ -58,6 +58,14 @@ jobs:
           test -s "iso/profile/airootfs/etc/skel/Desktop/Install Redro OS.desktop"
           test -s iso/profile/airootfs/etc/lightdm/lightdm-gtk-greeter.conf
           test -s iso/profile/airootfs/etc/lightdm/lightdm.conf.d/50-redro.conf
+          test -s iso/profile/airootfs/etc/systemd/system/vboxservice.service.d/10-redro.conf
+          test -s iso/profile/airootfs/etc/systemd/system/qemu-guest-agent.service.d/10-redro.conf
+          test -s iso/profile/airootfs/etc/systemd/system/vmtoolsd.service.d/10-redro.conf
+          grep -qx 'accountsservice' iso/profile/packages.x86_64
+          grep -qx 'virtualbox-guest-utils' iso/profile/packages.x86_64
+          grep -qx 'qemu-guest-agent' iso/profile/packages.x86_64
+          grep -qx 'spice-vdagent' iso/profile/packages.x86_64
+          grep -qx 'open-vm-tools' iso/profile/packages.x86_64
           grep -qx 'qt6-base' iso/profile/packages.x86_64
           grep -qx 'glib2' iso/profile/packages.x86_64
           grep -qx 'xfce4' iso/profile/packages.x86_64
@@ -81,7 +89,7 @@ jobs:
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE/iso/installer"
           su builder -c "cd '$GITHUB_WORKSPACE/iso/installer' && makepkg --cleanbuild --nodeps --noconfirm"
-          package="$(find iso/installer -maxdepth 1 -type f -name 'calamares-*.pkg.tar.zst' -print -quit)"
+          package="$(find iso/installer -maxdepth 1 -type f -name 'calamares-[0-9]*.pkg.tar.zst' -print -quit)"
           test -n "$package"
           bsdtar -tf "$package" > /tmp/redro-calamares-package-files.txt
           grep -Eq '^usr/bin/calamares$' /tmp/redro-calamares-package-files.txt
@@ -111,6 +119,10 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
           install -d /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
           ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -s /usr/lib/systemd/system/vboxservice.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/vboxservice.service
+          ln -s /usr/lib/systemd/system/qemu-guest-agent.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/qemu-guest-agent.service
+          ln -s /usr/lib/systemd/system/spice-vdagentd.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/spice-vdagentd.service
+          ln -s /usr/lib/systemd/system/vmtoolsd.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/vmtoolsd.service
           ln -s /etc/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
           export SOURCE_DATE_EPOCH="$(date +%s)"
           mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
