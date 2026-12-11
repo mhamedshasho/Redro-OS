@@ -7,6 +7,8 @@ fi
 
 install -d -o redro -g redro -m 0755 /home/redro
 usermod -aG wheel redro
+cp -an /etc/skel/. /home/redro/
+chown -R redro:redro /home/redro
 printf '%s\n' 'redro ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-redro-live
 chmod 0440 /etc/sudoers.d/10-redro-live
 visudo -cf /etc/sudoers.d/10-redro-live
