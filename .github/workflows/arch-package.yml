@@ -111,4 +111,5 @@ jobs:
             repo/*.pkg.tar.zst
             repo/redro-testing.db
             repo/redro-testing.files
+            repo/redro-update.json
             repo/SHA256SUMS
