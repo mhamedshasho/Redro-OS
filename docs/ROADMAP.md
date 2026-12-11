@@ -3,7 +3,7 @@
 # Redro OS Roadmap
 
 ## Phase 0 — Development freeze and architecture
-- [x] Pause automatic ISO generation and release publishing.
+- [x] Pause stable ISO release publishing; development ISO builds are allowed for owner evaluation.
 - [x] Keep the existing Arch Linux foundation and restore XFCE as the live desktop.
 - [x] Establish XFCE as the desktop environment; keep Qt 6 for the optional Redro control-center application.
 - [ ] Remove WebKit from the production host build path.
@@ -60,12 +60,12 @@
 - [ ] Test representative applications and document exact versions, graphics paths, limitations, and results.
 - [ ] Keep DXVK/VKD3D-Proton optional and enable them only when Vulkan hardware and drivers are suitable.
 
-## Phase 5 — ISO readiness (locked)
-- [ ] Complete native frontend and backend completion gate.
-- [ ] Complete integration, security, accessibility, and runtime verification.
-- [ ] Obtain explicit project-owner approval to resume ISO builds.
-- [ ] Only then test BIOS/UEFI boot and installer flows.
+## Phase 5 — Development ISO and release readiness
+- [x] Restore a build-only workflow for experimental owner-evaluation ISO artifacts.
+- [ ] Complete native frontend/backend integration before declaring a stable release.
+- [ ] Project owner evaluates BIOS/UEFI boot, live desktop, hardware, and installer behavior.
+- [ ] Resolve owner-reported blockers and publish release metadata for the exact artifact.
 
 ## Release rule
 
-No ISO is generated or published while the frontend/backend completion gate is open. A successful compile does not prove runtime correctness. Do not mark Redro stable until native desktop, backend integration, installer, hardware, and update gates have passed.
+Experimental development ISOs may be built for owner evaluation while the frontend/backend gate is open. Do not publish an experimental artifact as stable. A successful build does not prove runtime correctness; stable status still requires completed native integration and owner-reported real-world acceptance.
