@@ -67,7 +67,9 @@ jobs:
           grep -Fq 'inode/directory=nemo.desktop' iso/profile/airootfs/etc/xdg/mimeapps.list
           grep -Fq 'redro-display-setup' iso/profile/airootfs/etc/skel/.config/autostart/redro-display-setup.desktop
           grep -Fq 'redro-welcome' native/host/redro-welcome-autostart.desktop
-          grep -Fq 'xfce4-panel.xml' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+          grep -Fq 'property name="panel-1"' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+          grep -Fq 'redro-welcome' native/host/CMakeLists.txt
+          bash -n scripts/build-iso.sh
           grep -Fq 'FileManager=nemo' iso/profile/airootfs/etc/skel/.config/xfce4/helpers.rc
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
