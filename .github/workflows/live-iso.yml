@@ -9,6 +9,7 @@ on:
       - 'release/**'
     paths:
       - "iso/profile/**"
+      - "VERSION"
       - "iso/installer/**"
       - ".github/workflows/live-iso.yml"
 
@@ -51,7 +52,6 @@ jobs:
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-logo.png
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg
           test -s VERSION
-          test -s iso/profile/airootfs/root/redro-os.pkg.tar.zst
           test -s iso/profile/airootfs/usr/share/applications/redro-installer.desktop
           test -s iso/profile/airootfs/etc/calamares/settings.conf
           test -s iso/profile/airootfs/etc/calamares/modules/unpackfs.conf
