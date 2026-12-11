@@ -13,7 +13,7 @@ Redro OS is under active ISO integration on `main`. CI builds the native Qt desk
 - Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro SVG wallpaper.
 - XFCE defaults for Nemo, panel layout, desktop icons, wallpaper, and autostart.
 - Conky clock, calendar, and system monitor; show/hide is immediate and reversible, drag positions are tracked, and trusted Conky configuration files can be imported.
-- Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget.
+- Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget. Wine and Bottles are planned as optional user-installed components and are not in the default ISO.
 - Welcome screen is launched on first login and explains the installer, Software Update Center, and included applications.
 
 ## Desktop crash and recovery work
