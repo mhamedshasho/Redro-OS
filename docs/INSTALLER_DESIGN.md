@@ -2,7 +2,7 @@
 
 ## Status
 
-Design proposal plus a read-only hardware inventory helper. No graphical installer is currently included in the live ISO, and no installation flow has been implemented or tested.
+Calamares is now being integrated into the live ISO through a pinned upstream source build. The development branch contains the Redro-branded installer configuration, a desktop/menu launcher, guided partition defaults, UEFI/GRUB configuration, target cleanup, and a scoped live-session Polkit rule. The current CI build must still prove that the package is installed into the final SquashFS. No complete VM installation has been performed yet.
 
 ## User experience requirement
 
@@ -12,9 +12,7 @@ The installer must use sensible defaults and automatic hardware/firmware detecti
 
 ## Automated package availability audit
 
-A manual GitHub Actions audit is available at [Calamares package availability audit](../.github/workflows/installer-availability.yml). It refreshes the Arch package database, checks whether the `calamares` package can be resolved, downloads the package archive, and verifies that the executable and module directory are present.
-
-A successful audit is only a packaging prerequisite. It does not validate Redro branding, module configuration, bootloader behavior, destructive-operation safeguards, or a complete installation. Do not add Calamares to the ISO until its configuration and VM acceptance tests pass.
+The Arch repository availability check is retained as a guard. Redro builds Calamares 3.4.2 from its upstream release archive using a pinned SHA-256 in `iso/installer/PKGBUILD`; the build does not depend on an unpinned AUR binary. The ISO workflow installs the built package into the live root and verifies the resulting SquashFS contains the executable, Redro settings, and branding. This still does not validate a complete installation or first boot.
 
 ## Installer direction
 
