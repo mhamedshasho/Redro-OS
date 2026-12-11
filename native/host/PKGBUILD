@@ -22,7 +22,7 @@ package() {
   DESTDIR="$pkgdir" cmake --install build/pkg
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/systemd/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
   install -d "$pkgdir/usr/share/redro/conky"
-  printf '%s-%s\n' "$pkgver" "$pkgrel" > "$pkgdir/usr/share/redro/version"
+  install -Dm644 "$srcdir/redro-os/VERSION" "$pkgdir/usr/share/redro/version"
   for widget in conky.conf calendar.conf system.conf; do
     install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/skel/.config/conky/$widget" "$pkgdir/usr/share/redro/conky/$widget"
   done
