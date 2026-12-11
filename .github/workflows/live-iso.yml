@@ -104,6 +104,27 @@ jobs:
           config.write_text("\n".join(lines) + "\n")
           PY
           grep -Fq '[redro-local]' /tmp/redro-profile/pacman.conf
+          grep -Fq 'Software Update Center' native/host/src/main.cpp
+          grep -Fq 'checkupdates' native/host/src/main.cpp
+          grep -Fq 'Install all updates' native/host/src/main.cpp
+          grep -qx 'pacman-contrib' iso/profile/packages.x86_64
+          grep -qx 'firefox' iso/profile/packages.x86_64
+          grep -qx 'gimp' iso/profile/packages.x86_64
+          grep -qx 'vlc' iso/profile/packages.x86_64
+          grep -qx 'libreoffice-fresh' iso/profile/packages.x86_64
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          package_list = set(Path("iso/profile/packages.x86_64").read_text().split())
+          pkgbuild = Path("native/host/PKGBUILD").read_text()
+          match = re.search(r"^depends=\\((.*?)\\)$", pkgbuild, re.M)
+          if not match:
+              raise SystemExit("PKGBUILD dependency declaration is missing")
+          dependencies = set(re.findall(r"'([^']+)'", match.group(1)))
+          missing = sorted(dependencies - package_list)
+          if missing:
+              raise SystemExit("ISO package list is missing Redro runtime dependencies: " + ", ".join(missing))
+          PY
 
       - name: Build Redro bootable ISO
         run: |
