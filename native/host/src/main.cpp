@@ -668,13 +668,21 @@ static void showRedroWelcome() {
         "<p><b>Install Redro OS</b><br>The guided installer opens from the desktop shortcut. Review the target disk and partition choices carefully before confirming installation.</p>"
         "<p><b>Software Update Center</b><br>Open Software Updates to refresh the package list, review available versions, and install updates from your configured repositories.</p>"
         "<p><b>Included applications</b><br>Redro includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, and common desktop utilities.</p>");
+    auto *controlButton = dialog.addButton("Explore Redro Control Center", QMessageBox::ActionRole);
     auto *installButton = dialog.addButton("Open installer", QMessageBox::ActionRole);
+    auto *filesButton = dialog.addButton("Open file manager", QMessageBox::ActionRole);
     dialog.addButton(QMessageBox::Ok);
     dialog.exec();
-    if (dialog.clickedButton() == installButton) {
+    if (dialog.clickedButton() == controlButton) {
+        const QString executable = QStandardPaths::findExecutable("redro-shell");
+        if (!executable.isEmpty()) QProcess::startDetached(executable, {});
+    } else if (dialog.clickedButton() == installButton) {
         const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
         if (!terminal.isEmpty())
             QProcess::startDetached(terminal, {"--title=Install Redro OS", "--command=/usr/local/bin/redro-installer"});
+    } else if (dialog.clickedButton() == filesButton) {
+        const QString executable = QStandardPaths::findExecutable("nemo");
+        if (!executable.isEmpty()) QProcess::startDetached(executable, {});
     }
 }
 
