@@ -37,7 +37,10 @@ The Calamares **Locale** page asks you to choose the installed system's region a
 - Does the display reach the XFCE desktop without a black screen or repeated restart?
 - Do the mouse, keyboard, display resolution, and panel work?
 - Does the applications menu open?
-- Do the file manager and terminal open?
+- Does Nemo open from the panel launcher and Applications menu?
+- Do folder links open in Nemo by default?
+- Does Thunar remain available as a fallback?
+- Does Nemo browse local folders and removable media?
 - Does the Redro Control Center launch from the applications menu?
 - Does the application catalog populate and launch an application?
 - Do the clock, calendar, and system-monitor widgets appear?
