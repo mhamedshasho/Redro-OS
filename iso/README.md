@@ -1,47 +1,40 @@
-# Redro live ISO profile
+# Redro OS live profile
 
-This profile currently builds an experimental x86_64 live environment. It is not yet an installable operating-system release.
+This directory contains the Archiso profile for the experimental Redro OS live environment. ISO generation and publishing are currently locked and must remain disabled until the native desktop/backend completion gate is passed and the project owner approves resuming ISO work.
 
-## Current live experience
+## Intended live desktop
 
-- Archiso BIOS and UEFI boot entries.
-- Xorg, Openbox, and the Redro GTK/WebKitGTK desktop host.
-- A dedicated unprivileged `redro` live account, prepared before tty1 autologin.
-- NetworkManager and zram configuration.
-- Quiet kernel and systemd startup settings to reduce technical boot messages on the visible console.
-- Boot-time account setup is explicitly enabled in the generated image and remains ordered before the login service.
+- Arch Linux x86_64.
+- XFCE on X11 as the actual desktop environment.
+- Native Qt 6 Redro Control Center as a separate desktop application.
+- Conky clock/date, calendar, and system-monitor widgets.
+- NetworkManager, PipeWire/WirePlumber, firmware, Mesa, and ZRAM where included by the package profile.
 
-The boot-message settings suppress routine status output from the visible boot console. They do not discard system logs; diagnostic information remains available in the journal.
+The production desktop is not Openbox, GTK/WebKit, or an HTML application. The browser prototype is not shipped as the operating-system desktop.
 
-## Installer status
+## Current limitations
 
-There is currently no graphical disk installer in this image. The live desktop is for evaluation only. The graphical installer is a separate development milestone and must not be represented as available until it has been implemented and tested.
+- The live profile is experimental and is not a stable release.
+- There is no completed graphical disk installer.
+- The default XFCE panel configuration still needs a Redro-specific profile and runtime verification.
+- The Qt Control Center and Conky startup behavior have not been fully validated in a real XFCE session.
+- The Rust bridge is not yet a running service and is not integrated end-to-end with Qt.
+- Hardware compatibility has not been established across representative systems.
 
-The planned installer flow is documented in [the installer design](../docs/INSTALLER_DESIGN.md). The first supported path should be UEFI with ext4 and a guided disk layout, with a clear disk identity, a review screen, and a final destructive-action confirmation. No disk may be modified before that confirmation.
+## ISO workflow lock
 
-## Build and validation
+The GitHub Actions ISO workflow is intentionally guarded by a false job condition. Do not remove that guard, add a release trigger, publish ISO artifacts, or create a GitHub Release as part of routine development.
 
-The GitHub Actions workflow:
-1. Validates the live-session configuration.
-2. Builds the Redro native desktop package.
-3. Creates a temporary local package repository.
-4. Enables the live account setup and NetworkManager services in the image.
-5. Builds the ISO with Archiso.
-6. Checks that exactly one non-empty ISO was produced.
-7. Generates and uploads a SHA-256 checksum with the ISO artifact.
+When the owner explicitly approves ISO work, the release process must first:
+1. Revalidate the profile and package list.
+2. Build in CI without publishing.
+3. Boot-test UEFI and BIOS modes where supported.
+4. Verify the XFCE session, Control Center, network, audio, widgets, and shutdown.
+5. Test installation only after an installer exists, using a disposable VM disk.
+6. Review checksums, release notes, and recovery instructions.
 
-A successful CI build proves that the image was assembled and packaged. It does not prove that the image boots, that the graphical session works on real hardware, or that an installation succeeds.
+A successful image build does not prove that the image boots or works on physical hardware.
 
-## Required tests before release
+## Diagnostics
 
-- [ ] Boot the new image in a clean UEFI VM.
-- [ ] Boot in legacy BIOS mode where supported.
-- [ ] Confirm the live account setup completes before autologin.
-- [ ] Confirm the Redro desktop opens without manual commands.
-- [ ] Confirm boot output is clean while diagnostic logs remain available.
-- [ ] Test network, graphics, keyboard, pointer, audio, and shutdown.
-- [ ] Implement the graphical installer.
-- [ ] Install to a disposable VM disk and boot the installed system with the ISO detached.
-- [ ] Verify the installed user is unprivileged and the system remains usable after reboot.
-
-Do not publish this evaluation image as a daily-use or installable release until the relevant runtime tests pass.
+Keep boot diagnostics available in the system journal. Quiet console output must not discard diagnostic information.

@@ -1,24 +1,36 @@
 # Redro Desktop Bridge Core
 
-A small Rust library for validating messages received from the Redro desktop web shell.
+A Rust library that validates the Redro desktop protocol v1 request envelope. It is a backend foundation, not a running daemon or transport service.
 
-## Scope
+## Current scope
 
-This crate implements protocol version 1 request parsing and strict validation only. It does not open files, execute commands, launch applications, access privileged services, or communicate with a GTK/WebKitGTK view.
+Implemented:
+- Bounded UTF-8 JSON request parsing.
+- Protocol version validation.
+- Request identifier validation.
+- Exact method and parameter-shape validation.
+- Desktop-entry identifier validation for application launch requests.
+- C ABI validation function.
+- Unit tests for valid requests and malformed, unsupported, oversized, or unsafe inputs.
 
-## Implemented methods
-
+Supported request methods:
 - `system.getStatus` with an empty parameter object.
 - `apps.list` with an empty parameter object.
-- `apps.launch` with a validated `desktopId` identifier.
+- `apps.launch` with a validated `desktopId`.
 
-The application launch method only validates the identifier. A future host must resolve it against its own discovered desktop-entry catalog and launch the selected entry without passing command strings from the web UI.
+The validator does not execute commands, launch applications, access files, query system services, or perform privileged operations.
+
+## Integration status
+
+The current Qt 6 Control Center does not yet link to or communicate with this Rust crate. The crate is tested independently. There is no running bridge service, transport lifecycle, response serializer, timeout/reconnect implementation, or end-to-end frontend/backend test yet.
+
+Do not describe the bridge as integrated until those components exist and have been verified.
 
 ## Limits
 
 - Maximum request size: 16 KiB.
-- Maximum request ID: 64 bytes.
-- Desktop entry identifier: at most 255 bytes and restricted to a conservative character set.
+- Maximum request identifier: 64 bytes.
+- Desktop-entry identifier: at most 255 bytes and restricted to a conservative ASCII character set.
 - Unknown envelope fields and unexpected method parameters are rejected.
 
 ## Run tests
@@ -27,8 +39,12 @@ The application launch method only validates the identifier. A future host must 
 cargo test
 ```
 
-This crate has not yet been compiled or tested in the Redro OS repository environment. It is deliberately isolated from GTK so its protocol logic can be tested independently before host integration.
+## Security boundaries
 
-## Continuous integration
+- Never accept shell text or arbitrary executable paths.
+- Resolve application launches against the host's discovered desktop-entry catalog.
+- Keep package installation, account management, partitioning, power operations, and other privileged actions outside the unprivileged bridge.
+- Return generic errors; do not expose secrets, private paths, or process details.
+- Treat all UI-originated input as untrusted.
 
-The repository workflow at `.github/workflows/rust-bridge.yml` runs `cargo test` on pushes and pull requests that change this crate or its workflow. The workflow runs `cargo test` without `--locked` so the first CI run can generate a lockfile. The CI result must be checked before treating the crate as validated.
+See [the protocol contract](../../docs/BRIDGE_API.md) and [the implementation status](../../docs/SYSTEM_BRIDGE.md).
