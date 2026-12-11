@@ -1578,6 +1578,35 @@ private:
             redroText("Independent applications and runtimes installed through Flatpak. Only configured remotes can be checked.", "تطبيقات وبيئات تشغيل مستقلة عبر Flatpak. يمكن فحص المستودعات المضافة فقط."),
             "flatpak", {"remote-ls", "--updates"}, "flatpak", {"update"}, hasFlatpak);
 
+        if (hasFlatpak) {
+            auto *flatpakCard = new QFrame(content);
+            flatpakCard->setObjectName("metric");
+            auto *flatpakLayout = new QVBoxLayout(flatpakCard);
+            auto *flatpakInfo = new QLabel(
+                redroText("Enable the official Flathub remote to browse and install thousands of Linux desktop applications. This is a separate source from Arch packages.", "فعّل مستودع Flathub الرسمي لاستعراض وتثبيت آلاف تطبيقات لينكس. هذا مصدر مستقل عن حزم Arch."),
+                flatpakCard);
+            flatpakInfo->setWordWrap(true);
+            auto *enableFlathub = new QPushButton(redroText("Enable Flathub", "تفعيل Flathub"), flatpakCard);
+            auto *openFlathub = new QPushButton(redroText("Browse Flathub", "استعراض Flathub"), flatpakCard);
+            flatpakLayout->addWidget(flatpakInfo);
+            flatpakLayout->addWidget(enableFlathub);
+            flatpakLayout->addWidget(openFlathub);
+            contentLayout->addWidget(flatpakCard);
+            QObject::connect(enableFlathub, &QPushButton::clicked, this, [this, flatpakInfo, generation] {
+                if (generation != contentGeneration) return;
+                const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+                const QString command = "pkexec flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo";
+                if (terminal.isEmpty() || !QProcess::startDetached(terminal, {"--hold", "--command", command})) {
+                    flatpakInfo->setText(redroText("Could not open the Flathub setup terminal.", "تعذّر فتح نافذة إعداد Flathub."));
+                    return;
+                }
+                flatpakInfo->setText(redroText("Review the Flathub source setup in the terminal and confirm the system authorization.", "راجع إعداد مصدر Flathub في الطرفية وأكّد صلاحيات النظام."));
+            });
+            QObject::connect(openFlathub, &QPushButton::clicked, this, [] {
+                QDesktopServices::openUrl(QUrl("https://flathub.org/apps"));
+            });
+        }
+
         const bool hasSnap = !QStandardPaths::findExecutable("snap").isEmpty();
         addSource(
             "Snap",
