@@ -11,6 +11,8 @@ xorg-xinit
 xorg-xauth
 xfce4
 xfce4-terminal
+firefox
+mousepad
 qt6-base
 qt6-svg
 xfce4-goodies
