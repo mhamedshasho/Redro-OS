@@ -65,7 +65,7 @@ jobs:
           package_version="$(pacman -Qp "$package_path" | awk '{print $2}')"
           package_sha256="$(sha256sum "$package_path" | cut -d ' ' -f 1)"
           package_bytes="$(stat -c '%s' "$package_path")"
-          release_summary="$(git log -1 --format=%s "$GITHUB_SHA")"
+          release_summary="$(jq -r '.head_commit.message // "Redro package update"' "$GITHUB_EVENT_PATH")"
           jq -n \
             --arg channel "testing" \
             --arg package "redro-os" \
