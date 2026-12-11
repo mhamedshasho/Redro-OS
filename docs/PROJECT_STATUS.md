@@ -57,7 +57,7 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 - First ISO build attempt `48871059554` stopped during the native package compile because of an ambiguous Qt `QList::append` initializer in System Settings. Fixed in commit `1336294`; the next build is running. No ISO artifact was produced by the failed attempt.
 - Package workflow: builds the Arch package as an unprivileged user.
 - Pages workflow: synchronizes and deploys the website; it does not run validation/test commands.
-- Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts.
+- Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts. The initial Archiso assembly found duplicate ownership of assets staged both in the package and the airootfs overlay; duplicate overlay copies have been removed in commit `4eecb8c`.
 - Build/package success is not runtime acceptance. The project owner performs and reports real testing.
 
 ## Release gate
