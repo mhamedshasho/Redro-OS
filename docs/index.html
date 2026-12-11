@@ -2,158 +2,168 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10090c">
-<meta name="description" content="ريدرو OS نظام تشغيل تجريبي مبني على Arch Linux بواجهة Redro عربية. تعرّف على المشروع وحمّل إصدارات ISO.">
-<title>ريدرو OS — نظام تشغيل بواجهة Redro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171719">
+<meta name="description" content="Redro OS — توزيعة Linux قيد التطوير، مبنية على Arch Linux، بسطح مكتب XFCE وأدوات Redro الأصلية.">
+<title>Redro OS — نظام تشغيل بهوية Redro</title>
 <style>
-:root{color-scheme:dark;--bg:#0b080a;--surface:#151014;--surface2:#1d151a;--line:#38232c;--text:#fff5f6;--muted:#bcaab0;--red:#ed2445;--red2:#a80d2b;--pink:#ff667d;--gold:#e9b86d;--green:#74d6a0;--max:1120px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:radial-gradient(ellipse at 12% -12%,#591021 0,transparent 35%),radial-gradient(ellipse at 100% 48%,#260b15 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.8 Tahoma,Arial,sans-serif}a{color:inherit;text-decoration:none}a:hover{color:#ff8798}.wrap{width:min(var(--max),calc(100% - 34px));margin:auto}.top{position:sticky;top:0;z-index:10;background:#100a0ded;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ff526b,#a5092c);display:grid;place-items:center;font-size:27px;font-weight:1000;font-style:italic;box-shadow:0 8px 28px #ed244533}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:14px}.navlinks a:hover{color:var(--pink)}.navbtn{display:none;background:var(--surface2);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:9px 13px}.hero{padding:76px 0 52px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}.pill{display:inline-flex;align-items:center;gap:9px;border:1px solid #ed244555;background:#ed244518;color:#ff9aaa;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:800}.pulse{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 13px var(--gold)}h1{font-size:clamp(42px,6.4vw,72px);line-height:1.15;letter-spacing:-2px;margin:20px 0}.red{color:var(--pink)}.lead{max-width:640px;color:#d4c3c9;font-size:18px;margin:0 0 25px}.actions{display:flex;gap:11px;flex-wrap:wrap}.btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:12px 19px;border-radius:13px;border:1px solid var(--line);background:var(--surface2);font-weight:800;transition:.2s}.btn:hover{transform:translateY(-2px);color:white}.primary{background:linear-gradient(135deg,#f13a59,#a90c2b);border-color:#ff526b;box-shadow:0 12px 28px #d4143933}.heroart{height:320px;border:1px solid #ffffff18;border-radius:28px;background:linear-gradient(145deg,#2c101a,#130d11 68%);display:grid;place-items:center;position:relative;overflow:hidden}.orb{width:205px;height:205px;border-radius:50%;display:grid;place-items:center;font-size:85px;font-weight:1000;font-style:italic;background:radial-gradient(circle at 30% 25%,#ff8192,#e51b42 43%,#68091e 76%,#20050c);box-shadow:inset -24px -24px 45px #16030a,0 0 85px #ed244544}.ring{position:absolute;width:290px;height:110px;border:1px solid #f4516c70;border-radius:50%;transform:rotate(-28deg)}.ring.r2{transform:rotate(57deg);width:270px;height:145px}.artcap{position:absolute;bottom:18px;right:22px;color:#c9aeb7;font-size:12px;letter-spacing:2px}.section{padding:28px 0 48px}.head{margin-bottom:20px}.kicker{color:var(--pink);font-size:13px;font-weight:900}.section h2{font-size:clamp(26px,4vw,38px);line-height:1.3;margin:4px 0 8px}.sub{color:var(--muted);margin:0;max-width:720px}.downloadgrid{display:grid;grid-template-columns:1.35fr .65fr;gap:15px}.card{background:linear-gradient(145deg,#1d151a,#130e12);border:1px solid var(--line);border-radius:20px;padding:23px}.release{position:relative;overflow:hidden}.release:after{content:"";position:absolute;left:-65px;top:-85px;width:190px;height:190px;border-radius:50%;background:#ed24451c;pointer-events:none}.status{display:inline-flex;align-items:center;gap:8px;border-radius:99px;background:#e9b86d18;color:var(--gold);padding:5px 11px;font-size:12px;font-weight:900}.status.ready{background:#74d6a018;color:var(--green)}.status .pulse{background:currentColor;box-shadow:none}.release h3{font-size:27px;margin:13px 0 3px}.muted{color:var(--muted)}.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:15px 0}.releaseactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.stats{display:grid;gap:11px}.stat{padding:15px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff05}.stat b{display:block;font-size:20px}.stat span{font-size:13px;color:var(--muted)}.notice{margin-top:14px;padding:12px 15px;border-right:3px solid var(--gold);border-radius:10px;background:#e9b86d0d;color:#ddc8a9;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{padding:19px}.ico{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#ed24451d;color:var(--pink);font-size:22px;margin-bottom:10px}.feature b{display:block;font-size:17px}.feature p{color:var(--muted);font-size:14px;margin:5px 0 0}.details{border:1px solid var(--line);background:#130e12;border-radius:17px;margin:12px 0;overflow:hidden}.details summary{list-style:none;cursor:pointer;padding:18px 20px;font-weight:900;display:flex;align-items:center;justify-content:space-between}.details summary::-webkit-details-marker{display:none}.details summary:after{content:"＋";color:var(--pink);font-size:21px}.details[open] summary:after{content:"−"}.detailbody{padding:0 20px 20px;color:var(--muted)}.detailbody p:first-child{margin-top:0}.history{display:grid;gap:10px;margin-top:18px}.releaseitem{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff04}.releaseitem b{display:block;color:var(--text)}.releaseitem small{color:var(--muted)}.releaseitem .btn{padding:8px 12px;font-size:13px;white-space:nowrap}.empty{padding:18px;border:1px dashed #63404b;border-radius:14px;color:var(--muted)}.docs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.doc{padding:13px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff04}.doc b{display:block;color:var(--text)}.doc span{font-size:13px;color:var(--muted)}.roadmap{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.step{padding:15px;border-right:2px solid var(--red);background:#ed24450b;border-radius:0 12px 12px 0}.step b{color:var(--pink)}.step p{margin:5px 0 0;font-size:14px}.team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.person{padding:16px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff04}.person b{display:block}.person span{font-size:13px;color:var(--muted)}.footer{border-top:1px solid var(--line);padding:25px 0 36px;color:var(--muted);font-size:13px}.footerinner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:780px){.hero{grid-template-columns:1fr;padding-top:48px;gap:25px}.heroart{height:245px}.orb{width:160px;height:160px;font-size:65px}.navlinks{display:none}.navbtn{display:block}.downloadgrid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:520px){.wrap{width:calc(100% - 26px)}.nav{height:64px}.hero{padding:38px 0 28px}h1{font-size:46px}.lead{font-size:16px}.grid,.roadmap,.team,.docs{grid-template-columns:1fr}.card{padding:18px}.section{padding:22px 0 35px}.btn{width:100%}.releaseitem{align-items:flex-start;flex-direction:column}.releaseitem .btn{width:auto}.heroart{height:215px}}
+:root{color-scheme:dark;--bg:#171719;--panel:#202023;--panel2:#28282c;--line:#39393e;--text:#f4f1f1;--muted:#b9b5b7;--red:#d92743;--red2:#a91830;--soft:#f7dce1;--green:#80c99a;--amber:#e5bd75;--max:1160px;--radius:15px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}a{color:inherit;text-decoration:none}a:hover{color:#ff8798}button{font:inherit}.container{width:min(var(--max),calc(100% - 44px));margin:auto}
+.topbar{position:sticky;top:0;z-index:20;background:#1b1b1deF;border-bottom:1px solid #ffffff12;backdrop-filter:blur(14px)}.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:25px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;white-space:nowrap}.brandmark{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;background:var(--red);color:white;font-size:24px;font-weight:900;box-shadow:0 4px 14px #d9274333}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;line-height:1.2;letter-spacing:.08em}.navlinks{display:flex;align-items:center;gap:24px;color:#d0ccce;font-size:14px}.navlinks a{padding:9px 0;border-bottom:2px solid transparent}.navlinks a:hover{color:white;border-color:var(--red)}.nav-actions{display:flex;align-items:center;gap:9px}.menu-toggle{display:none;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 17px;border-radius:9px;border:1px solid #55545a;background:#29292d;color:var(--text);font-weight:700;font-size:14px;transition:background .18s,border-color .18s,transform .18s}.btn:hover{background:#36363b;color:white;border-color:#777}.btn-primary{background:var(--red);border-color:var(--red);color:white}.btn-primary:hover{background:#b91f38;border-color:#b91f38}.btn-quiet{border-color:transparent;background:transparent}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#f28b9b;font-size:13px;font-weight:750}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block}
+.hero{padding:82px 0 70px;background:linear-gradient(180deg,#202023 0%,var(--bg) 100%);border-bottom:1px solid #ffffff0d}.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:60px;align-items:center}.hero h1{font-size:clamp(39px,5.3vw,64px);line-height:1.2;letter-spacing:-1.6px;margin:17px 0 15px}.accent{color:#ef536b}.hero p{color:#c7c2c4;font-size:18px;max-width:640px;margin:0 0 25px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap}.hero-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:27px;color:var(--muted);font-size:13px}.hero-meta span{display:flex;align-items:center;gap:7px}.hero-visual{min-height:320px;border:1px solid #ffffff1a;border-radius:20px;background:linear-gradient(145deg,#2c2024,#222225 70%);padding:22px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.desktop-preview{width:100%;max-width:430px;border:1px solid #ffffff35;border-radius:11px;background:#141416;box-shadow:0 25px 60px #0008;overflow:hidden;transform:perspective(900px) rotateY(-7deg) rotateX(2deg)}.preview-bar{height:24px;background:#303034;display:flex;align-items:center;gap:5px;padding:0 10px}.preview-bar i{width:6px;height:6px;border-radius:50%;background:#858186}.preview-screen{height:220px;display:grid;grid-template-columns:52px 1fr;background:linear-gradient(135deg,#28282c,#171719)}.preview-side{background:#171719;border-left:1px solid #ffffff12;display:flex;flex-direction:column;align-items:center;gap:15px;padding:14px 0}.preview-side b{color:#ed536a;font-size:21px}.preview-side i{width:16px;height:16px;border-radius:5px;background:#ffffff20}.preview-main{padding:19px}.preview-title{font-size:18px;font-weight:750}.preview-sub{font-size:10px;color:#aaa;margin:3px 0 16px}.preview-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}.preview-cards i{height:54px;border:1px solid #ffffff19;border-radius:7px;background:linear-gradient(120deg,#383238,#252529)}.preview-dock{height:26px;margin:12px auto 0;width:58%;border-radius:7px;background:#ffffff19}.visual-caption{position:absolute;bottom:15px;left:19px;color:#aaa;font-size:11px;letter-spacing:.12em}
+.section{padding:57px 0}.section-head{max-width:760px;margin-bottom:25px}.section-kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ed6b7f}.section h2{font-size:clamp(26px,3vw,35px);line-height:1.3;margin:5px 0 8px}.section-head p{margin:0;color:var(--muted)}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:21px}.feature-icon{width:40px;height:40px;display:grid;place-items:center;background:#d927431c;color:#ff8294;border-radius:10px;font-size:20px;margin-bottom:13px}.panel h3{font-size:17px;margin:0 0 5px}.panel p{font-size:14px;color:var(--muted);margin:0}.status-banner{display:flex;align-items:flex-start;gap:12px;padding:17px 19px;margin-top:17px;border:1px solid #a87d3d55;border-right:3px solid var(--amber);border-radius:10px;background:#e5bd750d;color:#ddcba9;font-size:14px}.status-banner strong{color:#f0d7a9}
+.release-layout{display:grid;grid-template-columns:1.45fr .55fr;gap:15px}.release-main{background:linear-gradient(140deg,#2c2024,#222225);border:1px solid #594047;border-radius:16px;padding:25px}.label{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:6px;background:#e5bd751a;color:#e5bd75;font-size:12px;font-weight:750}.release-main h3{font-size:26px;margin:12px 0 5px}.release-main p{color:var(--muted);margin:0}.release-meta{display:flex;gap:18px;flex-wrap:wrap;margin:17px 0;color:#d0c8cb;font-size:13px}.release-actions{display:flex;gap:9px;flex-wrap:wrap}.release-side{display:grid;gap:10px}.release-fact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.release-fact b{display:block;font-size:17px}.release-fact span{color:var(--muted);font-size:12px}.checksum{font-size:12px;color:#aaa;margin-top:15px;overflow-wrap:anywhere}.history-list{display:grid;gap:9px;margin-top:17px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:#1e1e21}.history-item strong{display:block;font-size:14px}.history-item small{color:var(--muted);font-size:12px}.history-item .btn{padding:7px 12px;font-size:12px;white-space:nowrap}.empty{padding:17px;border:1px dashed #555057;border-radius:10px;color:var(--muted);font-size:14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.doc-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}.doc-link{display:block;padding:13px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05}.doc-link b{display:block;font-size:14px}.doc-link span{font-size:12px;color:var(--muted)}.doc-link:hover{border-color:#a83c4e;background:#d927430c}
+.timeline{display:grid;gap:10px}.timeline-item{padding:15px 17px;border-right:2px solid var(--red);background:#ffffff05;border-radius:0 9px 9px 0}.timeline-item b{font-size:14px;color:#f18a9a}.timeline-item p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+details.accordion{border:1px solid var(--line);border-radius:11px;background:var(--panel);margin:10px 0}details.accordion summary{cursor:pointer;list-style:none;padding:15px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center}details.accordion summary::-webkit-details-marker{display:none}details.accordion summary:after{content:"＋";color:#f0788b;font-size:19px}details.accordion[open] summary:after{content:"−"}.accordion-body{padding:0 18px 17px;color:var(--muted);font-size:14px}.accordion-body p{margin:7px 0}.team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.team-card{padding:15px;border:1px solid var(--line);border-radius:10px;background:#ffffff05}.team-card b{display:block}.team-card span{color:var(--muted);font-size:12px}
+.footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:13px}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero-visual{min-height:275px}.navlinks{gap:13px}.release-layout{grid-template-columns:1fr}.release-side{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.container{width:calc(100% - 30px)}.nav{height:65px}.menu-toggle{display:inline-flex}.nav-actions>.btn{display:none}.navlinks{display:none;position:absolute;top:65px;right:0;left:0;padding:12px 20px 17px;background:#202023;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:2px}.navlinks.open{display:flex}.navlinks a{padding:9px 5px}.hero{padding:49px 0 42px}.hero h1{font-size:43px}.hero p{font-size:16px}.hero-visual{min-height:235px;padding:14px}.preview-screen{height:175px}.section{padding:42px 0}.grid-3{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}.release-side{grid-template-columns:1fr 1fr}.team{grid-template-columns:1fr}.doc-list{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.grid-3{grid-template-columns:1fr}.hero h1{font-size:38px}.hero-actions .btn{width:100%}.release-main{padding:19px}.release-actions .btn{width:100%}.release-side{grid-template-columns:1fr}.history-item{align-items:flex-start;flex-direction:column}.history-item .btn{width:auto}.doc-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap nav">
-<a class="brand" href="#home"><span class="logo">R</span><span>ريدرو <span class="red">OS</span></span></a>
-<nav class="navlinks"><a href="#about">عن المشروع</a><a href="#features">المميزات</a><a href="experience.html">جرّب النظام</a><a href="#downloads">التحميل</a><a href="#more">المزيد</a></nav>
-<a class="btn primary" href="#downloads">تحميل النظام</a>
-</div></header>
+<header class="topbar">
+ <div class="container nav">
+  <a class="brand" href="#home" aria-label="Redro OS الصفحة الرئيسية"><span class="brandmark">R</span><span>Redro OS<small>LINUX · BUILT WITH REDRO</small></span></a>
+  <nav class="navlinks" id="main-nav" aria-label="القائمة الرئيسية">
+   <a href="#about">عن النظام</a><a href="#features">المميزات</a><a href="#downloads">الإصدارات</a><a href="#updates">التحديثات</a><a href="#documentation">التوثيق</a><a href="#roadmap">خارطة الطريق</a>
+  </nav>
+  <div class="nav-actions"><a class="btn btn-primary" href="#downloads">الإصدارات والتنزيلات</a><button class="menu-toggle" id="menu-toggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="main-nav">القائمة ☰</button></div>
+ </div>
+</header>
 <main id="home">
-<section class="wrap hero">
-<div><span class="pill"><i class="pulse"></i> مشروع تجريبي · مبني على Arch Linux</span>
-<h1>نظامك.<br><span class="red">بهوية Redro.</span></h1>
-<p class="lead">ريدرو OS مشروع نظام تشغيل يهدف إلى تقديم تجربة سطح مكتب خفيفة وعصرية، بواجهة Redro الخاصة، وأدوات نظام أصلية، وتجربة عربية واضحة.</p>
-<div class="actions"><a class="btn primary" href="#downloads">↓ تنزيل أحدث إصدار</a><a class="btn" href="experience.html">جرّب Redro عبر الإنترنت</a><a class="btn" href="#about">اكتشف المشروع</a></div>
-</div>
-<div class="heroart" aria-label="شعار Redro"><div class="ring"></div><div class="ring r2"></div><div class="orb">R</div><div class="artcap">REDRO · BUILT TO EVOLVE</div></div>
+<section class="hero">
+ <div class="container hero-grid">
+  <div>
+   <span class="eyebrow"><i class="dot"></i> توزيعة Linux قيد التطوير · مبنية على Arch Linux</span>
+   <h1>نظام Linux،<br><span class="accent">بروح Redro.</span></h1>
+   <p>نعمل على بناء تجربة سطح مكتب واضحة وخفيفة، تجمع أساس Arch Linux مع بيئة XFCE وأدوات Redro الأصلية. نطوّر النظام خطوة بخطوة، مع التركيز على الاستقرار وسهولة الاستخدام.</p>
+   <div class="hero-actions"><a class="btn btn-primary" href="#downloads">استكشف الإصدارات ↓</a><a class="btn" href="#documentation">اقرأ التوثيق</a></div>
+   <div class="hero-meta"><span>◈ Arch Linux</span><span>▣ XFCE Desktop</span><span>⌘ x86_64</span></div>
+  </div>
+  <div class="hero-visual" aria-label="معاينة توضيحية لواجهة Redro OS">
+   <div class="desktop-preview"><div class="preview-bar"><i></i><i></i><i></i></div><div class="preview-screen"><div class="preview-side"><b>R</b><i></i><i></i><i></i><i></i></div><div class="preview-main"><div class="preview-title">Redro Control Center</div><div class="preview-sub">إعدادات النظام · System overview</div><div class="preview-cards"><i></i><i></i><i></i><i></i></div><div class="preview-dock"></div></div></div></div>
+   <span class="visual-caption">REDRO OS · DESKTOP CONCEPT</span>
+  </div>
+ </div>
 </section>
-<section class="section wrap" id="about">
-<div class="head"><div class="kicker">01 · عن المشروع</div><h2>ما هو Redro OS؟</h2><p class="sub">مشروع مستقل مبني على Arch Linux، يطوّر سطح مكتب خاصاً باسم Redro ويربط الواجهة بمضيف أصلي وخدمات نظام محددة. الهدف هو بناء نظام واضح وسهل الاستخدام، وليس مجرد موقع يعمل داخل المتصفح.</p></div>
+<section class="section container" id="about">
+ <div class="section-head"><div class="section-kicker">01 — ABOUT REDRO</div><h2>توزيعة تتطور على أساس واضح</h2><p>Redro OS مشروع Linux مستقل، وليس نظاماً مبنياً على صفحة ويب. بيئة XFCE هي سطح المكتب الفعلي، بينما يجري تطوير مركز تحكم أصلي بلغة Qt 6 مع نواة تحقق Rust لطلبات الربط.</p></div>
+ <div class="status-banner"><span>●</span><div><strong>حالة التطوير الحالية:</strong> بناء ملفات ISO وإصداراتها متوقف مؤقتاً. نركّز حالياً على إكمال الواجهة الأصلية والربط الخلفي واختبارهما قبل استئناف إنتاج الصور. ملفات ISO المنشورة سابقاً تبقى إصدارات أرشيفية وليست دليلاً على اكتمال النظام.</div></div>
 </section>
-<section class="section wrap" id="features">
-<div class="head"><div class="kicker">02 · المميزات</div><h2>ماذا يقدم النظام؟</h2><p class="sub">هذه هي الأسس الموجودة حالياً في المشروع، وبعضها ما زال بحاجة إلى اختبارات تشغيل فعلية.</p></div>
-<div class="grid">
-<article class="card feature"><div class="ico">▣</div><b>سطح مكتب Redro</b><p>واجهة داكنة بالأحمر والأسود، مع نوافذ ومشغّل تطبيقات ومساحات عمل.</p></article>
-<article class="card feature"><div class="ico">◈</div><b>تخصيص الواجهة</b><p>تغيير الخلفية والشعار والألوان وحجم الأيقونات وحفظ ملفات المظهر محلياً.</p></article>
-<article class="card feature"><div class="ico">⌘</div><b>تكامل أصلي</b><p>مضيف GTK4 وWebKitGTK مع جسر Rust يتحقق من طلبات الواجهة.</p></article>
-<article class="card feature"><div class="ico">⚙</div><b>أساس Arch Linux</b><p>نظام مبني على Arch Linux وحزم أصلية ومعمارية x86_64.</p></article>
-<article class="card feature"><div class="ico">◉</div><b>جلسة Live</b><p>بيئة تشغيل مؤقتة بحساب محدود الصلاحيات وإعداد تسجيل دخول تلقائي.</p></article>
-<article class="card feature"><div class="ico">◌</div><b>إدارة الذاكرة</b><p>إعداد ZRAM تجريبي لتحسين الاستفادة من الذاكرة، وما زال الأداء قيد القياس.</p></article>
-</div>
-<div class="notice">تنبيه: واجهة سطح المكتب وجسر النظام وبعض مكونات Live موجودة، لكن المثبّت الرسومي والتحديثات الرسومية والتوافق الشامل مع الأجهزة لم تكتمل بعد. لا تعتبر النسخة الحالية نظاماً مستقراً للاستخدام اليومي.</div>
+<section class="section container" id="features">
+ <div class="section-head"><div class="section-kicker">02 — FEATURES</div><h2>أساسيات Redro OS</h2><p>المكونات الموجودة والمخطط لها، مع التمييز بين ما تم تنفيذه وما يحتاج إلى اختبار أو استكمال.</p></div>
+ <div class="grid-3">
+  <article class="panel"><div class="feature-icon">▣</div><h3>سطح مكتب XFCE</h3><p>بيئة سطح مكتب Linux فعلية، مع إعدادات أولية للمظهر ومساحات العمل والجلسة.</p></article>
+  <article class="panel"><div class="feature-icon">◈</div><h3>Redro Control Center</h3><p>واجهة أصلية مبنية باستخدام Qt 6 لعرض معلومات النظام والوصول إلى إعداداته.</p></article>
+  <article class="panel"><div class="feature-icon">⌘</div><h3>تكامل النظام</h3><p>نواة Rust للتحقق من الطلبات، مع أساس لاكتشاف تطبيقات Linux وتشغيلها.</p></article>
+  <article class="panel"><div class="feature-icon">◷</div><h3>أدوات سطح المكتب</h3><p>إعدادات أولية لساعة وتقويم ومراقبة موارد النظام عبر أدوات Conky مستقلة.</p></article>
+  <article class="panel"><div class="feature-icon">▤</div><h3>معلومات العتاد</h3><p>أداة قراءة فقط لجمع معلومات المعالج والرسوميات والشبكة والتخزين والأجهزة المتصلة.</p></article>
+  <article class="panel"><div class="feature-icon">◌</div><h3>تجربة خفيفة</h3><p>الاعتماد على XFCE ومكونات Linux الأصلية، مع قياس الأداء على أجهزة فعلية قبل إعلان المتطلبات النهائية.</p></article>
+ </div>
 </section>
-<section class="section wrap" id="downloads">
-<div class="head"><div class="kicker">03 · مركز التنزيل</div><h2>إصدارات Redro OS</h2><p class="sub">كل ملف ISO منشور رسمياً سيظهر هنا مع رقم الإصدار وتاريخ النشر والحجم وبصمة التحقق، ويمكنك الرجوع إلى النسخ السابقة.</p></div>
-<div class="downloadgrid">
-<div class="card release">
-<span class="status" id="latest-status"><i class="pulse"></i> جارٍ فحص الإصدارات</span>
-<h3 id="latest-title">أحدث إصدار من Redro OS</h3>
-<p class="muted" id="latest-desc">يتم الاتصال بمستودع الإصدارات الرسمي.</p>
-<div class="meta"><span id="latest-version">الإصدار: —</span><span id="latest-date">التاريخ: —</span><span id="latest-size">الحجم: —</span></div>
-<div class="releaseactions" id="latest-actions"><a class="btn" href="https://github.com/mhamedshasho/Redro-OS/releases">فتح صفحة الإصدارات</a></div>
-<p class="muted" id="latest-checksum" style="font-size:12px">ستتوفر بصمة SHA-256 مع كل ملف ISO.</p>
-</div>
-<div class="stats">
-<div class="stat"><b>Arch Linux</b><span>النظام الأساسي</span></div>
-<div class="stat"><b>x86_64</b><span>معمارية ISO الحالية</span></div>
-<div class="stat"><b>تجريبي</b><span>مستوى النضج الحالي</span></div>
-</div>
-</div>
-<div class="history" id="release-history"><div class="empty">جارٍ تحميل سجل الإصدارات...</div></div>
-<div class="notice">قبل التنزيل أو التثبيت: اقرأ ملاحظات الإصدار وتأكد من مستوى الاختبار. نجاح بناء ISO لا يعني بالضرورة نجاح الإقلاع أو التثبيت على كل الأجهزة. احتفظ بنسخة احتياطية من بياناتك.</div>
+<section class="section container" id="downloads">
+ <div class="section-head"><div class="section-kicker">03 — DOWNLOADS</div><h2>الإصدارات والتنزيلات</h2><p>سجل الإصدارات الرسمي من GitHub. ستظهر ملفات ISO المنشورة وتفاصيلها وروابط ملاحظات الإصدار تلقائياً.</p></div>
+ <div class="release-layout">
+  <div class="release-main">
+   <span class="label" id="release-state">● تحميل بيانات الإصدارات</span>
+   <h3 id="latest-title">الإصدارات المنشورة من Redro OS</h3>
+   <p id="latest-desc">يتم جلب أحدث بيانات النشر من مستودع GitHub الرسمي.</p>
+   <div class="release-meta"><span id="latest-version">الإصدار: —</span><span id="latest-date">تاريخ النشر: —</span><span id="latest-size">الحجم: —</span></div>
+   <div class="release-actions" id="latest-actions"><a class="btn btn-primary" href="https://github.com/mhamedshasho/Redro-OS/releases">فتح GitHub Releases</a></div>
+   <div class="checksum" id="latest-checksum">تأكد دائماً من بصمة SHA-256 قبل استخدام أي ملف ISO.</div>
+  </div>
+  <div class="release-side">
+   <div class="release-fact"><b>Arch Linux</b><span>الأساس التقني</span></div>
+   <div class="release-fact"><b>XFCE + Qt 6</b><span>سطح المكتب ومركز التحكم</span></div>
+   <div class="release-fact"><b>قيد التطوير</b><span>حالة المشروع الحالية</span></div>
+  </div>
+ </div>
+ <div class="history-list" id="release-history"><div class="empty">جارٍ تحميل سجل الإصدارات...</div></div>
+ <div class="status-banner"><span>!</span><div><strong>ملاحظة مهمة:</strong> الإصدارات المنشورة سابقاً أرشيفية خلال فترة إيقاف بناء ISO. لا تستخدمها كتثبيت يومي قبل قراءة ملاحظات الإصدار والتحقق من حالة الاختبار. لم يُعلن عن إصدار مستقر حتى الآن.</div></div>
 </section>
-<section class="section wrap" id="more">
-<div class="head"><div class="kicker">04 · معلومات إضافية</div><h2>استكشف تفاصيل المشروع</h2><p class="sub">أبقينا الصفحة الرئيسية مختصرة. افتح القسم الذي تريد قراءته فقط.</p></div>
-<details class="details"><summary>التوثيق والأدلة</summary><div class="detailbody"><div class="docs">
-<a class="doc" href="ARCHITECTURE.md"><b>معمارية النظام</b><span>مكونات Redro وطريقة اتصالها</span></a>
-<a class="doc" href="SYSTEM_BRIDGE.md"><b>جسر النظام</b><span>التواصل بين الواجهة والخدمات الأصلية</span></a>
-<a class="doc" href="NATIVE_HOST_SECURITY.md"><b>الأمان</b><span>حدود الصلاحيات والحماية</span></a>
-<a class="doc" href="INSTALLER_DESIGN.md"><b>تصميم المثبّت</b><span>خطة التثبيت الرسومي والاستعادة</span></a>
-<a class="doc" href="DISTRO_RESEARCH.md"><b>دراسة التوزيعات</b><span>ما تعلمناه من Archinstall وCalamares وFedora</span></a>
-<a class="doc" href="VM_TEST_PLAN.md"><b>اختبارات الأجهزة الافتراضية</b><span>خطة اختبار الإقلاع والتثبيت</span></a>
-<a class="doc" href="PROJECT_STATUS.md"><b>حالة المشروع</b><span>المنفذ والمشكلات المعروفة</span></a>
-<a class="doc" href="ROADMAP.md"><b>خارطة الطريق</b><span>المراحل القادمة</span></a>
-<a class="doc" href="UPDATE_SYSTEM.md"><b>نظام التحديثات</b><span>التصميم المخطط للتحديث</span></a>
-</div></div></details>
-<details class="details"><summary>المشكلات الحالية وما نعمل على إصلاحه</summary><div class="detailbody">
-<p><b>الإقلاع:</b> نحتاج اجتياز اختبارات UEFI وBIOS والتأكد من فتح سطح المكتب تلقائياً.</p>
-<p><b>التثبيت:</b> لا يوجد مثبت رسومي مكتمل حالياً؛ يجب تنفيذه واختبار التثبيت والإقلاع بعد فصل ISO.</p>
-<p><b>التوافق:</b> أضفنا أداة جرد عتاد للقراءة فقط؛ ما زال يلزم اختبارها على أجهزة متنوعة وربط نتائجها باختيار التعريفات.</p>
-<p><b>التحديثات:</b> لا يوجد مركز تحديثات رسومي مكتمل بعد.</p>
-<p><a class="red" href="PROJECT_STATUS.md">اقرأ سجل الحالة الكامل ←</a></p>
-</div></details>
-<details class="details"><summary>خارطة الطريق</summary><div class="detailbody"><div class="roadmap">
-<div class="step"><b>01 · الاستقرار</b><p>اجتياز اختبارات الإقلاع وتشغيل الجلسة.</p></div>
-<div class="step"><b>02 · التثبيت</b><p>مثبّت رسومي وتجربة إعداد أول تشغيل.</p></div>
-<div class="step"><b>03 · التحديث</b><p>تحديثات آمنة وسجل تغييرات واضح.</p></div>
-<div class="step"><b>04 · التطبيقات</b><p>متجر ومدير ملفات وأدوات نظام فعلية.</p></div>
-<div class="step"><b>05 · التعريفات</b><p>اكتشاف العتاد واختيار حزم التعريفات والبرامج الثابتة المناسبة.</p></div>
-<div class="step"><b>06 · تقليل الحجم</b><p>قياس حجم ISO وتحسينه دون التضحية بدعم الأجهزة الأساسي.</p></div>
-</div></div></details>
-<details class="details"><summary>نطاق الإصدار الأول</summary><div class="detailbody">
-<p>الإصدار الأول من Redro OS سيكون نظاماً تقليدياً خفيفاً دون ذكاء اصطناعي أو خدمات AI. الأولوية للإقلاع المستقر، وسطح المكتب، والمثبت الرسومي، واكتشاف العتاد، والتعريفات الأساسية، والتحديثات الآمنة.</p>
-<p>سيُحافظ على حجم ISO منخفضاً قدر الإمكان مع إبقاء النواة والبرامج الثابتة ومكونات الشبكة الضرورية لتشغيل الأجهزة الشائعة.</p>
-</div></details>
-<details class="details"><summary>التكاليف والاستدامة</summary><div class="detailbody">
-<p>يعتمد المشروع على GitHub لاستضافة المصدر وGitHub Pages للموقع وGitHub Actions وReleases للبناء والتوزيع. توجد حدود استخدام واحتفاظ وفق سياسات GitHub. التكاليف العملية هي وقت التطوير والكهرباء والإنترنت وأجهزة الاختبار. لا توجد رسوم استخدام أو اشتراك معلنة حالياً.</p>
-</div></details>
-<details class="details"><summary>فريق Redro</summary><div class="detailbody"><div class="team">
-<div class="person"><b>Mhamed Shasho</b><span>مؤسس المشروع</span></div>
-<div class="person"><b>Safaa Alkadoar · صفاء القدور</b><span>الأم — بكل الحب والامتنان</span></div>
-<div class="person"><b>Husain Sha Sho · حسين شاشو</b><span>الأب — بكل الحب والامتنان</span></div>
-</div></div></details>
+<section class="section container" id="updates">
+ <div class="section-head"><div class="section-kicker">04 — UPDATES & RELEASE NOTES</div><h2>كيف ستصل تحديثات Redro؟</h2><p>نريد أن تكون التحديثات مفهومة وشفافة، على غرار توزيعات Linux التي تعرض سجل التغييرات بوضوح.</p></div>
+ <div class="two-col">
+  <div class="panel">
+   <h3>تحديث النظام المثبّت</h3>
+   <p>الخطة هي تحديث النظام من مستودعات حزم موقّعة، دون الحاجة إلى تنزيل ISO جديد لكل تحديث. سيعرض محدّث Redro التغييرات وحجم التنزيل والحزم المتأثرة قبل موافقة المستخدم.</p>
+   <p style="margin-top:12px"><a class="accent" href="UPDATE_SYSTEM.md">اقرأ تصميم نظام التحديثات ←</a></p>
+  </div>
+  <div class="panel">
+   <h3>ملاحظات كل إصدار</h3>
+   <p>كل إصدار مستقبلي سيحتوي على رقم النسخة وتاريخها، والميزات الجديدة، والإصلاحات، والمشكلات المعروفة، ومتطلبات إعادة التشغيل عند الحاجة.</p>
+   <p style="margin-top:12px"><a class="accent" href="https://github.com/mhamedshasho/Redro-OS/releases">سجل الإصدارات على GitHub ←</a></p>
+  </div>
+ </div>
+ <div class="status-banner"><span>i</span><div><strong>الوضع الحالي:</strong> واجهة التحديث الرسومية وخدمة تثبيت الحزم ومستودع Redro الموقّع لم تُنفّذ بعد. هذه مواصفات وخطة مستقبلية وليست ميزة متاحة حالياً.</div></div>
+</section>
+<section class="section container" id="documentation">
+ <div class="section-head"><div class="section-kicker">05 — DOCUMENTATION</div><h2>مركز التوثيق</h2><p>المستندات التقنية وحالة التنفيذ وخطط التطوير في مكان واحد.</p></div>
+ <div class="doc-list">
+  <a class="doc-link" href="PROJECT_STATUS.md"><b>حالة المشروع</b><span>ما تم تنفيذه وما يزال ناقصاً</span></a>
+  <a class="doc-link" href="ROADMAP.md"><b>خارطة الطريق</b><span>مراحل التطوير ومعايير الانتقال</span></a>
+  <a class="doc-link" href="UPDATE_SYSTEM.md"><b>نظام التحديثات</b><span>التحديثات والحزم وملاحظات الإصدار</span></a>
+  <a class="doc-link" href="ARCHITECTURE.md"><b>معمارية النظام</b><span>البنية والمكونات التقنية</span></a>
+  <a class="doc-link" href="BRIDGE_API.md"><b>واجهة الربط API</b><span>بروتوكول الطلبات والتحقق</span></a>
+  <a class="doc-link" href="KNOWN_PROBLEMS.md"><b>المشكلات المعروفة</b><span>المشكلات الحالية وما يحتاج إلى إصلاح</span></a>
+  <a class="doc-link" href="FIXES.md"><b>سجل الإصلاحات</b><span>التغييرات والإصلاحات الموثقة</span></a>
+  <a class="doc-link" href="INSTALLER_DESIGN.md"><b>تصميم المثبّت</b><span>التخطيط ومتطلبات الأمان</span></a>
+  <a class="doc-link" href="VM_TEST_PLAN.md"><b>خطة الاختبار</b><span>اختبارات البيئة الافتراضية</span></a>
+  <a class="doc-link" href="DISTRO_RESEARCH.md"><b>الأبحاث التقنية</b><span>قرارات التوزيعة ومقارنة الحلول</span></a>
+ </div>
+</section>
+<section class="section container" id="roadmap">
+ <div class="section-head"><div class="section-kicker">06 — ROADMAP</div><h2>ماذا بعد؟</h2><p>ترتيب التطوير يعتمد على إكمال الأساس واختباره قبل العودة إلى بناء ملفات ISO.</p></div>
+ <div class="timeline">
+  <div class="timeline-item"><b>01 · إكمال الواجهة الأصلية</b><p>استكمال مركز التحكم Qt 6 وتحسين البحث والتطبيقات والإعدادات والترجمة العربية.</p></div>
+  <div class="timeline-item"><b>02 · استكمال الخلفية</b><p>تثبيت عقود API، ومعالجة الأخطاء، ودورة حياة الخدمة، واختبارات الأمان.</p></div>
+  <div class="timeline-item"><b>03 · ربط الواجهة بالنظام</b><p>اختبار عرض معلومات النظام واكتشاف التطبيقات وتشغيلها ضمن جلسة XFCE فعلية.</p></div>
+  <div class="timeline-item"><b>04 · التحديثات وإدارة النظام</b><p>تصميم خدمة حزم آمنة وموقّعة، مع معاينة المعاملات وسجل التغييرات.</p></div>
+  <div class="timeline-item"><b>05 · استئناف بناء ISO</b><p>بعد اجتياز بوابة الاختبار والحصول على موافقة صاحب المشروع، ثم اختبار الإقلاع والتثبيت على أجهزة افتراضية وحقيقية.</p></div>
+ </div>
+</section>
+<section class="section container" id="more">
+ <div class="section-head"><div class="section-kicker">07 — PROJECT INFORMATION</div><h2>معلومات إضافية</h2></div>
+ <details class="accordion"><summary>المشكلات الحالية وما الذي نعمل على إصلاحه</summary><div class="accordion-body"><p>مركز التحكم الأصلي ما زال قيد التطوير ويحتاج إلى اختبار تشغيل فعلي داخل XFCE.</p><p>الربط الخلفي يحتاج إلى خدمة تشغيلية واستكمال مخططات الاستجابة وإعادة الاتصال.</p><p>الترجمة العربية الكاملة واختبارات الشاشات الصغيرة وإمكانية الوصول لم تكتمل.</p><p>مدير الحزم الرسومي والمثبّت غير منفذين حالياً.</p><p><a href="KNOWN_PROBLEMS.md">عرض المشكلات المعروفة بالتفصيل ←</a></p></div></details>
+ <details class="accordion"><summary>متطلبات الاستقرار قبل إصدار ISO جديد</summary><div class="accordion-body"><p>بناء وتشغيل مركز التحكم الأصلي، اكتمال عقود الواجهة الخلفية واختباراتها، نجاح التكامل داخل XFCE، مراجعة حدود الصلاحيات، واختبار الواجهة العربية وسهولة الوصول. نجاح عملية التجميع وحده لا يثبت أن النظام يعمل.</p></div></details>
+ <details class="accordion"><summary>التكاليف والاستدامة</summary><div class="accordion-body"><p>يعتمد المشروع على GitHub لاستضافة المصدر والموقع وسير العمل والإصدارات. قد تنطبق حدود الاستخدام والتخزين وفق خطة GitHub وسياساته. تشمل التكاليف العملية وقت التطوير والكهرباء والإنترنت وأجهزة الاختبار. لا توجد رسوم استخدام أو اشتراكات معلنة للمستخدمين.</p></div></details>
+ <details class="accordion"><summary>فريق Redro</summary><div class="accordion-body"><div class="team"><div class="team-card"><b>Mhamed Shasho</b><span>مؤسس المشروع</span></div><div class="team-card"><b>Safaa Alkadoar · صفاء القدور</b><span>الأم — بكل الحب والامتنان</span></div><div class="team-card"><b>Husain Sha Sho · حسين شاشو</b><span>الأب — بكل الحب والامتنان</span></div></div></div></details>
 </section>
 </main>
-<footer class="footer"><div class="wrap footerinner"><span>© <span id="year"></span> Redro OS · Mhamed Shasho</span><span><a href="https://github.com/mhamedshasho/Redro-OS">مستودع GitHub</a> · <a href="https://github.com/mhamedshasho/Redro-OS/actions">عمليات البناء</a> · <a href="desktop.html">معاينة سطح المكتب</a></span></div></footer>
+<footer class="footer"><div class="container footer-inner"><span>© <span id="year"></span> Redro OS · Redro Team</span><div class="footer-links"><a href="https://github.com/mhamedshasho/Redro-OS">GitHub</a><a href="https://github.com/mhamedshasho/Redro-OS/releases">Releases</a><a href="https://github.com/mhamedshasho/Redro-OS/actions">Build status</a></div></div></footer>
 <script>
-const $=s=>document.querySelector(s);
-const repo="mhamedshasho/Redro-OS";
+const $=s=>document.querySelector(s),repo="mhamedshasho/Redro-OS";
 $("#year").textContent=new Date().getFullYear();
+const menu=$("#menu-toggle"),nav=$("#main-nav");
+menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"إغلاق ×":"القائمة ☰"});
+nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.textContent="القائمة ☰"}));
 const dateFormat=v=>new Date(v).toLocaleDateString("ar",{year:"numeric",month:"long",day:"numeric"});
-const sizeFormat=n=>n>=1073741824?(n/1073741824).toFixed(2)+" غيغابايت":(n/1048576).toFixed(1)+" ميغابايت";
-function makeLink(label,url,primary=false){const a=document.createElement("a");a.className="btn"+(primary?" primary":"");a.textContent=label;a.href=url;a.rel="noopener";return a}
-function releaseCard(r,asset){
-const item=document.createElement("div");item.className="releaseitem";
-const info=document.createElement("div");const title=document.createElement("b");title.textContent=r.name||r.tag_name;const meta=document.createElement("small");meta.textContent=r.tag_name+" · "+dateFormat(r.published_at||r.created_at)+" · "+sizeFormat(asset.size);info.append(title,meta);
-const link=makeLink("تنزيل ISO ↓",asset.browser_download_url,true);item.append(info,link);return item;
-}
+const sizeFormat=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed(1)+" MB";
+function link(label,url,primary=false){const a=document.createElement("a");a.className="btn"+(primary?" btn-primary":"");a.textContent=label;a.href=url;a.rel="noopener";return a}
+function historyItem(r,asset){const item=document.createElement("div");item.className="history-item";const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");name.textContent=r.name||r.tag_name;meta.textContent=r.tag_name+" · "+dateFormat(r.published_at||r.created_at)+" · "+sizeFormat(asset.size);info.append(name,meta);item.append(info,link("تنزيل الملف ↓",asset.browser_download_url,true),link("ملاحظات الإصدار",r.html_url));return item}
 async function loadReleases(){
-const status=$("#latest-status"),history=$("#release-history");
-try{
-const response=await fetch("https://api.github.com/repos/"+repo+"/releases?per_page=100",{headers:{Accept:"application/vnd.github+json"}});
-if(!response.ok)throw new Error("releases unavailable");
-const releases=(await response.json()).filter(r=>!r.draft).map(r=>({...r,iso:r.assets?.find(a=>a.name.toLowerCase().endsWith(".iso"))})).filter(r=>r.iso).sort((a,b)=>new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at));
-history.replaceChildren();
-if(!releases.length){
-status.textContent="لم يصدر ISO رسمي بعد";
-$("#latest-title").textContent="أول إصدار عام قيد التحضير";
-$("#latest-desc").textContent="ستظهر هنا النسخة الأحدث تلقائياً بعد اكتمال بنائها ونشرها في GitHub Releases.";
-$("#latest-version").textContent="الإصدار: قيد التحضير";
-$("#latest-date").textContent="التاريخ: —";
-$("#latest-size").textContent="الحجم: —";
-$("#latest-actions").replaceChildren(makeLink("متابعة المشروع على GitHub", "https://github.com/"+repo,true),makeLink("عمليات بناء ISO","https://github.com/"+repo+"/actions/workflows/live-iso.yml"));
-history.innerHTML='<div class="empty">لا توجد نسخ سابقة منشورة حتى الآن. ستظهر جميع الإصدارات السابقة هنا تلقائياً.</div>';
-return;
-}
-const latest=releases[0],sum=latest.assets.find(a=>a.name.toLowerCase().endsWith(".sha256"));
-status.classList.add("ready");status.textContent="إصدار منشور";
-$("#latest-title").textContent=latest.name||latest.tag_name;
-$("#latest-desc").textContent=(latest.body||"إصدار Redro OS منشور عبر GitHub Releases.").slice(0,320);
-$("#latest-version").textContent="الإصدار: "+latest.tag_name;
-$("#latest-date").textContent="تاريخ النشر: "+dateFormat(latest.published_at||latest.created_at);
-$("#latest-size").textContent="الحجم: "+sizeFormat(latest.iso.size);
-const actions=$("#latest-actions");actions.replaceChildren(makeLink("تنزيل أحدث ISO ↓",latest.iso.browser_download_url,true),makeLink("ملاحظات الإصدار",latest.html_url));
-$("#latest-checksum").textContent=sum?"بصمة التحقق: "+sum.name+" — "+sizeFormat(sum.size):"لم يُرفق ملف SHA-256 مع هذا الإصدار.";
-const heading=document.createElement("h3");heading.textContent="الإصدارات السابقة";heading.style.margin="20px 0 0";history.append(heading);
-releases.slice(1).forEach(r=>history.append(releaseCard(r,r.iso)));
-if(releases.length===1){const empty=document.createElement("div");empty.className="empty";empty.textContent="هذا أول إصدار منشور من Redro OS.";history.append(empty)}
-}catch(e){
-status.textContent="تعذر الاتصال بالإصدارات";
-$("#latest-desc").textContent="يمكنك فتح صفحة GitHub Releases مباشرة لمراجعة الملفات المنشورة.";
-$("#latest-actions").replaceChildren(makeLink("فتح GitHub Releases","https://github.com/"+repo+"/releases",true));
-history.innerHTML='<div class="empty">تعذر تحميل سجل الإصدارات. حاول لاحقاً أو افتح صفحة الإصدارات الرسمية.</div>';
-}
+ const state=$("#release-state"),history=$("#release-history");
+ try{
+  const response=await fetch("https://api.github.com/repos/"+repo+"/releases?per_page=100",{headers:{Accept:"application/vnd.github+json"}});
+  if(!response.ok)throw new Error("GitHub Releases unavailable");
+  const releases=(await response.json()).filter(r=>!r.draft).map(r=>({...r,iso:r.assets?.find(a=>a.name.toLowerCase().endsWith(".iso"))})).filter(r=>r.iso).sort((a,b)=>new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at));
+  history.replaceChildren();
+  if(!releases.length){state.textContent="لا توجد ملفات ISO منشورة";$("#latest-title").textContent="لا توجد صورة ISO متاحة";$("#latest-desc").textContent="راجع مستودع المشروع لمعرفة حالة التطوير وآخر المستجدات.";$("#latest-version").textContent="الإصدار: —";$("#latest-date").textContent="تاريخ النشر: —";$("#latest-size").textContent="الحجم: —";$("#latest-actions").replaceChildren(link("فتح صفحة الإصدارات", "https://github.com/"+repo+"/releases",true));history.innerHTML='<div class="empty">ستظهر الإصدارات المنشورة هنا بعد توفر ملفات ISO في GitHub Releases.</div>';return}
+  const latest=releases[0],sum=latest.assets.find(a=>a.name.toLowerCase().includes("sha256")||a.name.toLowerCase().endsWith(".sha256"));
+  state.textContent="آخر ISO منشور · أرشيفي أثناء توقف البناء";
+  $("#latest-title").textContent=latest.name||latest.tag_name;
+  $("#latest-desc").textContent="هذا أحدث ملف ISO منشور في سجل GitHub. راجع ملاحظات الإصدار وحالة المشروع قبل استخدامه.";
+  $("#latest-version").textContent="الإصدار: "+latest.tag_name;
+  $("#latest-date").textContent="تاريخ النشر: "+dateFormat(latest.published_at||latest.created_at);
+  $("#latest-size").textContent="الحجم: "+sizeFormat(latest.iso.size);
+  $("#latest-actions").replaceChildren(link("تنزيل ملف ISO ↓",latest.iso.browser_download_url,true),link("ملاحظات الإصدار",latest.html_url));
+  $("#latest-checksum").textContent=sum?"ملف التحقق متاح: "+sum.name:"لم يتم العثور على ملف SHA-256 مرفق بهذا الإصدار.";
+  if(releases.length>1){const heading=document.createElement("h3");heading.textContent="الإصدارات السابقة";heading.style.margin="20px 0 0";history.append(heading);releases.slice(1).forEach(r=>history.append(historyItem(r,r.iso)))}else{history.innerHTML='<div class="empty">يوجد إصدار ISO واحد في سجل الإصدارات.</div>'}
+ }catch(error){state.textContent="تعذر تحميل بيانات الإصدارات";$("#latest-desc").textContent="يمكنك مراجعة صفحة GitHub Releases مباشرة.";$("#latest-actions").replaceChildren(link("فتح GitHub Releases","https://github.com/"+repo+"/releases",true));history.innerHTML='<div class="empty">تعذر تحميل سجل الإصدارات. قد تكون واجهة GitHub API غير متاحة مؤقتاً.</div>'}
 }
 loadReleases();
 </script>
