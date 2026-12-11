@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 if ! command -v archinstall >/dev/null 2>&1; then
-  zenity --error --title="Redro OS Installer" --text="The installer component is unavailable in this image." 2>/dev/null || true
+  printf '%s\n' "Redro installer component is unavailable in this image." >&2
   exit 127
 fi
-exec xfce4-terminal --title="Install Redro OS" --hold --command="archinstall"
+exec sudo archinstall
