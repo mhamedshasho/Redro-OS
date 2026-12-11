@@ -66,7 +66,7 @@ jobs:
             grep -qx "$package" iso/profile/packages.x86_64
           done
           ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
-          ! grep -Eq '^(openbox|webkitgtk|gtk4)
+          ! grep -Eq '^(openbox|webkitgtk|gtk4)$' iso/profile/packages.x86_64
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
@@ -192,7 +192,7 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
@@ -311,7 +311,7 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
@@ -430,7 +430,7 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
@@ -668,7 +668,7 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
@@ -787,7 +787,7 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
@@ -906,7 +906,7 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
           test -s "images (2).jpeg"
-          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
