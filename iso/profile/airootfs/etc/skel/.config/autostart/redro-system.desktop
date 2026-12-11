@@ -2,7 +2,7 @@
 Type=Application
 Name=Redro System Monitor
 Comment=Movable Redro desktop system widget
-Exec=sh -c "conky -c ~/.config/conky/system.conf --daemonize"
+Exec=redro-widget-launcher system
 Terminal=false
 OnlyShowIn=XFCE;
 X-GNOME-Autostart-enabled=true
