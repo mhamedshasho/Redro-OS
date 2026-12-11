@@ -10,6 +10,8 @@
 - [ ] Keep the browser desktop as a non-production design reference only.
 
 ## Phase 1 — Native frontend
+- [ ] Deliver the Windows-Settings-style Redro System Control experience described in [CONTROL_CENTER_PARITY.md](CONTROL_CENTER_PARITY.md), with searchable categories and real native settings actions.
+- [ ] Add System, Bluetooth & devices, Network & internet, Personalization, Apps, Accounts, Time & language, Gaming, Accessibility, and Privacy & security categories with honest hardware/service availability states.
 - [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [x] Implement native application search and launch feedback.
