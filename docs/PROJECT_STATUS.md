@@ -19,6 +19,7 @@ The project is moving from source-only development toward a bootable live test i
 - BIOS Syslinux and UEFI systemd-boot boot entries.
 
 ## Update channel foundation\n\n- [x] Version the native Redro package independently from the ISO.
+- [x] Move Redro-owned desktop defaults and hardware inventory assets into the updateable package.
 - [x] Keep ordinary native-app fixes on the package channel instead of rebuilding the ISO.\n- [x] Add a rolling GitHub-hosted testing package repository.\n- [x] Document package-based updates with pacman.\n- [ ] Sign repository databases and packages and provision a trusted key.\n- [ ] Integrate the repository and package into the installed-system installer.\n- [ ] Add update UI, changelog, progress, failure recovery, and rollback.\n\n## Deliberately outside this milestone
 
 - Graphical disk installer: not integrated.
