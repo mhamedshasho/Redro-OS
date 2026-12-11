@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Keyboard Layouts
+Name[ar]=تخطيطات لوحة مفاتيح Redro
+Comment=Arabic and English keyboard layouts
+Comment[ar]=تخطيطات لوحة المفاتيح العربية والإنجليزية
+Exec=setxkbmap -layout us,ara -option grp:alt_shift_toggle
+TryExec=setxkbmap
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
