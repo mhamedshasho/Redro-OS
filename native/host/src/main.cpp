@@ -1487,7 +1487,7 @@ private:
         contentLayout->addWidget(statusCard);
 
         const quint64 generation = contentGeneration;
-        auto *check = [this, status, packages, checkButton, installButton, generation] {
+        auto check = [this, status, packages, checkButton, installButton, generation] {
             const QString executable = QStandardPaths::findExecutable("checkupdates");
             if (executable.isEmpty()) {
                 status->setText(redroText("The update checker is not installed. Install the pacman-contrib package first.", "أداة فحص التحديثات غير مثبتة. يجب تثبيت حزمة pacman-contrib أولاً."));
@@ -1510,7 +1510,7 @@ private:
                     if (exitStatus == QProcess::NormalExit && code == 0) {
                         const QStringList updates = output.split(QRegularExpression("\\r?\\n"), Qt::SkipEmptyParts);
                         status->setText(redroText("%1 package update(s) are available.", "تتوفر %1 من تحديثات الحزم.").arg(updates.size()));
-                        packages->setText(updates.join("\\n"));
+                        packages->setText(updates.join("\n"));
                         installButton->setEnabled(!updates.isEmpty());
                     } else if (exitStatus == QProcess::NormalExit && code == 2 && output.isEmpty()) {
                         status->setText(redroText("Your installed packages are up to date.", "نظامك محدّث ولا توجد حزم أحدث حالياً."));
@@ -1531,7 +1531,7 @@ private:
                 });
             process->start(executable, {});
         };
-        QObject::connect(checkButton, &QPushButton::clicked, this, *check);
+        QObject::connect(checkButton, &QPushButton::clicked, this, check);
         QObject::connect(installButton, &QPushButton::clicked, this,
             [this, status, generation] {
                 if (generation != contentGeneration) return;
