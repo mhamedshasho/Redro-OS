@@ -451,12 +451,17 @@ private:
             for (guint i = 0; i < applications->len; ++i) {
                 auto *app = static_cast<RedroAppInfo *>(g_ptr_array_index(applications, i));
                 const QString name = QString::fromUtf8(app->name);
-                if (!query.isEmpty() && !name.contains(query, Qt::CaseInsensitive)) continue;
+                const QString description = app->description
+                    ? QString::fromUtf8(app->description) : QString();
+                if (!query.isEmpty() &&
+                    !name.contains(query, Qt::CaseInsensitive) &&
+                    !description.contains(query, Qt::CaseInsensitive)) continue;
                 auto *row = new QListWidgetItem(name, list);
                 if (app->icon != nullptr && app->icon[0] != '\0') {
                     row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
                 }
                 row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
+                if (!description.isEmpty()) row->setToolTip(description);
             }
             if (list->count() == 0) {
                 auto *empty = new QListWidgetItem("No matching applications found", list);
@@ -467,7 +472,9 @@ private:
         connect(search, &QLineEdit::textChanged, this, populate);
         connect(list, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem *item) {
-                const QByteArray id = item->data(Qt::UserRole).toString().toUtf8();
+                const QString desktopId = item->data(Qt::UserRole).toString();
+                if (desktopId.isEmpty()) return;
+                const QByteArray id = desktopId.toUtf8();
                 GError *error = nullptr;
                 if (!redro_app_catalog_launch(id.constData(), &error)) {
                     QMessageBox::warning(this, "Redro OS",
