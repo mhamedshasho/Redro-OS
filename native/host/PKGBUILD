@@ -1,6 +1,6 @@
 pkgname=redro-os
 pkgver=0.1.0
-pkgrel=9
+pkgrel=10
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
@@ -27,6 +27,7 @@ package() {
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-widget-position-watch" "$pkgdir/usr/local/bin/redro-widget-position-watch"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-display-init" "$pkgdir/usr/local/bin/redro-display-init"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/etc/skel/." "$pkgdir/etc/skel/"
+  install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/applications/redro-welcome.desktop" "$pkgdir/usr/share/applications/redro-welcome.desktop"
   rm -f "$pkgdir/etc/skel/Desktop/Install-Redro-OS.desktop"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/default/grub" "$pkgdir/usr/share/redro/grub-defaults"
 }
