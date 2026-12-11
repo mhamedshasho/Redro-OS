@@ -463,7 +463,7 @@ public:
         sideLayout->addWidget(tagline);
         const QList<QPair<QString, QString>> navigation = {
             {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("Personalization", "التخصيص"), "appearance"},
-            {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
+            {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Bluetooth", "بلوتوث"), "bluetooth"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
             {redroText("Applications", "التطبيقات"), "applications"}, {redroText("Desktop Widgets", "ودجات سطح المكتب"), "widgets"},
             {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
         };
@@ -538,6 +538,7 @@ private:
         if (page == "overview") showOverview();
         else if (page == "appearance") showAppearance();
         else if (page == "devices") showDevices();
+        else if (page == "bluetooth") showBluetooth();
         else if (page == "network") showNetwork();
         else if (page == "sound") showSound();
         else if (page == "applications") showApplications();
@@ -905,6 +906,130 @@ private:
         addActionCard(redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), redroText("Pointer speed, buttons and touchpad behavior.", "سرعة المؤشر والأزرار وسلوك لوحة اللمس."), "xfce4-mouse-settings", redroText("Mouse settings", "إعدادات الفأرة"));
         addActionCard(redroText("Power management", "إدارة الطاقة"), redroText("Screen blanking, power profile and battery behavior.", "إطفاء الشاشة ووضع الطاقة وسلوك البطارية."), "xfce4-power-manager-settings", redroText("Power settings", "إعدادات الطاقة"));
         addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", "Nemo");
+        contentLayout->addStretch();
+    }
+
+    void showBluetooth() {
+        clearContent();
+        addSectionTitle(redroText("Bluetooth", "بلوتوث"),
+            redroText("Manage Bluetooth power, discover nearby devices and connect paired devices.",
+                      "إدارة تشغيل البلوتوث واكتشاف الأجهزة القريبة والاتصال بالأجهزة المقترنة."));
+
+        auto *statusCard = new QFrame(content);
+        statusCard->setObjectName("metric");
+        auto *statusLayout = new QVBoxLayout(statusCard);
+        auto *statusTitle = new QLabel(redroText("Bluetooth status", "حالة البلوتوث"), statusCard);
+        statusTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        auto *status = new QLabel(redroText("Loading Bluetooth status…", "جارٍ تحميل حالة البلوتوث…"), statusCard);
+        status->setWordWrap(true);
+        statusLayout->addWidget(statusTitle);
+        statusLayout->addWidget(status);
+        contentLayout->addWidget(statusCard);
+
+        auto *powerRow = new QHBoxLayout();
+        auto *powerOn = new QPushButton(redroText("Power on", "تشغيل"), content);
+        auto *powerOff = new QPushButton(redroText("Power off", "إيقاف"), content);
+        auto *serviceButton = new QPushButton(redroText("Enable Bluetooth service", "تفعيل خدمة البلوتوث"), content);
+        powerRow->addWidget(powerOn);
+        powerRow->addWidget(powerOff);
+        powerRow->addWidget(serviceButton);
+        contentLayout->addLayout(powerRow);
+
+        auto *devicesCard = new QFrame(content);
+        devicesCard->setObjectName("metric");
+        auto *devicesLayout = new QVBoxLayout(devicesCard);
+        auto *devicesTitle = new QLabel(redroText("Available devices", "الأجهزة المتاحة"), devicesCard);
+        devicesTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        auto *devices = new QComboBox(devicesCard);
+        auto *scanRow = new QHBoxLayout();
+        auto *scanStart = new QPushButton(redroText("Start scan", "بدء البحث"), devicesCard);
+        auto *scanStop = new QPushButton(redroText("Stop scan", "إيقاف البحث"), devicesCard);
+        auto *refresh = new QPushButton(redroText("Refresh", "تحديث"), devicesCard);
+        scanRow->addWidget(scanStart);
+        scanRow->addWidget(scanStop);
+        scanRow->addWidget(refresh);
+        auto *actions = new QHBoxLayout();
+        auto *pair = new QPushButton(redroText("Pair", "اقتران"), devicesCard);
+        auto *trust = new QPushButton(redroText("Trust", "وثوق"), devicesCard);
+        auto *connectDevice = new QPushButton(redroText("Connect", "اتصال"), devicesCard);
+        auto *disconnectDevice = new QPushButton(redroText("Disconnect", "قطع الاتصال"), devicesCard);
+        actions->addWidget(pair);
+        actions->addWidget(trust);
+        actions->addWidget(connectDevice);
+        actions->addWidget(disconnectDevice);
+        devicesLayout->addWidget(devicesTitle);
+        devicesLayout->addWidget(devices);
+        devicesLayout->addLayout(scanRow);
+        devicesLayout->addLayout(actions);
+        contentLayout->addWidget(devicesCard);
+
+        const quint64 generation = contentGeneration;
+        const auto refreshState = [this, status, devices, generation] {
+            status->setText(redroText("Loading Bluetooth status…", "جارٍ تحميل حالة البلوتوث…"));
+            runRedroCommand(this, "bluetoothctl", {"show"},
+                [this, status, devices, generation](const QString &info, bool ok) {
+                    if (generation != contentGeneration) return;
+                    QString state = info;
+                    if (!ok) state = redroText("Bluetooth service unavailable. Enable the service and try again.",
+                                               "خدمة البلوتوث غير متاحة. فعّل الخدمة ثم حاول مجدداً.");
+                    else {
+                        state.replace("Powered: yes", redroText("Powered: yes", "التشغيل: نعم"));
+                        state.replace("Powered: no", redroText("Powered: no", "التشغيل: لا"));
+                        state.replace("Discovering: yes", redroText("Discovering: yes", "البحث: نشط"));
+                        state.replace("Discovering: no", redroText("Discovering: no", "البحث: متوقف"));
+                    }
+                    status->setText(state);
+                    runRedroCommand(this, "bluetoothctl", {"devices"},
+                        [devices, generation, this](const QString &rows, bool devicesOk) {
+                            if (generation != contentGeneration) return;
+                            const QString selected = devices->currentData().toString();
+                            devices->clear();
+                            if (devicesOk) {
+                                for (const QString &line : rows.split('\n', Qt::SkipEmptyParts)) {
+                                    const QRegularExpression match("^Device\\s+([0-9A-Fa-f:]{17})\\s+(.+)$");
+                                    const auto result = match.match(line.trimmed());
+                                    if (result.hasMatch())
+                                        devices->addItem(result.captured(2), result.captured(1));
+                                }
+                            }
+                            const int index = devices->findData(selected);
+                            if (index >= 0) devices->setCurrentIndex(index);
+                            if (devices->count() == 0)
+                                devices->addItem(redroText("No devices found yet", "لم يتم العثور على أجهزة بعد"), QString());
+                        });
+                });
+        };
+        const auto selectedAddress = [devices] { return devices->currentData().toString(); };
+        const auto runBluetooth = [this, refreshState](const QStringList &args) {
+            runRedroCommand(this, "bluetoothctl", args,
+                [refreshState](const QString &, bool) { refreshState(); });
+        };
+        connect(powerOn, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"power", "on"}); });
+        connect(powerOff, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"power", "off"}); });
+        connect(serviceButton, &QPushButton::clicked, this, [this, refreshState] {
+            runRedroCommand(this, "pkexec", {"systemctl", "enable", "--now", "bluetooth.service"},
+                [refreshState](const QString &, bool) { refreshState(); });
+        });
+        connect(scanStart, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "on"}); });
+        connect(scanStop, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "off"}); });
+        connect(refresh, &QPushButton::clicked, this, refreshState);
+        connect(pair, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
+            const QString address = selectedAddress();
+            if (!address.isEmpty()) runBluetooth({"pair", address});
+        });
+        connect(trust, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
+            const QString address = selectedAddress();
+            if (!address.isEmpty()) runBluetooth({"trust", address});
+        });
+        connect(connectDevice, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
+            const QString address = selectedAddress();
+            if (!address.isEmpty()) runBluetooth({"connect", address});
+        });
+        connect(disconnectDevice, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
+            const QString address = selectedAddress();
+            if (!address.isEmpty()) runBluetooth({"disconnect", address});
+        });
+        refreshState();
         contentLayout->addStretch();
     }
 
