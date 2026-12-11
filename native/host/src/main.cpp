@@ -476,9 +476,12 @@ private:
             for (guint i = 0; i < applications->len; ++i) {
                 auto *app = static_cast<RedroAppInfo *>(g_ptr_array_index(applications, i));
                 const QString name = QString::fromUtf8(app->name);
-                if (!query.isEmpty() && !name.contains(query, Qt::CaseInsensitive)) continue;
+                const QString desktopId = QString::fromUtf8(app->desktop_id);
+                const bool matchesName = name.contains(query, Qt::CaseInsensitive);
+                const bool matchesId = desktopId.contains(query, Qt::CaseInsensitive);
+                if (!query.isEmpty() && !matchesName && !matchesId) continue;
                 auto *row = new QListWidgetItem(name, list);
-                row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
+                row->setData(Qt::UserRole, desktopId);
                 const QString iconName = QString::fromUtf8(app->icon ? app->icon : "");
                 if (!iconName.isEmpty()) row->setIcon(QIcon::fromTheme(iconName));
             }
