@@ -30,3 +30,11 @@
 .download-hero .notice{max-width:850px}
 @media(max-width:680px){.section-heading{align-items:stretch;flex-direction:column}.section-heading>.btn{width:100%}.download-status-grid{grid-template-columns:1fr}.asset-row{align-items:stretch;flex-direction:column}.asset-row .btn{width:100%}.release-card{padding:15px}.hero:after{width:240px;height:240px;inset:auto -100px -100px auto}}
 @media(prefers-reduced-motion:no-preference){.btn,.card,.item{transition:border-color .18s ease,transform .18s ease,background-color .18s ease}.card:hover{border-color:#75404a;transform:translateY(-2px)}}
+
+.release-history{display:grid;gap:14px}
+.history-card{background:var(--surface);border-color:var(--line)}
+.history-card .release-title{font-size:17px}
+.history-card .release-description{font-size:13px}
+[data-release-filters] button{font:inherit;font-size:13px}
+[data-release-filters] button:focus-visible{outline:2px solid #ff8295;outline-offset:3px}
+[data-release-count]{font-size:12px;margin:0 0 12px}

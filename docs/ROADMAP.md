@@ -1,3 +1,5 @@
+> **Release note (2026-12-11):** A public GitHub Release `v2026.1` currently contains an x86_64 ISO and SHA-256 sidecar. Publication is an artifact-availability fact, not evidence that the release-readiness gate has passed. Continue to treat boot, installer, hardware, native integration, and update validation as open until tested and documented.
+
 # Redro OS Roadmap
 
 ## Phase 0 — Development freeze and architecture

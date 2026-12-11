@@ -1,3 +1,5 @@
+> **Release note (2026-12-11):** GitHub Releases contains a non-prerelease `v2026.1` with an x86_64 ISO and SHA-256 sidecar. This confirms that an ISO artifact was published; it does **not** by itself prove successful boot, installation, hardware compatibility, or production readiness. Keep the completion gate below in force until those checks are documented.
+
 # Redro OS — Project Status
 
 ## Current development phase
