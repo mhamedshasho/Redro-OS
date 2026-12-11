@@ -170,7 +170,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 ## Website, documentation, and release process
 
 - [x] Refreshed the GitHub Pages homepage from the current main-branch architecture, implemented features, update behavior, compatibility policy, and honest development status.
-- [ ] Record every test with commit SHA, workflow/run link, test environment, and result.
+- [ ] Record real test results only when the project owner reports them, including commit, device/VM environment, and outcome.
 - [ ] Publish ISO checksum and build metadata only for the exact artifact being distributed.
 - [ ] Define licensing before the first stable public release.
 - [ ] Keep release status explicitly marked as development until all Critical gates pass.
