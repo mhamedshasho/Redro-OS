@@ -274,11 +274,16 @@ private:
     }
 
 
+    bool isKnownWidgetId(const QString &id) const {
+        return id == "clock" || id == "system" || id == "calendar";
+    }
+
     QString autostartDirectory() const {
         return QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/autostart";
     }
 
     bool widgetEnabled(const QString &id) const {
+        if (!isKnownWidgetId(id)) return false;
         const QString path = autostartDirectory() + "/redro-" + id + ".desktop";
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
@@ -287,6 +292,7 @@ private:
     }
 
     bool setWidgetEnabled(const QString &id, bool enabled) {
+        if (!isKnownWidgetId(id)) return false;
         const QString path = autostartDirectory() + "/redro-" + id + ".desktop";
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
