@@ -462,8 +462,13 @@ private:
         clearContent();
         auto *search = new QLineEdit(content);
         search->setPlaceholderText("Search installed applications");
+        search->setAccessibleName("Search installed applications");
+        search->setToolTip("Filter by application name or desktop entry ID");
         auto *refresh = new QPushButton("Refresh applications", content);
+        refresh->setAccessibleName("Refresh application catalog");
+        refresh->setToolTip("Reload installed desktop applications");
         auto *list = new QListWidget(content);
+        list->setAccessibleName("Installed applications");
         auto *searchRow = new QHBoxLayout();
         searchRow->addWidget(search, 1);
         searchRow->addWidget(refresh);
