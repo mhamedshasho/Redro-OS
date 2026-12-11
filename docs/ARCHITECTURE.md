@@ -48,6 +48,4 @@ Package installation, partitioning, account changes, and power operations requir
 
 ## 7. Build and release policy
 
-ISO generation is paused until the native frontend and backend milestones are complete and reviewed. GitHub Actions must not generate, upload, or publish ISO files during this phase. Actions are limited to useful build, package, and website deployment work; automated test workflows are not used. The project owner performs all real testing.
-
-An ISO can be re-enabled only after the frontend/backend completion gate is explicitly approved.
+Development ISO builds are permitted for owner evaluation and must be clearly labelled experimental. GitHub Actions may build and upload ISO artifacts, but must not run automated test suites, VM boot checks, installer audits, or hardware checks. The project owner performs all real testing. A successful build is not a stable-release approval.
