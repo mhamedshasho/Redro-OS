@@ -1,6 +1,15 @@
 name: Redro ISO test build
 
 on:
+  push:
+    branches:
+      - work/iso-testing-readiness
+    paths:
+      - "iso/**"
+      - "native/host/**"
+      - ".github/workflows/live-iso.yml"
+      - "file_000000000d5482128af9d40d6d2cf02a.png"
+      - "images (2).jpeg"
   workflow_dispatch:
     inputs:
       confirm_test_build:
@@ -20,7 +29,7 @@ concurrency:
 
 jobs:
   build-iso:
-    if: ${{ inputs.confirm_test_build == 'yes' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm_test_build == 'yes' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     container:
