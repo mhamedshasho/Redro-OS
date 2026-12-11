@@ -1481,7 +1481,8 @@ private:
             {"Graphics", {"graphics", "image", "photo", "paint", "draw", "gimp", "inkscape", "krita", "camera", "screenshot"}},
             {"Multimedia", {"audio", "video", "music", "media", "vlc", "player", "sound", "obs", "record"}},
             {"Development", {"code", "ide", "developer", "development", "git", "terminal", "qt", "editor", "programming"}},
-            {"Games", {"game", "steam", "lutris", "minecraft", "play"}},
+            {"Games", {"game", "steam", "lutris", "minecraft", "play", "chess", "mines", "aisleriot", "solitaire", "supertuxkart"}},
+            {"Windows compatibility", {"wine", "bottles", "windows application", "windows program"}},
             {"Education", {"education", "learning", "school", "study", "science", "dictionary"}},
             {"System", {"system", "settings", "disk", "partition", "monitor", "manager", "package", "hardware", "file manager"}},
             {"Utilities", {"utility", "calculator", "archive", "compress", "clipboard", "text editor", "notes"}}
@@ -1510,7 +1511,7 @@ private:
         search->setPlaceholderText(redroText("Search installed applications", "ابحث في التطبيقات المثبتة"));
         auto *filters = new QHBoxLayout();
         auto *category = new QComboBox(toolbar);
-        const QStringList categoryKeys = {"All categories", "Favorites", "Internet", "Office", "Graphics", "Multimedia", "Development", "Games", "Education", "System", "Utilities", "Other"};
+        const QStringList categoryKeys = {"All categories", "Favorites", "Internet", "Office", "Graphics", "Multimedia", "Development", "Games", "Windows compatibility", "Education", "System", "Utilities", "Other"};
         for (const QString &key : categoryKeys) category->addItem(redroCategoryText(key), key);
         auto *favoriteOnly = new QCheckBox(redroText("Favorites only", "المفضلة فقط"), toolbar);
         filters->addWidget(category, 1);
