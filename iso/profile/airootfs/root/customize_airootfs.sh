@@ -8,5 +8,5 @@ if [[ ! -s "$package" ]]; then
   exit 1
 fi
 
-pacman -U --noconfirm "$package"
+pacman -U --noconfirm --nodeps "$package"
 rm -f "$package"
