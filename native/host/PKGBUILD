@@ -1,10 +1,10 @@
 pkgname=redro-os
 pkgver=0.1.0
-pkgrel=11
+pkgrel=12
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-depends=('qt6-base' 'glib2' 'zram-generator' 'xfce4-session' 'xfce4-panel' 'xfce4-settings' 'xfdesktop' 'xfwm4' 'xfce4-appfinder' 'xfce4-terminal' 'xfce4-pulseaudio-plugin' 'xfce4-screenshooter' 'xfce4-taskmanager' 'mousepad' 'ristretto' 'xfce4-notifyd' 'xfce4-power-manager' 'sddm' 'conky' 'nemo' 'papirus-icon-theme' 'xdotool' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'polkit-gnome' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib')
+depends=('qt6-base' 'glib2' 'zram-generator' 'xfce4-session' 'xfce4-panel' 'xfce4-whiskermenu-plugin' 'xfce4-settings' 'xfdesktop' 'xfwm4' 'xfce4-appfinder' 'xfce4-terminal' 'xfce4-pulseaudio-plugin' 'xfce4-screenshooter' 'xfce4-taskmanager' 'mousepad' 'ristretto' 'xfce4-notifyd' 'xfce4-power-manager' 'sddm' 'conky' 'nemo' 'papirus-icon-theme' 'xdotool' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'polkit-gnome' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib')
 makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
 _branch="${REDRO_BUILD_REF:-main}"
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#branch=${_branch}")
@@ -23,7 +23,18 @@ package() {
   install -d "$pkgdir/usr/share/themes" "$pkgdir/usr/share/backgrounds/redro" "$pkgdir/usr/share/grub/themes/redro" "$pkgdir/etc/skel"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/usr/share/themes/Redro-Dark" "$pkgdir/usr/share/themes/"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/usr/share/themes/Redro-Light" "$pkgdir/usr/share/themes/"
+  install -Dm644 "$srcdir/redro-os/images/logo for start.png" "$pkgdir/usr/share/pixmaps/redro-start-logo.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg" "$pkgdir/usr/share/backgrounds/redro/redro-wallpaper.svg"
+  install -Dm644 "$srcdir/redro-os/images/aleppo.png" "$pkgdir/usr/share/backgrounds/redro/aleppo.png"
+  install -Dm644 "$srcdir/redro-os/images/damascus.png" "$pkgdir/usr/share/backgrounds/redro/damascus.png"
+  install -Dm644 "$srcdir/redro-os/images/deir ez zor.png" "$pkgdir/usr/share/backgrounds/redro/deir-ez-zor.png"
+  install -Dm644 "$srcdir/redro-os/images/hama.png" "$pkgdir/usr/share/backgrounds/redro/hama.png"
+  install -Dm644 "$srcdir/redro-os/images/hasakah.png" "$pkgdir/usr/share/backgrounds/redro/hasakah.png"
+  install -Dm644 "$srcdir/redro-os/images/homs.png" "$pkgdir/usr/share/backgrounds/redro/homs.png"
+  install -Dm644 "$srcdir/redro-os/images/lattakia.png" "$pkgdir/usr/share/backgrounds/redro/lattakia.png"
+  install -Dm644 "$srcdir/redro-os/images/quneitra.png" "$pkgdir/usr/share/backgrounds/redro/quneitra.png"
+  install -Dm644 "$srcdir/redro-os/images/raqqa.png" "$pkgdir/usr/share/backgrounds/redro/raqqa.png"
+  install -Dm644 "$srcdir/redro-os/images/tartus.png" "$pkgdir/usr/share/backgrounds/redro/tartus.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/grub/themes/redro/theme.txt" "$pkgdir/usr/share/grub/themes/redro/theme.txt"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-widget-position-watch" "$pkgdir/usr/local/bin/redro-widget-position-watch"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-display-init" "$pkgdir/usr/local/bin/redro-display-init"

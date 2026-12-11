@@ -73,6 +73,7 @@ jobs:
           grep -qx 'archinstall' iso/profile/packages.x86_64
           grep -Fq 'Papirus-Dark' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
           grep -Fq 'nemo' iso/profile/airootfs/etc/skel/.config/mimeapps.list
+          python3 tests/validate-regional-wallpapers.py
 
       - name: Build Redro native desktop package
         run: |
@@ -92,6 +93,16 @@ jobs:
           bsdtar -tf "$package" | grep -Fq 'etc/skel/.config/autostart/redro-welcome.desktop'
           bsdtar -tf "$package" | grep -Fq 'usr/share/applications/redro-welcome.desktop'
           bsdtar -tf "$package" | grep -Fq 'usr/share/themes/Redro-Dark/gtk-3.0/gtk.css'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/aleppo.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/damascus.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/deir-ez-zor.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/hama.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/hasakah.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/homs.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/lattakia.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/quneitra.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/raqqa.png'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/backgrounds/redro/tartus.png'
           repo-add /tmp/redro-local/redro-local.db.tar.gz /tmp/redro-local/*.pkg.tar.zst
           test -s /tmp/redro-local/redro-local.db
 

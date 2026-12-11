@@ -39,7 +39,7 @@ missing = sorted(set(plugin_ids) - set(definitions))
 if missing:
     raise SystemExit("missing plugin definitions: " + ", ".join(missing))
 
-required_plugins = {"applicationsmenu", "tasklist", "pager", "systray", "pulseaudio", "clock", "actions"}
+required_plugins = {"whiskermenu", "tasklist", "pager", "systray", "pulseaudio", "clock", "actions"}
 configured = {item.get("value") for item in definitions.values()}
 if not required_plugins.issubset(configured):
     raise SystemExit("required XFCE panel plugins are missing")
@@ -50,13 +50,23 @@ launcher_items = {
     if launcher.get("value") == "launcher"
     for value in launcher.findall("./property[@name='items']/value")
 }
-expected_launchers = {"redro.desktop", "nemo.desktop", "xfce4-terminal.desktop"}
+expected_launchers = {"redro.desktop", "nemo.desktop", "xfce4-terminal.desktop", "firefox.desktop"}
 if not expected_launchers.issubset(launcher_items):
-    raise SystemExit("Redro, Nemo, and terminal launchers must be present")
+    raise SystemExit("Redro, Nemo, terminal, and Firefox launchers must be present")
+
+menu = next(item for item in definitions.values() if item.get("value") == "whiskermenu")
+menu_icon = menu.find("./property[@name='button-icon']")
+if menu_icon is None or menu_icon.get("value") != "/usr/share/pixmaps/redro-start-logo.png":
+    raise SystemExit("Whisker menu must use the Redro start logo")
+logo = Path("iso/profile/airootfs/usr/share/pixmaps/redro-start-logo.png")
+if not logo.is_file() or logo.stat().st_size < 1024:
+    raise SystemExit("Redro start menu logo is missing or unexpectedly small")
+if panel.find("./property[@name='size']").get("value") != "48":
+    raise SystemExit("Cinnamon-style panel height must be 48 pixels")
 
 packages = set(Path("iso/profile/packages.x86_64").read_text().splitlines())
 required_packages = {
-    "xfce4-session", "xfce4-panel", "xfce4-settings", "xfdesktop", "xfwm4",
+    "xfce4-session", "xfce4-panel", "xfce4-whiskermenu-plugin", "xfce4-settings", "xfdesktop", "xfwm4",
     "xfce4-appfinder", "xfce4-terminal", "xfce4-pulseaudio-plugin",
     "xfce4-screenshooter", "xfce4-taskmanager", "nemo", "conky",
 }

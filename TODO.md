@@ -45,6 +45,16 @@ This is the project's active work queue and source of truth for the next enginee
 
 These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
 
+## First-login regional wallpapers
+
+- [x] Add the ten existing Syrian city/governorate photographs from `images/` to the installed Redro wallpaper directory through the Arch package.
+- [x] Add first-login governorate selection to the Welcome setup; apply the matching regional image when available.
+- [x] Add an explicit outside-Syria choice that applies the Redro default wallpaper.
+- [ ] Add photographs for Idlib, Rural Damascus, Daraa, and As-Suwayda; those selections currently use the Redro default until matching images are added.
+- [x] Build the Arch package and native Qt desktop on CI for commit `473da0ff80126ca27e40e54f1f72db63da668613`; both workflows passed. This confirms compilation/package creation only.
+- [x] Add static CI validation for all wallpaper source files, package install mappings, governorate choices, and the outside-Syria default action.
+- [ ] Build the ISO, then verify first-login selection, wallpaper persistence, and the outside-Syria option in a live VM.
+
 ## Critical — release blockers
 
 ### C1. Desktop crash and session recovery
@@ -153,9 +163,21 @@ These checkmarks describe source/configuration implementation. They do **not** m
 |---|---|---|---|
 | 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
 | 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |
+| 2026-12-11 | `473da0ff80126ca27e40e54f1f72db63da668613` — [native build](https://github.com/mhamedshasho/Redro-OS/actions/runs/48863646148), [package build](https://github.com/mhamedshasho/Redro-OS/actions/runs/48863646060) | GitHub Actions / Ubuntu 24.04 + Arch container | Native Qt build and Arch package build passed; package artifact uploaded. No live XFCE or ISO test. |
+| 2026-12-11 | Package artifact `redro-os-0.1.0-12-x86_64.pkg.tar.zst` from run `48863646060` | Package archive inspection | Confirmed all ten Syrian PNG wallpapers plus the Redro SVG are installed under `/usr/share/backgrounds/redro/`; confirmed the first-login Welcome autostart entry is packaged. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
 
 ## Next task
 
 **Continue C1 with a live-session test harness and non-destructive crash/restart verification.** Confirm the helper's commands against the XFCE versions in the Arch build environment, then test Control Center exit/relaunch and panel/window-manager recovery in a disposable live VM. Do not claim C1 accepted until that runtime evidence exists.
+
+
+## Cinnamon-inspired desktop shell
+
+- [x] Use the repository's `images/logo for start.png` as the XFCE Whisker start-menu button icon.
+- [x] Replace the basic applications menu with the searchable Whisker menu and include it in both ISO and package dependencies.
+- [x] Expand the bottom panel to 48 px, add Firefox to pinned launchers, group task buttons, and configure a compact digital clock/date.
+- [x] Add static validation for the start logo, menu plugin, launchers, and panel dimensions.
+- [ ] Build and boot the updated ISO to tune menu sizing, panel spacing, window-button grouping, and theme consistency against Linux Mint Cinnamon.
+- [ ] Add a matching Redro XFWM window-decoration theme and refine desktop context-menu behavior after visual testing.
