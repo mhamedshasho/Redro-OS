@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QDateTime>
+#include <QTimer>
 #include <QPushButton>
 #include <QLineEdit>
 #include <QVBoxLayout>
@@ -154,16 +155,19 @@ public:
         auto *widgetsButton = new QPushButton("Desktop Widgets");
         auto *settingsButton = new QPushButton("Desktop Settings");
         auto *updatesButton = new QPushButton("System Updates");
+        auto *welcomeButton = new QPushButton("Welcome to Redro");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
         widgetsButton->setObjectName("navButton");
         settingsButton->setObjectName("navButton");
         updatesButton->setObjectName("navButton");
+        welcomeButton->setObjectName("navButton");
         sideLayout->addWidget(overviewButton);
         sideLayout->addWidget(appsButton);
         sideLayout->addWidget(widgetsButton);
         sideLayout->addWidget(settingsButton);
         sideLayout->addWidget(updatesButton);
+        sideLayout->addWidget(welcomeButton);
         sideLayout->addStretch();
 
         auto *mainPanel = new QWidget(root);
@@ -187,6 +191,7 @@ public:
         connect(widgetsButton, &QPushButton::clicked, this, [this] { showWidgets(); });
         connect(settingsButton, &QPushButton::clicked, this, [this] { showDesktopSettings(); });
         connect(updatesButton, &QPushButton::clicked, this, [this] { showUpdates(); });
+        connect(welcomeButton, &QPushButton::clicked, this, [this] { showWelcome(); });
         showOverview();
 
         QSettings settings("Redro", "ControlCenter");
@@ -527,6 +532,11 @@ int main(int argc, char **argv) {
     app.setApplicationName("Redro OS");
     RedroWindow window;
     window.show();
+    QSettings welcomeSettings("Redro", "ControlCenter");
+    if (!welcomeSettings.value("welcomeShown", false).toBool()) {
+        welcomeSettings.setValue("welcomeShown", true);
+        QTimer::singleShot(650, &window, [&window] { window.showWelcome(); });
+    }
     const int result = app.exec();
     return result;
 }
