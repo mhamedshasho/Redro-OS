@@ -44,6 +44,8 @@ jobs:
           grep -q 'id="desktop"' docs/experience.html
           grep -q 'preview/index.html' docs/experience.html
           grep -q 'جرّب Redro عبر الإنترنت' docs/index.html
+          test -s docs/downloads/index.html
+          grep -q 'downloads/index.html' docs/index.html
           test -s docs/users/index.html
           test -s docs/developers/index.html
           test -s docs/updates/index.html
