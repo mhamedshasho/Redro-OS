@@ -1,0 +1,16 @@
+@define-color redro_bg #f4f4f6;
+@define-color redro_surface #ffffff;
+@define-color redro_surface2 #e9e9ed;
+@define-color redro_text #202026;
+@define-color redro_muted #666671;
+@define-color redro_accent #c92736;
+* { -gtk-secondary-caret-color: @redro_accent; }
+window, dialog, .background { background-color: @redro_bg; color: @redro_text; }
+headerbar, .titlebar { background-image: linear-gradient(to bottom, #ffffff, #eeeeF1); color: @redro_text; border-color: #d3d3da; }
+button { color: @redro_text; background-image: linear-gradient(to bottom, #ffffff, #e8e8ed); border: 1px solid #c9c9d1; border-radius: 8px; padding: 7px 12px; }
+button:hover { background-image: none; background-color: #f9dadd; border-color: @redro_accent; }
+button:checked, button:active { background-image: none; background-color: #c92736; color: white; }
+entry, spinbutton, textview, view, treeview, list, listview { background-color: #ffffff; color: @redro_text; border: 1px solid #c9c9d1; border-radius: 6px; caret-color: @redro_accent; }
+selection { background-color: @redro_accent; color: white; }
+menubar, menu, popover, tooltip { background-color: @redro_surface; color: @redro_text; border: 1px solid #d3d3da; }
+scrollbar slider { background-color: #b6b6bf; border-radius: 8px; }
