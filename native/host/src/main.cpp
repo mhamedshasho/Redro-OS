@@ -28,6 +28,7 @@
 #include <QSettings>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QLocale>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -176,8 +177,6 @@ public:
         layout->addWidget(sidebar);
         layout->addWidget(mainPanel, 1);
         setCentralWidget(root);
-        const QString locale = qEnvironmentVariable("LANG");
-        if (locale.startsWith("ar") || locale.startsWith("AR")) setLayoutDirection(Qt::RightToLeft);
 
         connect(overviewButton, &QPushButton::clicked, this, [this] { showOverview(); });
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
@@ -490,6 +489,7 @@ private:
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("Redro OS");
+    QApplication::setLayoutDirection(QLocale::system().textDirection());
     RedroWindow window;
     window.show();
     const int result = app.exec();
