@@ -554,7 +554,7 @@ private:
         }
     }
 
-    void addMetric(const QString &label, const QString &value) {
+    QLabel *addMetric(const QString &label, const QString &value) {
         auto *card = new QFrame(content);
         card->setObjectName("metric");
         auto *box = new QVBoxLayout(card);
@@ -564,6 +564,7 @@ private:
         box->addWidget(name);
         box->addWidget(number);
         contentLayout->addWidget(card);
+        return number;
     }
 
     void showOverview() {
@@ -581,8 +582,23 @@ private:
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
         addMetric(redroText("Desktop environment", "بيئة سطح المكتب"), desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
         addMetric(redroText("Battery", "البطارية"), readBatterySummary());
-        addMetric(redroText("Network", "الشبكة"), readNetworkSummary());
-        addMetric(redroText("Audio output", "مخرج الصوت"), readAudioSummary());
+        auto *networkMetric = addMetric(redroText("Network", "الشبكة"),
+            redroText("Loading…", "جارٍ التحميل…"));
+        auto *audioMetric = addMetric(redroText("Audio output", "مخرج الصوت"),
+            redroText("Loading…", "جارٍ التحميل…"));
+        const quint64 overviewGeneration = contentGeneration;
+        runRedroCommand(this, "nmcli", {"-t", "-f", "STATE,CONNECTIVITY", "general"},
+            [this, networkMetric, overviewGeneration](const QString &value, bool ok) {
+                if (overviewGeneration != contentGeneration) return;
+                networkMetric->setText(ok && !value.isEmpty() ? value :
+                    redroText("Status unavailable", "الحالة غير متاحة"));
+            });
+        runRedroCommand(this, "wpctl", {"get-volume", "@DEFAULT_AUDIO_SINK@"},
+            [this, audioMetric, overviewGeneration](const QString &value, bool ok) {
+                if (overviewGeneration != contentGeneration) return;
+                audioMetric->setText(ok && !value.isEmpty() ? value :
+                    redroText("Audio status unavailable", "حالة الصوت غير متاحة"));
+            });
         auto *quickControls = new QFrame(content);
         quickControls->setObjectName("metric");
         auto *quickLayout = new QHBoxLayout(quickControls);
