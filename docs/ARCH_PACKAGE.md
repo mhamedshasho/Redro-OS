@@ -4,7 +4,7 @@ The current native application is a Qt 6 Widgets application integrated with XFC
 
 ## Build
 
-On an Arch Linux x86_64 build environment with base-devel, CMake, Ninja, Qt 6 Base, GLib 2, and pkgconf installed:
+On an Arch Linux x86_64 build environment with base-devel, CMake, Ninja, Qt 6 Base, GLib 2, pkgconf, NetworkManager, PipeWire, WirePlumber, pipewire-pulse, and libpulse available as runtime dependencies:
 
 ```bash
 cd native/host
