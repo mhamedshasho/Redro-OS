@@ -13,7 +13,8 @@ The HTML/CSS/JavaScript desktop is a browser preview and design reference only. 
 ## Implemented foundations
 
 - Arch Linux and Archiso configuration in the repository.
-- XFCE and SDDM live-session configuration.
+- XFCE live-session configuration with tty1 autologin and `startx`.
+- Nemo as the default directory handler and Papirus-Dark as the staged icon theme for the testing image.
 - Initial XFCE appearance, session, and Conky widget configuration.
 - Native Qt 6 control-center foundation and application discovery/launch support.
 - Read-only system overview for CPU, memory, uptime, kernel, storage, battery, network, and audio where system interfaces exist.
