@@ -8,6 +8,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QWidget>
+#include <QScrollArea>
 #include <QHeaderView>
 #include <QSysInfo>
 #include <QDir>
@@ -168,9 +169,15 @@ public:
         heading->setObjectName("heading");
         mainLayout->addWidget(heading);
 
-        content = new QWidget(mainPanel);
+        auto *scrollArea = new QScrollArea(mainPanel);
+        scrollArea->setWidgetResizable(true);
+        scrollArea->setFrameShape(QFrame::NoFrame);
+        content = new QWidget(scrollArea);
         contentLayout = new QVBoxLayout(content);
-        mainLayout->addWidget(content);
+        contentLayout->setContentsMargins(8, 8, 8, 8);
+        contentLayout->setSpacing(12);
+        scrollArea->setWidget(content);
+        mainLayout->addWidget(scrollArea, 1);
 
         layout->addWidget(sidebar);
         layout->addWidget(mainPanel, 1);
