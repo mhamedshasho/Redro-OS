@@ -16,6 +16,18 @@ Redro OS is under active ISO integration on `main`. CI builds the native Qt desk
 - Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget.
 - Welcome screen is launched on first login and explains the installer, Software Update Center, and included applications.
 
+## Welcome and login component decisions
+
+- First-login Welcome uses the existing Redro native Qt application and remains integrated with the XFCE session. It now offers direct actions to open Redro Control Center, launch the installer, or open Nemo.
+- This is an intentional compatibility choice: the current project already ships and builds the Redro Qt application, so the welcome flow does not introduce a second toolkit or a parallel onboarding stack.
+- Linux Mint Welcome is a useful UX reference, but its APT, python-apt, and Mint-specific integrations are not directly portable to Arch.
+- KDE Plasma Welcome is not selected because it is designed for Plasma and pulls in a large Qt/KDE Frameworks dependency set that is unjustified on this XFCE system.
+- GNOME Initial Setup is not selected because it is coupled to GNOME/GDM setup flows rather than being a general XFCE post-login welcome.
+- Manjaro Hello is not selected because the repository reviewed for it is archived.
+- No verified official EndeavourOS Welcome repository was identified in the repository search; no third-party project is being represented as an official component.
+- Keep the existing SDDM greeter and its recovery path unchanged for this ISO. SDDM Astronaut is only a future static-theme evaluation candidate; do not activate it until its assets/licences, Qt dependencies, keyboard accessibility, resolution handling, and fallback recovery have been tested.
+- No external welcome or greeter project has been vendored into the ISO.
+
 ## Software Update Center
 
 - A dedicated Software Updates page is available in the Control Center navigation.
