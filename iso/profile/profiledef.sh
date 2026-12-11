@@ -16,4 +16,5 @@ file_permissions=(
   ["/usr/local/bin/redro-hardware-scan"]="0:0:755"
   ["/usr/local/bin/redro-installer"]="0:0:755"
   ["/usr/local/bin/redro-widget-position-watch"]="0:0:755"
+  ["/etc/skel/Desktop/Install-Redro-OS.desktop"]="0:0:755"
 )
