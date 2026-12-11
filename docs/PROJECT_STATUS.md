@@ -39,6 +39,7 @@ Redro OS is under active source development on `main`. ISO generation is paused 
 - A dedicated Software Updates page is available in the Control Center navigation.
 - It runs `checkupdates` from `pacman-contrib` to list package updates from configured Arch repositories.
 - It shows the update count and package/version lines, reports up-to-date and error states, and asks for confirmation before opening the package transaction.
+- Before launching an update, the UI now checks for an existing pacman database lock, verifies that `sudo` and `pacman` are available, and confirms that root storage is ready. This is source-level implementation; the project owner will verify it in the live desktop.
 - Install uses `sudo pacman -Syu` in XFCE Terminal, so pacman displays transaction details, asks for authorization/confirmation, and reports its own result.
 - This is a first functional update-center implementation, not yet equivalent to Linux Mint's full graphical Update Manager.
 - No signed production Redro package repository, graphical transaction preview, changelog feed, automatic background refresh, or rollback service exists yet.
@@ -62,7 +63,7 @@ Redro OS is under active source development on `main`. ISO generation is paused 
 
 Do not call the next ISO stable or ready for broad physical installation until the project owner has completed and reported:
 1. BIOS and UEFI boot to the live desktop.
-3. Welcome, themes, wallpaper, Nemo, panel, applications, updater, and widgets are visually checked in XFCE.
+2. Welcome, themes, wallpaper, Nemo, panel, applications, updater, and widgets are visually checked in XFCE.
 4. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
 5. The installed system boots from disk and shows first-login Welcome.
 6. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.
