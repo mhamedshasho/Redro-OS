@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: redro-live-iso-\${{ github.ref }}
+  group: redro-live-iso-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -82,7 +82,7 @@ jobs:
           cmake --build /tmp/redro-native-build --parallel 2
           DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
           install -d iso/profile/airootfs/usr/share/redro
-          sed -i "s/^pkgrel=.*/pkgrel=\${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
+          sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
           awk -F= '/^pkgver=/{v=$2} /^pkgrel=/{r=$2} END{print v "-" r}' native/host/PKGBUILD > iso/profile/airootfs/usr/share/redro/version
           test -s iso/profile/airootfs/usr/share/redro/version
           test -x iso/profile/airootfs/usr/bin/redro-shell
@@ -104,22 +104,22 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           images=(out/*.iso)
-          test "\${#images[@]}" -eq 1
-          test -s "\${images[0]}"
-          file "\${images[0]}"
-          xorriso -indev "\${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
+          test "${#images[@]}" -eq 1
+          test -s "${images[0]}"
+          file "${images[0]}"
+          xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
-          image_name="$(basename "\${images[0]}")"
+          image_name="$(basename "${images[0]}")"
           (cd out && sha256sum "$image_name" > "$image_name.sha256")
           cat "out/$image_name.sha256"
           {
             echo "## Redro OS live ISO artifact"
             echo
-            echo "Image: $(basename "\${images[0]}")"
-            echo "Size: $(du -h "\${images[0]}" | cut -f1)"
+            echo "Image: $(basename "${images[0]}")"
+            echo "Size: $(du -h "${images[0]}" | cut -f1)"
             echo "Commit: $GITHUB_SHA"
-            echo "SHA-256: $(cut -d ' ' -f1 "\${images[0]}.sha256")"
+            echo "SHA-256: $(cut -d ' ' -f1 "${images[0]}.sha256")"
             echo
             echo "Experimental live image with the Calamares graphical installer. ISO creation and boot-catalog validation do not prove that the installer works or that installation is safe; test only in a disposable virtual machine until the installer acceptance checks pass."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -127,7 +127,7 @@ jobs:
       - name: Upload ISO for manual live testing
         uses: actions/upload-artifact@v4
         with:
-          name: redro-live-x86_64-\${{ github.run_number }}
+          name: redro-live-x86_64-${{ github.run_number }}
           path: |
             out/*.iso
             out/*.iso.sha256
