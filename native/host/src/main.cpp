@@ -1172,6 +1172,7 @@ private:
                             seen.insert(ssid);
                             nearbyNetworks->addItem(QString("%1  ·  %2%  ·  %3")
                                 .arg(ssid, signal, security.isEmpty() ? redroText("Open", "مفتوحة") : security), ssid);
+                            nearbyNetworks->setItemData(nearbyNetworks->count() - 1, security, Qt::ToolTipRole);
                         }
                     }
                     wifiFeedback->setText(!ok
@@ -1195,7 +1196,7 @@ private:
             auto *password = new QLineEdit(&dialog);
             password->setEchoMode(QLineEdit::Password);
             password->setPlaceholderText(redroText("Wi-Fi password (leave empty for open networks)", "كلمة مرور Wi-Fi (اتركها فارغة للشبكات المفتوحة)"));
-            auto *buttons = new QDialogButtonBox(QDialogButtonBox::Connect | QDialogButtonBox::Cancel, &dialog);
+            auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
             layout->addWidget(name);
             layout->addWidget(password);
             layout->addWidget(buttons);
@@ -1203,6 +1204,11 @@ private:
             connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
             if (dialog.exec() != QDialog::Accepted) return;
             const QString secret = password->text();
+            const QString security = nearbyNetworks->currentData(Qt::ToolTipRole).toString();
+            if (!security.isEmpty() && secret.isEmpty()) {
+                wifiFeedback->setText(redroText("Enter the password for this secured network.", "أدخل كلمة مرور هذه الشبكة المحمية."));
+                return;
+            }
             QStringList args{"device", "wifi", "connect", ssid};
             if (!secret.isEmpty()) args << "password" << secret;
             wifiFeedback->setText(redroText("Connecting…", "جارٍ الاتصال…"));
