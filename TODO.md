@@ -20,8 +20,8 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Removed automated test, VM boot, installer-audit, and prototype-check workflows at the project owner's request.
 - [x] Removed test steps from the native desktop workflow; it now builds the Qt desktop application only.
 - [x] Removed website validation commands from the Pages deployment workflow; it now syncs and deploys website files.
-- [x] Removed the ISO workflow while ISO generation remains paused by the architecture and roadmap policy.
-- [ ] Keep GitHub Actions limited to useful build/package/deployment work; all real boot, install, desktop, and hardware testing is performed by the project owner.
+- [x] Replaced the removed ISO workflow with a build-only experimental ISO workflow; stable release publishing remains gated.
+- [x] Keep GitHub Actions limited to build/package/deployment work; all real boot, install, desktop, and hardware testing is performed by the project owner.
 
 ## Package build workflow
 
@@ -48,7 +48,7 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Desktop application bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, archive tools, Htop, Fastfetch, Git, curl, and wget.
 - [ ] Keep Wine and Bottles as user-selectable optional compatibility software; do not add them or other specialist apps to the default ISO.
 - [x] Live installer entry launches Archinstall's interactive text interface and runs a Redro post-install wrapper.
-- [x] Build/deployment workflows exist for the native Qt application, Arch package, and GitHub Pages; ISO generation is paused.
+- [x] Build/deployment workflows exist for the native Qt application, Arch package, GitHub Pages, and experimental ISO artifacts.
 - [x] Added a manual XFCE desktop recovery helper and Applications-menu launcher.
 - [x] Expanded the XFCE panel profile with Redro, Nemo, terminal, task list, workspace pager, tray, audio, clock, and session actions.
 - [x] Added source-side configuration validation tooling for panel plugins, launcher IDs, required packages, Conky autostart, and XFCE XML; it is no longer run by GitHub Actions.
