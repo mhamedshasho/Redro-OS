@@ -21,11 +21,11 @@
 - The installed-app catalog now captures application descriptions. Control Center search matches both application names and descriptions, and the launcher ignores the non-actionable empty-results row.
 - The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
 - Overview quick actions navigate to the Redro-native Network and Sound pages.
-- Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
+- Arabic locale detection applies right-to-left layout direction. Arabic translation has been added across the Control Center, with remaining labels and third-party application localization still requiring manual review. Small-screen visual validation remains open.
 - A first-run native Qt welcome wizard is implemented with a redesigned Redro-branded layout, bilingual Arabic/English greeting, governorate selector, large regional artwork preview, saved preferences, and Redro Dark/Light appearance selection. Dedicated artwork now exists for all 14 governorates: ten supplied PNGs plus four new regional SVG illustrations. It persists the selected region and appearance, applies a matching GTK accent palette, switches Redro-Papirus-Dark/Redro-Papirus icons, and updates the XFCE wallpaper.
 - The live profile autostarts the welcome wizard on the first XFCE login and includes a menu launcher for reopening it. The live ISO workflow now builds and stages the native Qt shell and supplied regional artwork; ISO generation remains disabled pending owner approval and runtime validation.
-- The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
-- The native host and Arch package have build workflows. Automated test workflows are intentionally not part of the current owner-requested validation process; compilation is not runtime verification.
+- The Rust bridge validator implements the documented v1 request contract, method parameters, and C ABI validation codes in `docs/BRIDGE_API.md`. Runtime service integration and manual validation remain open.
+- The native host and Arch package have build workflows. Automated test workflows are intentionally excluded from the current owner-requested process; compilation is not runtime verification. Changes are validated through successful builds followed by manual checks in a real XFCE session.
 - `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
 
 ## Frontend decision
@@ -48,20 +48,20 @@
 
 | Area | Current state | Required work |
 |---|---|---|
-| Native frontend | Initial Qt control center and first-run welcome wizard implemented | Complete and test the optional native Qt 6 Redro control center and welcome flow in an XFCE session. |
-| Backend API | Request protocol v1 and validator error codes documented; expanded Rust request validation coverage | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
+| Native frontend | Initial Qt control center and first-run welcome wizard implemented | Complete and manually validate the optional native Qt 6 Redro control center and welcome flow in an XFCE session. |
+| Backend API | Request protocol v1 and validator error codes documented; documented Rust request validation contract | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
 | App catalog | Sorted discovery, name/description search, themed icons, launch feedback, category filters, persistent favorites, and empty state | Validate category accuracy, desktop-entry icon resolution, favorite persistence, and application launching in a real XFCE session. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Complete manual runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
 | Settings | XFCE defaults, Redro-branded panel, first-run regional welcome wizard, Redro Dark/Light presets, Papirus variants, native settings launchers | Verify panel plugin loading, regional wallpaper selection/fallback, GTK palette, theme persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
-| Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
+| Installer | Not implemented | Complete installer research and authorization design; perform manual disposable-VM validation when implementation begins. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
 | Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design and test an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports. |
 
 ## Completion gate before ISO resumes
 
-1. Native Qt 6 control center builds and launches in an XFCE session.
+1. Native Qt 6 control center builds and is manually verified to launch in an XFCE session.
 2. Backend API contracts are documented and reviewed; runtime integration is manually validated.
 3. Frontend-to-backend integration works without WebKit or a browser runtime.
 4. App discovery and launch are verified in a real Linux session.
