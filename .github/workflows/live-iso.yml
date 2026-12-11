@@ -54,7 +54,7 @@ jobs:
           pacman -Syu --noconfirm --needed archiso syslinux
       - name: Build native Redro desktop and welcome wizard
         run: |
-          pacman -Syu --noconfirm --needed cmake ninja pkgconf gcc qt6-base glib2
+          pacman -Syu --noconfirm --needed cmake ninja pkgconf gcc qt6-base qt6-svg glib2
           cmake -S native/host -B /tmp/redro-native-build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/redro-native-build --parallel
           test -x /tmp/redro-native-build/redro-shell
@@ -84,6 +84,10 @@ jobs:
             test -s "$GITHUB_WORKSPACE/images/$image"
             install -m 0644 "$GITHUB_WORKSPACE/images/$image" "/tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/$image"
           done
+          for image in rural-damascus.svg daraa.svg suwayda.svg idlib.svg; do
+            test -s "$GITHUB_WORKSPACE/images/regions/$image"
+            install -m 0644 "$GITHUB_WORKSPACE/images/regions/$image" "/tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/$image"
+          done
           install -m 0644 "$GITHUB_WORKSPACE/images/logo for start.png" /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
           install -m 0644 "$GITHUB_WORKSPACE/images/logo for start.png" /tmp/redro-profile/airootfs/usr/share/icons/hicolor/48x48/apps/redro-logo.png
           install -m 0644 "$GITHUB_WORKSPACE/images (2).jpeg" /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
@@ -95,6 +99,10 @@ jobs:
           test -s /tmp/redro-profile/airootfs/usr/share/applications/redro-welcome.desktop
           test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/aleppo.png
           test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/damascus.png
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/rural-damascus.svg
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/daraa.svg
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/suwayda.svg
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/idlib.svg
           mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
           ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
           ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
