@@ -85,6 +85,13 @@ jobs:
         run: |
           set -euo pipefail
           cp -a iso/profile /tmp/redro-profile
+          rm -rf /tmp/redro-profile/airootfs/etc/skel/.config
+          rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-widget-position-watch
+          rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-display-init
+          rm -rf /tmp/redro-profile/airootfs/usr/share/themes/Redro-Dark
+          rm -rf /tmp/redro-profile/airootfs/usr/share/themes/Redro-Light
+          rm -rf /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
+          rm -rf /tmp/redro-profile/airootfs/usr/share/grub/themes/redro
           install -d /tmp/redro-profile/airootfs/usr/share/redro/installer
           package="$(find /tmp/redro-local -maxdepth 1 -type f -name 'redro-os-[0-9]*.pkg.tar.zst' ! -name '*-debug-*' | head -n 1)"
           test -n "$package"
