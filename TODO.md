@@ -34,6 +34,9 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Live installer entry launches Archinstall's interactive text interface and runs a Redro post-install wrapper.
 - [x] CI workflows exist for native desktop, Arch package, and ISO build/validation.
 - [x] Added a manual XFCE desktop recovery helper and Applications-menu launcher; package and ISO workflow checks are updated.
+- [x] Expanded the XFCE panel profile with Redro, Nemo, terminal, task list, workspace pager, tray, audio, clock, and session actions.
+- [x] Added a static validator for panel plugins, launcher IDs, required packages, Conky autostart, and XFCE XML.
+- [x] Made Control Center page content scrollable to prevent content clipping on shorter displays; runtime layout validation remains open.
 
 These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
 
@@ -70,6 +73,11 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - Acceptance: clean install, reboot, login, and core desktop smoke test all pass on a disposable disk.
 
 ## High — desktop usability and hardware
+
+### H0. Panel and Control Center layout
+- [ ] Verify the expanded panel layout in a live XFCE session at 1024×768 and 1366×768.
+- [ ] Confirm every panel launcher and plugin loads without missing-plugin warnings.
+- [ ] Verify Control Center pages scroll and remain reachable at 360×480, 768×600, and desktop sizes.
 
 ### H1. GPU and display compatibility
 - [ ] Test the live desktop with available Intel, AMD, and NVIDIA configurations where practical.
