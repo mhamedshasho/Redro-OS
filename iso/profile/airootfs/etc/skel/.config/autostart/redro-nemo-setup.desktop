@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Nemo Setup
+Comment=Apply Redro file manager preferences
+Exec=/usr/local/bin/redro-nemo-setup
+OnlyShowIn=XFCE;
+NoDisplay=true
+Terminal=false
+StartupNotify=false
