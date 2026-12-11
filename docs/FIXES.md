@@ -12,3 +12,7 @@ This file records verified repository changes. A successful CI build is not proo
 - Reduced the control-center default window size and minimum dimensions to improve behavior on smaller displays.
 - Expanded Rust bridge validator tests for malformed JSON, invalid request IDs, unknown methods, parameter shape, extra launch parameters, and invalid desktop-entry identifiers.
 - Added a versioned protocol contract document and explicit known-problems tracking.
+
+- Added a default XFCE panel profile with application menu, Redro/file-manager/terminal launchers, task list, workspace switcher, system tray, audio indicator, clock, and session actions.
+- Added structural validation for XFCE panel plugin references and launchers, plus a headless XFCE session smoke-test job. The smoke-test result is pending and no physical-hardware runtime claim is made.
+- Made Control Center page content vertically scrollable to improve access to long pages on smaller displays.
