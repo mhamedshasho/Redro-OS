@@ -46,3 +46,14 @@ jobs:
         run: cmake -S native/host -B build/native-host -G Ninja
       - name: Build native Qt 6 desktop
         run: cmake --build build/native-host --parallel 2
+
+  xfce-session-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XFCE session test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xfce4-session xfce4-panel xfce4-settings xfdesktop4 xfwm4 xfconf xfce4-appfinder xfce4-terminal thunar xfce4-pulseaudio-plugin dbus-x11 xvfb xauth
+      - name: Boot an XFCE session and verify the Redro panel
+        run: xvfb-run -a dbus-run-session -- bash tests/smoke-xfce-session.sh
