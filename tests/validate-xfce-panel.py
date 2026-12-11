@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-config = Path("iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml")
-root = ET.parse(config).getroot()
+profile = Path("iso/profile/airootfs/etc/skel/.config")
+panel_config = profile / "xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+root = ET.parse(panel_config).getroot()
 if root.tag != "channel" or root.get("name") != "xfce4-panel":
     raise SystemExit("invalid XFCE panel channel")
 
@@ -39,9 +39,9 @@ missing = sorted(set(plugin_ids) - set(definitions))
 if missing:
     raise SystemExit("missing plugin definitions: " + ", ".join(missing))
 
-required = {"applicationsmenu", "tasklist", "pager", "systray", "pulseaudio", "clock", "actions"}
+required_plugins = {"applicationsmenu", "tasklist", "pager", "systray", "pulseaudio", "clock", "actions"}
 configured = {item.get("value") for item in definitions.values()}
-if not required.issubset(configured):
+if not required_plugins.issubset(configured):
     raise SystemExit("required XFCE panel plugins are missing")
 
 launchers = [item for item in definitions.values() if item.get("value") == "launcher"]
@@ -50,8 +50,31 @@ launcher_items = {
     for launcher in launchers
     for value in launcher.findall("./property[@name='items']/value")
 }
-expected = {"redro.desktop", "org.xfce.Thunar.desktop", "xfce4-terminal.desktop"}
-if not expected.issubset(launcher_items):
+expected_launchers = {"redro.desktop", "org.xfce.Thunar.desktop", "xfce4-terminal.desktop"}
+if not expected_launchers.issubset(launcher_items):
     raise SystemExit("Redro, file manager, and terminal launchers must be present")
 
-print("XFCE panel XML: valid structure, plugin references, and launchers")
+packages = set(Path("iso/profile/packages.x86_64").read_text().splitlines())
+required_packages = {
+    "xfce4-session", "xfce4-panel", "xfce4-settings", "xfdesktop", "xfwm4",
+    "xfce4-appfinder", "xfce4-terminal", "xfce4-pulseaudio-plugin",
+    "xfce4-screenshooter", "xfce4-taskmanager", "thunar", "conky",
+}
+missing_packages = sorted(required_packages - packages)
+if missing_packages:
+    raise SystemExit("required XFCE packages are missing: " + ", ".join(missing_packages))
+
+autostart = profile / "autostart"
+for widget in ("redro-clock.desktop", "redro-calendar.desktop", "redro-system.desktop"):
+    if not (autostart / widget).is_file():
+        raise SystemExit("missing Conky widget autostart entry: " + widget)
+
+conky = profile / "conky"
+for config_name in ("conky.conf", "calendar.conf", "system.conf"):
+    if not (conky / config_name).is_file():
+        raise SystemExit("missing Conky configuration: " + config_name)
+
+for xml_file in (profile / "xfce4/xfconf/xfce-perchannel-xml").glob("*.xml"):
+    ET.parse(xml_file)
+
+print("XFCE profile: panel plugins, launchers, packages, Conky autostart, and XML are valid")
