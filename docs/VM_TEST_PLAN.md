@@ -8,8 +8,10 @@ The live image is being migrated to a native XFCE X11 session:
 - Xorg started by `startx`.
 - XFCE started by `startxfce4` inside a D-Bus session.
 - Window manager: xfwm4.
+- Default file manager: Nemo, with the `inode/directory` MIME association set in the live user's profile.
+- Icon theme: Papirus-Dark; verify icon rendering and fallback behavior.
 - Panel and application menu: xfce4-panel and xfce4-appfinder.
-- File manager: Thunar.
+- File manager: Nemo.
 - Terminal: XFCE Terminal.
 
 The old HTML/WebKit prototype is not the live desktop and is not an acceptable desktop test target.
@@ -30,8 +32,12 @@ The old HTML/WebKit prototype is not the live desktop and is not an acceptable d
 - [ ] XFCE session starts without WebKitGTK or `redro-host`.
 - [ ] xfwm4 manages windows and keyboard shortcuts.
 - [ ] xfce4-panel and application menu respond.
-- [ ] Thunar opens and browses the actual live filesystem.
+- [ ] Nemo opens and browses the actual live filesystem.
 - [ ] XFCE Terminal opens a real shell.
+- [ ] Redro Control Center (`redro-shell`) opens from the XFCE application menu.
+- [ ] Redro Overview reports sensible values or clear unavailable states.
+- [ ] Redro Applications search lists installed desktop entries and launches a harmless application.
+- [ ] Papirus-Dark icons render in the panel, file manager, and application menu.
 - [ ] NetworkManager applet reports network state.
 - [ ] Audio devices are visible to PipeWire / WirePlumber where supported.
 - [ ] Reboot and shutdown actions work safely.
@@ -48,7 +54,7 @@ The old HTML/WebKit prototype is not the live desktop and is not an acceptable d
 Run at 2 GB, 4 GB, and 8 GB:
 1. Boot and wait for the desktop to settle.
 2. Record idle RAM and zram status.
-3. Open Thunar, Terminal, settings, and several windows.
+3. Open Nemo, Terminal, settings, and several windows.
 4. Launch a browser only if installed.
 5. Close applications and observe memory recovery.
 
