@@ -40,10 +40,12 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 - [ ] Nemo opens from the panel, desktop folders, and file-open actions.
 - [ ] XFCE Terminal opens a real shell.
 - [ ] Redro Control Center opens independently of the XFCE session.
+- [ ] Live-user provisioning copies the complete `/etc/skel` defaults, including XFCE panel, themes, wallpaper, widgets, and autostart entries.
+- [ ] Live desktop contains the Install Redro OS shortcut; its terminal launcher opens the Archinstall TUI.
 - [ ] Welcome screen appears on first login and can be reopened from Applications.
 - [ ] Redro Dark/Light theme and Papirus icon selection apply correctly.
 - [ ] Regional wallpaper selection offers Syrian governorates and an outside-Syria default.
-- [ ] Redro Start icon is used by the panel menu.
+- [ ] Redro Start icon is used by the panel menu, Control Center launcher, and Welcome application entry.
 - [ ] Conky widgets appear, can be hidden/shown, and do not block normal windows.
 - [ ] Shutdown and reboot complete without hanging.
 
