@@ -19,6 +19,7 @@
 #include <QString>
 #include <QByteArray>
 #include <QFile>
+#include <QSaveFile>
 #include <QStringList>
 #include <QListWidgetItem>
 #include <QCheckBox>
@@ -284,9 +285,14 @@ private:
         contents = lines.join('\n');
         if (!contents.endsWith('\n')) contents += '\n';
         if (!QDir().mkpath(autostartDirectory())) return false;
-        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) return false;
+        QSaveFile output(path);
+        if (!output.open(QIODevice::WriteOnly | QIODevice::Text)) return false;
         const QByteArray bytes = contents.toUtf8();
-        return file.write(bytes) == bytes.size();
+        if (output.write(bytes) != bytes.size()) {
+            output.cancelWriting();
+            return false;
+        }
+        return output.commit();
     }
 
     void showWidgets() {
