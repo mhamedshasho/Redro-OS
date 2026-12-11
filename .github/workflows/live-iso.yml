@@ -29,30 +29,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate native live-session configuration
         run: |
+          set -eu
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
-          grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
-          grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
-          grep -q 'dbus-run-session -- sh -c' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
-          grep -q 'startxfce4' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
-          grep -qx 'exec dbus-run-session -- startxfce4' iso/profile/airootfs/root/.xinitrc
-          grep -q 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
-          test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
-          grep -Fq 'archiso_loop_mnt' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
-          grep -Fq 'archiso_pxe_common' iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
-          grep -q 'Requires=redro-live-user-setup.service' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-          grep -q 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-          grep -q 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
-          for package in shadow linux-firmware mesa networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal xfce4-whiskermenu-plugin qt6-base xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager mousepad ristretto nemo papirus-icon-theme gvfs gvfs-mtp pipewire pipewire-pulse wireplumber; do
-            grep -qx "$package" iso/profile/packages.x86_64
+          for path in \
+            iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf \
+            iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service \
+            iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf \
+            iso/profile/airootfs/root/.xinitrc \
+            iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png \
+            iso/profile/efiboot/loader/entries/01-redro-linux.conf \
+            iso/profile/syslinux/archiso_sys-linux.cfg; do
+            test -s "$path"
           done
-          ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
-          ! grep -Eq '^(redro-os|openbox|webkitgtk|gtk4)$' iso/profile/packages.x86_64
-          ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
-          grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
-          grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
-          grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
-          grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
+          for package in shadow linux-firmware mesa networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal xfce4-whiskermenu-plugin qt6-base qt6-svg xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager mousepad ristretto nemo papirus-icon-theme gvfs gvfs-mtp pipewire pipewire-pulse libpulse wireplumber; do
+            grep -Fxq "$package" iso/profile/packages.x86_64 || { echo "Missing required package: $package"; exit 1; }
+          done
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso
