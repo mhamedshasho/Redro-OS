@@ -139,3 +139,13 @@ The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHEC
 - Wine application windows may require per-prefix theme configuration and are not guaranteed to inherit the host GTK theme.
 - The Games and Windows compatibility categories are surfaced in the Redro application catalog.
 - These packages are requested for the Arch ISO profile; package availability and full ISO dependency resolution must be confirmed by the next ISO build, which remains disabled until approval.
+
+## System update center
+
+- Added a dedicated System Updates page to the native Qt Control Center with Arabic-first labels and English fallback.
+- Uses `pacman-contrib` `checkupdates` for a non-installing package update scan and displays the returned package transaction candidates.
+- Requires explicit confirmation before opening the fixed `pkexec pacman -Syu` operation in XFCE Terminal; pacman remains responsible for dependency resolution, signature verification, and its final transaction confirmation.
+- Links directly to the Redro OS GitHub repository.
+- Arch ISO package profile and Redro package dependencies now include `pacman-contrib`; Redro package runtime dependencies include `xfce4-terminal`.
+- No dedicated signed Redro pacman repository is configured yet. Redro releases are linked through GitHub until package signing, hosting, and repository metadata publication are implemented.
+- Build workflows are running for the update-center changes; real Arch session testing is still required.
