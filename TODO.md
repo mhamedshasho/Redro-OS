@@ -1,0 +1,136 @@
+# Redro OS — Living TODO
+
+Last reviewed: 2026-12-11  
+Default branch: `main`
+
+This is the project's active work queue and source of truth for the next engineering tasks.
+
+## Working rules
+
+1. Read this file before starting a task.
+2. Work on the highest-priority unblocked item first unless the project owner changes the priority.
+3. Inspect the current repository and runtime behavior before changing code; do not assume a feature is present or correct.
+4. After every meaningful change, update this file in the same work session: mark verified work, record test evidence, add newly discovered issues, and identify the next task.
+5. Never mark runtime, installation, hardware, or recovery acceptance complete based only on compilation, static checks, or an ISO build.
+6. Do not call an ISO stable or recommend broad physical installation while Critical release gates remain open.
+7. Preserve user data and the ability to recover the desktop during updates, display changes, and failures.
+
+## Current implementation snapshot
+
+- [x] XFCE/X11 is the real desktop baseline; Nemo is the configured file manager.
+- [x] Native Qt 6 Redro Control Center includes Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates.
+- [x] Redro Dark/Light GTK themes, Papirus icon selection, XFWM defaults, and Redro wallpaper are configured.
+- [x] Conky clock, calendar, and system monitor widgets have show/hide, position tracking, and configuration import support.
+- [x] Native first-login Welcome screen has shortcuts to Control Center, installer, and file manager; it can be reopened from Applications.
+- [x] Initial Software Update Center lists repository updates with `checkupdates`; installation invokes `sudo pacman -Syu` in a terminal.
+- [x] Desktop application bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, archive tools, Htop, Fastfetch, Git, curl, and wget.
+- [x] Live installer entry launches Archinstall's interactive text interface and runs a Redro post-install wrapper.
+- [x] CI workflows exist for native desktop, Arch package, and ISO build/validation.
+
+These checkmarks mean the source/configuration implementation exists. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
+
+## Critical — release blockers
+
+### C1. Desktop crash and session recovery
+- [ ] Reproduce and investigate desktop/control-center crashes in a live session.
+- [ ] Ensure a crashed Control Center can be reopened without logging out.
+- [ ] Ensure XFCE panel/window-manager failure has a documented recovery path.
+- [ ] Confirm an application crash does not terminate the user session or lose unrelated work.
+- Acceptance: repeatedly trigger/reopen affected components in a live session; user session remains active and files remain intact.
+
+### C2. Update failure and recovery
+- [ ] Test interrupted and failed pacman transactions in a disposable VM.
+- [ ] Add clear preflight checks for network, disk space, package database locks, and repository availability.
+- [ ] Document safe recovery steps for interrupted package transactions.
+- [ ] Design a Redro update workflow with transaction visibility and recovery safeguards.
+- Acceptance: a failed update is reported clearly, the system remains bootable, and documented recovery succeeds in a disposable test.
+
+### C3. Boot failure and repair path
+- [ ] Verify BIOS and UEFI boot on test VMs.
+- [ ] Document a boot-repair path accessible from the installation/live medium.
+- [ ] Verify recovery instructions for a broken bootloader and failed system update.
+- Acceptance: intentionally test recoverable boot problems in a disposable VM and restore a bootable system.
+
+### C4. Installer and installed-system validation
+- [ ] Run Archinstall end-to-end against a disposable virtual disk.
+- [ ] Verify the Redro post-install wrapper, package installation, services, user defaults, and bootloader integration.
+- [ ] Boot the installed system from disk and verify first-login Welcome.
+- [ ] Record any manual steps and failure cases; do not describe the current TUI installer as graphical.
+- Acceptance: clean install, reboot, login, and core desktop smoke test all pass on a disposable disk.
+
+## High — desktop usability and hardware
+
+### H1. GPU and display compatibility
+- [ ] Test the live desktop with available Intel, AMD, and NVIDIA configurations where practical.
+- [ ] Verify fallback behavior when accelerated graphics are unavailable.
+- [ ] Fix default resolution selection and scaling behavior.
+- [ ] Verify display hot-plug and monitor switching do not leave windows or panels inaccessible.
+- Acceptance: supported test configurations reach a usable desktop; display switching preserves access to the interface.
+
+### H2. File manager
+- [ ] Verify Nemo is the actual default for desktop folders, open-file actions, and launcher shortcuts.
+- [ ] Test common file operations, removable drives, archives, and Arabic filenames.
+- [ ] Remove or correct conflicting file-manager defaults.
+- Acceptance: Nemo opens consistently and basic file operations work in a live and installed session.
+
+### H3. Network
+- [ ] Verify NetworkManager starts automatically in live and installed sessions.
+- [ ] Test wired and Wi-Fi connection, reconnect, and suspend/resume where supported.
+- [ ] Ensure network state is reflected correctly in Control Center.
+- Acceptance: network connects and recovers after temporary disconnection without destabilizing the session.
+
+### H4. Audio
+- [ ] Verify PipeWire/WirePlumber or the selected audio stack starts correctly.
+- [ ] Test output device selection, volume changes, mute, and reconnect.
+- [ ] Ensure Control Center reflects the actual default output.
+- Acceptance: audio output works and can be changed without restarting the desktop.
+
+## Medium — polish and accessibility
+
+### M1. Widgets
+- [ ] Verify widgets can be dragged and remain at their chosen positions after logout/login.
+- [ ] Fix any widget position reset or snap-back behavior.
+- [ ] Verify imported widget configuration is validated and malformed files cannot break desktop startup.
+- [ ] Improve widget add/remove and visibility controls.
+- Acceptance: widget operations are reversible and do not crash or block XFCE.
+
+### M2. Arabic and RTL
+- [ ] Audit Control Center pages for RTL layout, alignment, icons, and mixed Arabic/English text.
+- [ ] Verify Arabic filenames, menus, Welcome, and installer guidance.
+- [ ] Test both Arabic and English locales.
+- Acceptance: essential workflows remain readable and usable in both locales.
+
+### M3. Performance
+- [ ] Measure idle RAM, CPU, startup time, and disk footprint on a documented test machine.
+- [ ] Identify unnecessary autostart services and widgets.
+- [ ] Measure Control Center launch and page-refresh responsiveness.
+- Acceptance: publish measured results and avoid unsupported minimum-hardware claims.
+
+## Software Update Center — next iterations
+
+- [ ] Move update listing, status, and errors fully into the native UI with robust timeout handling.
+- [ ] Add an in-app transaction preview before package installation.
+- [ ] Add update history and useful package/changelog details where reliable data is available.
+- [ ] Add safe handling for privilege escalation and cancellation.
+- [ ] Design and publish a signed Redro package repository before promising independent Redro app updates.
+- [ ] Design a tested rollback/recovery strategy; do not claim rollback support before implementation and tests.
+
+## Website, documentation, and release process
+
+- [ ] Keep README, TODO, Project Status, Roadmap, Known Problems, and website claims synchronized.
+- [ ] Record every test with commit SHA, workflow/run link, test environment, and result.
+- [ ] Publish ISO checksum and build metadata only for the exact artifact being distributed.
+- [ ] Define licensing before the first stable public release.
+- [ ] Keep release status explicitly marked as development until all Critical gates pass.
+
+## Test evidence log
+
+| Date | Commit / run | Environment | Result |
+|---|---|---|---|
+| 2026-12-11 | Existing CI workflows | GitHub Actions | Native/package/ISO checks are configured; latest run status must be checked before relying on it. |
+| — | — | Physical hardware | Not yet recorded. |
+| — | — | Disposable-disk installation | Not yet recorded. |
+
+## Next task
+
+**Start with C1: desktop crash and session recovery.** Inspect the current crash reports, process boundaries, XFCE session configuration, and Control Center launch path; reproduce the failure before changing code. Update this TODO immediately after the investigation and each fix.
