@@ -25,5 +25,6 @@ package() {
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg" "$pkgdir/usr/share/backgrounds/redro/redro-wallpaper.svg"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/grub/themes/redro/theme.txt" "$pkgdir/usr/share/grub/themes/redro/theme.txt"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/etc/skel/." "$pkgdir/etc/skel/"
+  rm -f "$pkgdir/etc/skel/Desktop/Install-Redro-OS.desktop"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/default/grub" "$pkgdir/usr/share/redro/grub-defaults"
 }
