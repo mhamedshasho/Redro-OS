@@ -62,7 +62,7 @@ jobs:
           cp repo/redro-testing.files.tar.gz repo/redro-testing.files
           package_file="$(basename native/host/redro-os-*.pkg.tar.zst)"
           package_path="repo/$package_file"
-          package_version="$(pacman -Qp --print-format '%v' "$package_path")"
+          package_version="$(pacman -Qp "$package_path" | awk '{print $2}')"
           package_sha256="$(sha256sum "$package_path" | cut -d ' ' -f 1)"
           package_bytes="$(stat -c '%s' "$package_path")"
           release_summary="$(git log -1 --format=%s "$GITHUB_SHA")"
