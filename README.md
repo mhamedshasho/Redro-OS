@@ -29,7 +29,7 @@ This is an experimental testing release, not a stable release. A successful ISO 
 Redro OS uses calendar-year release numbering:
 - First release of 2026: `2026.1`
 - Next release in the same year: `2026.2`, then `2026.3`, and so on.
-- When the year changes, numbering restarts: `2027.1`, `2027.2`, etc.
+- The sequence number never resets at New Year. If the sixth release is followed by a release in 2027, it becomes `2027.7`; the next is `2027.8`.
 
 The ISO release version is separate from the internal Arch package version and package revision.
 
