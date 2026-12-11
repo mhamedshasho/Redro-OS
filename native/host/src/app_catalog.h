@@ -13,6 +13,7 @@ typedef struct {
     gchar *icon;
 } RedroAppInfo;
 
+gboolean redro_app_catalog_is_valid_desktop_id(const gchar *desktop_id);
 GPtrArray *redro_app_catalog_list(void);
 gboolean redro_app_catalog_launch(const gchar *desktop_id, GError **error);
 void redro_app_info_free(RedroAppInfo *entry);
