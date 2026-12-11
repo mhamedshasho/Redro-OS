@@ -63,4 +63,19 @@ nm-connection-editor
 pavucontrol
 
 qt6-base
-glib2
+glib2firefox
+gimp
+vlc
+libreoffice-fresh
+thunderbird
+mpv
+evince
+p7zip
+unzip
+zip
+htop
+fastfetch
+git
+curl
+wget
+pacman-contrib
