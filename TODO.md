@@ -36,6 +36,7 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Native first-login Welcome screen has shortcuts to Control Center, installer, and file manager; it can be reopened from Applications.
 - [x] Initial Software Update Center lists repository updates with `checkupdates`; installation invokes `sudo pacman -Syu` in a terminal.
 - [x] Desktop application bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, archive tools, Htop, Fastfetch, Git, curl, and wget.
+- [ ] Keep Wine and Bottles as user-selectable optional compatibility software; do not add them or other specialist apps to the default ISO.
 - [x] Live installer entry launches Archinstall's interactive text interface and runs a Redro post-install wrapper.
 - [x] CI workflows exist for native desktop, Arch package, and ISO build/validation.
 - [x] Added a manual XFCE desktop recovery helper and Applications-menu launcher; package and ISO workflow checks are updated.
@@ -130,6 +131,23 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - [ ] Measure Control Center launch and page-refresh responsiveness.
 - Acceptance: publish measured results and avoid unsupported minimum-hardware claims.
 
+## Redro Control Center — Windows-style system settings parity
+
+- [ ] Replace the narrow Desktop Settings page with a structured System Control experience inspired by Windows Settings, while retaining native Linux/XFCE tools.
+- [ ] Add searchable settings navigation and clear categories: System, Bluetooth & devices, Network & internet, Personalization, Apps, Accounts, Time & language, Gaming (only relevant Linux controls), Accessibility, Privacy & security, and System updates.
+- [ ] System: display/resolution/scaling, sound/input/output, notifications, power/battery, storage, nearby/removable devices, multitasking/workspaces, and system information.
+- [ ] Bluetooth & devices: Bluetooth adapter/devices, printers/scanners, mouse, keyboard, touchpad, USB/removable media, and connected devices; show unavailable hardware honestly.
+- [ ] Network & internet: Wi-Fi, Ethernet, VPN, proxy, hotspot where supported, connection details, and network status.
+- [ ] Personalization: Redro themes, colors, wallpaper, lock/login appearance where supported, fonts, icons, desktop, panel/taskbar, widgets, and window behavior.
+- [ ] Apps: installed app discovery/search, default apps, launch-at-login, optional components, and a safe route to install/remove packages with authorization.
+- [ ] Accounts: current user details, account/session settings, login behavior, and user management only through a dedicated authorized system tool.
+- [ ] Time & language: date/time, timezone, regional formats, keyboard layouts, language/locale, and RTL settings.
+- [ ] Accessibility: text size, contrast, keyboard access, screen reader, visual alerts, and pointer/keyboard assistance where supported.
+- [ ] Privacy & security: screen lock, permissions, firewall status/configuration, security updates, and recovery information; never expose privileged changes without authorization.
+- [ ] Add availability detection, disabled-state explanations, safe launch/error feedback, keyboard navigation, responsive layout, and complete Arabic/English localization.
+- [ ] Do not label a setting as supported unless its underlying Linux tool/service exists and its action is wired and tested.
+- Acceptance: each category is reachable, every displayed control has a real action or an explicit unavailable state, and core workflows pass live-session tests.
+
 ## Software Update Center — next iterations
 
 - [ ] Move update listing, status, and errors fully into the native UI with robust timeout handling.
@@ -158,4 +176,4 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ## Next task
 
-**Continue C1 with a live-session test harness and non-destructive crash/restart verification.** Confirm the helper's commands against the XFCE versions in the Arch build environment, then test Control Center exit/relaunch and panel/window-manager recovery in a disposable live VM. Do not claim C1 accepted until that runtime evidence exists.
+**Continue C1 with a live-session test harness and non-destructive crash/restart verification. In parallel, begin the Redro Control Center parity design in `docs/CONTROL_CENTER_PARITY.md`; keep Wine and Bottles optional and out of the default ISO. Do not claim runtime acceptance without live-session evidence.
