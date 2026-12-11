@@ -39,6 +39,11 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 
 ## Network
 
+- [ ] Scan for nearby Wi-Fi networks from the Redro page.
+- [ ] Connect to a secured Wi-Fi network using the password dialog.
+- [ ] Connect to an open Wi-Fi network without entering a password.
+- [ ] Confirm an incorrect password reports a clear failure and the UI remains responsive.
+
 - [ ] Confirm NetworkManager is active.
 - [ ] Confirm Ethernet status is displayed correctly when connected.
 - [ ] Turn Wi-Fi off and on from Redro Control Center.
