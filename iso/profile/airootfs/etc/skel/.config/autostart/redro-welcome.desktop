@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Welcome
+Name[ar]=مرحباً بك في Redro
+Comment=First-run regional and appearance setup
+Comment[ar]=إعداد المنطقة ومظهر النظام عند أول تشغيل
+Exec=redro-shell --welcome
+TryExec=redro-shell
+Icon=redro-logo
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
