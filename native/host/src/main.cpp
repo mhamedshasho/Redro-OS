@@ -581,12 +581,17 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("Redro OS");
     RedroWindow window;
-    window.show();
-    QSettings welcomeSettings("Redro", "ControlCenter");
-    if (!welcomeSettings.value("welcomeShown", false).toBool()) {
-        welcomeSettings.setValue("welcomeShown", true);
-        QTimer::singleShot(650, &window, [&window] { window.showWelcome(); });
+    if (app.arguments().contains("--welcome")) {
+        QSettings welcomeSettings("Redro", "ControlCenter");
+        if (welcomeSettings.value("welcomeShown", false).toBool()) return 0;
+        QTimer::singleShot(100, &window, [&window, &welcomeSettings, &app] {
+            window.showWelcome();
+            welcomeSettings.setValue("welcomeShown", true);
+            app.quit();
+        });
+        return app.exec();
     }
+    window.show();
     const int result = app.exec();
     return result;
 }
