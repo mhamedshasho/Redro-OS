@@ -17,7 +17,7 @@ cmake --build build/native-host
 
 ## Current native features
 
-- First-run bilingual Arabic/English welcome wizard with Syrian region selection, region descriptions, image previews, Aleppo fallback, and Redro Dark/Light appearance selection.
+- First-run bilingual Arabic/English welcome wizard with Syrian region selection, region descriptions, large image previews, Aleppo fallback, and Redro Dark/Light appearance selection. Dedicated illustrations are included for Rural Damascus, Daraa, As-Suwayda, and Idlib.
 - Region choice updates the XFCE desktop wallpaper; appearance choice applies Redro GTK accent colors and selects Papirus-Dark or Papirus icons.
 - `redro-shell --welcome` reopens the wizard; first-run completion is persisted through QSettings.
 
