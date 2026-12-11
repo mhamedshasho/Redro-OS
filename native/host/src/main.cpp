@@ -27,6 +27,7 @@
 #include <QSettings>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QTimer>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -358,7 +359,7 @@ private:
         const QString executable = QStandardPaths::findExecutable("xfconf-query");
         if (!executable.isEmpty()) {
             QProcess process;
-            const QString theme = dark ? "Adwaita-dark" : "Adwaita";
+            const QString theme = dark ? "Redro-Dark" : "Redro-Light";
             process.start(executable, {"-c", "xsettings", "-p", "/Net/ThemeName", "-s", theme});
             if (!process.waitForFinished(3000) || process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
                 QMessageBox::warning(this, "Redro OS",
@@ -381,12 +382,35 @@ private:
 
         auto *darkButton = new QPushButton("Redro Dark", content);
         auto *lightButton = new QPushButton("Redro Light", content);
-        darkButton->setMinimumHeight(44);
-        lightButton->setMinimumHeight(44);
+        darkButton->setMinimumHeight(48);
+        lightButton->setMinimumHeight(48);
+        darkButton->setToolTip("Apply the native Redro charcoal and crimson desktop theme");
+        lightButton->setToolTip("Apply the native Redro light desktop theme");
         connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme(true); });
         connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
+
+        auto *themeNote = new QLabel("Themes update GTK applications and the Control Center. Papirus icons are selected by the desktop profile.", content);
+        themeNote->setWordWrap(true);
+        contentLayout->addWidget(themeNote);
+
+        auto *updatesTitle = new QLabel("SYSTEM UPDATES", content);
+        updatesTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:16px;");
+        contentLayout->addWidget(updatesTitle);
+        auto *updateButton = new QPushButton("Check and install package updates", content);
+        updateButton->setMinimumHeight(48);
+        connect(updateButton, &QPushButton::clicked, this, [this] {
+            const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+            if (terminal.isEmpty() || !QProcess::startDetached(terminal,
+                {"--title=Redro System Updates", "--command=sudo pacman -Syu"})) {
+                QMessageBox::warning(this, "Redro OS", "Could not open the system update terminal.");
+            }
+        });
+        contentLayout->addWidget(updateButton);
+        auto *updateNote = new QLabel("This updates packages from the repositories configured on the installed system. Redro's own signed repository and graphical updater are not yet published.", content);
+        updateNote->setWordWrap(true);
+        contentLayout->addWidget(updateNote);
 
         auto *xfceTitle = new QLabel("XFCE SETTINGS", content);
         xfceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
@@ -408,7 +432,7 @@ private:
             {"Accessibility", "xfce4-accessibility-settings"},
             {"Network connections", "nm-connection-editor"},
             {"Audio mixer", "pavucontrol"},
-            {"File manager", "thunar"}
+            {"File manager", "nemo"}
         };
 
         for (const auto &panel : panels) {
@@ -474,8 +498,36 @@ private:
     }
 };
 
+static void showRedroWelcome() {
+    QMessageBox dialog;
+    dialog.setWindowTitle("Welcome to Redro OS");
+    dialog.setIcon(QMessageBox::Information);
+    dialog.setTextFormat(Qt::RichText);
+    dialog.setText("<h2 style='color:#ef3340'>Welcome to Redro OS</h2>"
+        "<p>A focused Linux desktop built around Redro's dark and crimson identity.</p>"
+        "<p><b>Getting started</b><br>Open Applications to launch software, use Desktop Widgets to manage your clock and system monitor, and open Desktop Settings to choose a theme or configure your devices.</p>"
+        "<p><b>Install Redro OS</b><br>The guided installer opens from the desktop shortcut. Review the target disk and partition choices carefully before confirming installation.</p>"
+        "<p><b>Updates</b><br>Package updates can be checked from Desktop Settings. Redro's signed package repository is still being prepared.</p>");
+    auto *installButton = dialog.addButton("Open installer", QMessageBox::ActionRole);
+    dialog.addButton(QMessageBox::Ok);
+    dialog.exec();
+    if (dialog.clickedButton() == installButton) {
+        const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+        if (!terminal.isEmpty())
+            QProcess::startDetached(terminal, {"--title=Install Redro OS", "--command=/usr/local/bin/redro-installer"});
+    }
+}
+
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
+    if (app.arguments().contains("--welcome")) {
+        QSettings settings("Redro", "FirstRun");
+        if (!settings.value("welcomeShown", false).toBool()) {
+            showRedroWelcome();
+            settings.setValue("welcomeShown", true);
+        }
+        return 0;
+    }
     app.setApplicationName("Redro OS");
     RedroWindow window;
     window.show();
