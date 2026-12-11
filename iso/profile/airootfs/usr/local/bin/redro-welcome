@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+marker="${XDG_RUNTIME_DIR:-/tmp}/redro-welcome-shown"
+if [[ -e "$marker" ]]; then
+  exit 0
+fi
+: > "$marker"
+
+choice="$(zenity --info --title="Welcome to Redro OS" --width=560 --height=260 --text="REDRO OS
+
+Welcome to your Redro live desktop.
+
+You can explore the desktop without changing your computer. When you are ready, choose Install Redro OS. The installer will ask you to create your own account." --ok-label="Explore desktop" --extra-button="Install Redro OS" 2>/dev/null || true)"
+
+if [[ "$choice" == "Install Redro OS" ]]; then
+  sudo -n /usr/local/bin/redro-installer-launcher
+fi
