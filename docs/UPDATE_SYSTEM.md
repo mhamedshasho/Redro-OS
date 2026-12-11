@@ -76,7 +76,21 @@ Use supported package upgrades and migration steps where possible. Before a majo
 - Keep the updater UI responsive on 2 GB RAM systems.
 
 ## Current implementation status
-This document defines the intended architecture only. The graphical updater, privileged service, repository signing/release pipeline, edition manager, and upgrade/recovery flows are **not implemented yet**. The current native bridge intentionally has no package-installation method. Add package operations only after the privileged boundary and authorization design are implemented and reviewed.
+- The rolling `redro-testing` repository publishes the `redro-os` package independently of ISO builds.
+- The package workflow publishes `redro-update.json` with the package version, archive filename, byte size, SHA-256, source commit, and a commit-linked summary. This is machine-readable release metadata for the future updater; it is not itself a trusted signature.
+- The package workflow verifies that the package installs in its Arch build container and that the expected Redro files and repository configuration are present.
+- The current native Control Center displays the installed Redro version and update channel, but it does not yet perform update checks or install transactions.
+- The graphical updater, narrowly scoped privileged service, repository signing/trusted-key provisioning, installer integration, edition manager, and upgrade/recovery flows are **not implemented yet**. The current native bridge intentionally has no package-installation method. Add package operations only after the privileged boundary and authorization design are implemented and reviewed.
+
+## Disk-space and data-preservation policy
+- Routine updates must not download or replace the ISO. They download repository metadata and the package archives required by the package manager transaction.
+- Show the estimated download size and required free space before approval. Refuse to start when the transaction cannot safely fit; never silently fill the system partition.
+- Package managers generally download complete changed package archives rather than guaranteed byte-level deltas. Do not promise delta-only downloads unless a delta transport is implemented and verified.
+- Preserve `/home`, user documents, application data, and user configuration during routine updates. Package upgrades may replace package-owned files under system directories; configuration migrations must be explicit and preserve user-modified files.
+- Do not automatically delete the user's ISO, personal files, application data, or arbitrary files to make room.
+- After a successful transaction, offer conservative package-cache cleanup that retains the two newest cached versions where available. Cache cleanup is optional, must be explained, and must never be confused with uninstalling applications.
+- Do not automatically remove packages merely because a new release no longer uses them. Show orphan candidates separately and require confirmation after checking dependencies.
+- Keep sufficient free space for package extraction, temporary files, and initramfs generation; the download size alone is not the required free-space estimate.
 
 ## Acceptance criteria
 - Routine updates never fetch an ISO.
