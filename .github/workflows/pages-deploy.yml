@@ -44,6 +44,18 @@ jobs:
           grep -q 'id="desktop"' docs/experience.html
           grep -q 'preview/index.html' docs/experience.html
           grep -q 'جرّب Redro عبر الإنترنت' docs/index.html
+          test -s docs/users/index.html
+          test -s docs/developers/index.html
+          test -s docs/updates/index.html
+          test -s docs/wine/index.html
+          test -s docs/data/index.html
+          test -s docs/data/site-data.json
+          test -s docs/assets/site.css
+          test -s docs/assets/site.js
+          python -m json.tool docs/data/site-data.json > /dev/null
+          for page in users developers updates wine; do
+            grep -q 'data-data-path="../data/site-data.json"' "docs/$page/index.html"
+          done
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
