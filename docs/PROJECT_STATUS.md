@@ -9,7 +9,7 @@ Redro OS is under active ISO integration on `main`. CI builds the native Qt desk
 ## Desktop and applications
 
 - XFCE is the actual desktop session.
-- Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates.
+- Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Its current settings coverage is limited; a Windows-Settings-style category parity specification is now documented, but those categories are not yet implemented.
 - Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro SVG wallpaper.
 - XFCE defaults for Nemo, panel layout, desktop icons, wallpaper, and autostart.
 - Conky clock, calendar, and system monitor; show/hide is immediate and reversible, drag positions are tracked, and trusted Conky configuration files can be imported.
