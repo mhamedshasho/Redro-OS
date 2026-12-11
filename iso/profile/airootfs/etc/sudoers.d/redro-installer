@@ -1,1 +1,2 @@
+Defaults:redro env_keep += "DISPLAY"
 redro ALL=(root) NOPASSWD: /usr/local/bin/redro-installer-launcher ""
