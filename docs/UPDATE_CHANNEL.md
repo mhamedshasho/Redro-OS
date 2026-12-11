@@ -2,25 +2,45 @@
 
 ## Goal
 
-The ISO is the initial bootstrap medium. Routine Redro application updates are delivered as Arch packages through the rolling `redro-testing` repository. Changes to the native Control Center build and publish a package update; they do not trigger another ISO build. A tester should not need to download a new ISO for ordinary Control Center fixes.
+The ISO is the initial bootstrap medium. Routine Redro desktop and application updates are delivered as Arch packages through the rolling `redro-testing` repository. Changes to the native Control Center and Redro-owned desktop assets rebuild the `redro-os` package; they do not require a new ISO.
 
 ## Current channel
 
 - Repository: `redro-testing`
 - Package: `redro-os`
-- Initial package version: `0.1.2`; CI assigns an increasing package release revision to each build.
+- Initial package version: `0.1.2`; CI assigns an increasing Arch package release revision to each build.
 - Repository URL: `https://github.com/mhamedshasho/Redro-OS/releases/download/testing`
 - Publishing: GitHub Actions rebuilds and installation-smoke-tests the package, then replaces the assets attached to the rolling `testing` prerelease. It also publishes `redro-update.json` with package version, archive size, SHA-256, source commit, and a commit-linked summary.
 - Update command on an installed system with the repository configured and `redro-os` installed: `sudo pacman -Syu`.
 
-The ISO remains a separate boot/install image. Package updates do not rebuild or replace an existing ISO.
+## ISO integration
 
-## Important limitations
+The ISO build now builds `redro-os` from the exact source commit, stages the package into the live image, and installs it through Pacman during image customization. The final ISO validation checks that the Redro executable, version file, and local Pacman package database entry are present.
 
-- The current project does not yet include an installer, so this channel is not yet a complete installed-system experience.
-- The current testing repository accepts unsigned package/database metadata over HTTPS. The manifest's SHA-256 helps identify accidental corruption but does not authenticate the publisher. This is a temporary testing arrangement, not an acceptable stable/public release security model. Package signing and trusted-key provisioning are required before public stable deployment.
-- Updates to the kernel, bootloader, initramfs, partitioning, or installation layout may need special handling. Some changes may require recovery media or a new ISO.
-- The package contains the native Redro Control Center, XFCE defaults, Conky widgets, wallpaper and icons, hardware inventory command, and zram-generator configuration; it is not a full replacement for Arch Linux system repositories. Upstream Arch packages continue to receive system, kernel, and security updates through their own configured repositories.
+The installed system inherits the Redro repository configuration from the image. Once installation is completed and network access is available, routine Redro package updates can be delivered through Pacman without downloading a replacement ISO.
+
+## What updates without a new ISO
+
+- Redro Control Center changes.
+- Redro desktop defaults and XFCE configuration packaged by `redro-os`.
+- Conky widgets, wallpaper, icons, and hardware inventory utility.
+- Other files explicitly included in the `redro-os` package.
+
+## Changes that may need special handling
+
+- Linux kernel and firmware transitions.
+- Bootloader, initramfs, and early-boot changes.
+- Installer, partitioning, filesystem layout, or installed-system migration changes.
+- Changes that require a recovery environment or cannot be safely applied to a running system.
+
+The ISO remains a recovery/bootstrap medium. Package updates do not rebuild or replace an existing ISO.
+
+## Security limitations
+
+- The testing repository currently uses unsigned package/database metadata over HTTPS. The manifest's SHA-256 helps identify accidental corruption but does not authenticate the publisher.
+- Package signing and trusted-key provisioning are required before a stable/public release.
+- The current graphical updater, rollback, and recovery workflow are not implemented. Pacman is the current package transaction mechanism.
+- Do not promise automatic rollback until it is implemented and tested.
 
 ## Planned update experience
 
@@ -29,5 +49,3 @@ The ISO remains a separate boot/install image. Package updates do not rebuild or
 3. User confirms an update.
 4. Pacman performs a normal package transaction; no ISO download is involved.
 5. The updater records the result and offers rollback/recovery guidance where supported.
-
-Do not promise automatic rollback until it is implemented and tested.
