@@ -4,25 +4,30 @@
 
 Redro OS is an Arch Linux-based desktop operating system project. Its desktop is XFCE on X11, with a native Qt 6 Redro Control Center and a small Rust bridge foundation.
 
-## Current development release
+## Latest release
 
-**Version: 2026.1**
+**Redro OS 2026.1 — experimental x86_64**
 
-The current milestone is an experimental x86_64 live ISO with a Calamares graphical installer. It is intended for VM testing before any physical installation.
+- [Download ISO](https://github.com/mhamedshasho/Redro-OS/releases/download/v2026.1/redro-2026.1-x86_64.iso)
+- [SHA-256 file](https://github.com/mhamedshasho/Redro-OS/releases/download/v2026.1/redro-2026.1-x86_64.iso.sha256)
+- [Release notes and all assets](https://github.com/mhamedshasho/Redro-OS/releases/tag/v2026.1)
 
-The image includes:
+This release includes an experimental Calamares graphical installer. The ISO build, SquashFS content checks, BIOS/UEFI boot-catalog validation, native Qt 6 build, and CTest suite passed in CI. A complete VM installation and installed-system first boot have not yet been verified. Use a disposable VM and virtual disk only; do not install on physical hardware yet.
+
+The custom Plymouth boot screen with the animated red progress line and changing boot-stage message is not included in 2026.1.
+
+## Included in the image
+
 - Arch Linux live base and XFCE desktop.
 - Native Qt 6 Redro Control Center installed as the managed `redro-os` package.
 - Conky clock/date, calendar, and system-monitor widgets.
 - NetworkManager and wpa_supplicant.
 - PipeWire and WirePlumber audio stack.
 - Mesa, linux-firmware, CPU microcode, and ZRAM.
-- Read-only redro-hardware-scan inventory command.
+- Read-only `redro-hardware-scan` inventory command.
 - BIOS and UEFI boot entries.
 - Calamares graphical installer and account creation.
 - Pacman configuration for the Redro testing package repository.
-
-This is an experimental testing release, not a stable release. A successful ISO build does not prove that the installer works correctly. Test in a disposable virtual machine first.
 
 ## Release numbering
 
@@ -76,7 +81,7 @@ The update repository is currently a testing channel and its package/database si
 
 ## Development status
 
-The installer, installed-system first boot, graphical updater, rollback, package signing, full Rust service integration, complete Arabic translations, and broad hardware compatibility still require validation or implementation.
+The installer, installed-system first boot, graphical updater, rollback, package signing, full Rust service integration, complete Arabic translations, custom Plymouth splash, and broad hardware compatibility still require validation or implementation.
 
 ## Project team
 
