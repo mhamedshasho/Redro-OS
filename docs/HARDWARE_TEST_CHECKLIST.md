@@ -40,7 +40,7 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 ## Network
 
 - [ ] Scan for nearby Wi-Fi networks from the Redro page.
-- [ ] Connect to a secured Wi-Fi network using the password dialog.
+- [ ] Connect to a secured Wi-Fi network using the in-page password field.
 - [ ] Connect to an open Wi-Fi network without entering a password.
 - [ ] Confirm an incorrect password reports a clear failure and the UI remains responsive.
 
@@ -82,7 +82,7 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 
 ## Known scope limits to record
 
-- Wi-Fi onboarding for a brand-new network (including password entry) is not yet implemented in the Redro network page.
+- Confirm Arabic and English keyboard layouts are available and switch with Alt+Shift.
 - Bluetooth controls are available in a dedicated Redro page; pairing still depends on BlueZ/system confirmation prompts and must be validated on hardware.
 - Per-application audio mixing is not yet implemented in the Redro sound page.
 - Some device settings still open native XFCE settings tools.
