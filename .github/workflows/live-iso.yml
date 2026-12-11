@@ -12,7 +12,6 @@ concurrency:
 
 jobs:
   build-iso:
-    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     container:
@@ -51,7 +50,11 @@ jobs:
           grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
-          pacman -Syu --noconfirm --needed archiso syslinux
+          pacman -Syu --noconfirm --needed archiso syslinux xorriso
+          while IFS= read -r package; do
+            [[ -z "$package" || "$package" == \\#* ]] && continue
+            pacman -Si "$package" >/dev/null
+done < iso/profile/packages.x86_64
       - name: Build native Redro desktop and welcome wizard
         run: |
           pacman -Syu --noconfirm --needed cmake ninja pkgconf gcc qt6-base qt6-svg glib2
@@ -105,7 +108,7 @@ jobs:
           test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/idlib.svg
           mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
           ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
-          ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          ln -s /etc/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
           test -L /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
       - name: Build bootable Redro live ISO
         run: |
