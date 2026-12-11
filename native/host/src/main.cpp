@@ -524,7 +524,12 @@ private:
         addSetting("Preferred applications", "default browser email applications", "exo-preferred-applications", "Preferred applications");
 
         addCategory("Apps");
-        addSetting("Installed applications", "application catalog search launch", "redro-shell", "Applications", {"--applications"});
+        auto *installedApps = new QPushButton("Browse installed applications", content);
+        installedApps->setMinimumHeight(46);
+        installedApps->setProperty("searchText", QString("installed applications catalog search launch"));
+        settingButtons.append(installedApps);
+        connect(installedApps, &QPushButton::clicked, this, [this] { showApplications(); });
+        contentLayout->addWidget(installedApps);
         addSetting("Default application associations", "default apps file types", "exo-preferred-applications", "Default applications");
 
         addCategory("Time & language");
