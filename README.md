@@ -4,7 +4,7 @@
 
 Redro OS is an Arch Linux-based desktop operating system project focused on a practical, customizable XFCE experience with a native Qt 6 Redro Control Center.
 
-> **Development status: active development — not a stable release.** The repository contains an Archiso profile and automated build/validation workflows. ISO build success does not by itself prove reliable operation on physical hardware or a successful installation.
+> **Development status: active development — not a stable release.** The repository contains an Archiso profile. ISO generation is currently paused while the native desktop and backend are developed. GitHub Actions are limited to builds, package creation, and website deployment; real testing is performed by the project owner.
 
 ## Current desktop
 
@@ -51,7 +51,7 @@ Wine and Bottles are planned as optional user-installed Windows-compatibility to
 
 ## Development workflow
 
-The project uses a living task list. **Before starting work, review [TODO.md](TODO.md); after every meaningful change, update it to reflect completed work, new findings, blockers, and the next priority.** Keep task status evidence-based: builds and source checks must not be marked as physical-device or runtime acceptance.
+The project uses a living task list. **Before starting work, review [TODO.md](TODO.md); after every meaningful change, update it to reflect implemented work, new findings, blockers, and the next priority.** GitHub Actions are not used for tests; the project owner performs real runtime and hardware testing.
 
 - [Current TODO and priorities](TODO.md)
 - [Project status](docs/PROJECT_STATUS.md)
