@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Arch build dependencies
         run: |
-          pacman -Syu --noconfirm --needed git rust cmake ninja qt6-base glib2 pkgconf zram-generator xfconf xfdesktop papirus-icon-theme networkmanager pipewire wireplumber pipewire-pulse libpulse bluez bluez-utils polkit pacman-contrib xfce4-terminal
+          pacman -Syu --noconfirm --needed git rust cmake ninja qt6-base glib2 pkgconf zram-generator xfconf xfdesktop papirus-icon-theme networkmanager pipewire wireplumber pipewire-pulse libpulse bluez bluez-utils polkit pacman-contrib xfce4-terminal xfce4-settings xfce4-power-manager exo
       - name: Build package as an unprivileged user
         run: |
           useradd --create-home builder
