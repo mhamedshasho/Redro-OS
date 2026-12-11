@@ -932,7 +932,7 @@ private:
             return item ? item->data(Qt::UserRole).toString() : QString();
         };
         const auto updateDetails = [this, list, selectedName, selectedDescription,
-                                    favorite, launch, &favorites]() {
+                                    favorite, launch, favorites]() {
             const QString desktopId = list->currentItem()
                 ? list->currentItem()->data(Qt::UserRole).toString() : QString();
             if (desktopId.isEmpty() || !applications) {
@@ -978,7 +978,7 @@ private:
                     appCategory != selectedCategory) continue;
                 if (onlyFavorites && !favorites.contains(desktopId)) continue;
                 auto *row = new QListWidgetItem(
-                    (favorites.contains(desktopId) ? "★  " : "") + name +
+                    (favorites->contains(desktopId) ? "★  " : "") + name +
                     "    ·    " + appCategory, list);
                 if (app->icon != nullptr && app->icon[0] != '\\0')
                     row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
@@ -1001,7 +1001,7 @@ private:
         connect(favorite, &QPushButton::clicked, this, [this, selectedDesktopId, favorites, populate] {
             const QString desktopId = selectedDesktopId();
             if (desktopId.isEmpty()) return;
-            if (favorites.contains(desktopId)) favorites->removeAll(desktopId);
+            if (favorites->contains(desktopId)) favorites->removeAll(desktopId);
             else favorites->append(desktopId);
             favorites->removeDuplicates();
             QSettings("Redro", "ControlCenter").setValue("favoriteApplications", *favorites);
