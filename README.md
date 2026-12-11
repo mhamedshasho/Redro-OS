@@ -2,80 +2,71 @@
 
 **Built in Syria.**
 
-A Syrian Linux desktop project built on Arch Linux foundations, with a custom Redro interface and Arabic-first design goals.
+Redro OS is an Arch Linux-based desktop distribution project. Its current desktop direction is **XFCE with a native Qt 6 Redro Control Center** and a small Rust bridge-core validator.
 
-## Project goals
-- Support older and modern x86_64 PCs.
-- Keep the base system minimal and avoid unnecessary background services.
-- Use adaptive zram swap to improve behavior under memory pressure.
-- Provide a custom HTML/CSS/JavaScript desktop hosted by a native Linux application.
-- Keep native Linux applications available and work offline wherever practical.
-- Install once and receive normal system updates without repeatedly downloading installation images.
+## Project status
 
-## Current status
-**Stage: First bootable live ISO built; runtime validation pending**
+**Development status: in progress — not a stable release.** ISO generation and publishing are intentionally paused until the native frontend, backend contracts, integration, security review, accessibility, and runtime validation gates are complete. The repository has an Archiso profile, but there is no currently approved production ISO or completed graphical installer.
 
-The repository contains a browser-based UI prototype, a GTK4/WebKitGTK 6.0 native host, a Rust request validator linked through a C ABI, an asynchronous WebKit message transport, and a native desktop-application catalog. The host validates requests before handling status, application listing, and desktop-ID-based application launching. Requests are rate-limited and duplicate IDs are rejected.
+The HTML/CSS/JavaScript desktop is a browser preview and design reference only. It is not the production desktop. XFCE is the actual desktop environment; Qt 6 is used for Redro's native control-center application. The Rust bridge-core currently validates bounded protocol v1 requests; it is not yet a running daemon and the frontend is not fully integrated end-to-end with it.
 
-The live profile and installed desktop package include systemd zram-generator with a capped RAM-sized compressed swap device using LZ4. This is a memory-pressure safety net, not a substitute for physical RAM; its CPU and compression behavior still require testing on target hardware.
+## Implemented foundations
 
-The Archiso workflow builds and uploads an x86_64 live ISO. The live profile creates an ephemeral, unprivileged `redro` account and launches the Redro shell under Openbox. It is for evaluation only: it has no installer or persistent user setup. A BIOS QEMU test of the earlier image reached initramfs but failed during `initrd-switch-root`; the profile now includes the Archiso mkinitcpio hook configuration and CI checks it. The corrected profile still needs a fresh ISO build and a successful VM boot before the boot gate can pass.
+- Arch Linux and Archiso configuration in the repository.
+- XFCE and SDDM live-session configuration.
+- Initial XFCE appearance, session, and Conky widget configuration.
+- Native Qt 6 control-center foundation and application discovery/launch support.
+- Read-only system overview for CPU, memory, uptime, kernel, storage, battery, network, and audio where system interfaces exist.
+- Rust bridge-core request validation and edge-case tests.
+- Arabic locale detection for right-to-left layout direction.
+- GitHub Actions workflows for native package and website checks.
 
-Runtime behavior, application launching, boot compatibility, and hardware support still need verification in VMs and on actual systems. The live image is not a production release. Virtual-machine testing is the primary validation gate; see [the VM test plan](docs/VM_TEST_PLAN.md).
+These foundations still require runtime testing. A successful package build or unit test is not proof of correct operation on real hardware.
 
-The public browser preview is available at [mhamedshasho.github.io/Redro-OS](https://mhamedshasho.github.io/Redro-OS/). It includes Arabic/English RTL support, responsive window management, local appearance profiles, selectable Redro wallpapers, custom wallpaper upload, and Redro branding.
+## Updates
 
-## Update policy
+The project follows the target principle **install once, update in place**. Routine updates should use signed package repositories, show a changelog and exact transaction preview, and never require downloading a new ISO. The graphical updater, privileged package service, signed Redro repository pipeline, installer, and recovery workflow are not implemented yet. See [the update-system design](docs/UPDATE_SYSTEM.md) and [the What's New page](https://mhamedshasho.github.io/Redro-OS/updates/).
 
-Redro OS is designed around **install once, update in place**:
-- The ISO is for initial installation, fresh installations, and recovery media.
-- Routine system and application updates use signed repository packages. They must not download or reinstall the ISO.
-- Updates fetch only package archives and metadata required for the selected transaction.
-- Desktop editions such as LXQt are optional package groups installable from a graphical edition manager; changing the desktop must not require a new ISO.
-- Major release transitions use a documented package upgrade path when safe. A fresh ISO is a recovery or exceptional migration option, not the normal update mechanism.
-- The graphical updater shows what will change, obtains approval, reports failures, and offers a safe reboot action when required.
+## Windows application compatibility
 
-The graphical updater and privileged transaction service are planned work, not implemented yet. See [the update-system design](docs/UPDATE_SYSTEM.md).
+Wine support is a planned optional compatibility layer, not a feature currently included in the ISO package list. The Archiso pacman configuration includes multilib, but Wine, Winetricks, and Bottles are not included in the current package list. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
+
+## Website
+
+- [Redro OS home](https://mhamedshasho.github.io/Redro-OS/)
+- [User guide](https://mhamedshasho.github.io/Redro-OS/users/)
+- [Developer portal](https://mhamedshasho.github.io/Redro-OS/developers/)
+- [What's New](https://mhamedshasho.github.io/Redro-OS/updates/)
+- [Wine compatibility](https://mhamedshasho.github.io/Redro-OS/wine/)
+- [Project data](https://mhamedshasho.github.io/Redro-OS/data/)
+
+## Technical references
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Project status](docs/PROJECT_STATUS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Bridge API](docs/BRIDGE_API.md)
+- [Known problems](docs/KNOWN_PROBLEMS.md)
+- [Fixes log](docs/FIXES.md)
+- [VM test plan](docs/VM_TEST_PLAN.md)
 
 ## Design principles
-1. Arch Linux as the system foundation.
-2. Explicit separation between the desktop UI and privileged system services.
-3. No always-running AI service.
-4. Lazy-load optional applications and features.
-5. Prefer a shared WebKitGTK host over Electron processes per application, subject to compatibility and memory testing.
-6. Measure memory use on real hardware before publishing performance claims.
-7. Never expose arbitrary shell execution or unrestricted filesystem access to the web UI.
-8. Never make routine updates depend on downloading a full ISO.
 
-## Current milestones
-- [x] Record the system architecture and security boundaries.
-- [x] Build the first HTML/CSS/JavaScript desktop prototype.
-- [x] Add Arabic/English RTL support and responsive window management.
-- [x] Add local appearance profiles, wallpaper presets, and custom branding.
-- [x] Define a provisional GTK/WebKitGTK runtime direction.
-- [x] Define the version 0.1 system-bridge contract.
-- [x] Add the initial GTK4/WebKitGTK host source scaffold.
-- [x] Add a native catalog for visible desktop entries and ID-based launching.
-- [x] Add an Arch Linux package recipe and CI build workflow.
-- [x] Connect the Rust validator to a WebKitGTK message handler.
-- [x] Expose the catalog through the validated bridge.
-- [x] Build and upload the first x86_64 Archiso live image.
-- [ ] Boot-test the ISO in a virtual machine (UEFI and BIOS).
-- [ ] Test application discovery and launching on a clean Arch Linux user session.
-- [ ] Test graphics, networking, audio, and storage on target hardware.
-- [ ] Measure memory use on representative hardware.
-- [ ] Implement the graphical in-place updater and safe privileged transaction service.
-- [ ] Implement optional desktop-edition management, including LXQt, without reinstalling.
-- [ ] Validate supported major-release upgrade and recovery paths.
-
-See [the VM test plan](docs/VM_TEST_PLAN.md), [the architecture document](docs/ARCHITECTURE.md), [the roadmap](docs/ROADMAP.md), [the system bridge contract](docs/SYSTEM_BRIDGE.md), [native-host security notes](docs/NATIVE_HOST_SECURITY.md), and [live ISO notes](iso/README.md).
+1. Arch Linux foundation and native Linux system interfaces.
+2. XFCE remains the real desktop baseline.
+3. Native Qt 6 Redro UI; no WebKit runtime in the production desktop.
+4. Keep optional compatibility features such as Wine installable on demand.
+5. Keep privileged operations outside the unprivileged UI bridge.
+6. Measure memory use and hardware compatibility before publishing claims.
+7. Keep updates transparent, signed, reviewable, and independent from ISO downloads.
 
 ## Target platform
-- Architecture: x86_64
-- Firmware: UEFI first; legacy BIOS support to be evaluated
-- Memory: low-memory operation is a design goal, not yet a verified compatibility guarantee
-- Filesystem: ext4 initially
-- Initial desktop direction: GTK + WebKitGTK host; X11 prototype session
+
+- Architecture: x86_64.
+- Desktop: XFCE / X11 baseline.
+- Low-memory operation is a design goal, not a verified compatibility guarantee.
+- No minimum RAM or GPU claim is published until measured.
 
 ## License
-License selection will be made before the first public release.
+
+License selection will be made before the first public stable release.
