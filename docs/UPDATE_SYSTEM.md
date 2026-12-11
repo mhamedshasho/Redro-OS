@@ -1,27 +1,34 @@
-# Redro OS Update System
+# Redro OS Software Update Center
 
-## Current behavior
+## Current user-facing behavior
 
-The Control Center currently exposes **Check and install package updates**. It opens XFCE Terminal and runs:
+The native Redro Control Center has a dedicated **Software Updates** page.
 
-`sudo pacman -Syu`
+1. On opening the page, Redro runs `checkupdates` from `pacman-contrib`.
+2. The page lists package names and available version changes from the configured Arch repositories.
+3. It reports the number of available updates or that the system is up to date.
+4. The user explicitly selects **Install all updates** and confirms.
+5. Redro opens XFCE Terminal and runs `sudo pacman -Syu`. Pacman displays the transaction, authorization prompt, download/install progress, and errors.
 
-This updates packages from the repositories configured on the installed system. It is a basic terminal-backed entry point, not a graphical Redro updater.
+The same page can be refreshed manually. The update center is not supposed to claim that updates were installed merely because the terminal opened.
 
-## Not implemented yet
+## Current limitations
 
-- Signed production Redro package repository.
-- Signed release metadata and changelog feed.
-- Graphical transaction preview and package list.
-- Dedicated polkit-authorized update service.
-- Update history and rollback/recovery UI.
-- Redro-owned package release automation and repository promotion.
+This is a functional first iteration, not full Linux Mint Update Manager parity:
+- Transaction summary and package selection are shown by pacman in the terminal, not rendered inside Redro.
+- No signed Redro production repository is published yet.
+- No Redro release changelog, update history, background refresh scheduler, rollback UI, or dedicated privileged service.
+- Update detection depends on network access and valid configured repositories.
+- The Control Center does not yet verify or promote Redro release channels.
 
-## Target architecture
+## Planned next implementation
 
-Use Arch-compatible signed repositories and libalpm/pacman for package resolution and transactions. The native Qt updater should show available updates, changelogs, package additions/removals, download size, and restart requirements before requesting explicit authorization. A narrowly scoped privileged service must handle transactions; the UI must not send arbitrary shell commands or package-manager flags.
-
-The ISO is an installation and recovery medium, not the routine update mechanism. Redro-owned themes, shell, widget helpers, and applications should ship as versioned packages and update in place once the signed repository is operational.
+- Add a dedicated update service using libalpm/pacman APIs.
+- Display package categories, installed/current versions, candidate versions, download size, and changelogs.
+- Present a full transaction preview, including dependencies and removals, before approval.
+- Use a narrowly scoped polkit-authorized helper for transactions.
+- Add signed Redro package repositories and staged stable/testing channels.
+- Record update history and clearly report interrupted or failed transactions.
 
 ## Security requirements
 
@@ -29,13 +36,14 @@ The ISO is an installation and recovery medium, not the routine update mechanism
 - Do not use TrustAll for production repositories.
 - Serialize transactions and detect active package-manager locks.
 - Require explicit approval before package changes.
-- Keep arbitrary shell execution outside the UI bridge.
-- Report interrupted and failed transactions accurately.
+- Never pass arbitrary shell commands from the UI to a privileged helper.
+- Report failure accurately; never equate launching pacman with successful installation.
 
 ## Acceptance criteria
 
-- Routine updates never require a new ISO.
-- User sees a transaction summary and changelog before approval.
-- Package changes are signature-verified.
-- Failure is reported without claiming success.
-- Redro-owned packages update independently of the ISO.
+- Update list accurately reflects repository state.
+- Empty update list shows a clear up-to-date state.
+- Repository/network errors are distinguished from no updates.
+- User approves before package installation.
+- Pacman transaction outcome is visible to the user.
+- Redro-owned packages update independently of ISO rebuilds once signed repository publishing is operational.
