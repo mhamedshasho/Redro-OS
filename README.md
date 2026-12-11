@@ -10,7 +10,7 @@ Redro OS is an Arch Linux-based desktop operating system project focused on a pr
 
 - **Desktop environment:** XFCE on X11.
 - **File manager:** Nemo.
-- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates.
+- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Its next milestone is a searchable, Windows-Settings-style system-control hub; see [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
 - **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro wallpaper.
 - **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
 - **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
