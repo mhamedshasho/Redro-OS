@@ -20,5 +20,12 @@ target_compile_options(redro-shell PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic;-Werror>
     $<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic;-Werror>
 )
-install(TARGETS redro-shell RUNTIME DESTINATION bin)
+
+add_executable(redro-welcome src/welcome.cpp)
+target_link_libraries(redro-welcome PRIVATE Qt6::Widgets)
+target_compile_options(redro-welcome PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+install(TARGETS redro-shell redro-welcome RUNTIME DESTINATION bin)
 install(FILES redro.desktop DESTINATION share/applications)
+install(FILES redro-welcome.desktop DESTINATION share/applications)
+install(FILES redro-welcome-autostart.desktop DESTINATION etc/xdg/autostart)
