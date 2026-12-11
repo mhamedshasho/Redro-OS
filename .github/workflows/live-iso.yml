@@ -117,7 +117,7 @@ jobs:
           import re
           package_list = set(Path("iso/profile/packages.x86_64").read_text().split())
           pkgbuild = Path("native/host/PKGBUILD").read_text()
-          match = re.search(r"^depends=\\((.*?)\\)$", pkgbuild, re.M)
+          match = re.search(r"^depends=\((.*?)\)$", pkgbuild, re.M)
           if not match:
               raise SystemExit("PKGBUILD dependency declaration is missing")
           dependencies = set(re.findall(r"'([^']+)'", match.group(1)))
