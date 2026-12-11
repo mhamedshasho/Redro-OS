@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Display Initialization
+Comment=Use preferred native modes for connected displays
+Exec=/usr/local/bin/redro-display-init
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
