@@ -1,0 +1,54 @@
+name: Publish Redro OS development release
+
+on:
+  workflow_run:
+    workflows:
+      - Redro OS ISO build
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: redro-os-2026.5-development-x86_64
+          path: release-files
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find release-files -maxdepth 2 -type f | sort)
+          if (( ${#files[@]} < 3 )); then
+            printf 'Expected ISO, checksum, and build metadata; found %s files\n' "${#files[@]}" >&2
+            exit 1
+          fi
+          iso_count=0
+          for file in "${files[@]}"; do
+            [[ "$file" != *.iso ]] || ((iso_count+=1))
+          done
+          if (( iso_count != 1 )); then
+            printf 'Expected exactly one ISO, found %s\n' "$iso_count" >&2
+            exit 1
+          fi
+          tag="v2026.5-dev.${RUN_NUMBER}"
+          gh release create "$tag" "${files[@]}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "$SOURCE_SHA" \
+            --title "Redro OS 2026.5 Development ${RUN_NUMBER}" \
+            --prerelease \
+            --generate-notes
