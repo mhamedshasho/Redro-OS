@@ -45,6 +45,14 @@ This is the project's active work queue and source of truth for the next enginee
 
 These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
 
+## First-login regional wallpapers
+
+- [x] Add the ten existing Syrian city/governorate photographs from `images/` to the installed Redro wallpaper directory through the Arch package.
+- [x] Add first-login governorate selection to the Welcome setup; apply the matching regional image when available.
+- [x] Add an explicit outside-Syria choice that applies the Redro default wallpaper.
+- [ ] Add photographs for Idlib, Rural Damascus, Daraa, and As-Suwayda; those selections currently use the Redro default until matching images are added.
+- [ ] Build the Arch package and ISO, then verify first-login selection, wallpaper persistence, and the outside-Syria option in a live VM.
+
 ## Critical — release blockers
 
 ### C1. Desktop crash and session recovery

@@ -1,4 +1,6 @@
 #include <QApplication>
+#include <QComboBox>
+#include <QDialog>
 #include <QLabel>
 #include <QListWidget>
 #include <QMainWindow>
@@ -664,6 +666,103 @@ private:
     }
 };
 
+
+static bool showRegionSetup() {
+    QSettings settings("Redro", "FirstRun");
+    if (settings.value("regionSetupComplete", false).toBool()) return true;
+
+    QDialog dialog;
+    dialog.setWindowTitle("Personalize Redro OS");
+    dialog.setMinimumWidth(360);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *heading = new QLabel("Choose your Syrian governorate");
+    heading->setStyleSheet("font-size:22px;font-weight:700;color:#ef3f4d;");
+    auto *description = new QLabel(
+        "Redro will use a regional photograph as your desktop background. "
+        "You can change it later in Desktop Settings.");
+    description->setWordWrap(true);
+    auto *regions = new QComboBox(&dialog);
+    regions->addItem("Choose a governorate…", "");
+    regions->addItem("Aleppo — حلب", "aleppo.png");
+    regions->addItem("Damascus — دمشق", "damascus.png");
+    regions->addItem("Rural Damascus — ريف دمشق", "redro-wallpaper.svg");
+    regions->addItem("Homs — حمص", "homs.png");
+    regions->addItem("Hama — حماة", "hama.png");
+    regions->addItem("Latakia — اللاذقية", "lattakia.png");
+    regions->addItem("Tartus — طرطوس", "tartus.png");
+    regions->addItem("Idlib — إدلب", "redro-wallpaper.svg");
+    regions->addItem("Deir ez-Zor — دير الزور", "deir-ez-zor.png");
+    regions->addItem("Raqqa — الرقة", "raqqa.png");
+    regions->addItem("Hasakah — الحسكة", "hasakah.png");
+    regions->addItem("Daraa — درعا", "redro-wallpaper.svg");
+    regions->addItem("As-Suwayda — السويداء", "redro-wallpaper.svg");
+    regions->addItem("Quneitra — القنيطرة", "quneitra.png");
+
+    auto *apply = new QPushButton("Use my governorate", &dialog);
+    auto *outside = new QPushButton("I'm outside Syria — use Redro wallpaper", &dialog);
+    apply->setMinimumHeight(46);
+    outside->setMinimumHeight(46);
+    layout->addWidget(heading);
+    layout->addWidget(description);
+    layout->addWidget(regions);
+    layout->addWidget(apply);
+    layout->addWidget(outside);
+
+    const auto applyWallpaper = [&dialog](const QString &filename, const QString &region) {
+        const QString path = "/usr/share/backgrounds/redro/" + filename;
+        if (!QFile::exists(path)) {
+            QMessageBox::warning(&dialog, "Redro OS",
+                "The selected wallpaper is missing. The Redro default wallpaper will be used.");
+            return false;
+        }
+
+        const QString executable = QStandardPaths::findExecutable("xfconf-query");
+        if (executable.isEmpty()) {
+            QMessageBox::warning(&dialog, "Redro OS",
+                "XFCE settings are unavailable. The setup will remain available next login.");
+            return false;
+        }
+
+        const QString property = "/backdrop/screen0/monitor0/workspace0/last-image";
+        QProcess process;
+        process.start(executable, {"-c", "xfce4-desktop", "-p", property, "-s", path});
+        if (!process.waitForFinished(4000) || process.exitStatus() != QProcess::NormalExit ||
+            process.exitCode() != 0) {
+            QProcess createProperty;
+            createProperty.start(executable, {"-c", "xfce4-desktop", "-p", property,
+                "-n", "-t", "string", "-s", path});
+            if (!createProperty.waitForFinished(4000) ||
+                createProperty.exitStatus() != QProcess::NormalExit ||
+                createProperty.exitCode() != 0) {
+                QMessageBox::warning(&dialog, "Redro OS",
+                    "Could not apply the wallpaper. The setup will remain available next login.");
+                return false;
+            }
+        }
+
+        QProcess::startDetached("xfdesktop", {"--reload"});
+        QSettings firstRun("Redro", "FirstRun");
+        firstRun.setValue("governorate", region);
+        firstRun.setValue("wallpaper", filename);
+        firstRun.setValue("regionSetupComplete", true);
+        dialog.accept();
+        return true;
+    };
+
+    QObject::connect(apply, &QPushButton::clicked, &dialog, [&] {
+        if (regions->currentIndex() == 0) {
+            QMessageBox::information(&dialog, "Redro OS", "Please choose your governorate first.");
+            return;
+        }
+        applyWallpaper(regions->currentData().toString(), regions->currentText());
+    });
+    QObject::connect(outside, &QPushButton::clicked, &dialog, [&] {
+        applyWallpaper("redro-wallpaper.svg", "outside-syria");
+    });
+
+    return dialog.exec() == QDialog::Accepted;
+}
+
 static void showRedroWelcome() {
     QMessageBox dialog;
     dialog.setWindowTitle("Welcome to Redro OS");
@@ -699,8 +798,9 @@ int main(int argc, char **argv) {
         QSettings settings("Redro", "FirstRun");
         const bool forceWelcome = app.arguments().contains("--welcome-again");
         if (forceWelcome || !settings.value("welcomeShown", false).toBool()) {
+            const bool regionReady = showRegionSetup();
             showRedroWelcome();
-            settings.setValue("welcomeShown", true);
+            if (regionReady) settings.setValue("welcomeShown", true);
         }
         return 0;
     }
