@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Welcome
+Name[ar]=مرحباً بك في Redro
+Comment=Personalize your Redro desktop
+Comment[ar]=تخصيص سطح مكتب Redro
+Exec=redro-shell --welcome
+TryExec=redro-shell
+Icon=redro-logo
+Terminal=false
+StartupNotify=true
+Categories=Settings;System;
