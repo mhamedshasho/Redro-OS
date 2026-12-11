@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SPICE Desktop Integration
+Comment=Enable dynamic display and clipboard integration
+Exec=spice-vdagent
+TryExec=spice-vdagent
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
