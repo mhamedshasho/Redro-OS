@@ -17,6 +17,10 @@ cmake --build build/native-host
 
 ## Current native features
 
+- First-run bilingual Arabic/English welcome wizard with Syrian region selection, region descriptions, image previews, Aleppo fallback, and Redro Dark/Light appearance selection.
+- Region choice updates the XFCE desktop wallpaper; appearance choice applies Redro GTK accent colors and selects Papirus-Dark or Papirus icons.
+- `redro-shell --welcome` reopens the wizard; first-run completion is persisted through QSettings.
+
 - Native Qt 6 Widgets application.
 - Installed application discovery through GLib desktop-entry APIs, refreshed whenever the Applications page is opened.
 - Desktop-entry themed icons are resolved through GLib and rendered in the native application list.
