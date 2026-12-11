@@ -7,6 +7,7 @@ mkinitcpio-archiso
 zram-generator
 shadow
 xorg-server
+xorg-xrandr
 xorg-xinit
 xorg-xauth
 xfce4
