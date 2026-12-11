@@ -19,6 +19,7 @@ Redro OS is under active ISO integration on `main`. CI builds the native Qt desk
 ## Welcome and login component decisions
 
 - First-login Welcome uses the existing Redro native Qt application and remains integrated with the XFCE session. It now offers direct actions to open Redro Control Center, launch the installer, or open Nemo.
+- Welcome can also be reopened later from the Applications menu through the `Welcome to Redro OS` launcher; this bypasses the first-run-only guard without changing the normal one-time startup behavior.
 - This is an intentional compatibility choice: the current project already ships and builds the Redro Qt application, so the welcome flow does not introduce a second toolkit or a parallel onboarding stack.
 - Linux Mint Welcome is a useful UX reference, but its APT, python-apt, and Mint-specific integrations are not directly portable to Arch.
 - KDE Plasma Welcome is not selected because it is designed for Plasma and pulls in a large Qt/KDE Frameworks dependency set that is unjustified on this XFCE system.
