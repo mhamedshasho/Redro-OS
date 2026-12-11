@@ -282,7 +282,7 @@ private:
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
         const QString contents = QString::fromUtf8(file.readAll());
-        return !contents.contains(QRegularExpression("(^|\\n)Hidden=true(\\n|$)"));
+        return !contents.contains(QRegularExpression("(^|\n)Hidden=true(\n|$)"));
     }
 
     bool setWidgetEnabled(const QString &id, bool enabled) {
@@ -379,9 +379,9 @@ private:
             const QString desktopPath = autostartDirectory() + "/redro-custom-" +
                 QFileInfo(destination).completeBaseName() + ".desktop";
             const QString desktopContents =
-                "[Desktop Entry]\\nType=Application\\nName=Redro Custom Widget\\n"
-                "Comment=Custom Conky desktop widget\\nExec=conky -c \"" + destination +
-                "\" --daemonize\\nTerminal=false\\nOnlyShowIn=XFCE;\\n";
+                "[Desktop Entry]\nType=Application\nName=Redro Custom Widget\n"
+                "Comment=Custom Conky desktop widget\nExec=conky -c \"" + destination +
+                "\" --daemonize\nTerminal=false\nOnlyShowIn=XFCE;\n";
             QFile desktopFile(desktopPath);
             if (!desktopFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
                 QFile::remove(destination);
