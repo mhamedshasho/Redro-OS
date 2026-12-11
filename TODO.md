@@ -51,9 +51,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - [x] Add first-login governorate selection to the Welcome setup; apply the matching regional image when available.
 - [x] Add an explicit outside-Syria choice that applies the Redro default wallpaper.
 - [ ] Add photographs for Idlib, Rural Damascus, Daraa, and As-Suwayda; those selections currently use the Redro default until matching images are added.
-- [x] Build the Arch package and native Qt desktop on CI for commit `473da0ff80126ca27e40e54f1f72db63da668613`; both workflows passed. This confirms compilation/package creation only.
-- [x] Add static CI validation for all wallpaper source files, package install mappings, governorate choices, and the outside-Syria default action.
-- [ ] Build the ISO, then verify first-login selection, wallpaper persistence, and the outside-Syria option in a live VM.
+- [ ] Build the Arch package and ISO, then verify first-login selection, wallpaper persistence, and the outside-Syria option in a live VM.
 
 ## Critical — release blockers
 
@@ -163,7 +161,6 @@ These checkmarks describe source/configuration implementation. They do **not** m
 |---|---|---|---|
 | 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
 | 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |
-| 2026-12-11 | `473da0ff80126ca27e40e54f1f72db63da668613` — [native build](https://github.com/mhamedshasho/Redro-OS/actions/runs/48863646148), [package build](https://github.com/mhamedshasho/Redro-OS/actions/runs/48863646060) | GitHub Actions / Ubuntu 24.04 + Arch container | Native Qt build and Arch package build passed; package artifact uploaded. No live XFCE or ISO test. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
 

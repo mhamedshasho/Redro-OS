@@ -14,6 +14,7 @@ Redro OS is an Arch Linux-based desktop operating system project focused on a pr
 - **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro wallpaper.
 - **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
 - **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
+- **Regional wallpapers:** First-login setup offers Syrian governorate selection and applies the matching city photograph when available; users outside Syria can choose the Redro default wallpaper.
 
 ## Included applications
 
