@@ -31,9 +31,6 @@ package() {
     install -d "$pkgdir/etc/xdg/autostart"
     sed 's|~/.config/conky|/usr/share/redro/conky|g' "$source_file" > "$pkgdir/etc/xdg/autostart/redro-$widget.desktop"
   done
-  for config in "$srcdir/redro-os/iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/"*.xml; do
-    install -Dm644 "$config" "$pkgdir/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/$(basename "$config")"
-  done
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-hardware-scan" "$pkgdir/usr/bin/redro-hardware-scan"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/applications/redro-about.desktop" "$pkgdir/usr/share/applications/redro-about.desktop"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png" "$pkgdir/usr/share/backgrounds/redro/redro-wallpaper.png"
