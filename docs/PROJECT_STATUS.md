@@ -93,3 +93,6 @@ The project currently relies on GitHub repository hosting, GitHub Pages, Actions
 
 - The Qt Control Center switches from its desktop sidebar to a compact page selector below 760 px window width. The selector and desktop navigation share the same page routing.
 - This improves narrow-window usability in source; visual verification at 360 px, 480 px and desktop widths remains part of the live-session review.
+
+
+The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHECKLIST.md`. It covers first login, Papirus/Redro appearance, RTL, compact Control Center navigation, Nemo, network, sound, storage and device checks.
