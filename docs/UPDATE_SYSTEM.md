@@ -76,13 +76,17 @@ Use supported package upgrades and migration steps where possible. Before a majo
 - Keep the updater UI responsive on 2 GB RAM systems.
 
 ## Current implementation status
-- The native Qt Control Center now has an Arabic/English System Updates page.
-- It uses `pacman-contrib` `checkupdates` to refresh package metadata safely and display available package upgrades.
-- Installation is an explicit user action and opens a fixed `pkexec pacman -Syu` transaction in XFCE Terminal. Pacman displays its transaction plan and asks for confirmation before changes are applied.
-- The update page links to the Redro OS GitHub repository and clearly distinguishes official Arch package updates from Redro project releases.
-- The Arch ISO profile includes `pacman-contrib`; the Redro package depends on it and `xfce4-terminal`.
-- A dedicated signed Redro binary package repository, automatic Redro package releases, graphical transaction progress, changelog feed, rollback, and edition manager remain **not implemented**. Redro source/releases are currently linked through GitHub rather than falsely advertised as a configured pacman repository.
-- The current native bridge intentionally has no general package-installation method. The updater launches only a fixed system-upgrade operation after explicit confirmation; it does not accept arbitrary package names or shell commands.
+- The native Qt Control Center has an Arabic/English update dashboard that treats each software source independently.
+- Arch packages are checked with `pacman-contrib` `checkupdates`; its documented no-updates exit status is handled separately from a real check failure.
+- Flatpak checks configured remotes with `flatpak remote-ls --updates`, offers `flatpak update`, and provides an explicit Flathub system-remote setup action.
+- Snap is detected and checked only when `snapd` is installed and configured. Redro does not silently install the non-native Snap daemon.
+- AUR checks are available only when the user already has `paru` or `yay`. AUR is clearly marked as community build scripts, not an official signed repository; updates require review.
+- AppImage is identified as a portable format without one universal update index. Each image must use its publisher's verified update mechanism.
+- An unavailable, failed, or unchecked source is shown as unknown/not checked, never as up to date. A clean Arch result is not described as a complete system-wide security result.
+- The ISO package profile and Redro package now include Flatpak and `fuse2` for Flatpak and AppImage compatibility. Flathub is enabled by the user from the update page rather than contacted silently during installation.
+- Installation remains an explicit user action. Arch upgrades open the fixed `pkexec pacman -Syu` transaction; Flatpak and optional Snap/AUR updates use their own package managers.
+- A dedicated signed Redro binary package repository, automatic Redro package releases, complete graphical transaction progress, signed per-release changelog feed, rollback, and edition manager remain **not implemented**. Redro source/releases are linked through GitHub and are not falsely advertised as a configured package repository.
+- The current native bridge intentionally has no general privileged package-installation method. Source-specific package managers perform their own transactions; do not pass arbitrary command strings from remote sources into privileged services.
 
 ## Acceptance criteria
 - Routine updates never fetch an ISO.
