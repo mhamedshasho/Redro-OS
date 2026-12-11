@@ -50,3 +50,17 @@ ristretto
 thunar
 qt6-base
 glib2
+grub
+efibootmgr
+dosfstools
+e2fsprogs
+parted
+sudo
+lightdm
+lightdm-gtk-greeter
+kcoreaddons
+kpmcore
+libpwquality
+qt6-declarative
+qt6-svg
+yaml-cpp
