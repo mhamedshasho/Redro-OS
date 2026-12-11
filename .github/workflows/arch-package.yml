@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Arch build dependencies
         run: |
-          pacman -Syu --noconfirm --needed git curl rust cmake ninja qt6-base glib2 pkgconf zram-generator conky ristretto pciutils usbutils iproute2
+          pacman -Syu --noconfirm --needed git curl jq rust cmake ninja qt6-base glib2 pkgconf zram-generator conky ristretto pciutils usbutils iproute2
       - name: Pin package source to this exact commit
         run: |
           sed -i "s|#branch=work/architecture-docs-and-validation|#commit=${GITHUB_SHA}|" native/host/PKGBUILD
@@ -59,7 +59,34 @@ jobs:
           rm -f repo/redro-testing.db repo/redro-testing.files
           cp repo/redro-testing.db.tar.gz repo/redro-testing.db
           cp repo/redro-testing.files.tar.gz repo/redro-testing.files
-          (cd repo && sha256sum *.pkg.tar.zst *.db *.files > SHA256SUMS)
+          package_file="$(basename native/host/redro-os-*.pkg.tar.zst)"
+          package_path="repo/$package_file"
+          package_version="$(pacman -Qp --print-format '%v' "$package_path")"
+          package_sha256="$(sha256sum "$package_path" | cut -d ' ' -f 1)"
+          package_bytes="$(stat -c '%s' "$package_path")"
+          release_summary="$(git log -1 --format=%s "$GITHUB_SHA")"
+          jq -n \
+            --arg channel "testing" \
+            --arg package "redro-os" \
+            --arg version "$package_version" \
+            --arg file "$package_file" \
+            --arg sha256 "$package_sha256" \
+            --arg commit "$GITHUB_SHA" \
+            --arg summary "$release_summary" \
+            --argjson bytes "$package_bytes" \
+            '{
+              schema_version: 1,
+              channel: $channel,
+              package: $package,
+              version: $version,
+              package_file: $file,
+              package_bytes: $bytes,
+              sha256: $sha256,
+              source_commit: $commit,
+              summary: $summary,
+              commit_url: ("https://github.com/" + env.GITHUB_REPOSITORY + "/commit/" + $commit)
+            }' > repo/redro-update.json
+          (cd repo && sha256sum *.pkg.tar.zst *.db *.files *.json > SHA256SUMS)
           payload="$(printf '{"sha":"%s","force":true}' "$GITHUB_SHA")"
           lookup_status="$(curl -sS -o /tmp/tag-lookup -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/testing" -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json")"
           if [ "$lookup_status" = "404" ]; then
