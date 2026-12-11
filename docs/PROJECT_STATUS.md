@@ -50,7 +50,7 @@
 |---|---|---|
 | Native frontend | Initial Qt control center and first-run welcome wizard implemented | Complete and test the optional native Qt 6 Redro control center and welcome flow in an XFCE session. |
 | Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
-| App catalog | Sorted discovery, name/description search, themed icons, launch feedback, and empty state | Add categories/favorites and verify desktop-entry icon resolution and launch behavior in a real XFCE session. |
+| App catalog | Sorted discovery, name/description search, themed icons, launch feedback, category filters, persistent favorites, and empty state | Validate category accuracy, desktop-entry icon resolution, favorite persistence, and application launching in a real XFCE session. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
 | Settings | XFCE defaults, Redro-branded panel, first-run regional welcome wizard, Redro Dark/Light presets, Papirus variants, native settings launchers | Verify panel plugin loading, regional wallpaper selection/fallback, GTK palette, theme persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
