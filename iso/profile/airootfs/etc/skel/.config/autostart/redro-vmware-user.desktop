@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VMware Desktop Integration
+Comment=Enable VMware guest display integration
+Exec=vmware-user-suid-wrapper
+TryExec=vmware-user-suid-wrapper
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
