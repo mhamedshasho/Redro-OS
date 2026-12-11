@@ -15,6 +15,13 @@ This is the project's active work queue and source of truth for the next enginee
 6. Do not call an ISO stable or recommend broad physical installation while Critical release gates remain open.
 7. Preserve user data and the ability to recover the desktop during updates, display changes, and failures.
 
+## Branch consolidation notes
+
+- Reviewed all seven non-main branches and the three open pull requests against the current main tree.
+- The current main already contains the core Welcome, Nemo, XFCE panel, display initialization, widgets, and manual desktop-recovery foundations; older branch copies are not safe to merge wholesale because they are divergent and include superseded workflow changes.
+- Added a release acceptance matrix, hardware compatibility guide, runtime QA checklist, live test report template, signed repository operations design, and XFCE defaults guide from useful branch work, updated to match current main and clearly mark unverified behavior.
+- These are documentation additions only; no runtime, hardware, installer, update-recovery, or boot-repair test is claimed.
+
 ## Current implementation snapshot
 
 - [x] XFCE/X11 is the real desktop baseline; Nemo is the configured file manager.
