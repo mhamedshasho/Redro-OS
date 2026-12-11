@@ -15,4 +15,5 @@ file_permissions=(
   ["/usr/local/libexec/redro-live-user-setup"]="0:0:755"
   ["/usr/local/bin/redro-hardware-scan"]="0:0:755"
   ["/usr/local/bin/redro-display-init"]="0:0:755"
+  ["/usr/local/bin/redro-widget-position-watch"]="0:0:755"
 )
