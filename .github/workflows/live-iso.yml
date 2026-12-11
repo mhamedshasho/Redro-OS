@@ -7,7 +7,6 @@ on:
       - work/architecture-docs-and-validation
     paths:
       - "iso/profile/**"
-      - "native/host/**"
       - ".github/workflows/live-iso.yml"
 
 permissions:
