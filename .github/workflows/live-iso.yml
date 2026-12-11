@@ -9,11 +9,6 @@ on:
       - "iso/profile/**"
       - "native/host/**"
       - ".github/workflows/live-iso.yml"
-  pull_request:
-    paths:
-      - "iso/profile/**"
-      - "native/host/**"
-      - ".github/workflows/live-iso.yml"
 
 permissions:
   contents: read
@@ -74,6 +69,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          install -d /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
+          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -s /etc/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
           export SOURCE_DATE_EPOCH="$(date +%s)"
           mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
 

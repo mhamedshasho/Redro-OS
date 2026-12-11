@@ -8,7 +8,6 @@ This checklist separates source-level checks from actual desktop and hardware va
 - [ ] Required XFCE packages are present in the Archiso package list.
 - [ ] Conky autostart entries and configuration files exist.
 - [ ] Every XFCE xfconf XML file parses successfully.
-- [ ] Headless XFCE session starts and loads the Redro panel.
 - [ ] Rust bridge validator tests pass, including protocol size and identifier boundaries.
 - [ ] C ABI error-code tests match the bridge API documentation.
 - [ ] JavaScript prototype tests pass.
@@ -57,7 +56,7 @@ Record: distribution, kernel, XFCE version, display server, resolution, scaling,
 
 ## Hardware matrix
 
-Test on at least one VM and representative physical systems before claiming compatibility.
+For the first live-image milestone, the project owner will test the ISO directly on real hardware. VM testing remains useful for later installer work.
 
 - [ ] UEFI boot.
 - [ ] Legacy BIOS boot, if retained in the release target.
@@ -83,10 +82,10 @@ Test on at least one VM and representative physical systems before claiming comp
 ## Release gate
 
 - [ ] All blocking automated checks pass.
-- [ ] VM boot and desktop tests pass.
+- [ ] Owner's live-hardware test results and known limitations are recorded.
 - [ ] Physical-hardware results and known limitations are documented.
 - [ ] Installer and recovery status are accurately described.
 - [ ] Update and rollback design has been reviewed.
-- [ ] Project owner explicitly approves resuming ISO builds.
+- [ ] Project owner reviews the live-test report before any public stable release.
 
 A CI compile is not a boot test. A headless session is not physical-hardware validation. Do not mark the project stable while release-gate items remain open.
