@@ -1125,7 +1125,7 @@ private:
         auto *category = new QComboBox(toolbar);
         const QStringList categoryKeys = {"All categories", "Favorites", "Internet", "Office", "Graphics", "Multimedia", "Development", "Games", "Education", "System", "Utilities", "Other"};
         for (const QString &key : categoryKeys) category->addItem(redroCategoryText(key), key);
-        auto *favoriteOnly = new QCheckBox("Favorites only", toolbar);
+        auto *favoriteOnly = new QCheckBox(redroText("Favorites only", "المفضلة فقط"), toolbar);
         filters->addWidget(category, 1);
         filters->addWidget(favoriteOnly);
         toolbarLayout->addWidget(search);
