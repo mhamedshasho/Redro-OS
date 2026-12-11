@@ -20,3 +20,10 @@ icon_theme = xsettings.find("./property[@name='Net']/property[@name='IconThemeNa
 assert icon_theme is not None and icon_theme.attrib.get("value") == "Papirus-Dark", "Papirus-Dark is not selected"
 
 print("Redro XFCE defaults: Nemo launch integration and Papirus-Dark configuration passed.")
+
+app_catalog_h = (root / "native/host/src/app_catalog.h").read_text()
+app_catalog_c = (root / "native/host/src/app_catalog.c").read_text()
+assert "gchar *description;" in app_catalog_h, "Application descriptions are missing from the catalog"
+assert "g_app_info_get_description(app_info)" in app_catalog_c, "Installed app descriptions are not captured"
+assert "description.contains(query, Qt::CaseInsensitive)" in native_host, "Application search must include descriptions"
+assert "if (desktopId.isEmpty()) return;" in native_host, "Empty application rows must not be launched"
