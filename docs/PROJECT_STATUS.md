@@ -47,7 +47,7 @@
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify theme availability, panel commands, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
+| Settings | XFCE defaults, a Redro panel profile, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify panel plugin loading, theme availability, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
