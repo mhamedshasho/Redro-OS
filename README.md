@@ -45,6 +45,7 @@ The Archiso package selection includes Wine, Bottles, LibreOffice Fresh, Pinta, 
 ## Technical references
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Linux package source support and security boundaries](docs/LINUX_PACKAGE_SUPPORT.md)
 - [Project status](docs/PROJECT_STATUS.md)
 - [Manual hardware validation checklist](docs/HARDWARE_TEST_CHECKLIST.md)
 - [Roadmap](docs/ROADMAP.md)
