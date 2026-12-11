@@ -9,6 +9,7 @@ shadow
 xorg-server
 xorg-xinit
 xorg-xauth
+xorg-xrandr
 xfce4
 xfce4-goodies
 conky
