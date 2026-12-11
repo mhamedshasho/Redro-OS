@@ -68,10 +68,14 @@ jobs:
           grep -Fq '{\"File manager\", \"nemo\"}' native/host/src/main.cpp
           grep -Fq 'showUpdates()' native/host/src/main.cpp
           grep -Fq 'showWelcome()' native/host/src/main.cpp
+          grep -Fq 'writeXfconfBool' native/host/src/main.cpp
+          grep -Fq 'Enable desktop compositing and transparency' native/host/src/main.cpp
+          grep -Fq 'Show window frame shadows' native/host/src/main.cpp
           grep -Fq 'pkexec pacman -Syu' native/host/src/main.cpp
           grep -Fq '[c]onky -c %1' native/host/src/main.cpp
           test -s iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
           test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-display-init.desktop
+          test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-polkit-agent.desktop
           grep -qx 'xorg-xrandr' iso/profile/packages.x86_64
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
