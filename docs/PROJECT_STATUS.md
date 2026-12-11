@@ -8,7 +8,7 @@
 
 ## Implemented foundations
 
-- Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
+- Arch Linux base and Archiso live profile are present. The opt-in testing workflow is staged on the development branch; no new ISO artifact has been built from it yet.
 - XFCE is the live desktop session. The live image uses a dedicated unprivileged `redro` account and tty1 autologin followed by `startx`; SDDM is not the active live-session login path.
 - Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, Papirus-Dark icon theme, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
 - The testing profile sets Nemo as the default directory handler through XDG MIME associations and XFCE helper preferences; Thunar remains available as an XFCE dependency/tool.
