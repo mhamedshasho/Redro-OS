@@ -2,34 +2,63 @@
 
 **Built in Syria.**
 
-Redro OS is an Arch Linux-based desktop distribution project. Its current desktop direction is **XFCE with a native Qt 6 Redro Control Center** and a small Rust bridge-core validator.
+Redro OS is an Arch Linux-based desktop operating system project focused on a practical, customizable XFCE experience with a native Qt 6 Redro Control Center.
 
-## Project status
+> **Development status: active development — not a stable release.** The repository contains an Archiso profile and automated build/validation workflows. ISO build success does not by itself prove reliable operation on physical hardware or a successful installation.
 
-**Development status: in progress — not a stable release.** ISO generation and publishing are intentionally paused until the native frontend, backend contracts, integration, security review, accessibility, and runtime validation gates are complete. The repository has an Archiso profile, but there is no currently approved production ISO or completed graphical installer.
+## Current desktop
 
-The HTML/CSS/JavaScript desktop is a browser preview and design reference only. It is not the production desktop. XFCE is the actual desktop environment; Qt 6 is used for Redro's native control-center application. The Rust bridge-core currently validates bounded protocol v1 requests; it is not yet a running daemon and the frontend is not fully integrated end-to-end with it.
+- **Desktop environment:** XFCE on X11.
+- **File manager:** Nemo.
+- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates.
+- **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro wallpaper.
+- **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
+- **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
 
-## Implemented foundations
+## Included applications
 
-- Arch Linux and Archiso configuration in the repository.
-- XFCE and SDDM live-session configuration.
-- Initial XFCE appearance, session, and Conky widget configuration.
-- Native Qt 6 control-center foundation and application discovery/launch support.
-- Read-only system overview for CPU, memory, uptime, kernel, storage, battery, network, and audio where system interfaces exist.
-- Rust bridge-core request validation and edge-case tests.
-- Arabic locale detection for right-to-left layout direction.
-- GitHub Actions workflows for native package and website checks.
+The current desktop software bundle includes:
 
-These foundations still require runtime testing. A successful package build or unit test is not proof of correct operation on real hardware.
+- Firefox
+- GIMP
+- VLC and MPV
+- LibreOffice
+- Thunderbird
+- Evince
+- File Roller and common archive tools
+- Htop and Fastfetch
+- Git, curl, and wget
 
-## Updates
+The exact package set is defined in [the Archiso package list](iso/profile/packages.x86_64) and the Redro package dependencies. Availability may change as the project evolves.
 
-The project follows the target principle **install once, update in place**. Routine updates should use signed package repositories, show a changelog and exact transaction preview, and never require downloading a new ISO. The graphical updater, privileged package service, signed Redro repository pipeline, installer, and recovery workflow are not implemented yet. See [the update-system design](docs/UPDATE_SYSTEM.md) and [the What's New page](https://mhamedshasho.github.io/Redro-OS/updates/).
+## Software updates
+
+The Control Center includes an initial **Software Update Center**. It uses `checkupdates` from `pacman-contrib` to list available updates from configured Arch repositories. The install action opens an XFCE Terminal and runs `sudo pacman -Syu`, allowing pacman to show and confirm its transaction.
+
+This is an initial implementation, not yet equivalent to Linux Mint Update Manager. A complete in-app transaction preview, changelog/history, automatic refresh, signed production Redro repository, and rollback service remain planned.
+
+The target principle is **install once, update in place**: routine system updates should not require downloading a new ISO. See [the update-system design](docs/UPDATE_SYSTEM.md).
+
+## Installer and release readiness
+
+The live desktop provides an Install Redro OS shortcut. The current installer launches Archinstall's interactive text interface; it is **not a graphical installer**. The wrapper performs Redro post-install setup after Archinstall returns, but the complete installation path still requires disposable-disk and physical-machine validation.
+
+Do not treat the project as stable or ready for broad physical installation until the release gates in [Project Status](docs/PROJECT_STATUS.md) have been passed.
 
 ## Windows application compatibility
 
-Wine support is a planned optional compatibility layer, not a feature currently included in the ISO package list. The Archiso pacman configuration includes multilib, but Wine, Winetricks, and Bottles are not included in the current package list. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
+Wine is a planned optional compatibility layer, not a feature currently included in the ISO package list. The Archiso pacman configuration includes multilib, but Wine, Winetricks, and Bottles are not currently bundled. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
+
+## Development workflow
+
+The project uses a living task list. **Before starting work, review [TODO.md](TODO.md); after every meaningful change, update it to reflect completed work, new findings, blockers, and the next priority.** Keep task status evidence-based: builds and source checks must not be marked as physical-device or runtime acceptance.
+
+- [Current TODO and priorities](TODO.md)
+- [Project status](docs/PROJECT_STATUS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Known problems](docs/KNOWN_PROBLEMS.md)
+- [Fixes log](docs/FIXES.md)
+- [VM test plan](docs/VM_TEST_PLAN.md)
 
 ## Website
 
@@ -43,13 +72,10 @@ Wine support is a planned optional compatibility layer, not a feature currently 
 ## Technical references
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Project status](docs/PROJECT_STATUS.md)
-- [Roadmap](docs/ROADMAP.md)
 - [Bridge API](docs/BRIDGE_API.md)
-- [Redro Core integration guide for developers and industrial devices](docs/CORE_FOR_INTEGRATORS.md)
-- [Known problems](docs/KNOWN_PROBLEMS.md)
-- [Fixes log](docs/FIXES.md)
-- [VM test plan](docs/VM_TEST_PLAN.md)
+- [Redro Core integration guide](docs/CORE_FOR_INTEGRATORS.md)
+- [Update system design](docs/UPDATE_SYSTEM.md)
+- [Windows application compatibility](docs/WINDOWS_APP_COMPATIBILITY.md)
 
 ## Design principles
 
@@ -58,7 +84,7 @@ Wine support is a planned optional compatibility layer, not a feature currently 
 3. Native Qt 6 Redro UI; no WebKit runtime in the production desktop.
 4. Keep optional compatibility features such as Wine installable on demand.
 5. Keep privileged operations outside the unprivileged UI bridge.
-6. Measure memory use and hardware compatibility before publishing claims.
+6. Prioritize session stability, recovery, hardware compatibility, accessibility, and measured performance.
 7. Keep updates transparent, signed, reviewable, and independent from ISO downloads.
 
 ## Target platform
