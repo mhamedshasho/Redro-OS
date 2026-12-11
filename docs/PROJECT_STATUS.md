@@ -108,3 +108,14 @@ The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHEC
 - First-run Welcome now applies the selected Arabic/English layout direction, uses a more compact responsive window size, and reduces the regional preview minimum height.
 - Control Center branding is desktop-neutral rather than hard-coding XFCE, supporting the long-term option of additional desktop environments.
 - These are configuration/source changes only; ISO generation remains disabled pending owner approval and device validation.
+
+
+## Welcome desktop preferences
+
+- First-run Welcome now lets users select Nemo or Thunar as the default directory handler.
+- Users can choose Redro Papirus or upstream Papirus icon themes; dark/light variants are applied consistently.
+- Wallpaper selection includes the Redro default and optional selected-region artwork, with a safe fallback to the bundled Redro wallpaper when region artwork is unavailable.
+- Users can enable or disable the clock, calendar and system-monitor Conky widgets individually.
+- Widget preferences are saved in the user's configuration and respected by the XFCE autostart launcher.
+- Default MIME handling for folders is applied with xdg-mime.
+- KDE is not installed or bundled; users who want another desktop environment can install it themselves.
