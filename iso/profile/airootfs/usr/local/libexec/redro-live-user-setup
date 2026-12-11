@@ -6,6 +6,8 @@ if ! id redro >/dev/null 2>&1; then
 fi
 
 install -d -o redro -g redro -m 0755 /home/redro
+cp -an /etc/skel/. /home/redro/
+chown -R redro:redro /home/redro
 cat > /home/redro/.bash_profile <<'EOF'
 if [[ -z "${DISPLAY:-}" && "$(tty)" == "/dev/tty1" ]]; then
   xdg-user-dirs-update
