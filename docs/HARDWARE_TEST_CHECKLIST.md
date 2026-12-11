@@ -1,61 +1,68 @@
-# Redro OS — Live Hardware Validation Checklist
+# Redro OS — Live and Installation Validation Checklist
 
-This checklist is for the project owner's real-device session. CI compilation is not a substitute for testing the desktop on hardware.
+Use this checklist for the project owner's controlled test session. CI compilation is not a substitute for testing the desktop on hardware. Do not use a disk containing irreplaceable data as an installation test target.
 
-## Before the session
+## Before testing
 
-- [ ] Use a development package built from the intended branch commit.
-- [ ] Keep a recovery USB or known-good OS available.
-- [ ] Record the machine model, CPU, RAM, graphics adapter, Wi-Fi adapter, audio chipset and display resolution.
-- [ ] Do not overwrite an existing operating system during this validation pass.
-- [ ] ISO generation remains paused until the project owner explicitly approves it.
+- [ ] Record the exact ISO filename, commit SHA, and SHA-256.
+- [ ] Record machine model, CPU, RAM, GPU, Wi-Fi adapter, audio chipset, storage controller, and display resolution.
+- [ ] Keep a known-good recovery medium available.
+- [ ] Verify backups before any disk operation.
+- [ ] Prefer a separate empty test drive for installation validation.
+- [ ] Do not select or modify the machine's normal system disk during an initial test.
 
-## Desktop and first login
+## Live desktop and first login
 
-- [ ] SDDM opens and the XFCE session starts.
-- [ ] Redro Welcome opens only on first login and saves region, language and appearance.
-- [ ] Whisker menu shows the Redro start artwork.
+- [ ] BIOS boot reaches the Redro live desktop.
+- [ ] UEFI boot reaches the Redro live desktop.
+- [ ] Redro Welcome appears on first login.
+- [ ] Welcome does not repeatedly appear after it is dismissed.
+- [ ] Redro wallpaper is actually applied at the current display resolution.
+- [ ] Redro Dark and Redro Light both change GTK appearance and Papirus icon theme.
 - [ ] Nemo opens as the default file manager.
-- [ ] Papirus application, MIME, device and status icons render correctly.
-- [ ] Redro-Papirus-Dark and Redro-Papirus switch with Dark/Light appearance.
-- [ ] Check GTK applications, panel, window decorations, tooltip and dialogs.
-- [ ] Check Arabic RTL and English LTR.
-- [ ] Check Control Center at 360 px, 480 px, 760 px and desktop widths.
-- [ ] Check desktop widgets start, can be moved and can be disabled.
+- [ ] XFCE panel has the expected Redro layout and working plugins.
+- [ ] Control Center opens and shows plausible system information.
+- [ ] Control Center theme and update actions open correctly.
+- [ ] Arabic RTL and English LTR are reviewed.
+- [ ] Check 360 px, 480 px, 760 px, and desktop window widths where possible.
 
-## Network page
+## Widgets
 
-- [ ] NetworkManager is active and the status appears in Redro.
-- [ ] Wi-Fi radio can be enabled and disabled.
-- [ ] Existing saved Wi-Fi profile can connect and disconnect.
-- [ ] Ethernet status is reflected after cable insertion/removal.
-- [ ] VPN or other saved profile is listed if configured.
-- [ ] Refresh updates status and saved profiles.
-- [ ] Confirm failures are understandable when NetworkManager is stopped or unavailable.
+- [ ] Clock, calendar, and system monitor appear at login.
+- [ ] Each widget can be dragged.
+- [ ] Dragged positions persist after logout/login.
+- [ ] Hide stops the selected widget immediately.
+- [ ] Show restores it immediately.
+- [ ] Repeated hide/show does not create duplicate Conky processes.
+- [ ] Import a trusted Conky configuration and verify it starts.
+- [ ] Check widget placement at different resolutions and scaling factors.
 
-Current scope: the Redro UI manages saved NetworkManager profiles. First-time Wi-Fi password onboarding and Bluetooth pairing are not implemented yet.
+## Installer and installed system
 
-## Sound page
+- [ ] Install Redro OS shortcut is visible on the live desktop.
+- [ ] Application-menu installer entry opens Archinstall in a terminal.
+- [ ] Canceling the installer does not run Redro post-install actions.
+- [ ] Complete installation only on a separate test drive with verified backups.
+- [ ] Verify the target is mounted at `/mnt` when Archinstall returns.
+- [ ] Redro package installs successfully into the target.
+- [ ] NetworkManager and SDDM are enabled in the target.
+- [ ] GRUB theme is applied when GRUB is selected.
+- [ ] The user home receives Redro defaults without overwriting existing files.
+- [ ] Remove the ISO and boot the installed system.
+- [ ] Redro Welcome appears on the first installed login.
+- [ ] Wallpaper, theme, panel, Nemo, and widgets work in the installed session.
+- [ ] Reboot once more and verify settings persist.
 
-- [ ] PipeWire and WirePlumber are active.
-- [ ] Output devices are listed and default output selection works.
-- [ ] Input devices are listed and default microphone selection works.
-- [ ] Output volume changes in 5% steps.
-- [ ] Output mute toggles correctly.
-- [ ] Microphone mute toggles correctly.
-- [ ] Test analog, HDMI, USB and Bluetooth audio devices when available.
-- [ ] Confirm unavailable audio services produce a clear status rather than a crash.
+## Network, sound, storage, and power
 
-Current scope: output volume and mute plus input mute are provided. Per-application volume mixing is not implemented yet.
-
-## Applications, storage and devices
-
-- [ ] Application discovery, categories, search, favorites and launch.
-- [ ] External USB storage appears in Nemo and can be safely ejected.
-- [ ] Keyboard, mouse, touchpad and display settings launch correctly.
-- [ ] Battery and storage status match system tools where applicable.
+- [ ] NetworkManager is active and Wi-Fi/Ethernet status is correct.
+- [ ] Audio output and input devices are detected.
+- [ ] Volume and mute tools open correctly.
+- [ ] USB storage appears in Nemo and can be safely ejected.
+- [ ] Battery status appears when hardware exposes a battery.
+- [ ] Display resolution and scaling are appropriate.
 - [ ] Suspend/resume and reboot behave normally.
 
 ## Report results
 
-For each issue, record: page, exact steps, expected result, actual result, hardware model, screenshot if useful, and whether it is reproducible. Do not mark an item passed based only on a successful compile.
+For each issue, record exact steps, expected result, actual result, hardware model, ISO commit, and whether it is reproducible. Do not mark an item passed based only on a successful compile or ISO build.
