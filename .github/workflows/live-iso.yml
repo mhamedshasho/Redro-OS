@@ -61,6 +61,9 @@ jobs:
           cmake -S native/host -B /tmp/redro-native-build -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
           cmake --build /tmp/redro-native-build --parallel 2
           DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
+          install -d iso/profile/airootfs/usr/share/redro
+          awk -F= '/^pkgver=/{v=$2} /^pkgrel=/{r=$2} END{print v "-" r}' native/host/PKGBUILD > iso/profile/airootfs/usr/share/redro/version
+          test -s iso/profile/airootfs/usr/share/redro/version
           test -x iso/profile/airootfs/usr/bin/redro-shell
           test -s iso/profile/airootfs/usr/share/applications/redro.desktop
 

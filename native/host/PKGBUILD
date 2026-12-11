@@ -19,4 +19,6 @@ package() {
   cd "$srcdir/redro-os"
   DESTDIR="$pkgdir" cmake --install build/pkg
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/systemd/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
+  install -d "$pkgdir/usr/share/redro"
+  printf '%s-%s\n' "$pkgver" "$pkgrel" > "$pkgdir/usr/share/redro/version"
 }

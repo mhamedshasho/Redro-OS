@@ -38,8 +38,9 @@ jobs:
           mkdir -p repo
           cp native/host/redro-os-*.pkg.tar.zst repo/
           repo-add --quiet repo/redro-testing.db.tar.gz repo/*.pkg.tar.zst
-          cp -L repo/redro-testing.db.tar.gz repo/redro-testing.db
-          cp -L repo/redro-testing.files.tar.gz repo/redro-testing.files
+          rm -f repo/redro-testing.db repo/redro-testing.files
+          cp repo/redro-testing.db.tar.gz repo/redro-testing.db
+          cp repo/redro-testing.files.tar.gz repo/redro-testing.files
           (cd repo && sha256sum *.pkg.tar.zst *.db *.files > SHA256SUMS)
           git tag -f testing "$GITHUB_SHA"
           git push origin refs/tags/testing --force

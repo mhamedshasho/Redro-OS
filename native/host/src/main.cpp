@@ -125,6 +125,13 @@ static QString readAudioSummary() {
     return "Audio status unavailable";
 }
 
+static QString readRedroVersion() {
+    QFile file("/usr/share/redro/version");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Development build";
+    const QString version = QString::fromUtf8(file.readAll()).trimmed();
+    return version.isEmpty() ? "Development build" : version;
+}
+
 static QString readSystemUptime() {
     QFile file("/proc/uptime");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
@@ -248,6 +255,7 @@ private:
     void showOverview() {
         clearContent();
         QStorageInfo storage(QDir::rootPath());
+        addMetric("Redro version", readRedroVersion());
         addMetric("Operating system", QSysInfo::prettyProductName().isEmpty()
             ? "Linux" : QSysInfo::prettyProductName());
         addMetric("Kernel", QSysInfo::kernelVersion());
@@ -268,6 +276,7 @@ private:
         auto *quickLayout = new QHBoxLayout(quickControls);
         auto *networkButton = new QPushButton("Open network settings", quickControls);
         auto *audioButton = new QPushButton("Open audio mixer", quickControls);
+        auto *updatesButton = new QPushButton("Check for updates", quickControls);
         connect(networkButton, &QPushButton::clicked, this, [this] {
             launchSettingsTool("nm-connection-editor", "Network settings");
         });
@@ -276,6 +285,10 @@ private:
         });
         quickLayout->addWidget(networkButton);
         quickLayout->addWidget(audioButton);
+        quickLayout->addWidget(updatesButton);
+        connect(updatesButton, &QPushButton::clicked, this, [this] {
+            launchSettingsTool("xfce4-terminal", "System updates", {"--command=sudo pacman -Syu"});
+        });
         contentLayout->addWidget(quickControls);
         contentLayout->addStretch();
     }
