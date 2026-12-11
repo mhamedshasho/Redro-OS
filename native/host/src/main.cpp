@@ -684,6 +684,23 @@ private:
         });
 
         connect(install, &QPushButton::clicked, this, [this, status] {
+            if (QFileInfo::exists("/var/lib/pacman/db.lck")) {
+                QMessageBox::warning(this, "Redro OS",
+                    "Another package operation appears to be active. Wait for it to finish before starting an update.");
+                return;
+            }
+            if (QStandardPaths::findExecutable("sudo").isEmpty() ||
+                QStandardPaths::findExecutable("pacman").isEmpty()) {
+                QMessageBox::warning(this, "Redro OS",
+                    "The required sudo or pacman command is unavailable. No update was started.");
+                return;
+            }
+            const QStorageInfo rootStorage("/");
+            if (!rootStorage.isValid() || !rootStorage.isReady()) {
+                QMessageBox::warning(this, "Redro OS",
+                    "The system storage is not ready. No update was started.");
+                return;
+            }
             const auto answer = QMessageBox::question(this, "Install system updates",
                 "Install all available package updates now? Pacman may ask for your password and confirmation.",
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
@@ -694,7 +711,7 @@ private:
                 QMessageBox::warning(this, "Redro OS", "Could not start the package update process.");
                 return;
             }
-            status->setText("The package manager was opened in a terminal. Follow its progress and restart if requested.");
+            status->setText("The package manager was opened in a terminal. Keep the terminal open, follow pacman's prompts, and restart if requested.");
         });
 
         auto *note = new QLabel("This first Update Center release checks and installs packages from configured Arch repositories. Redro's own signed update repository and automatic background updates are not yet available.", content);
