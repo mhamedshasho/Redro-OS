@@ -4,13 +4,14 @@
 
 ## Current development phase
 
-**ISO builds and ISO releases are paused.** The project is now focused on completing and validating the native frontend and backend before producing another image. The ISO workflow is intentionally disabled; do not enable it as part of routine frontend/backend work.
+**Production ISO publishing remains paused.** An opt-in testing ISO workflow is being prepared on `work/iso-testing-readiness`. It requires an explicit `yes` confirmation, builds only an artifact, and does not publish a GitHub Release. The workflow has not yet been executed; do not describe the new image as built or tested until Actions completes and the artifact is boot-tested.
 
 ## Implemented foundations
 
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
-- XFCE and SDDM packages are configured as the live desktop session.
-- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
+- XFCE is the live desktop session. The live image uses a dedicated unprivileged `redro` account and tty1 autologin followed by `startx`; SDDM is not the active live-session login path.
+- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, Papirus-Dark icon theme, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
+- The testing profile sets Nemo as the default directory handler through XDG MIME associations and XFCE helper preferences; Thunar remains available as an XFCE dependency/tool.
 - Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
@@ -22,6 +23,7 @@
 - Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
 - The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
 - The host and bridge have CI build/test workflows, but compilation is not runtime verification.
+- The ISO testing branch adds an opt-in Archiso build that compiles the native `redro-os` package from the selected branch, stages it in a temporary unsigned CI-only local repository, and uploads an ISO plus SHA-256 artifact without publishing a release. This is a test pipeline, not the production signed repository.
 - `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
 
 ## Frontend decision
@@ -44,7 +46,7 @@
 
 | Area | Current state | Required work |
 |---|---|---|
-| Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
+| Native frontend | Qt 6 control-center foundation is packaged by the testing ISO workflow | Verify it launches and its Overview, Applications, widgets, and settings surfaces work in a live XFCE session. |
 | Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
@@ -52,10 +54,10 @@
 | Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify theme availability, panel commands, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
-| Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
+| Hardware validation | Read-only scanner and VM/hardware test plans | Run the opt-in ISO workflow, boot in UEFI and BIOS VMs, then test representative graphics, Wi-Fi, audio, storage, and power behavior. |
 | Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design and test an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports. |
 
-## Completion gate before ISO resumes
+## Production release gate (testing builds are allowed)
 
 1. Native Qt 6 control center builds and launches in an XFCE session.
 2. Backend API contracts are documented and covered by automated tests.
@@ -63,7 +65,7 @@
 4. App discovery and launch are verified in a real Linux session.
 5. Error handling, accessibility, keyboard navigation, and RTL behavior are reviewed.
 6. No unsafe privileged operation is exposed through the unprivileged bridge.
-7. Project owner explicitly approves resuming ISO builds.
+7. Project owner reviews the test results and explicitly approves any production ISO publication.
 
 ## Costs
 
