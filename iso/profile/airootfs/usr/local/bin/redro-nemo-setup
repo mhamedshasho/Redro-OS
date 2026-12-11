@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v gsettings >/dev/null 2>&1; then
+    exit 0
+fi
+
+if ! gsettings list-schemas | grep -Fxq org.nemo.preferences; then
+    exit 0
+fi
+
+set_nemo() {
+    local key="$1"
+    local value="$2"
+    if gsettings writable org.nemo.preferences "$key" 2>/dev/null | grep -qx true; then
+        gsettings set org.nemo.preferences "$key" "$value"
+    fi
+}
+
+set_nemo show-hidden-files false
+set_nemo show-image-thumbnails "'local-only'"
+set_nemo show-directory-item-counts "'local-only'"
+set_nemo default-folder-viewer "'list-view'"
+set_nemo click-policy "'double'"
+set_nemo show-location-entry false
+set_nemo show-advanced-permissions false
+set_nemo show-delete-permanently false
+set_nemo show-full-path-titles false
+set_nemo show-open-in-terminal true
