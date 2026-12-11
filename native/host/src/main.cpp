@@ -19,6 +19,7 @@
 #include <QFrame>
 #include <QList>
 #include <QMap>
+#include <QSet>
 #include <QString>
 #include <QByteArray>
 #include <QFile>
@@ -1067,6 +1068,23 @@ private:
         wifiRow->addWidget(wifiOff);
         contentLayout->addLayout(wifiRow);
 
+        auto *nearbyCard = new QFrame(content);
+        nearbyCard->setObjectName("metric");
+        auto *nearbyLayout = new QVBoxLayout(nearbyCard);
+        auto *nearbyTitle = new QLabel(redroText("Nearby Wi-Fi networks", "شبكات Wi-Fi القريبة"), nearbyCard);
+        nearbyTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        auto *nearbyNetworks = new QComboBox(nearbyCard);
+        auto *scanWifi = new QPushButton(redroText("Scan networks", "البحث عن الشبكات"), nearbyCard);
+        auto *joinWifi = new QPushButton(redroText("Connect to selected network", "الاتصال بالشبكة المحددة"), nearbyCard);
+        auto *wifiFeedback = new QLabel(redroText("Scan to find nearby networks.", "ابحث عن الشبكات القريبة أولاً."), nearbyCard);
+        wifiFeedback->setWordWrap(true);
+        nearbyLayout->addWidget(nearbyTitle);
+        nearbyLayout->addWidget(nearbyNetworks);
+        nearbyLayout->addWidget(scanWifi);
+        nearbyLayout->addWidget(joinWifi);
+        nearbyLayout->addWidget(wifiFeedback);
+        contentLayout->addWidget(nearbyCard);
+
         auto *profilesCard = new QFrame(content);
         profilesCard->setObjectName("metric");
         auto *profilesLayout = new QVBoxLayout(profilesCard);
@@ -1135,6 +1153,67 @@ private:
             if (name.isEmpty()) return;
             runRedroCommand(this, "nmcli", {"connection", "down", "id", name},
                 [refresh](const QString &, bool) { refresh(); });
+        });
+        connect(scanWifi, &QPushButton::clicked, this, [this, nearbyNetworks, wifiFeedback, generation] {
+            wifiFeedback->setText(redroText("Scanning nearby networks…", "جارٍ البحث عن الشبكات القريبة…"));
+            runRedroCommand(this, "nmcli", {"-t", "-f", "SSID,SIGNAL,SECURITY", "device", "wifi", "list"},
+                [this, nearbyNetworks, wifiFeedback, generation](const QString &rows, bool ok) {
+                    if (generation != contentGeneration) return;
+                    nearbyNetworks->clear();
+                    if (ok) {
+                        QSet<QString> seen;
+                        for (const QString &line : rows.split('\n', Qt::SkipEmptyParts)) {
+                            const QStringList fields = line.split(':');
+                            if (fields.size() < 3) continue;
+                            const QString ssid = fields.mid(0, fields.size() - 2).join(":").replace("\\:", ":").trimmed();
+                            const QString signal = fields.at(fields.size() - 2);
+                            const QString security = fields.last();
+                            if (ssid.isEmpty() || seen.contains(ssid)) continue;
+                            seen.insert(ssid);
+                            nearbyNetworks->addItem(QString("%1  ·  %2%  ·  %3")
+                                .arg(ssid, signal, security.isEmpty() ? redroText("Open", "مفتوحة") : security), ssid);
+                        }
+                    }
+                    wifiFeedback->setText(!ok
+                        ? redroText("Could not scan. Check that Wi-Fi is enabled and NetworkManager is running.", "تعذر البحث. تحقق من تشغيل Wi-Fi وخدمة NetworkManager.")
+                        : nearbyNetworks->count() == 0
+                            ? redroText("No visible networks found.", "لم يتم العثور على شبكات ظاهرة.")
+                            : redroText("Select a network, then connect.", "اختر شبكة ثم اضغط اتصال."));
+                });
+        });
+        connect(joinWifi, &QPushButton::clicked, this, [this, nearbyNetworks, wifiFeedback, generation] {
+            const QString ssid = nearbyNetworks->currentData().toString();
+            if (ssid.isEmpty()) {
+                wifiFeedback->setText(redroText("Select a Wi-Fi network first.", "اختر شبكة Wi-Fi أولاً."));
+                return;
+            }
+            QDialog dialog(this);
+            dialog.setWindowTitle(redroText("Connect to Wi-Fi", "الاتصال بشبكة Wi-Fi"));
+            dialog.setLayoutDirection(redroArabic() ? Qt::RightToLeft : Qt::LeftToRight);
+            auto *layout = new QVBoxLayout(&dialog);
+            auto *name = new QLabel(ssid, &dialog);
+            auto *password = new QLineEdit(&dialog);
+            password->setEchoMode(QLineEdit::Password);
+            password->setPlaceholderText(redroText("Wi-Fi password (leave empty for open networks)", "كلمة مرور Wi-Fi (اتركها فارغة للشبكات المفتوحة)"));
+            auto *buttons = new QDialogButtonBox(QDialogButtonBox::Connect | QDialogButtonBox::Cancel, &dialog);
+            layout->addWidget(name);
+            layout->addWidget(password);
+            layout->addWidget(buttons);
+            connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+            connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+            if (dialog.exec() != QDialog::Accepted) return;
+            const QString secret = password->text();
+            QStringList args{"device", "wifi", "connect", ssid};
+            if (!secret.isEmpty()) args << "password" << secret;
+            wifiFeedback->setText(redroText("Connecting…", "جارٍ الاتصال…"));
+            runRedroCommand(this, "nmcli", args,
+                [this, wifiFeedback, generation](const QString &output, bool ok) {
+                    if (generation != contentGeneration) return;
+                    wifiFeedback->setText(ok
+                        ? redroText("Wi-Fi connected.", "تم الاتصال بشبكة Wi-Fi.")
+                        : redroText("Connection failed. Check the password and try again.", "فشل الاتصال. تحقق من كلمة المرور وحاول مجدداً."));
+                    if (!output.trimmed().isEmpty()) wifiFeedback->setText(wifiFeedback->text() + "\\n" + output.trimmed());
+                });
         });
         connect(refreshButton, &QPushButton::clicked, this, refresh);
         refresh();
