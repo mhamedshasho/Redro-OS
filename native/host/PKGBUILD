@@ -1,6 +1,6 @@
 pkgname=redro-os
 pkgver=0.1.0
-pkgrel=13
+pkgrel=14
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
@@ -20,6 +20,7 @@ package() {
   DESTDIR="$pkgdir" cmake --install build/pkg
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/systemd/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-appearance" "$pkgdir/usr/local/bin/redro-appearance"
+  install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-widget-launcher" "$pkgdir/usr/local/bin/redro-widget-launcher"
   install -d "$pkgdir/usr/share/icons"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/usr/share/icons/Redro-Papirus" "$pkgdir/usr/share/icons/"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/usr/share/icons/Redro-Papirus-Dark" "$pkgdir/usr/share/icons/"
