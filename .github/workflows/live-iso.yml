@@ -8,7 +8,6 @@ on:
       - "iso/profile/**"
       - "native/host/**"
       - "images/**"
-      - "file_000000000d5482128af9d40d6d2cf02a.png"
       - ".github/workflows/live-iso.yml"
   workflow_dispatch:
 
@@ -54,7 +53,6 @@ jobs:
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
-          test -s "file_000000000d5482128af9d40d6d2cf02a.png"
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso
@@ -89,7 +87,7 @@ jobs:
           install -d /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions
           install -d /tmp/redro-profile/airootfs/usr/share/redro/branding
           DESTDIR=/tmp/redro-profile/airootfs cmake --install /tmp/redro-native-build --prefix /usr
-          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
           for image in aleppo.png damascus.png "deir ez zor.png" hama.png hasakah.png homs.png lattakia.png quneitra.png raqqa.png tartus.png; do
             test -s "$GITHUB_WORKSPACE/images/$image"
             install -m 0644 "$GITHUB_WORKSPACE/images/$image" "/tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/$image"
