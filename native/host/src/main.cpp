@@ -1623,7 +1623,7 @@ private:
         addSource(
             "AppImage",
             redroText("Portable AppImages do not have one shared update service. Update each image through its publisher or a verified updater embedded by that publisher.", "ملفات AppImage المحمولة لا تملك خدمة تحديث موحدة. حدّث كل ملف من ناشره أو عبر أداة تحديث موثوقة يوفرها الناشر."),
-            QString(), {}, QString(), {}, QString(), {}, false);
+            QString(), {}, QString(), {}, false);
 
         auto *redroCard = new QFrame(content);
         redroCard->setObjectName("metric");
