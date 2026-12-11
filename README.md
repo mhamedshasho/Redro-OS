@@ -27,11 +27,11 @@ These foundations still require runtime testing. A successful package build or u
 
 ## Updates
 
-The project follows the target principle **install once, update in place**. Routine updates should use signed package repositories, show a changelog and exact transaction preview, and never require downloading a new ISO. The graphical updater, privileged package service, signed Redro repository pipeline, installer, and recovery workflow are not implemented yet. See [the update-system design](docs/UPDATE_SYSTEM.md) and [the What's New page](https://mhamedshasho.github.io/Redro-OS/updates/).
+The project follows the target principle **install once, update in place**. Routine updates should use signed package repositories, show a changelog and exact transaction preview, and never require downloading a new ISO. The native Control Center includes an Arabic/English system-update page using Arch's `checkupdates` and a confirmed `pacman -Syu` transaction. A dedicated signed Redro binary package repository, automated Redro package release pipeline, graphical transaction progress, installer, and recovery workflow are not implemented yet. See [the update-system design](docs/UPDATE_SYSTEM.md) and [the What's New page](https://mhamedshasho.github.io/Redro-OS/updates/).
 
 ## Windows application compatibility
 
-Wine support is a planned optional compatibility layer, not a feature currently included in the ISO package list. The Archiso pacman configuration includes multilib, but Wine, Winetricks, and Bottles are not included in the current package list. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
+The Archiso package selection includes Wine, Bottles, LibreOffice Fresh, Pinta, Aisleriot, GNOME Chess, GNOME Mines and SuperTuxKart. Availability depends on successful Arch repository resolution during ISO creation. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
 
 ## Website
 
