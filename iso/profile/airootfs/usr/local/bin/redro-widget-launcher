@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+widget="${1:-}"
+case "$widget" in
+  clock|calendar|system) ;;
+  *) exit 2 ;;
+esac
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/redro-widgets.conf"
+if [[ ! -f "$config" ]] || ! grep -qx "$widget=true" "$config"; then
+  exit 0
+fi
+
+case "$widget" in
+  clock) exec conky -c "$HOME/.config/conky/conky.conf" --daemonize ;;
+  calendar) exec conky -c "$HOME/.config/conky/calendar.conf" --daemonize ;;
+  system) exec conky -c "$HOME/.config/conky/system.conf" --daemonize ;;
+esac
