@@ -45,6 +45,12 @@ static QString readCpuModel() {
             if (separator >= 0) return line.mid(separator + 1).trimmed();
         }
     }
+
+    QFile deviceTree("/proc/device-tree/model");
+    if (deviceTree.open(QIODevice::ReadOnly)) {
+        const QString model = QString::fromUtf8(deviceTree.readAll()).trimmed();
+        if (!model.isEmpty()) return model;
+    }
     return "Unavailable";
 }
 
