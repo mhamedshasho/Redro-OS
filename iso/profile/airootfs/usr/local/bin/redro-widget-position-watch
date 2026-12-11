@@ -26,7 +26,7 @@ while True:
                 ["xdotool", "getwindowgeometry", "--shell", window_ids[0]],
                 capture_output=True, text=True, timeout=2, check=True
             ).stdout
-            values = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\\d+)$", geometry, re.M))
+            values = dict(re.findall(r"^(X|Y|WIDTH|HEIGHT)=(\d+)$", geometry, re.M))
             position = (int(values["X"]), int(values["Y"]))
             if position == candidate:
                 stable += 1
@@ -35,11 +35,11 @@ while True:
                 stable = 0
             if stable >= 2 and position != last_position and config.is_file():
                 data = config.read_text(encoding="utf-8")
-                data = re.sub(r"(?m)^\\s*alignment\\s*=.*$",
+                data = re.sub(r"(?m)^\s*alignment\s*=.*$",
                               "    alignment = 'top_left',", data)
-                data = re.sub(r"(?m)^\\s*gap_x\\s*=.*$",
+                data = re.sub(r"(?m)^\s*gap_x\s*=.*$",
                               f"    gap_x = {position[0]},", data)
-                data = re.sub(r"(?m)^\\s*gap_y\\s*=.*$",
+                data = re.sub(r"(?m)^\s*gap_y\s*=.*$",
                               f"    gap_y = {position[1]},", data)
                 config.write_text(data, encoding="utf-8")
                 last_position = position
