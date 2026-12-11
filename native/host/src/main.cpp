@@ -156,7 +156,7 @@ public:
         auto *overviewButton = new QPushButton("Overview");
         auto *appsButton = new QPushButton("Applications");
         auto *widgetsButton = new QPushButton("Desktop Widgets");
-        auto *settingsButton = new QPushButton("Desktop Settings");
+        auto *settingsButton = new QPushButton("System Settings");
         auto *updatesButton = new QPushButton("Software Updates");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
@@ -449,82 +449,127 @@ private:
 
     void showDesktopSettings() {
         clearContent();
+        auto *title = new QLabel("System Settings", content);
+        title->setStyleSheet("font-size:22px;font-weight:700;color:#ef3f4d;");
+        contentLayout->addWidget(title);
+
         auto *intro = new QLabel(
-            "Open the native XFCE settings panels. These tools change the actual Linux desktop, not a web preview.");
+            "Manage Redro and XFCE settings in one place. Search for a setting or open a category. "
+            "Unavailable hardware and features are not shown as working controls.", content);
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
-        auto *appearanceTitle = new QLabel("REDRO APPEARANCE", content);
-        appearanceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
-        contentLayout->addWidget(appearanceTitle);
+        auto *search = new QLineEdit(content);
+        search->setPlaceholderText("Find a setting");
+        search->setClearButtonEnabled(true);
+        contentLayout->addWidget(search);
 
-        auto *darkButton = new QPushButton("Redro Dark", content);
-        auto *lightButton = new QPushButton("Redro Light", content);
-        darkButton->setMinimumHeight(48);
-        lightButton->setMinimumHeight(48);
-        darkButton->setToolTip("Apply the native Redro charcoal and crimson desktop theme");
-        lightButton->setToolTip("Apply the native Redro light desktop theme");
+        QList<QPushButton *> settingButtons;
+        const auto addCategory = [this](const QString &name) {
+            auto *heading = new QLabel(name.toUpper(), content);
+            heading->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:14px;");
+            contentLayout->addWidget(heading);
+        };
+        const auto addSetting = [this, &settingButtons](const QString &name,
+            const QString &keywords, const QString &tool, const QString &label,
+            const QStringList &arguments = QStringList()) {
+            auto *button = new QPushButton(name, content);
+            button->setMinimumHeight(46);
+            button->setProperty("searchText", (name + " " + keywords).toCaseFolded());
+            settingButtons.append(button);
+            connect(button, &QPushButton::clicked, this,
+                [this, tool, label, arguments] {
+                    const QString executable = QStandardPaths::findExecutable(tool);
+                    if (executable.isEmpty() || !QProcess::startDetached(executable, arguments)) {
+                        QMessageBox::warning(this, "Redro OS",
+                            label + " is not available in this installation.");
+                    }
+                });
+            contentLayout->addWidget(button);
+        };
+
+        addCategory("System");
+        addSetting("Display and monitors", "screen resolution refresh rate scaling", "xfce4-display-settings", "Display settings");
+        addSetting("Sound and audio devices", "volume microphone output input", "pavucontrol", "Audio settings");
+        addSetting("Power and battery", "sleep energy battery lid", "xfce4-power-manager-settings", "Power settings");
+        addSetting("Notifications", "alerts do not disturb", "xfce4-notifyd-config", "Notification settings");
+        addSetting("Window behavior and workspaces", "multitasking windows workspaces", "xfwm4-settings", "Window manager settings");
+        addSetting("Window manager advanced options", "compositor effects focus", "xfwm4-tweaks-settings", "Window manager tweaks");
+        addSetting("Session and startup", "startup login autostart", "xfce4-session-settings", "Session settings");
+
+        addCategory("Bluetooth & devices");
+        addSetting("Mouse and touchpad", "pointer scrolling touchpad", "xfce4-mouse-settings", "Mouse settings");
+        addSetting("Keyboard and shortcuts", "layout input shortcuts", "xfce4-keyboard-settings", "Keyboard settings");
+        addSetting("File manager and removable media", "nemo files usb drives", "nemo", "File manager");
+
+        addCategory("Network & internet");
+        addSetting("Network connections", "wifi wi-fi ethernet vpn proxy", "nm-connection-editor", "Network settings");
+
+        addCategory("Personalization");
+        auto *darkButton = new QPushButton("Use Redro Dark", content);
+        auto *lightButton = new QPushButton("Use Redro Light", content);
+        darkButton->setMinimumHeight(46);
+        lightButton->setMinimumHeight(46);
+        darkButton->setProperty("searchText", QString("redro dark theme appearance colors"));
+        lightButton->setProperty("searchText", QString("redro light theme appearance colors"));
+        settingButtons.append(darkButton);
+        settingButtons.append(lightButton);
         connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme(true); });
         connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
+        addSetting("Desktop background", "wallpaper background image", "xfdesktop-settings", "Desktop background");
+        addSetting("Appearance, icons and fonts", "gtk themes cursor icons font", "xfce4-appearance-settings", "Appearance settings");
+        addSetting("Panel and taskbar", "panel taskbar launchers", "xfce4-panel", "Panel preferences", {"--preferences"});
+        addSetting("Preferred applications", "default browser email applications", "exo-preferred-applications", "Preferred applications");
 
-        auto *themeNote = new QLabel("Themes update GTK applications and the Control Center. Papirus icons are selected by the desktop profile.", content);
-        themeNote->setWordWrap(true);
-        contentLayout->addWidget(themeNote);
+        addCategory("Apps");
+        addSetting("Installed applications", "application catalog search launch", "redro-shell", "Applications", {"--applications"});
+        addSetting("Default application associations", "default apps file types", "exo-preferred-applications", "Default applications");
 
-        auto *updatesTitle = new QLabel("SOFTWARE UPDATES", content);
-        updatesTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:16px;");
-        contentLayout->addWidget(updatesTitle);
-        auto *updateButton = new QPushButton("Open Software Update Center", content);
-        updateButton->setMinimumHeight(48);
-        connect(updateButton, &QPushButton::clicked, this, [this] { showUpdates(); });
-        contentLayout->addWidget(updateButton);
-        auto *updateNote = new QLabel("View available package versions and install updates from your configured Arch repositories.", content);
-        updateNote->setWordWrap(true);
-        contentLayout->addWidget(updateNote);
+        addCategory("Time & language");
+        addSetting("Regional and language settings", "locale language formats", "xfce4-settings-manager", "XFCE settings manager");
 
-        auto *xfceTitle = new QLabel("XFCE SETTINGS", content);
-        xfceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
-        contentLayout->addWidget(xfceTitle);
+        addCategory("Accessibility");
+        addSetting("Accessibility settings", "assistive technology keyboard visual", "xfce4-accessibility-settings", "Accessibility settings");
 
-        const QList<QPair<QString, QString>> panels = {
-            {"Desktop background", "xfdesktop-settings"},
-            {"Appearance and themes", "xfce4-appearance-settings"},
-            {"Display and monitors", "xfce4-display-settings"},
-            {"Window manager", "xfwm4-settings"},
-            {"Panel preferences", "xfce4-panel --preferences"},
-            {"Window manager tweaks", "xfwm4-tweaks-settings"},
-            {"Keyboard", "xfce4-keyboard-settings"},
-            {"Mouse and touchpad", "xfce4-mouse-settings"},
-            {"Power management", "xfce4-power-manager-settings"},
-            {"Notifications", "xfce4-notifyd-config"},
-            {"Preferred applications", "exo-preferred-applications"},
-            {"Session and startup", "xfce4-session-settings"},
-            {"Accessibility", "xfce4-accessibility-settings"},
-            {"Network connections", "nm-connection-editor"},
-            {"Audio mixer", "pavucontrol"},
-            {"File manager", "nemo"}
-        };
+        addCategory("Accounts");
+        auto *account = new QLabel("Current user: " + qEnvironmentVariable("USER", "Unknown") +
+            ". User administration is not yet integrated into Redro Control Center.", content);
+        account->setWordWrap(true);
+        contentLayout->addWidget(account);
 
-        for (const auto &panel : panels) {
-            auto *button = new QPushButton(panel.first, content);
-            button->setMinimumHeight(48);
-            connect(button, &QPushButton::clicked, this,
-                [this, command = panel.second, label = panel.first] {
-                    if (command == "xfce4-panel --preferences") {
-                        const QString executable = QStandardPaths::findExecutable("xfce4-panel");
-                        if (executable.isEmpty() || !QProcess::startDetached(executable, {"--preferences"}))
-                            QMessageBox::warning(this, "Redro OS", "Panel preferences are not available.");
-                    } else {
-                        launchSettingsTool(command, label);
-                    }
-                });
-            contentLayout->addWidget(button);
-        }
+        addCategory("Privacy & security");
+        auto *security = new QLabel(
+            "Firewall management, application permissions, and account administration are not yet integrated. "
+            "No security control is presented as active until its system service is detected and safely connected.", content);
+        security->setWordWrap(true);
+        contentLayout->addWidget(security);
+
+        addCategory("Gaming");
+        auto *gaming = new QLabel(
+            "Gaming launchers and specialist tools remain the user's choice and are not installed by default.", content);
+        gaming->setWordWrap(true);
+        contentLayout->addWidget(gaming);
+
+        auto *updates = new QPushButton("Open Software Update Center", content);
+        updates->setMinimumHeight(46);
+        updates->setProperty("searchText", QString("updates software packages system"));
+        settingButtons.append(updates);
+        connect(updates, &QPushButton::clicked, this, [this] { showUpdates(); });
+        contentLayout->addWidget(updates);
+
+        connect(search, &QLineEdit::textChanged, this,
+            [settingButtons](const QString &query) {
+                const QString needle = query.trimmed().toCaseFolded();
+                for (auto *button : settingButtons)
+                    button->setVisible(needle.isEmpty() ||
+                        button->property("searchText").toString().contains(needle));
+            });
 
         auto *note = new QLabel(
-            "Redro keeps XFCE's native configuration tools so wallpaper, theme, display, and panel changes remain compatible with the desktop environment.");
+            "Redro uses native Linux settings tools. Some Windows Settings features have no configured "
+            "Linux equivalent yet; those areas are identified honestly rather than shown as fake switches.", content);
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
