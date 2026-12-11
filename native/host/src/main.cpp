@@ -319,8 +319,8 @@ private:
                         return;
                     }
                     toggle->setChecked(true);
-                    const QString config = QDir::homePath() + "/.config/conky/" + id +
-                        (id == "clock" ? ".conf" : ".conf");
+                    const QString config = QDir::homePath() + "/.config/conky/" +
+                        (id == "clock" ? "conky.conf" : id + ".conf");
                     if (!QProcess::startDetached("conky", {"-c", config})) {
                         QMessageBox::warning(this, "Redro OS",
                             "Conky could not start this widget.");
