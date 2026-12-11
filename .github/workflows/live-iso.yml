@@ -65,7 +65,7 @@ jobs:
           grep -Fq 'value="Papirus-Dark"' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
           grep -Fq 'inode/directory=nemo.desktop' iso/profile/airootfs/etc/skel/.config/mimeapps.list
           grep -Fq 'FileManager=nemo' iso/profile/airootfs/etc/skel/.config/xfce4/helpers.rc
-          grep -Fq '{\"File manager\", \"nemo\"}' native/host/src/main.cpp
+          grep -Fq '{"File manager", "nemo"}' native/host/src/main.cpp
           grep -Fq 'showUpdates()' native/host/src/main.cpp
           grep -Fq 'showWelcome()' native/host/src/main.cpp
           grep -Fq 'writeXfconfBool' native/host/src/main.cpp
