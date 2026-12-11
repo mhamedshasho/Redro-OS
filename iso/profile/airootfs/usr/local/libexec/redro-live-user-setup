@@ -6,6 +6,10 @@ if ! id redro >/dev/null 2>&1; then
 fi
 
 install -d -o redro -g redro -m 0755 /home/redro
+usermod -aG wheel redro
+printf '%s\\n' 'redro ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-redro-live
+chmod 0440 /etc/sudoers.d/10-redro-live
+visudo -cf /etc/sudoers.d/10-redro-live
 install -d -o redro -g redro -m 0755 /home/redro/.config/autostart
 install -m 0644 /etc/skel/.config/autostart/redro-welcome.desktop /home/redro/.config/autostart/redro-welcome.desktop
 chown redro:redro /home/redro/.config/autostart/redro-welcome.desktop
