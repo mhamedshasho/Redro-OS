@@ -427,6 +427,10 @@ private:
                 QMessageBox::warning(this, "Redro OS",
                     "Redro appearance was saved, but XFCE could not update its GTK theme.");
             }
+            QProcess icons;
+            icons.start(executable, {"-c", "xsettings", "-p", "/Net/IconThemeName", "-s",
+                dark ? "Papirus-Dark" : "Papirus"});
+            icons.waitForFinished(3000);
         }
         applyRedroStyle(dark);
     }
