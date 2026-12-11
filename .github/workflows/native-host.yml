@@ -46,6 +46,8 @@ jobs:
         run: cmake -S native/host -B build/native-host -G Ninja
       - name: Build native Qt 6 desktop
         run: cmake --build build/native-host --parallel 2
+      - name: Run native CTest suite
+        run: ctest --test-dir build/native-host --output-on-failure
 
   xfce-session-smoke:
     runs-on: ubuntu-24.04
