@@ -15,7 +15,9 @@ The HTML/CSS/JavaScript desktop is a browser preview and design reference only. 
 - Arch Linux and Archiso configuration in the repository.
 - XFCE and SDDM live-session configuration.
 - Initial XFCE appearance, session, and Conky widget configuration.
-- Native Qt 6 control-center foundation and application discovery/launch support.
+- Native Qt 6 Control Center with Redro Dark/Light appearance, application categories and favorites, Arabic/English UI foundations, and compact navigation.
+- Redro-owned Network and Sound pages for saved NetworkManager profiles, Wi-Fi radio, audio devices, volume and mute controls.
+- Nemo integration with Redro-Papirus icon variants and first-login appearance defaults.
 - Read-only system overview for CPU, memory, uptime, kernel, storage, battery, network, and audio where system interfaces exist.
 - Rust bridge-core request validation and edge-case tests.
 - Arabic locale detection for right-to-left layout direction.
@@ -44,6 +46,7 @@ Wine support is a planned optional compatibility layer, not a feature currently 
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Project status](docs/PROJECT_STATUS.md)
+- [Manual hardware validation checklist](docs/HARDWARE_TEST_CHECKLIST.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Bridge API](docs/BRIDGE_API.md)
 - [Redro Core integration guide for developers and industrial devices](docs/CORE_FOR_INTEGRATORS.md)
