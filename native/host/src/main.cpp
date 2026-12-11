@@ -255,7 +255,8 @@ private:
         addMetric("Memory", readMemorySummary());
         addMetric("System uptime", readSystemUptime());
         addMetric("Root filesystem free", storage.isValid()
-            ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
+            ? QString::number(static_cast<double>(storage.bytesAvailable()) /
+                (1024.0 * 1024.0 * 1024.0), 'f', 1) + " GiB"
             : "Unavailable");
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
         addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
