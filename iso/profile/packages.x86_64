@@ -34,6 +34,8 @@ dbus
 syslinux
 mesa
 networkmanager
+bluez
+bluez-utils
 wpa_supplicant
 pciutils
 usbutils
