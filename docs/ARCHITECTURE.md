@@ -48,6 +48,6 @@ Package installation, partitioning, account changes, and power operations requir
 
 ## 7. Build and release policy
 
-ISO generation is paused until the native frontend and backend milestones are complete and reviewed. CI must not generate, upload, or publish ISO files during this phase. Website and source-code checks may continue.
+ISO generation is paused until the native frontend and backend milestones are complete and reviewed. GitHub Actions must not generate, upload, or publish ISO files during this phase. Actions are limited to useful build, package, and website deployment work; automated test workflows are not used. The project owner performs all real testing.
 
 An ISO can be re-enabled only after the frontend/backend completion gate is explicitly approved.
