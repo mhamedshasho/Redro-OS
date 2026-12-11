@@ -330,9 +330,13 @@ private:
     }
 
 
-    void launchSettingsTool(const QString &tool, const QString &label) {
+    void launchSettingsTool(
+        const QString &tool,
+        const QString &label,
+        const QStringList &arguments = {}
+    ) {
         const QString executable = QStandardPaths::findExecutable(tool);
-        if (executable.isEmpty() || !QProcess::startDetached(executable, {})) {
+        if (executable.isEmpty() || !QProcess::startDetached(executable, arguments)) {
             QMessageBox::warning(this, "Redro OS",
                 label + " is not available in this installation.");
         }
@@ -430,9 +434,7 @@ private:
             connect(button, &QPushButton::clicked, this,
                 [this, command = panel.second, label = panel.first] {
                     if (command == "xfce4-panel --preferences") {
-                        const QString executable = QStandardPaths::findExecutable("xfce4-panel");
-                        if (executable.isEmpty() || !QProcess::startDetached(executable, {"--preferences"}))
-                            QMessageBox::warning(this, "Redro OS", "Panel preferences are not available.");
+                        launchSettingsTool("xfce4-panel", label, {"--preferences"});
                     } else {
                         launchSettingsTool(command, label);
                     }
