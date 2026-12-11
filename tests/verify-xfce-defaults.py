@@ -35,6 +35,8 @@ assert "welcomeCompleted" in native_host, "Welcome wizard completion must be per
 assert 'dark ? "Papirus-Dark" : "Papirus"' in native_host, "Welcome wizard must switch Papirus icon variants"
 assert "Adwaita-dark" in native_host and '"Adwaita"' in native_host, "Welcome wizard must switch dark and light GTK modes"
 assert "aleppo.png" in native_host, "Aleppo fallback artwork is missing"
+for governorate in ("rural-damascus", "daraa", "suwayda", "quneitra", "homs", "hama", "lattakia", "tartus", "idlib", "raqqa", "deir-ez-zor", "hasakah"):
+    assert f'"{{governorate}}"' in native_host, f"Welcome wizard is missing governorate: {governorate}"
 welcome_autostart = root / "iso/profile/airootfs/etc/skel/.config/autostart/redro-welcome.desktop"
 assert "redro-shell --welcome" in welcome_autostart.read_text(), "Welcome wizard is not launched on first XFCE login"
 for image in ("aleppo.png", "damascus.png", "deir ez zor.png", "hama.png", "hasakah.png", "homs.png", "lattakia.png", "quneitra.png", "raqqa.png", "tartus.png"):
