@@ -134,3 +134,10 @@ The development image produced by workflow run 150 was uploaded as the GitHub Ac
 - No promise of persistence across live-session reboot.
 - No certified hardware compatibility.
 - No stable-release or upgrade path.
+
+
+## Redro desktop widgets
+
+The live desktop ships separate Conky widgets for the clock, system overview, and calendar. The refreshed clock and system widgets use undecorated movable windows with an unanchored initial position. In XFCE, hold **Alt** and drag with the left mouse button to move a widget; hold **Alt** and drag with the right mouse button to resize it. The widgets show CPU, memory, root-disk usage, network throughput, uptime, CPU core count, and load. Temperature and battery information appear only when the guest or host exposes matching Linux hardware interfaces; virtual machines may report N/A.
+
+The icon theme is intentionally awaiting the user's selection. Do not treat Papirus-Dark as the final approved Redro icon identity. The desktop wallpaper candidate is also awaiting selection from the reviewed GitHub sources.
