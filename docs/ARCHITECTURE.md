@@ -22,7 +22,7 @@ The HTML/CSS/JavaScript prototype is reference material only. It may help commun
 Arch Linux, systemd, kernel, drivers, NetworkManager, PipeWire, filesystem, and pacman remain responsible for platform operations.
 
 ### Redro native host
-XFCE owns the desktop session, panel, window management, and core desktop services. The native Qt 6 Redro control center provides Redro-specific navigation, application catalog, and user-facing system status.
+XFCE owns the desktop session, panel, window management, and core desktop services. The native Qt 6 Redro Control Center provides Redro navigation and a unified, searchable settings hub inspired by Windows Settings while invoking supported native Linux services. The target categories and implementation constraints are defined in [CONTROL_CENTER_PARITY.md](CONTROL_CENTER_PARITY.md).
 
 ### Bridge core
 The Rust bridge core validates bounded, versioned requests and responses. It must expose only explicit methods with exact parameter schemas. It must not provide a general shell, arbitrary command execution, or unrestricted filesystem access.
