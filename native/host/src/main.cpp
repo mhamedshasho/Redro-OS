@@ -1493,7 +1493,7 @@ private:
 
         auto addSource = [this](const QString &title, const QString &description, const QString &checkProgram,
                                 const QStringList &checkArgs, const QString &updateProgram,
-                                const QStringList &updateArgs, bool interactive, bool supported) {
+                                const QStringList &updateArgs, bool supported) {
             auto *card = new QFrame(content);
             card->setObjectName("metric");
             auto *layout = new QVBoxLayout(card);
@@ -1522,7 +1522,7 @@ private:
             }
 
             QObject::connect(check, &QPushButton::clicked, this,
-                [this, status, check, update, checkProgram, checkArgs, updateProgram, updateArgs, interactive] {
+                [this, status, check, update, checkProgram, checkArgs, updateProgram, updateArgs] {
                     check->setEnabled(false);
                     update->setEnabled(false);
                     status->setText(redroText("Checking this source…", "جارٍ فحص هذا المصدر…"));
@@ -1568,31 +1568,31 @@ private:
         addSource(
             redroText("Arch Linux packages", "حزم Arch Linux"),
             redroText("Official signed pacman repositories. Includes the base system and packages installed from these repositories.", "مستودعات pacman الرسمية الموقّعة. تشمل النظام والحزم المثبتة منها."),
-            "checkupdates", {}, "pkexec", {"pacman", "-Syu"}, false, hasArch);
+            "checkupdates", {}, "pkexec", {"pacman", "-Syu"}, hasArch);
 
         const bool hasFlatpak = !QStandardPaths::findExecutable("flatpak").isEmpty();
         addSource(
             "Flatpak / Flathub",
             redroText("Independent applications and runtimes installed through Flatpak. Only configured remotes can be checked.", "تطبيقات وبيئات تشغيل مستقلة عبر Flatpak. يمكن فحص المستودعات المضافة فقط."),
-            "flatpak", {"remote-ls", "--updates"}, "flatpak", {"update"}, true, hasFlatpak);
+            "flatpak", {"remote-ls", "--updates"}, "flatpak", {"update"}, hasFlatpak);
 
         const bool hasSnap = !QStandardPaths::findExecutable("snap").isEmpty();
         addSource(
             "Snap",
             redroText("Optional Snap packages. Snap support requires snapd to be installed and its service configured.", "حزم Snap اختيارية. يتطلب دعمها تثبيت snapd وتهيئة خدمته."),
-            "snap", {"refresh", "--list"}, "snap", {"refresh"}, true, hasSnap);
+            "snap", {"refresh", "--list"}, "snap", {"refresh"}, hasSnap);
 
         const QString aurHelper = !QStandardPaths::findExecutable("paru").isEmpty() ? "paru" :
                                   (!QStandardPaths::findExecutable("yay").isEmpty() ? "yay" : QString());
         addSource(
             "AUR",
             redroText("Community build recipes are not official signed binary packages. Review PKGBUILDs and build scripts before upgrading; do not treat AUR as a trusted system repository.", "وصفات بناء مجتمعية وليست حزمًا ثنائية رسمية موقّعة. راجع PKGBUILD وسكربتات البناء قبل التحديث، ولا تعامل AUR كمستودع نظام موثوق."),
-            aurHelper, aurHelper.isEmpty() ? QStringList() : QStringList{"-Qua"}, aurHelper, {"-Sua"}, false, !aurHelper.isEmpty());
+            aurHelper, aurHelper.isEmpty() ? QStringList() : QStringList{"-Qua"}, aurHelper, {"-Sua"}, !aurHelper.isEmpty());
 
         addSource(
             "AppImage",
             redroText("Portable AppImages do not have one shared update service. Update each image through its publisher or a verified updater embedded by that publisher.", "ملفات AppImage المحمولة لا تملك خدمة تحديث موحدة. حدّث كل ملف من ناشره أو عبر أداة تحديث موثوقة يوفرها الناشر."),
-            QString(), {}, QString(), {}, QString(), {}, false, false);
+            QString(), {}, QString(), {}, QString(), {}, false);
 
         auto *redroCard = new QFrame(content);
         redroCard->setObjectName("metric");
