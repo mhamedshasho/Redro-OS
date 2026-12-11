@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QLabel>
+#include <QIcon>
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
@@ -436,6 +437,8 @@ private:
 
     void showApplications() {
         clearContent();
+        if (applications) g_ptr_array_unref(applications);
+        applications = redro_app_catalog_list();
         auto *search = new QLineEdit(content);
         search->setPlaceholderText("Search installed applications");
         auto *list = new QListWidget(content);
@@ -450,6 +453,9 @@ private:
                 const QString name = QString::fromUtf8(app->name);
                 if (!query.isEmpty() && !name.contains(query, Qt::CaseInsensitive)) continue;
                 auto *row = new QListWidgetItem(name, list);
+                if (app->icon != nullptr && app->icon[0] != '\\0') {
+                    row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
+                }
                 row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
             }
             if (list->count() == 0) {
