@@ -5,6 +5,7 @@ on:
     paths:
       - "native/host/**"
       - "native/bridge-core/**"
+      - "tests/verify-xfce-defaults.py"
       - "desktop/prototype/**"
       - ".github/workflows/native-host.yml"
   pull_request:
@@ -34,6 +35,8 @@ jobs:
         run: cargo test
       - name: Test JavaScript prototype transport
         run: node --test desktop/prototype/tests/*.test.js
+      - name: Verify XFCE and Nemo desktop defaults
+        run: python3 tests/verify-xfce-defaults.py
       - name: Configure native Qt 6 desktop
         run: cmake -S native/host -B build/native-host -G Ninja
       - name: Build native Qt 6 desktop
