@@ -9,8 +9,6 @@ shadow
 xorg-server
 xorg-xinit
 xorg-xauth
-xfce4
-xfce4-goodies
 conky
 sddm
 gvfs-mtp
