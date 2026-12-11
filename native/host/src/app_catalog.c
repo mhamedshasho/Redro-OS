@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-static gboolean is_valid_desktop_id(const gchar *desktop_id) {
+gboolean redro_app_catalog_is_valid_desktop_id(const gchar *desktop_id) {
     if (desktop_id == NULL) {
         return FALSE;
     }
@@ -49,7 +49,7 @@ GPtrArray *redro_app_catalog_list(void) {
         const gchar *desktop_id = g_app_info_get_id(app_info);
 
         if (!g_app_info_should_show(app_info) ||
-            !is_valid_desktop_id(desktop_id)) {
+            !redro_app_catalog_is_valid_desktop_id(desktop_id)) {
             continue;
         }
 
@@ -71,7 +71,7 @@ GPtrArray *redro_app_catalog_list(void) {
 }
 
 gboolean redro_app_catalog_launch(const gchar *desktop_id, GError **error) {
-    if (!is_valid_desktop_id(desktop_id)) {
+    if (!redro_app_catalog_is_valid_desktop_id(desktop_id)) {
         g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
                             "Invalid desktop application identifier");
         return FALSE;
