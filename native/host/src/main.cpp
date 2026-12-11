@@ -976,11 +976,11 @@ private:
                     !desktopId.contains(query, Qt::CaseInsensitive)) continue;
                 if (selectedCategory != "All categories" && selectedCategory != "Favorites" &&
                     appCategory != selectedCategory) continue;
-                if (onlyFavorites && !favorites.contains(desktopId)) continue;
+                if (onlyFavorites && !favorites->contains(desktopId)) continue;
                 auto *row = new QListWidgetItem(
                     (favorites->contains(desktopId) ? "★  " : "") + name +
                     "    ·    " + appCategory, list);
-                if (app->icon != nullptr && app->icon[0] != '\\0')
+                if (app->icon != nullptr && app->icon[0] != '\0')
                     row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
                 row->setData(Qt::UserRole, desktopId);
                 row->setToolTip(description);
