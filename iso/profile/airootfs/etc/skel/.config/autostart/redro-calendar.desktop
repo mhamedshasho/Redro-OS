@@ -2,7 +2,7 @@
 Type=Application
 Name=Redro Calendar
 Comment=Movable Redro desktop calendar widget
-Exec=sh -c "conky -c ~/.config/conky/calendar.conf --daemonize"
+Exec=redro-widget-launcher calendar
 Terminal=false
 OnlyShowIn=XFCE;
 X-GNOME-Autostart-enabled=true
