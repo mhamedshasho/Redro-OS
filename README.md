@@ -51,6 +51,7 @@ Wine support is a planned optional compatibility layer, not a feature currently 
 - [Known problems](docs/KNOWN_PROBLEMS.md)
 - [Fixes log](docs/FIXES.md)
 - [VM test plan](docs/VM_TEST_PLAN.md)
+- [Release acceptance matrix](docs/RELEASE_ACCEPTANCE_MATRIX.md)
 - [ISO testing guide](docs/ISO_TESTING_GUIDE.md)
 
 ## Design principles
