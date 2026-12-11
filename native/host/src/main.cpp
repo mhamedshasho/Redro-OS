@@ -491,7 +491,11 @@ private:
                 if (!iconName.isEmpty()) row->setIcon(QIcon::fromTheme(iconName));
             }
             if (list->count() == 0) {
-                auto *empty = new QListWidgetItem("No matching applications found", list);
+                const bool catalogEmpty = applications->len == 0;
+                auto *empty = new QListWidgetItem(
+                    catalogEmpty ? "No installed applications are available"
+                                 : "No matching applications found",
+                    list);
                 empty->setFlags(Qt::NoItemFlags);
             }
         };
