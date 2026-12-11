@@ -12,3 +12,11 @@ This file records verified repository changes. A successful CI build is not proo
 - Reduced the control-center default window size and minimum dimensions to improve behavior on smaller displays.
 - Expanded Rust bridge validator tests for malformed JSON, invalid request IDs, unknown methods, parameter shape, extra launch parameters, and invalid desktop-entry identifiers.
 - Added a versioned protocol contract document and explicit known-problems tracking.
+
+## 2026-12-11 — ISO testing preparation
+
+- Added Nemo and Papirus icon theme packages to the live profile and set Nemo as the default directory handler for the live user.
+- Added the native Qt 6 Redro desktop package to the testing image through a temporary CI-only local package repository.
+- Added an opt-in, manually confirmed ISO build workflow that uploads an Actions artifact only and does not publish GitHub Releases.
+- Corrected workflow validation to match the actual tty1 autologin and `startx` XFCE startup scripts.
+- Added a testing guide and expanded VM and hardware checklists. No new ISO artifact has been built or boot-tested by these documentation and configuration changes alone.
