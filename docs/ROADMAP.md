@@ -58,6 +58,7 @@
 ## Phase 4 — System management
 - [x] Add an initial native Update Center with independent status checks for Arch, configured Flatpak remotes, optional configured Snap, existing AUR helpers, AppImage publisher-managed updates, and the Redro release channel.
 - [x] Document package-source trust boundaries and distinguish native signed repositories, community build recipes, optional remotes, portable applications, and container-managed packages in `docs/LINUX_PACKAGE_SUPPORT.md`.
+- [x] Define production repository signing, offline key custody, client bootstrap, rotation/revocation, and publication gates in `docs/SIGNED_REPOSITORY_OPERATIONS.md`.
 - [ ] Configure and operate a signed Redro binary repository with key management, rotation/revocation, and verified client trust.
 - [ ] Add a narrow privileged transaction service with polkit authorization; do not expose arbitrary shell commands or package-manager flags.
 - [ ] Complete transaction previews, per-source changelogs/history, download and disk-space preflight, progress reporting, and failure recovery.
