@@ -182,7 +182,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | 2026-12-11 | Workflow policy commits | GitHub repository | Removed automated test and VM workflows. Native Actions now builds only; Pages Actions deploys only; ISO generation remains paused. |
 | 2026-12-11 | 2eb414b | Native Qt source | Added updater preflight checks for an existing pacman lock, required commands, and root-storage readiness. Source implementation only; runtime behavior awaits owner testing. |
 | 2026-12-11 | 48871059554 | ISO build workflow | Native package compile exposed an ambiguous Qt `QList::append` initializer; corrected in commit `1336294`. |
-| 2026-12-11 | 48871230075 | ISO build workflow | Native package built successfully. Staging failed because the package glob also matched the debug package; corrected to select only the installable package in commit `1444070`. Archiso assembly did not start in this attempt. |
+| 2026-12-11 | 48871230075 | ISO build workflow | Native package built and staging succeeded. Archiso then failed because the GitHub job container could not mount `/proc`; enabled privileged container mode for the next build attempt in commit `8c1bfaf`. |
 | — | — | Physical hardware | Owner testing not yet reported. |
 | — | — | Installed-system boot | Owner testing not yet reported. |
 
