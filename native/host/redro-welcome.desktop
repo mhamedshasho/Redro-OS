@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Welcome
+Comment=First-run setup and desktop guide
+Exec=redro-welcome
+TryExec=redro-welcome
+Icon=redro-logo
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;
