@@ -9,6 +9,7 @@ shadow
 xorg-server
 xorg-xinit
 xorg-xauth
+xorg-setxkbmap
 xfce4
 xfce4-terminal
 firefox
