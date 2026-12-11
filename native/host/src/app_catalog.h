@@ -10,6 +10,7 @@ extern "C" {
 typedef struct {
     gchar *desktop_id;
     gchar *name;
+    gchar *description;
     gchar *icon;
 } RedroAppInfo;
 
