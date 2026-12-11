@@ -10,17 +10,21 @@
 
 ## Phase 1 — First live ISO
 - [x] Define the x86_64 Archiso profile.
-- [x] Include BIOS Syslinux and UEFI systemd-boot boot entries.
+- [x] Include BIOS Syslinux and UEFI systemd-boot live boot entries.
 - [x] Include XFCE, NetworkManager, PipeWire, firmware, Mesa, and ZRAM.
 - [x] Include a read-only hardware inventory command.
 - [x] Build the native Qt 6 Control Center from the current commit during ISO creation.
 - [x] Configure CI to upload an ISO artifact without publishing a release.
-- [x] Produce a successful ISO build artifact.
+- [x] Produce an earlier successful ISO artifact.
+- [ ] Build and verify the current Calamares-enabled ISO.
 - [ ] Owner boots the image in a virtual machine and records the result.
-- [ ] Record graphics, display, input, network, audio, widgets, Control Center, and shutdown results.
+- [ ] Record graphics, display, input, network, audio, widgets, Control Center, installer launch, and shutdown results.
 - [ ] Fix issues discovered during the first live test.
 
 ## Phase 2 — Stabilize the live desktop
+- [x] Add Redro GTK 3/4 dark styling and red accent tokens.
+- [x] Polish Redro Control Center dark/light visual styling.
+- [x] Add a Redro-branded LightDM greeter configuration.
 - [ ] Verify XFCE login, panel, applications menu, launchers, workspaces, tray, and clock.
 - [ ] Verify Conky widgets and startup settings.
 - [ ] Verify Redro Control Center pages and application launch behavior.
@@ -47,22 +51,29 @@
 
 ## Phase 5 — Package updates without ISO downloads
 - [x] Version the Redro package independently of the ISO.
-- [x] Publish a rolling testing package repository through GitHub Releases.
+- [x] Publish a rolling GitHub-hosted testing package repository.
 - [x] Publish machine-readable update metadata with package version, archive size, SHA-256, and source commit.
 - [x] Configure the installed-system pacman repository definition.
 - [x] Verify package installation and required installed files in CI.
 - [ ] Add package/database signing and trusted-key provisioning.
-- [ ] Integrate package installation and repository setup into the installer.
+- [ ] Integrate the repository and package into the installed-system installer.
 - [ ] Add graphical update UI, changelogs, progress, and transaction history.
 - [ ] Add disk-space preflight and conservative package-cache management.
 - [ ] Add recovery/rollback strategy and test interrupted updates.
 
-## Phase 6 — Installer and installed-system experience
-- [ ] Select and integrate a graphical installer.
-- [ ] Test installation only in a disposable virtual machine.
-- [ ] Verify first boot after installation and persistence.
+## Phase 6 — Graphical installer and installed-system experience
+- [x] Pin Calamares source version and checksum in the ISO build.
+- [x] Add Redro branding, installer launcher, and guided ext4 partition defaults.
+- [x] Configure UEFI/GRUB, LightDM, user creation, and target cleanup.
+- [ ] Verify Calamares package and settings inside the final ISO.
+- [ ] Open the installer and inspect every page in a disposable VM.
+- [ ] Complete a UEFI installation to a disposable virtual disk.
+- [ ] Verify the installed VM boots after detaching the ISO.
+- [ ] Verify non-root login, LightDM, networking, graphics, and audio.
+- [ ] Verify live-only autologin, Polkit rule, and initramfs settings are removed from the installed system.
+- [ ] Validate legacy BIOS installation separately before advertising it.
 - [ ] Document supported installation modes and recovery steps.
 
 ## Release rule
 
-The current ISO is an experimental live testing image. A successful image build does not prove runtime boot compatibility or installation readiness. The graphical installer is not integrated. Do not call Redro stable until runtime, installer, recovery, update security, accessibility, and hardware gates are completed.
+The current image is an experimental live testing ISO. A successful image build does not prove runtime boot compatibility or installation readiness. Do not call Redro stable until VM installation, first boot, recovery, update security, accessibility, and hardware gates are completed.
