@@ -18,7 +18,8 @@ cmake --build build/native-host
 ## Current native features
 
 - Native Qt 6 Widgets application.
-- Installed application discovery through GLib desktop-entry APIs.
+- Installed application discovery through GLib desktop-entry APIs, refreshed whenever the Applications page is opened.
+- Desktop-entry themed icons are resolved through GLib and rendered in the native application list.
 - Application launch by desktop-entry identifier.
 - XFCE provides the panel, session, window manager, file manager, and desktop settings.
 - A Desktop Widgets page in the control center enables or disables the three Conky gadgets at the next login.
