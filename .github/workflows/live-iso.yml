@@ -8,6 +8,7 @@ on:
     paths:
       - "iso/**"
       - "native/host/**"
+      - "scripts/**"
       - ".github/workflows/live-iso.yml"
       - "file_000000000d5482128af9d40d6d2cf02a.png"
       - "images (2).jpeg"
