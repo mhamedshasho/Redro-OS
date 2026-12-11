@@ -535,12 +535,8 @@ private:
         auto *quickLayout = new QHBoxLayout(quickControls);
         auto *networkButton = new QPushButton(redroText("Open network settings", "فتح إعدادات الشبكة"), quickControls);
         auto *audioButton = new QPushButton(redroText("Open audio mixer", "فتح خالط الصوت"), quickControls);
-        connect(networkButton, &QPushButton::clicked, this, [this] {
-            launchSettingsTool("nm-connection-editor", redroText("Network settings", "إعدادات الشبكة"));
-        });
-        connect(audioButton, &QPushButton::clicked, this, [this] {
-            launchSettingsTool("pavucontrol", redroText("Audio mixer", "خالط الصوت"));
-        });
+        connect(networkButton, &QPushButton::clicked, this, [this] { showNetwork(); });
+        connect(audioButton, &QPushButton::clicked, this, [this] { showSound(); });
         quickLayout->addWidget(networkButton);
         quickLayout->addWidget(audioButton);
         contentLayout->addWidget(quickControls);
@@ -581,7 +577,7 @@ private:
 
     void showWidgets() {
         clearContent();
-        auto *intro = new QLabel("Manage the Redro desktop gadgets. Startup changes take effect at your next login.");
+        auto *intro = new QLabel(redroText("Manage Redro desktop gadgets. Startup changes take effect at your next login.", "إدارة أدوات سطح مكتب Redro. تسري تغييرات بدء التشغيل عند تسجيل الدخول التالي."));
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
@@ -721,8 +717,6 @@ private:
             {redroText("Preferred applications", "التطبيقات المفضلة"), "exo-preferred-applications"},
             {redroText("Session and startup", "الجلسة وبدء التشغيل"), "xfce4-session-settings"},
             {redroText("Accessibility", "إمكانية الوصول"), "xfce4-accessibility-settings"},
-            {redroText("Network connections", "اتصالات الشبكة"), "nm-connection-editor"},
-            {redroText("Audio mixer", "خالط الصوت"), "pavucontrol"},
             {redroText("Nemo file manager", "مدير الملفات Nemo"), "nemo"}
         };
 
