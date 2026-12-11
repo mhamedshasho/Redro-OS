@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Open Redro Control Center
+Comment=Open Redro desktop settings and tools
+Exec=redro-shell
+Icon-Name=preferences-system
+Selection=Any
+Extensions=dir;
+Quote=double
