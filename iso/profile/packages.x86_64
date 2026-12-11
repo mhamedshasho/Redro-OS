@@ -11,6 +11,7 @@ xorg-xinit
 xorg-xauth
 xfce4
 qt6-base
+qt6-svg
 xfce4-goodies
 xfce4-whiskermenu-plugin
 conky
