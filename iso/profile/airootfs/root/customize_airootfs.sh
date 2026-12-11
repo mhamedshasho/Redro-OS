@@ -14,5 +14,11 @@ if [[ ! -s "$redro_package" ]]; then
   exit 1
 fi
 
+rm -f \
+  /usr/share/applications/redro-about.desktop \
+  /usr/share/backgrounds/redro/redro-wallpaper.png \
+  /usr/share/pixmaps/redro-logo.png \
+  /usr/share/pixmaps/redro-internet-computer-icons.jpg
+
 pacman -U --noconfirm --nodeps "$calamares_package" "$redro_package"
 rm -f "$calamares_package" "$redro_package"
