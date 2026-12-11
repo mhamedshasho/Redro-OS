@@ -5,6 +5,7 @@ iso_name="redro"
 iso_label="REDRO_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="Redro Project"
 iso_application="Redro OS Live Desktop"
+# Release version is mirrored in /VERSION and uses calendar numbering.
 iso_version="2026.1"
 install_dir="redro"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
