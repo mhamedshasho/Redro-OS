@@ -461,8 +461,12 @@ private:
         clearContent();
         auto *search = new QLineEdit(content);
         search->setPlaceholderText("Search installed applications");
+        auto *refresh = new QPushButton("Refresh applications", content);
         auto *list = new QListWidget(content);
-        contentLayout->addWidget(search);
+        auto *searchRow = new QHBoxLayout();
+        searchRow->addWidget(search, 1);
+        searchRow->addWidget(refresh);
+        contentLayout->addLayout(searchRow);
         contentLayout->addWidget(list, 1);
 
         const auto populate = [this, list](const QString &query) {
@@ -482,6 +486,11 @@ private:
         };
         populate({});
         connect(search, &QLineEdit::textChanged, this, populate);
+        connect(refresh, &QPushButton::clicked, this, [this, search, populate] {
+            if (applications) g_ptr_array_unref(applications);
+            applications = redro_app_catalog_list();
+            populate(search->text());
+        });
         connect(list, &QListWidget::itemDoubleClicked, this,
             [this](QListWidgetItem *item) {
                 const QByteArray id = item->data(Qt::UserRole).toString().toUtf8();
