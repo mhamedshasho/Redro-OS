@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Welcome
+Name[ar]=مرحباً بك في Redro
+Comment=Welcome to the Redro live desktop
+Comment[ar]=مرحباً بك في سطح مكتب Redro التجريبي
+Exec=/usr/local/bin/redro-welcome
+Icon=redro-logo
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
