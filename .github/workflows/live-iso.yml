@@ -129,6 +129,7 @@ jobs:
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
           (cd out && sha256sum "$(basename "${images[0]}")" > "$(basename "${images[0]}").sha256")
+          (cd out && sha256sum --check "$(basename "${images[0]}").sha256")
           cat "${images[0]}.sha256"
       - name: Upload testing ISO artifact only
         uses: actions/upload-artifact@v4
