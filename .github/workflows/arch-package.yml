@@ -31,6 +31,7 @@ jobs:
         run: |
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
+          sed -i "s|git+https://github.com/mhamedshasho/Redro-OS.git|git+https://github.com/mhamedshasho/Redro-OS.git#commit=${GITHUB_SHA}|" "$GITHUB_WORKSPACE/native/host/PKGBUILD"
           su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
       - name: Upload Arch package
         uses: actions/upload-artifact@v4
