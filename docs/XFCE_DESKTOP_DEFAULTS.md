@@ -6,7 +6,7 @@ Nemo is the default graphical file manager for Redro OS. It is installed alongsi
 
 ## Icon theme
 
-Papirus-Dark is the default icon theme. The theme is selected through XFCE XSettings and packaged with the live profile. Redro's charcoal surfaces and red accent remain part of the GTK/window theme; Papirus-Dark supplies the icon artwork. A custom recolored Papirus variant is not claimed to exist until its assets and licensing are verified.
+Redro-Papirus-Dark is the default dark icon theme and Redro-Papirus is selected in light mode. Both inherit the complete upstream Papirus icon set, then add Redro-branded launcher icons and a dedicated red folder icon. Third-party icons remain the original Papirus artwork. The themes are included in both the live profile and native Arch package.
 
 ## Compatibility
 
@@ -58,3 +58,13 @@ These are Nemo's standard shortcuts; Redro does not override them. The context a
 - Confirm both Nemo actions appear and launch their intended targets from a folder context menu.
 - Confirm the setup helper runs for a newly created live user and does not interrupt login when Nemo settings are unavailable.
 - Verify GTK theme, icon scaling, sidebar and toolbar rendering in both Redro appearance modes and Arabic RTL sessions.
+
+## Redro icon consistency
+
+- XFCE XSettings defaults to `Redro-Papirus-Dark` and the appearance helper switches to `Redro-Papirus` in light mode.
+- Both themes inherit the upstream Papirus family to preserve consistent application, MIME, device and status icon coverage.
+- Redro-owned launchers use the `redro-logo` and `redro-shell` assets: charcoal base, white mark and Redro red accent.
+- A dedicated `folder-redro` icon is available for future Redro-specific folders; generic user folders are not forcibly recolored.
+- The icon theme package is copied into the native Arch package as well as the ISO profile.
+
+The icon artwork is source-integrated but still requires visual inspection in a running XFCE session at normal and HiDPI scales, in both appearance modes and RTL.
