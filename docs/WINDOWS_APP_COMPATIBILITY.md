@@ -29,5 +29,5 @@ Wine compatibility is application-, version-, dependency-, and driver-specific. 
 - Detect installed tools and expose installed applications through normal desktop entries.
 - Do not silently execute downloaded EXE files.
 - Do not pass arbitrary shell commands or paths from the UI to privileged processes.
-- Ask before installing dependencies or Windows runtime components.
+- Ask before installing Wine, Bottles, or application-specific runtime components.
 - Publish compatibility claims only after testing the exact application version and recording the result.
