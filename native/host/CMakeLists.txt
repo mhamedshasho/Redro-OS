@@ -24,6 +24,7 @@ target_compile_options(redro-shell PRIVATE
 )
 install(TARGETS redro-shell RUNTIME DESTINATION bin)
 install(FILES redro.desktop DESTINATION share/applications)
+install(FILES redro-wallpapers.desktop DESTINATION share/applications)
 
 if(BUILD_TESTING)
     add_executable(redro-app-catalog-tests
