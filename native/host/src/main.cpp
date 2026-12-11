@@ -308,9 +308,28 @@ private:
                     }
                 });
             contentLayout->addWidget(toggle);
+
+            auto *showNow = new QPushButton("Show now");
+            showNow->setMinimumHeight(40);
+            connect(showNow, &QPushButton::clicked, this,
+                [this, id = widget.first, toggle] {
+                    if (!setWidgetEnabled(id, true)) {
+                        QMessageBox::warning(this, "Redro OS",
+                            "Could not enable this widget. Check its autostart entry.");
+                        return;
+                    }
+                    toggle->setChecked(true);
+                    const QString config = QDir::homePath() + "/.config/conky/" + id +
+                        (id == "clock" ? ".conf" : ".conf");
+                    if (!QProcess::startDetached("conky", {"-c", config})) {
+                        QMessageBox::warning(this, "Redro OS",
+                            "Conky could not start this widget.");
+                    }
+                });
+            contentLayout->addWidget(showNow);
         }
 
-        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.");
+        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use Show now to restore a closed gadget immediately.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
@@ -408,7 +427,7 @@ private:
             {"Accessibility", "xfce4-accessibility-settings"},
             {"Network connections", "nm-connection-editor"},
             {"Audio mixer", "pavucontrol"},
-            {"File manager", "thunar"}
+            {"File manager", "nemo"}
         };
 
         for (const auto &panel : panels) {
