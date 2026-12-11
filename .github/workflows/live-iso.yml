@@ -192,8 +192,13 @@ jobs:
           wait "$qemu_pid" 2>/dev/null || true
           test -s /tmp/redro-bios.ppm
           tesseract /tmp/redro-bios.ppm stdout 2>/dev/null | tee /tmp/redro-bios-ocr.txt
-          grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-bios-ocr.txt
+          if ! grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-bios-ocr.txt; then
+            echo "::error::Legacy BIOS boot evidence did not contain an expected Redro/live-session label."
+            cat /tmp/redro-bios-qemu.log
+            exit 1
+          fi
       - name: Boot the ISO with UEFI
+        if: always()
         run: |
           set -euo pipefail
           code=""; vars=""
@@ -219,7 +224,11 @@ jobs:
           wait "$qemu_pid" 2>/dev/null || true
           test -s /tmp/redro-uefi.ppm
           tesseract /tmp/redro-uefi.ppm stdout 2>/dev/null | tee /tmp/redro-uefi-ocr.txt
-          grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-uefi-ocr.txt
+          if ! grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-uefi-ocr.txt; then
+            echo "::error::UEFI boot evidence did not contain an expected Redro/live-session label."
+            cat /tmp/redro-uefi-qemu.log
+            exit 1
+          fi
       - name: Upload BIOS and UEFI boot evidence
         if: always()
         uses: actions/upload-artifact@v4
