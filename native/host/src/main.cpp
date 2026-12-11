@@ -199,10 +199,10 @@ static bool applyRedroAppearance(bool dark) {
         process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
 }
 
-static bool applyRedroFirstRun(const QString &regionId, bool dark) {
+static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString &fileManager, const QString &iconChoice, const QString &wallpaperChoice, bool clockWidget, bool calendarWidget, bool systemWidget) {
     const QString base = "/usr/share/backgrounds/redro/regions/";
     const QList<RedroRegion> regions = redroRegions();
-    QString image = base + "aleppo.png";
+    QString image = "/usr/share/backgrounds/redro/redro-wallpaper.png";
     QString selectedName = "aleppo";
     for (const auto &region : regions) {
         if (region.id == regionId) {
@@ -219,8 +219,27 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
     settings.setValue("appearance", dark ? "dark" : "light");
     settings.setValue("region", selectedName);
     settings.setValue("welcomeCompleted", true);
+    settings.setValue("fileManager", fileManager);
+    settings.setValue("iconTheme", iconChoice);
+    settings.setValue("wallpaper", wallpaperChoice);
+    settings.setValue("widgets/clock", clockWidget);
+    settings.setValue("widgets/calendar", calendarWidget);
+    settings.setValue("widgets/system", systemWidget);
 
     bool success = applyRedroAppearance(dark);
+    const QString iconTheme = iconChoice == "papirus" ? (dark ? "Papirus-Dark" : "Papirus") :
+        (dark ? "Redro-Papirus-Dark" : "Redro-Papirus");
+    const QString fileManagerDesktop = fileManager == "thunar" ? "thunar.desktop" : "nemo.desktop";
+    QProcess mime;
+    mime.start(QStandardPaths::findExecutable("xdg-mime"), {"default", fileManagerDesktop, "inode/directory", "application/x-gnome-saved-search"});
+    if (!mime.waitForFinished(3000) || mime.exitCode() != 0) success = false;
+    QDir().mkpath(QDir::homePath() + "/.config");
+    QFile widgetFile(QDir::homePath() + "/.config/redro-widgets.conf");
+    if (widgetFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        widgetFile.write(QString("clock=%1\ncalendar=%2\nsystem=%3\n")
+            .arg(clockWidget ? "true" : "false", calendarWidget ? "true" : "false", systemWidget ? "true" : "false").toUtf8());
+        widgetFile.close();
+    } else success = false;
     const QString xfconf = QStandardPaths::findExecutable("xfconf-query");
     if (!xfconf.isEmpty()) {
         QProcess theme;
@@ -228,10 +247,19 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
         if (!theme.waitForFinished(3000) || theme.exitCode() != 0) success = false;
 
         QProcess icons;
-        icons.start(xfconf, {"-c", "xsettings", "-p", "/Net/IconThemeName", "--create", "-t", "string", "-s", dark ? "Redro-Papirus-Dark" : "Redro-Papirus"});
+        icons.start(xfconf, {"-c", "xsettings", "-p", "/Net/IconThemeName", "--create", "-t", "string", "-s", iconTheme});
         if (!icons.waitForFinished(3000) || icons.exitCode() != 0) success = false;
 
         QProcess wallpaper;
+        if (wallpaperChoice == "region") {
+            for (const auto &region : regions) {
+                if (region.id == regionId && !region.image.isEmpty()) {
+                    const QString candidate = base + region.image;
+                    if (QFileInfo::exists(candidate)) image = candidate;
+                    break;
+                }
+            }
+        }
         wallpaper.start(xfconf, {"-c", "xfce4-desktop", "-p", "/backdrop/screen0/monitor0/workspace0/last-image", "--create", "-t", "string", "-s", image});
         if (!wallpaper.waitForFinished(3000) || wallpaper.exitCode() != 0) success = false;
         QProcess reload;
@@ -248,8 +276,8 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     dialog.setObjectName("welcomeDialog");
     dialog.setWindowTitle(arabic ? "مرحباً بك في Redro OS" : "Welcome to Redro OS");
     dialog.setLayoutDirection(arabic ? Qt::RightToLeft : Qt::LeftToRight);
-    dialog.setMinimumSize(560, 560);
-    dialog.resize(800, 720);
+    dialog.setMinimumSize(600, 650);
+    dialog.resize(860, 900);
     dialog.setStyleSheet(
         "QDialog#welcomeDialog { background:#151518; color:#f6f6f7; }"
         "QLabel#eyebrow { color:#ef4652; font-size:11px; font-weight:800; letter-spacing:2px; }"
@@ -376,6 +404,49 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     appearanceLayout->addLayout(themeRow);
     outer->addWidget(appearanceSection);
 
+    auto *defaultsSection = new QFrame(&dialog);
+    defaultsSection->setObjectName("section");
+    auto *defaultsLayout = new QVBoxLayout(defaultsSection);
+    defaultsLayout->setContentsMargins(16, 13, 16, 14);
+    defaultsLayout->setSpacing(9);
+    auto *defaultsTitle = new QLabel(arabic ? "إعدادات سطح المكتب الافتراضية" : "Desktop defaults", defaultsSection);
+    defaultsTitle->setStyleSheet("font-size:15px;font-weight:800;color:#ffffff;");
+    auto *fileManagerLabel = new QLabel(arabic ? "مدير الملفات" : "File manager", defaultsSection);
+    auto *fileManager = new QComboBox(defaultsSection);
+    fileManager->addItem("Nemo", "nemo");
+    fileManager->addItem("Thunar", "thunar");
+    fileManager->setCurrentIndex(fileManager->findData(settings.value("fileManager", "nemo").toString()));
+    auto *iconsLabel = new QLabel(arabic ? "حزمة الأيقونات" : "Icon theme", defaultsSection);
+    auto *icons = new QComboBox(defaultsSection);
+    icons->addItem("Redro Papirus", "redro");
+    icons->addItem("Papirus", "papirus");
+    icons->setCurrentIndex(icons->findData(settings.value("iconTheme", "redro").toString()));
+    auto *wallpaperLabel = new QLabel(arabic ? "الخلفية" : "Wallpaper", defaultsSection);
+    auto *wallpaper = new QComboBox(defaultsSection);
+    wallpaper->addItem(arabic ? "خلفية Redro الافتراضية" : "Redro default wallpaper", "redro");
+    wallpaper->addItem(arabic ? "صورة المنطقة المختارة (عند توفرها)" : "Selected region artwork (when installed)", "region");
+    wallpaper->setCurrentIndex(wallpaper->findData(settings.value("wallpaper", "redro").toString()));
+    defaultsLayout->addWidget(defaultsTitle);
+    defaultsLayout->addWidget(fileManagerLabel);
+    defaultsLayout->addWidget(fileManager);
+    defaultsLayout->addWidget(iconsLabel);
+    defaultsLayout->addWidget(icons);
+    defaultsLayout->addWidget(wallpaperLabel);
+    defaultsLayout->addWidget(wallpaper);
+    auto *widgetsTitle = new QLabel(arabic ? "ودجات سطح المكتب" : "Desktop widgets", defaultsSection);
+    widgetsTitle->setStyleSheet("font-size:14px;font-weight:800;color:#ffffff;padding-top:5px;");
+    auto *clockWidget = new QCheckBox(arabic ? "الساعة" : "Clock", defaultsSection);
+    auto *calendarWidget = new QCheckBox(arabic ? "التقويم" : "Calendar", defaultsSection);
+    auto *systemWidget = new QCheckBox(arabic ? "مراقبة النظام" : "System monitor", defaultsSection);
+    clockWidget->setChecked(settings.value("widgets/clock", true).toBool());
+    calendarWidget->setChecked(settings.value("widgets/calendar", true).toBool());
+    systemWidget->setChecked(settings.value("widgets/system", true).toBool());
+    defaultsLayout->addWidget(widgetsTitle);
+    defaultsLayout->addWidget(clockWidget);
+    defaultsLayout->addWidget(calendarWidget);
+    defaultsLayout->addWidget(systemWidget);
+    outer->addWidget(defaultsSection);
+
     const auto selectDark = [dark, light](bool value) {
         dark->setChecked(value);
         light->setChecked(!value);
@@ -404,7 +475,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     QObject::connect(finish, &QPushButton::clicked, &dialog, &QDialog::accept);
 
     if (dialog.exec() != QDialog::Accepted) return false;
-    return applyRedroFirstRun(region->currentData().toString(), dark->isChecked());
+    return applyRedroFirstRun(region->currentData().toString(), dark->isChecked(), fileManager->currentData().toString(), icons->currentData().toString(), wallpaper->currentData().toString(), clockWidget->isChecked(), calendarWidget->isChecked(), systemWidget->isChecked());
 }
 
 class RedroWindow final : public QMainWindow {
