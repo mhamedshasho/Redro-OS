@@ -15,7 +15,7 @@
 - [x] Include a read-only hardware inventory command.
 - [x] Build the native Qt 6 Control Center as the `redro-os` Pacman package from the exact ISO source commit.
 - [x] Configure CI to upload ISO artifacts and publish versioned GitHub Releases from `release/*` branches.
-- [x] Set calendar-based ISO versioning: `2026.1`, `2026.2`, then restart at `2027.1`.
+- [x] Set calendar-year ISO versioning with a continuous sequence: `2026.1`, `2026.2`, then `2027.3` if the next release occurs in 2027.
 - [x] Produce an earlier successful ISO artifact.
 - [ ] Build and verify the current Calamares-enabled 2026.1 ISO release.
 - [ ] Owner boots the image in a virtual machine and records the result.
