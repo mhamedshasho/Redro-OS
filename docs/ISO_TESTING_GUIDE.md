@@ -6,12 +6,11 @@ This guide covers a disposable testing image only. It is not a stable release an
 
 ## Build a testing ISO
 
-1. Open the repository's Actions tab.
-2. Select **Redro ISO test build**.
-3. Choose **Run workflow** and select the `work/iso-testing-readiness` branch.
-4. Set `confirm_test_build` to `yes` only when intentionally requesting a build.
-5. Wait for the `build-iso` job to finish successfully.
-6. Download the `redro-testing-x86_64-*` artifact from that workflow run.
+1. Push a change to `iso/**`, `native/host/**`, the ISO workflow, or the two branding assets on `work/iso-testing-readiness`. That branch has a path-filtered push trigger and starts a testing build automatically.
+2. Open the repository's Actions tab and select **Redro ISO test build** to inspect the run.
+3. If manual dispatch is available, choose the `work/iso-testing-readiness` branch and set `confirm_test_build` to `yes` only when intentionally requesting an additional build.
+4. Wait for the `build-iso` job to finish successfully.
+5. Download the `redro-testing-x86_64-*` artifact from that workflow run.
 7. Extract the ISO and its `.sha256` sidecar.
 8. From a trusted local shell, run `sha256sum --check redro-*.iso.sha256` in the directory containing the ISO.
 
