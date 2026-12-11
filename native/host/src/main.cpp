@@ -917,18 +917,23 @@ private:
         scanRow->addWidget(scanStop);
         scanRow->addWidget(refresh);
         auto *actions = new QHBoxLayout();
+        auto *agent = new QPushButton(redroText("Enable pairing agent", "تفعيل وكيل الاقتران"), devicesCard);
         auto *pair = new QPushButton(redroText("Pair", "اقتران"), devicesCard);
         auto *trust = new QPushButton(redroText("Trust", "وثوق"), devicesCard);
         auto *connectDevice = new QPushButton(redroText("Connect", "اتصال"), devicesCard);
         auto *disconnectDevice = new QPushButton(redroText("Disconnect", "قطع الاتصال"), devicesCard);
+        actions->addWidget(agent);
         actions->addWidget(pair);
         actions->addWidget(trust);
         actions->addWidget(connectDevice);
         actions->addWidget(disconnectDevice);
+        auto *feedback = new QLabel(redroText("Ready", "جاهز"), devicesCard);
+        feedback->setWordWrap(true);
         devicesLayout->addWidget(devicesTitle);
         devicesLayout->addWidget(devices);
         devicesLayout->addLayout(scanRow);
         devicesLayout->addLayout(actions);
+        devicesLayout->addWidget(feedback);
         contentLayout->addWidget(devicesCard);
 
         const quint64 generation = contentGeneration;
@@ -968,34 +973,52 @@ private:
                 });
         };
         const auto selectedAddress = [devices] { return devices->currentData().toString(); };
-        const auto runBluetooth = [this, refreshState](const QStringList &args) {
+        const auto runBluetooth = [this, refreshState, feedback, generation](const QStringList &args, const QString &action) {
+            feedback->setText(redroText("Working…", "جارٍ التنفيذ…"));
             runRedroCommand(this, "bluetoothctl", args,
-                [refreshState](const QString &, bool) { refreshState(); });
+                [refreshState, feedback, generation, this, action](const QString &output, bool ok) {
+                    if (generation != contentGeneration) return;
+                    const QString detail = output.trimmed();
+                    feedback->setText(ok
+                        ? redroText("Completed: ", "اكتمل: ") + action + (detail.isEmpty() ? QString() : "\n" + detail)
+                        : redroText("Could not complete: ", "تعذر التنفيذ: ") + action + (detail.isEmpty() ? QString() : "\n" + detail));
+                    refreshState();
+                });
         };
-        connect(powerOn, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"power", "on"}); });
-        connect(powerOff, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"power", "off"}); });
-        connect(serviceButton, &QPushButton::clicked, this, [this, refreshState] {
+        connect(powerOn, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"power", "on"}, redroText("Power on", "تشغيل البلوتوث")); });
+        connect(powerOff, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"power", "off"}, redroText("Power off", "إيقاف البلوتوث")); });
+        connect(serviceButton, &QPushButton::clicked, this, [this, refreshState, feedback, generation] {
+            feedback->setText(redroText("Requesting administrator permission…", "بانتظار صلاحية المسؤول…"));
             runRedroCommand(this, "pkexec", {"systemctl", "enable", "--now", "bluetooth.service"},
-                [refreshState](const QString &, bool) { refreshState(); });
+                [refreshState, feedback, generation, this](const QString &output, bool ok) {
+                    if (generation != contentGeneration) return;
+                    feedback->setText(ok ? redroText("Bluetooth service enabled.", "تم تفعيل خدمة البلوتوث.")
+                                         : redroText("Could not enable Bluetooth service.", "تعذر تفعيل خدمة البلوتوث."));
+                    if (!output.trimmed().isEmpty()) feedback->setText(feedback->text() + "\n" + output.trimmed());
+                    refreshState();
+                });
         });
-        connect(scanStart, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "on"}); });
-        connect(scanStop, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "off"}); });
+        connect(agent, &QPushButton::clicked, this, [runBluetooth] {
+            runBluetooth({"agent", "on"}, redroText("Pairing agent", "وكيل الاقتران"));
+        });
+        connect(scanStart, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "on"}, redroText("Discovery started", "بدأ البحث")); });
+        connect(scanStop, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "off"}, redroText("Discovery stopped", "توقف البحث")); });
         connect(refresh, &QPushButton::clicked, this, refreshState);
         connect(pair, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
             const QString address = selectedAddress();
-            if (!address.isEmpty()) runBluetooth({"pair", address});
+            if (!address.isEmpty()) runBluetooth({"pair", address}, redroText("Pairing", "الاقتران"));
         });
         connect(trust, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
             const QString address = selectedAddress();
-            if (!address.isEmpty()) runBluetooth({"trust", address});
+            if (!address.isEmpty()) runBluetooth({"trust", address}, redroText("Trust device", "منح الثقة للجهاز"));
         });
         connect(connectDevice, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
             const QString address = selectedAddress();
-            if (!address.isEmpty()) runBluetooth({"connect", address});
+            if (!address.isEmpty()) runBluetooth({"connect", address}, redroText("Connect device", "الاتصال بالجهاز"));
         });
         connect(disconnectDevice, &QPushButton::clicked, this, [runBluetooth, selectedAddress] {
             const QString address = selectedAddress();
-            if (!address.isEmpty()) runBluetooth({"disconnect", address});
+            if (!address.isEmpty()) runBluetooth({"disconnect", address}, redroText("Disconnect device", "قطع الاتصال بالجهاز"));
         });
         refreshState();
         contentLayout->addStretch();
