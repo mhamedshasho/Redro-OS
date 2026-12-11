@@ -4,7 +4,7 @@ pkgrel=12
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-depends=('qt6-base' 'glib2' 'zram-generator' 'xfce4-session' 'xfce4-panel' 'xfce4-settings' 'xfdesktop' 'xfwm4' 'xfce4-appfinder' 'xfce4-terminal' 'xfce4-pulseaudio-plugin' 'xfce4-screenshooter' 'xfce4-taskmanager' 'mousepad' 'ristretto' 'xfce4-notifyd' 'xfce4-power-manager' 'sddm' 'conky' 'nemo' 'papirus-icon-theme' 'xdotool' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'polkit-gnome' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib')
+depends=('qt6-base' 'glib2' 'zram-generator' 'xfce4-session' 'xfce4-panel' 'xfce4-whiskermenu-plugin' 'xfce4-settings' 'xfdesktop' 'xfwm4' 'xfce4-appfinder' 'xfce4-terminal' 'xfce4-pulseaudio-plugin' 'xfce4-screenshooter' 'xfce4-taskmanager' 'mousepad' 'ristretto' 'xfce4-notifyd' 'xfce4-power-manager' 'sddm' 'conky' 'nemo' 'papirus-icon-theme' 'xdotool' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'polkit-gnome' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib')
 makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
 _branch="${REDRO_BUILD_REF:-main}"
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#branch=${_branch}")
@@ -23,6 +23,7 @@ package() {
   install -d "$pkgdir/usr/share/themes" "$pkgdir/usr/share/backgrounds/redro" "$pkgdir/usr/share/grub/themes/redro" "$pkgdir/etc/skel"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/usr/share/themes/Redro-Dark" "$pkgdir/usr/share/themes/"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/usr/share/themes/Redro-Light" "$pkgdir/usr/share/themes/"
+  install -Dm644 "$srcdir/redro-os/images/logo for start.png" "$pkgdir/usr/share/pixmaps/redro-start-logo.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg" "$pkgdir/usr/share/backgrounds/redro/redro-wallpaper.svg"
   install -Dm644 "$srcdir/redro-os/images/aleppo.png" "$pkgdir/usr/share/backgrounds/redro/aleppo.png"
   install -Dm644 "$srcdir/redro-os/images/damascus.png" "$pkgdir/usr/share/backgrounds/redro/damascus.png"

@@ -171,3 +171,13 @@ These checkmarks describe source/configuration implementation. They do **not** m
 ## Next task
 
 **Continue C1 with a live-session test harness and non-destructive crash/restart verification.** Confirm the helper's commands against the XFCE versions in the Arch build environment, then test Control Center exit/relaunch and panel/window-manager recovery in a disposable live VM. Do not claim C1 accepted until that runtime evidence exists.
+
+
+## Cinnamon-inspired desktop shell
+
+- [x] Use the repository's `images/logo for start.png` as the XFCE Whisker start-menu button icon.
+- [x] Replace the basic applications menu with the searchable Whisker menu and include it in both ISO and package dependencies.
+- [x] Expand the bottom panel to 48 px, add Firefox to pinned launchers, group task buttons, and configure a compact digital clock/date.
+- [x] Add static validation for the start logo, menu plugin, launchers, and panel dimensions.
+- [ ] Build and boot the updated ISO to tune menu sizing, panel spacing, window-button grouping, and theme consistency against Linux Mint Cinnamon.
+- [ ] Add a matching Redro XFWM window-decoration theme and refine desktop context-menu behavior after visual testing.

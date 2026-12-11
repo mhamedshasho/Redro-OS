@@ -105,3 +105,8 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 ## License
 
 License selection will be made before the first public stable release.
+
+
+### Cinnamon-inspired desktop
+
+The default XFCE desktop uses a full-width bottom panel with the Redro start logo, a searchable Whisker applications menu, pinned Redro/Nemo/terminal/Firefox launchers, grouped window buttons, workspace controls, system tray, audio, and clock. Nemo remains the default file manager. The design keeps Redro's dark/crimson identity while adopting familiar Linux Mint Cinnamon desktop conventions.
