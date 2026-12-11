@@ -47,7 +47,7 @@ build() {
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DWITH_QT6=ON \
-    -DINSTALL_CONFIG=ON \
+    -DINSTALL_CONFIG=OFF \
     -DSKIP_MODULES="${_skip_modules[*]}" \
     -DBUILD_TESTING=OFF \
     -DKDE_INSTALL_BINDIR=/usr/bin \
