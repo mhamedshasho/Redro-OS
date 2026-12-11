@@ -20,6 +20,7 @@ network-manager-applet
 pipewire
 pipewire-alsa
 pipewire-pulse
+pavucontrol
 wireplumber
 polkit-gnome
 xdg-user-dirs

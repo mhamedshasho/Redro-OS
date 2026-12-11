@@ -63,7 +63,7 @@ jobs:
       - name: Build and stage the native Redro Control Center
         run: |
           set -euo pipefail
-          cmake -S native/host -B /tmp/redro-native-build -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake -S native/host -B /tmp/redro-native-build -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
           cmake --build /tmp/redro-native-build --parallel 2
           DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
           test -x iso/profile/airootfs/usr/bin/redro-shell
