@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/iso-testing-readiness
+      - work/desktop-welcome-shell-fixes
     paths:
       - "iso/**"
       - "native/host/**"
@@ -42,6 +43,7 @@ jobs:
           set -euxo pipefail
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
+          bash -n iso/profile/airootfs/usr/local/bin/redro-display-setup
           grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq 'dbus-run-session -- sh -c' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
@@ -54,7 +56,7 @@ jobs:
           grep -Fq 'Requires=redro-live-user-setup.service' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -Fq 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           grep -Fq 'Before=getty@tty1.service' iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
-          for package in shadow linux-firmware mesa networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager mousepad ristretto xfce4-power-manager xfce4-notifyd exo nemo papirus-icon-theme gvfs gvfs-mtp pipewire pipewire-pulse wireplumber qt6-base redro-os; do
+          for package in shadow linux-firmware mesa xorg-xrandr networkmanager wpa_supplicant amd-ucode intel-ucode pciutils usbutils iproute2 xfce4-session xfce4-panel xfce4-settings xfdesktop xfwm4 xfce4-appfinder xfce4-terminal xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager mousepad ristretto xfce4-power-manager xfce4-notifyd exo nemo papirus-icon-theme gvfs gvfs-mtp pipewire pipewire-pulse wireplumber qt6-base redro-os; do
             grep -qx "$package" iso/profile/packages.x86_64
           done
           ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
@@ -62,6 +64,10 @@ jobs:
           ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
           grep -Fq 'value="Papirus-Dark"' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
           grep -Fq 'inode/directory=nemo.desktop' iso/profile/airootfs/etc/skel/.config/mimeapps.list
+          grep -Fq 'inode/directory=nemo.desktop' iso/profile/airootfs/etc/xdg/mimeapps.list
+          grep -Fq 'redro-display-setup' iso/profile/airootfs/etc/skel/.config/autostart/redro-display-setup.desktop
+          grep -Fq 'redro-welcome' native/host/redro-welcome-autostart.desktop
+          grep -Fq 'xfce4-panel.xml' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
           grep -Fq 'FileManager=nemo' iso/profile/airootfs/etc/skel/.config/xfce4/helpers.rc
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
