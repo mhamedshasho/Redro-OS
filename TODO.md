@@ -15,6 +15,11 @@ This is the project's active work queue and source of truth for the next enginee
 6. Do not call an ISO stable or recommend broad physical installation while Critical release gates remain open.
 7. Preserve user data and the ability to recover the desktop during updates, display changes, and failures.
 
+## Documentation consistency follow-up
+
+- [ ] Resolve the ISO lifecycle mismatch before describing build/release automation: `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` say ISO generation is paused, while `.github/workflows/live-iso.yml` still triggers ISO builds on pushes to `main` and manual dispatch, and `docs/PROJECT_STATUS.md` describes active ISO integration.
+- [ ] Reconcile the ISO workflow, roadmap, architecture policy, project status, and website after the project owner confirms whether ISO generation should remain enabled.
+
 ## Package CI source-ref review
 
 - [x] Corrected the package recipe and workflow so feature-branch CI builds the exact triggering branch instead of silently cloning main.
@@ -172,7 +177,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | Date | Commit / run | Environment | Result |
 |---|---|---|---|
 | 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
-| 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |\n| 2026-12-11 | 1d19ef6 | GitHub Pages homepage | Rebuilt bilingual homepage from main-branch README, architecture, Control Center specification, update design, package list, and project status; runtime deployment not yet verified. |
+| 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |\n| 2026-12-11 | 1d19ef6, 545a787 | GitHub Pages homepage | Rebuilt bilingual homepage from main-branch architecture and current implementation; added a source-tree map, Control Center target, update behavior, app policy, installer status, and validation gaps. Source commits verified; live Pages deployment not yet verified. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
 
