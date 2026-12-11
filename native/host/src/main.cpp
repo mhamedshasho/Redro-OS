@@ -158,6 +158,14 @@ public:
         appsButton->setObjectName("navButton");
         widgetsButton->setObjectName("navButton");
         settingsButton->setObjectName("navButton");
+        overviewButton->setAccessibleName("Overview");
+        appsButton->setAccessibleName("Applications");
+        widgetsButton->setAccessibleName("Desktop Widgets");
+        settingsButton->setAccessibleName("Desktop Settings");
+        overviewButton->setToolTip("Show system overview");
+        appsButton->setToolTip("Browse installed applications");
+        widgetsButton->setToolTip("Manage desktop widgets");
+        settingsButton->setToolTip("Open desktop settings");
         sideLayout->addWidget(overviewButton);
         sideLayout->addWidget(appsButton);
         sideLayout->addWidget(widgetsButton);
