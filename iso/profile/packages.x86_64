@@ -21,7 +21,6 @@ xfce4-whiskermenu-plugin
 conky
 nemo
 papirus-icon-theme
-sddm
 gvfs-mtp
 gvfs
 file-roller
@@ -29,6 +28,7 @@ network-manager-applet
 pipewire
 pipewire-alsa
 pipewire-pulse
+libpulse
 wireplumber
 polkit-gnome
 xdg-user-dirs
