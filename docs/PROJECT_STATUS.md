@@ -88,7 +88,8 @@ The project currently relies on GitHub repository hosting, GitHub Pages, Actions
 - Sound page: lists PipeWire/PulseAudio-compatible output and input devices, switches the default sink/source, adjusts the default output in 5% increments, and toggles output/microphone mute through WirePlumber's `wpctl`.
 - These are Redro-owned Qt interfaces; NetworkManager and PipeWire remain the system services underneath. No network or audio settings daemon is replaced.
 - Bluetooth page: BlueZ power state, adapter power, discovery, device listing, pairing-agent activation and default-agent registration, pair/trust/connect/disconnect actions, action feedback, and privileged service enable/start through `pkexec`.
-- Limitations before device validation: network page still lists saved profiles only (no new Wi-Fi password onboarding yet); Bluetooth pairing confirmation and passkey flows depend on the system BlueZ agent; audio controls depend on `wpctl` and `pactl`; application-specific mixer controls are not yet implemented.
+- Network page now scans nearby Wi-Fi networks and supports connecting to secured or open networks through a Redro password dialog.
+- Limitations before device validation: Bluetooth pairing confirmation and passkey flows depend on the system BlueZ agent; audio controls depend on `wpctl` and `pactl`; application-specific mixer controls are not yet implemented.
 
 ## Responsive Control Center navigation
 
