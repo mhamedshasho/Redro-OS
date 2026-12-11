@@ -45,11 +45,14 @@ jobs:
           bash -n iso/profile/profiledef.sh
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
+          bash -n iso/profile/airootfs/usr/local/bin/redro-installer-launcher
+          bash -n iso/profile/airootfs/usr/local/bin/redro-welcome
           bash -n iso/profile/airootfs/root/customize_airootfs.sh
           test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
           test -s iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
           test -s iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
-          test -s iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg
+          test -s iso/profile/airootfs/usr/share/icons/hicolor/scalable/apps/redro-logo.svg
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-logo.png
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg
           test -s VERSION
@@ -59,7 +62,12 @@ jobs:
           test -s iso/profile/airootfs/etc/calamares/modules/partition.conf
           test -s iso/profile/airootfs/etc/calamares/branding/redro/branding.desc
           test -s iso/profile/airootfs/etc/polkit-1/rules.d/49-redro-installer.rules
+          test -s iso/profile/airootfs/etc/sudoers.d/redro-installer
           test -s "iso/profile/airootfs/etc/skel/Desktop/Install Redro OS.desktop"
+          test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-welcome.desktop
+          test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-virtualbox-display.desktop
+          test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-spice-agent.desktop
+          test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-vmware-user.desktop
           test -s iso/profile/airootfs/etc/lightdm/lightdm-gtk-greeter.conf
           test -s iso/profile/airootfs/etc/lightdm/lightdm.conf.d/50-redro.conf
           test -s iso/profile/airootfs/etc/systemd/system/vboxservice.service.d/10-redro.conf
@@ -70,6 +78,9 @@ jobs:
           grep -qx 'qemu-guest-agent' iso/profile/packages.x86_64
           grep -qx 'spice-vdagent' iso/profile/packages.x86_64
           grep -qx 'open-vm-tools' iso/profile/packages.x86_64
+          grep -qx 'papirus-icon-theme' iso/profile/packages.x86_64
+          grep -qx 'zenity' iso/profile/packages.x86_64
+          grep -qx 'librsvg' iso/profile/packages.x86_64
           grep -qx 'qt6-base' iso/profile/packages.x86_64
           grep -qx 'glib2' iso/profile/packages.x86_64
           grep -qx 'xfce4' iso/profile/packages.x86_64
