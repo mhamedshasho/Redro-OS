@@ -16,24 +16,25 @@ The current goal is a bootable x86_64 live ISO that the project owner can boot a
 - Hardware inventory: read-only redro-hardware-scan command.
 - Boot targets: BIOS via Syslinux and UEFI via systemd-boot.
 
-The live image has no graphical installer. It boots into a temporary live session for evaluation only.
+The live image includes the Calamares graphical installer, a Redro-branded desktop/menu launcher, a guided ext4 partitioning profile, GRUB bootloader configuration, LightDM, and a target cleanup stage. Calamares is built from a pinned upstream source archive during CI and installed into the live root. This integration is experimental: a successful ISO build does not prove that the wizard completes or that the installed system boots.
 
 ## Build behavior
 
 The GitHub Actions workflow builds the ISO and uploads it as a workflow artifact. It does not publish a GitHub Release and does not create a stable version tag.
 
-The workflow validates the profile and artwork, compiles the native Qt 6 Control Center from the checked-out commit, stages the application into the live filesystem, builds the ISO with mkarchiso, checks the image and BIOS/UEFI boot catalog, calculates SHA-256, and uploads the artifact.
+The workflow validates the profile and installer configuration, builds the pinned Calamares package, stages it into the live root, compiles the native Qt 6 Control Center, applies Redro GTK and installer branding, builds the ISO with mkarchiso, verifies Calamares and theme files inside the SquashFS, checks the BIOS/UEFI boot catalog, calculates SHA-256, and uploads the artifact.
 
 A successful build proves only that the image was assembled and its boot catalog was found. It does not prove that the image boots, that all devices work, or that it is safe to install.
 
 ## Manual testing
 
-Follow the first live test guide in docs/LIVE_TEST_GUIDE.md and record results in docs/LIVE_TEST_REPORT.md. Test the live environment without attempting installation or partition changes.
+Follow the first live test guide in docs/LIVE_TEST_GUIDE.md and record results in docs/LIVE_TEST_REPORT.md. Open Calamares and inspect its screens. Complete an install only in a disposable VM with a throwaway virtual disk; do not attach host disks.
 
 ## Known limitations
 
 - x86_64 only.
-- No graphical installer, installed-system setup, updater, recovery workflow, or persistence guarantee.
+- No certified installer behavior or first-boot result yet; VM acceptance is pending.
+- No updater UI, recovery workflow, or persistence guarantee for the live session.
 - Secure Boot compatibility is not verified.
 - Hardware support is not yet certified. See docs/HARDWARE_COMPATIBILITY.md.
 - Proprietary NVIDIA drivers are not bundled.
