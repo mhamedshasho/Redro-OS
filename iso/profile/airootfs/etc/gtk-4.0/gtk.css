@@ -1,0 +1,53 @@
+@define-color accent_color #e23b49;
+@define-color accent_bg_color #bd2635;
+@define-color accent_fg_color #ffffff;
+@define-color destructive_color #e5484d;
+@define-color success_color #30a46c;
+@define-color warning_color #f5a524;
+@define-color window_bg_color #19191d;
+@define-color window_fg_color #f4f4f5;
+@define-color view_bg_color #111114;
+@define-color view_fg_color #f4f4f5;
+@define-color headerbar_bg_color #202025;
+@define-color headerbar_fg_color #f4f4f5;
+@define-color card_bg_color #25252b;
+@define-color popover_bg_color #25252b;
+@define-color popover_fg_color #f4f4f5;
+
+window, dialog {
+  background: @window_bg_color;
+  color: @window_fg_color;
+}
+
+button {
+  background-image: none;
+  background-color: #29292f;
+  color: @window_fg_color;
+  border: 1px solid #414149;
+  border-radius: 9px;
+  padding: 7px 13px;
+}
+
+button:hover {
+  background-color: #37373f;
+  border-color: #a92b39;
+}
+
+button:checked,
+button.suggested-action {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+  border-color: @accent_bg_color;
+}
+
+entry, textview, listview, columnview {
+  background: @view_bg_color;
+  color: @view_fg_color;
+  border-color: #414149;
+  border-radius: 8px;
+}
+
+selection {
+  background: #9f1d2b;
+  color: #ffffff;
+}
