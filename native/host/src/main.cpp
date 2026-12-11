@@ -1486,6 +1486,7 @@ private:
 
     void showSystemUpdates() {
         clearContent();
+        const quint64 generation = contentGeneration;
         addSectionTitle(
             redroText("System updates", "تحديث النظام"),
             redroText("Check each software source separately. A clean result from one source never means every source is up to date.", "افحص كل مصدر برامج بشكل مستقل. عدم وجود تحديثات في مصدر واحد لا يعني أن جميع مصادر النظام محدّثة.")
@@ -1522,7 +1523,7 @@ private:
             }
 
             QObject::connect(check, &QPushButton::clicked, this,
-                [this, status, check, update, checkProgram, checkArgs, updateProgram, updateArgs] {
+                [this, status, check, update, checkProgram, checkArgs, updateProgram, updateArgs, generation] {
                     check->setEnabled(false);
                     update->setEnabled(false);
                     status->setText(redroText("Checking this source…", "جارٍ فحص هذا المصدر…"));
@@ -1543,7 +1544,8 @@ private:
                 });
 
             QObject::connect(update, &QPushButton::clicked, this,
-                [this, status, updateProgram, updateArgs] {
+                [this, status, updateProgram, updateArgs, generation] {
+                    if (generation != contentGeneration) return;
                     const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
                     const QString command = updateProgram + (updateArgs.isEmpty() ? QString() : " " + updateArgs.join(" "));
                     if (terminal.isEmpty() || !QProcess::startDetached(terminal, {"--hold", "--command", command})) {
