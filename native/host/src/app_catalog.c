@@ -61,6 +61,7 @@ GPtrArray *redro_app_catalog_list(void) {
         RedroAppInfo *entry = g_new0(RedroAppInfo, 1);
         entry->desktop_id = g_strdup(desktop_id);
         entry->name = g_strdup(g_app_info_get_display_name(app_info));
+        entry->description = g_strdup(g_app_info_get_description(app_info));
         entry->icon = get_icon_name(app_info);
 
         if (entry->name != NULL && entry->name[0] != '\0') {
@@ -115,6 +116,7 @@ void redro_app_info_free(RedroAppInfo *entry) {
 
     g_free(entry->desktop_id);
     g_free(entry->name);
+    g_free(entry->description);
     g_free(entry->icon);
     g_free(entry);
 }
