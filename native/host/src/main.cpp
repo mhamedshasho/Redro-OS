@@ -18,6 +18,7 @@
 #include <QColor>
 #include <QFrame>
 #include <QList>
+#include <QMap>
 #include <QString>
 #include <QByteArray>
 #include <QFile>
@@ -44,7 +45,7 @@
 
 static QString readCpuModel() {
     QFile file("/proc/cpuinfo");
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return redroText("Unavailable", "غير متاح");
     while (!file.atEnd()) {
         const QString line = QString::fromUtf8(file.readLine()).trimmed();
         if (line.startsWith("model name") || line.startsWith("Hardware")) {
@@ -52,12 +53,12 @@ static QString readCpuModel() {
             if (separator >= 0) return line.mid(separator + 1).trimmed();
         }
     }
-    return "Unavailable";
+    return redroText("Unavailable", "غير متاح");
 }
 
 static QString readMemorySummary() {
     QFile file("/proc/meminfo");
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return redroText("Unavailable", "غير متاح");
     quint64 total = 0;
     quint64 available = 0;
     while (!file.atEnd()) {
@@ -70,7 +71,7 @@ static QString readMemorySummary() {
         if (fields[0] == "MemTotal:") total = value;
         if (fields[0] == "MemAvailable:") available = value;
     }
-    if (total == 0 || available > total) return "Unavailable";
+    if (total == 0 || available > total) return redroText("Unavailable", "غير متاح");
     const double totalGiB = static_cast<double>(total) / 1048576.0;
     const double usedGiB = static_cast<double>(total - available) / 1048576.0;
     return QString::number(usedGiB, 'f', 1) + " / " +
@@ -85,23 +86,23 @@ static QString readBatterySummary() {
         if (!type.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
         if (QString::fromUtf8(type.readAll()).trimmed() != redroText("Battery", "البطارية")) continue;
         QFile capacity(power.filePath(entry + "/capacity"));
-        if (!capacity.open(QIODevice::ReadOnly | QIODevice::Text)) return "Battery detected";
+        if (!capacity.open(QIODevice::ReadOnly | QIODevice::Text)) return redroText("Battery detected", "تم اكتشاف بطارية");
         const QString value = QString::fromUtf8(capacity.readAll()).trimmed();
         bool ok = false;
         const int percent = value.toInt(&ok);
-        return ok && percent >= 0 && percent <= 100 ? QString::number(percent) + "%" : "Battery detected";
+        return ok && percent >= 0 && percent <= 100 ? QString::number(percent) + "%" : redroText("Battery detected", "تم اكتشاف بطارية");
     }
-    return "Not available";
+    return redroText(redroText("Not available", "غير متوفر"), "غير متوفر");
 }
 
 static QString readNetworkSummary() {
     const QString executable = QStandardPaths::findExecutable("nmcli");
-    if (executable.isEmpty()) return "NetworkManager unavailable";
+    if (executable.isEmpty()) return redroText("NetworkManager unavailable", "خدمة NetworkManager غير متاحة");
     QProcess process;
     process.start(executable, {"-t", "-f", "STATE,CONNECTIVITY", "general"});
-    if (!process.waitForFinished(1800) || process.exitCode() != 0) return "Status unavailable";
+    if (!process.waitForFinished(1800) || process.exitCode() != 0) return redroText("Status unavailable", "الحالة غير متاحة");
     const QString result = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
-    return result.isEmpty() ? "Status unavailable" : result;
+    return result.isEmpty() ? redroText("Status unavailable", "الحالة غير متاحة") : result;
 }
 
 static QString readAudioSummary() {
@@ -123,17 +124,17 @@ static QString readAudioSummary() {
             if (!result.isEmpty()) return result;
         }
     }
-    return "Audio status unavailable";
+    return redroText("Audio status unavailable", "حالة الصوت غير متاحة");
 }
 
 static QString readSystemUptime() {
     QFile file("/proc/uptime");
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return "Unavailable";
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return redroText("Unavailable", "غير متاح");
     const QStringList fields = QString::fromUtf8(file.readAll()).split(' ', Qt::SkipEmptyParts);
-    if (fields.isEmpty()) return "Unavailable";
+    if (fields.isEmpty()) return redroText("Unavailable", "غير متاح");
     bool ok = false;
     const quint64 seconds = static_cast<quint64>(fields[0].toDouble(&ok));
-    if (!ok) return "Unavailable";
+    if (!ok) return redroText("Unavailable", "غير متاح");
     const quint64 days = seconds / 86400;
     const quint64 hours = (seconds % 86400) / 3600;
     const quint64 minutes = (seconds % 3600) / 60;
@@ -437,7 +438,7 @@ public:
             {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("Personalization", "التخصيص"), "appearance"},
             {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
             {redroText("Applications", "التطبيقات"), "applications"}, {redroText("Desktop Widgets", "ودجات سطح المكتب"), "widgets"},
-            {"System", "system"}, {redroText("About Redro", "حول Redro"), "about"}
+            {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
         };
         for (const auto &item : navigation) {
             auto *button = new QPushButton(item.first, sidebar);
@@ -523,7 +524,7 @@ private:
         addMetric(redroText("System uptime", "مدة تشغيل النظام"), readSystemUptime());
         addMetric(redroText("Root filesystem free", "المساحة الحرة في قسم النظام"), storage.isValid()
             ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
-            : "Unavailable");
+            : redroText("Unavailable", "غير متاح"));
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
         addMetric(redroText("Desktop environment", "بيئة سطح المكتب"), desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
         addMetric(redroText("Battery", "البطارية"), readBatterySummary());
@@ -538,7 +539,7 @@ private:
             launchSettingsTool("nm-connection-editor", "Network settings");
         });
         connect(audioButton, &QPushButton::clicked, this, [this] {
-            launchSettingsTool("pavucontrol", "Audio mixer");
+            launchSettingsTool("pavucontrol", redroText("Audio mixer", "خالط الصوت"));
         });
         quickLayout->addWidget(networkButton);
         quickLayout->addWidget(audioButton);
@@ -585,9 +586,9 @@ private:
         contentLayout->addWidget(intro);
 
         const QList<QPair<QString, QString>> widgets = {
-            {"clock", "Clock and date"},
-            {"system", "CPU, memory and disk monitor"},
-            {"calendar", "Calendar"}
+            {"clock", redroText("Clock and date", "الساعة والتاريخ")},
+            {"system", redroText("CPU, memory and disk monitor", "مراقبة المعالج والذاكرة والقرص")},
+            {"calendar", redroText("Calendar", "التقويم")}
         };
 
         for (const auto &widget : widgets) {
@@ -597,7 +598,7 @@ private:
             connect(toggle, &QCheckBox::toggled, this,
                 [this, id = widget.first, toggle](bool enabled) {
                     if (!setWidgetEnabled(id, enabled)) {
-                        QMessageBox::warning(this, "Redro OS", "Could not update this widget's startup setting.");
+                        QMessageBox::warning(this, "Redro OS", redroText("Could not update this widget's startup setting.", "تعذر تحديث إعداد بدء تشغيل هذه الأداة."));
                         toggle->blockSignals(true);
                         toggle->setChecked(!enabled);
                         toggle->blockSignals(false);
@@ -606,7 +607,7 @@ private:
             contentLayout->addWidget(toggle);
         }
 
-        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.");
+        auto *note = new QLabel(redroText("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.", "لنقل أداة، اسحب نافذتها على سطح المكتب. استخدم أزرار النوافذ في XFCE لتصغيرها أو إغلاقها."));
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
@@ -685,11 +686,11 @@ private:
     void showDesktopSettings() {
         clearContent();
         auto *intro = new QLabel(
-            "Open the native XFCE settings panels. These tools change the actual Linux desktop, not a web preview.");
+            redroText("Open the native XFCE settings panels. These tools change the actual Linux desktop, not a web preview.", "افتح لوحات إعدادات XFCE الأصلية. هذه الأدوات تغيّر إعدادات سطح مكتب Linux الفعلية."));
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
-        auto *appearanceTitle = new QLabel("REDRO APPEARANCE", content);
+        auto *appearanceTitle = new QLabel(redroText("REDRO APPEARANCE", "مظهر REDRO"), content);
         appearanceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
         contentLayout->addWidget(appearanceTitle);
 
@@ -702,7 +703,7 @@ private:
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
 
-        auto *xfceTitle = new QLabel("XFCE SETTINGS", content);
+        auto *xfceTitle = new QLabel(redroText("XFCE SETTINGS", "إعدادات XFCE"), content);
         xfceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
         contentLayout->addWidget(xfceTitle);
 
@@ -711,18 +712,18 @@ private:
             {"Appearance and themes", "xfce4-appearance-settings"},
             {redroText("Display and monitors", "الشاشة والشاشات"), "xfce4-display-settings"},
             {"Window manager", "xfwm4-settings"},
-            {"Panel preferences", "xfce4-panel --preferences"},
-            {"Window manager tweaks", "xfwm4-tweaks-settings"},
+            {redroText("Panel preferences", "تفضيلات اللوحة"), "xfce4-panel --preferences"},
+            {redroText("Window manager tweaks", "تحسينات مدير النوافذ"), "xfwm4-tweaks-settings"},
             {"Keyboard", "xfce4-keyboard-settings"},
             {redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), "xfce4-mouse-settings"},
             {redroText("Power management", "إدارة الطاقة"), "xfce4-power-manager-settings"},
-            {"Notifications", "xfce4-notifyd-config"},
-            {"Preferred applications", "exo-preferred-applications"},
-            {"Session and startup", "xfce4-session-settings"},
-            {"Accessibility", "xfce4-accessibility-settings"},
-            {"Network connections", "nm-connection-editor"},
-            {"Audio mixer", "pavucontrol"},
-            {"Nemo file manager", "nemo"}
+            {redroText("Notifications", "الإشعارات"), "xfce4-notifyd-config"},
+            {redroText("Preferred applications", "التطبيقات المفضلة"), "exo-preferred-applications"},
+            {redroText("Session and startup", "الجلسة وبدء التشغيل"), "xfce4-session-settings"},
+            {redroText("Accessibility", "إمكانية الوصول"), "xfce4-accessibility-settings"},
+            {redroText(redroText("Network connections", "اتصالات الشبكة"), "اتصالات الشبكة"), "nm-connection-editor"},
+            {redroText("Audio mixer", "خالط الصوت"), "pavucontrol"},
+            {redroText("Nemo file manager", "مدير الملفات Nemo"), "nemo"}
         };
 
         for (const auto &panel : panels) {
@@ -742,7 +743,7 @@ private:
         }
 
         auto *note = new QLabel(
-            "Redro keeps XFCE's native configuration tools so wallpaper, theme, display, and panel changes remain compatible with the desktop environment.");
+            redroText("Redro keeps XFCE's native configuration tools so wallpaper, theme, display, and panel changes remain compatible with the desktop environment.", "يحافظ Redro على أدوات إعداد XFCE الأصلية لضمان توافق تغييرات الخلفية والسمات والشاشة واللوحة مع بيئة سطح المكتب."));
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
@@ -836,11 +837,11 @@ private:
     void showDevices() {
         clearContent();
         addSectionTitle(redroText("Devices", "الأجهزة"), redroText("Manage connected hardware and input/display preferences.", "إدارة الأجهزة المتصلة وتفضيلات الإدخال والشاشة."));
-        addActionCard(redroText("Display and monitors", "الشاشة والشاشات"), redroText("Resolution, refresh rate and monitor arrangement.", "الدقة ومعدل التحديث وترتيب الشاشات."), "xfce4-display-settings", "Display settings");
-        addActionCard("Keyboard", redroText("Keyboard layout, shortcuts and repeat behavior.", "تخطيط لوحة المفاتيح والاختصارات وسلوك تكرار المفاتيح."), "xfce4-keyboard-settings", "Keyboard settings");
-        addActionCard(redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), redroText("Pointer speed, buttons and touchpad behavior.", "سرعة المؤشر والأزرار وسلوك لوحة اللمس."), "xfce4-mouse-settings", "Mouse settings");
-        addActionCard(redroText("Power management", "إدارة الطاقة"), redroText("Screen blanking, power profile and battery behavior.", "إطفاء الشاشة ووضع الطاقة وسلوك البطارية."), "xfce4-power-manager-settings", "Power settings");
-        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", "Nemo");
+        addActionCard(redroText("Display and monitors", "الشاشة والشاشات"), redroText("Resolution, refresh rate and monitor arrangement.", "الدقة ومعدل التحديث وترتيب الشاشات."), "xfce4-display-settings", redroText("Display settings", "إعدادات الشاشة"));
+        addActionCard("Keyboard", redroText("Keyboard layout, shortcuts and repeat behavior.", "تخطيط لوحة المفاتيح والاختصارات وسلوك تكرار المفاتيح."), "xfce4-keyboard-settings", redroText("Keyboard settings", "إعدادات لوحة المفاتيح"));
+        addActionCard(redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), redroText("Pointer speed, buttons and touchpad behavior.", "سرعة المؤشر والأزرار وسلوك لوحة اللمس."), "xfce4-mouse-settings", redroText("Mouse settings", "إعدادات الفأرة"));
+        addActionCard(redroText("Power management", "إدارة الطاقة"), redroText("Screen blanking, power profile and battery behavior.", "إطفاء الشاشة ووضع الطاقة وسلوك البطارية."), "xfce4-power-manager-settings", redroText("Power settings", "إعدادات الطاقة"));
+        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", redroText("Nemo", "Nemo"));
         contentLayout->addStretch();
     }
 
@@ -848,8 +849,8 @@ private:
         clearContent();
         addSectionTitle(redroText("Network", "الشبكة"), redroText("Network status and connection management.", "حالة الشبكة وإدارة الاتصالات."));
         addMetric(redroText("Connection", "الاتصال"), readNetworkSummary());
-        addActionCard(redroText("Connections", "الاتصالات"), redroText("Manage Wi-Fi, Ethernet, VPN and saved connections.", "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "nm-connection-editor", "Network connections");
-        addActionCard(redroText("Network indicator", "مؤشر الشبكة"), redroText("Open the NetworkManager tray applet.", "فتح أداة NetworkManager في شريط النظام."), "nm-applet", "Network applet");
+        addActionCard(redroText("Connections", "الاتصالات"), redroText("Manage Wi-Fi, Ethernet, VPN and saved connections.", "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "nm-connection-editor", redroText(redroText("Network connections", "اتصالات الشبكة"), "اتصالات الشبكة"));
+        addActionCard(redroText("Network indicator", "مؤشر الشبكة"), redroText("Open the NetworkManager tray applet.", "فتح أداة NetworkManager في شريط النظام."), "nm-applet", redroText("Network applet", "أداة الشبكة"));
         contentLayout->addStretch();
     }
 
@@ -857,7 +858,7 @@ private:
         clearContent();
         addSectionTitle(redroText("Sound", "الصوت"), redroText("Audio output and input controls.", "إعدادات أجهزة إدخال وإخراج الصوت."));
         addMetric(redroText("Current output", "مخرج الصوت الحالي"), readAudioSummary());
-        addActionCard(redroText("Volume mixer", "خالط الصوت"), redroText("Control application volume, output devices and input sources.", "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "pavucontrol", "Audio mixer");
+        addActionCard(redroText("Volume mixer", "خالط الصوت"), redroText("Control application volume, output devices and input sources.", "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "pavucontrol", redroText("Audio mixer", "خالط الصوت"));
         contentLayout->addStretch();
     }
 
@@ -873,7 +874,7 @@ private:
         addMetric(redroText("Root filesystem", "قسم النظام"), root.isValid()
             ? QString::number(root.bytesTotal() / (1024 * 1024 * 1024)) + " GB total · " +
               QString::number(root.bytesAvailable() / (1024 * 1024 * 1024)) + " GB free"
-            : "Unavailable");
+            : redroText("Unavailable", "غير متاح"));
         addMetric(redroText("Uptime", "مدة التشغيل"), readSystemUptime());
         addMetric(redroText("Battery", "البطارية"), readBatterySummary());
         contentLayout->addStretch();
