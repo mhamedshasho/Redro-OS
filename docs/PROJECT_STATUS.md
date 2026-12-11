@@ -22,6 +22,8 @@
 - The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
 - Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
 - Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
+- A first-run native Qt welcome wizard is implemented: bilingual Arabic/English greeting, Syrian governorate selection with a description and image preview, Aleppo as the default and missing-artwork fallback, and Redro Dark/Light appearance selection. It persists the selected region and appearance, applies a matching GTK accent palette, switches Papirus-Dark/Papirus icons, and updates the XFCE wallpaper.
+- The live profile autostarts the welcome wizard on the first XFCE login and includes a menu launcher for reopening it. The live ISO workflow now builds and stages the native Qt shell and supplied regional artwork; ISO generation remains disabled pending owner approval and runtime validation.
 - The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
 - The host and bridge have CI build/test workflows, but compilation is not runtime verification.
 - `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
@@ -46,12 +48,12 @@
 
 | Area | Current state | Required work |
 |---|---|---|
-| Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
+| Native frontend | Initial Qt control center and first-run welcome wizard implemented | Complete and test the optional native Qt 6 Redro control center and welcome flow in an XFCE session. |
 | Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
 | App catalog | Sorted discovery, name/description search, themed icons, launch feedback, and empty state | Add categories/favorites and verify desktop-entry icon resolution and launch behavior in a real XFCE session. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, Redro-branded panel profile, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify panel plugin loading, start-menu icon, theme availability, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
+| Settings | XFCE defaults, Redro-branded panel, first-run regional welcome wizard, Redro Dark/Light presets, Papirus variants, native settings launchers | Verify panel plugin loading, regional wallpaper selection/fallback, GTK palette, theme persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
