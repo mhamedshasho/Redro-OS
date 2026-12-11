@@ -53,6 +53,9 @@ The Calamares **Locale** page asks you to choose the installed system's region a
 - Does the first-session Redro Welcome dialog appear once after the desktop starts?
 - Does the Papirus-Dark icon theme appear consistently in the panel, desktop, file manager, and applications menu?
 - Does the Redro-branded wallpaper load in both the desktop and login greeter?
+- Does the Start menu display the supplied Redro logo?
+- Does Redro Wallpapers open the ten supplied Syrian province images, including Aleppo?
+- Can a province image be selected through XFCE Desktop settings without a missing-file error?
 - Does the **Install Redro OS** desktop shortcut open Calamares without asking for an unknown live-user password?
 - Does the installer show Redro branding and the expected welcome page?
 - Are language and keyboard pages usable?
