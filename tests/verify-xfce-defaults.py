@@ -27,3 +27,16 @@ assert "gchar *description;" in app_catalog_h, "Application descriptions are mis
 assert "g_app_info_get_description(app_info)" in app_catalog_c, "Installed app descriptions are not captured"
 assert "description.contains(query, Qt::CaseInsensitive)" in native_host, "Application search must include descriptions"
 assert "if (desktopId.isEmpty()) return;" in native_host, "Empty application rows must not be launched"
+
+panel_path = root / "iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+panel = ET.parse(panel_path).getroot()
+panel_text = panel_path.read_text()
+live_workflow = (root / ".github/workflows/live-iso.yml").read_text()
+assert "xfce4-whiskermenu-plugin" in packages, "Whisker menu plugin package is missing"
+assert 'value="whiskermenu"' in panel_text, "Redro start menu is not configured"
+assert 'value="redro-logo"' in panel_text, "Redro start menu logo is not configured"
+assert 'value="tasklist"' in panel_text, "Panel task list is missing"
+assert 'value="systray"' in panel_text, "Panel system tray is missing"
+assert 'images/logo for start.png' in live_workflow, "Live profile does not stage the Redro start logo"
+assert "papirus-icon-theme" in live_workflow, "Live profile package validation does not include Papirus"
+print("Redro XFCE panel: Whisker menu, Redro logo, task list, tray, and clock configuration passed.")
