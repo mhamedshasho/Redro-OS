@@ -47,7 +47,7 @@ Do not treat the project as stable or ready for broad physical installation unti
 
 ## Windows application compatibility
 
-Wine is a planned optional compatibility layer, not a feature currently included in the ISO package list. The Archiso pacman configuration includes multilib, but Wine, Winetricks, and Bottles are not currently bundled. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
+Wine and Bottles are planned as optional user-installed Windows-compatibility tools; neither is bundled in the default ISO. Other specialist applications remain the user's choice. See [the compatibility plan](docs/WINDOWS_APP_COMPATIBILITY.md).
 
 ## Development workflow
 
