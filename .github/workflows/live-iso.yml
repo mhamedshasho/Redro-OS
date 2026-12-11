@@ -39,6 +39,7 @@ jobs:
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-installer
           bash -n iso/profile/airootfs/usr/local/bin/redro-display-init
+          bash -n iso/profile/airootfs/usr/local/bin/redro-desktop-recover
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
           python3 -m py_compile iso/profile/airootfs/usr/local/bin/redro-widget-position-watch
           grep -Fq 'redro-welcome.desktop' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
@@ -47,6 +48,11 @@ jobs:
           grep -Fq 'showRedroWelcome' native/host/src/main.cpp
           grep -Fq -- '--welcome-again' native/host/src/main.cpp
           test -s iso/profile/airootfs/usr/share/applications/redro-welcome.desktop
+          test -s iso/profile/airootfs/usr/share/applications/redro-desktop-recovery.desktop
+          grep -Fq 'redro-desktop-recover' iso/profile/airootfs/usr/share/applications/redro-desktop-recovery.desktop
+          grep -Fq 'xfce4-panel --restart' iso/profile/airootfs/usr/local/bin/redro-desktop-recover
+          grep -Fq 'xfwm4 --replace --daemon' iso/profile/airootfs/usr/local/bin/redro-desktop-recover
+          grep -Fq 'xfdesktop --reload' iso/profile/airootfs/usr/local/bin/redro-desktop-recover
           grep -Fq 'Explore Redro Control Center' native/host/src/main.cpp
           grep -Fq 'Open installer' native/host/src/main.cpp
           grep -Fq 'Open file manager' native/host/src/main.cpp
@@ -81,6 +87,8 @@ jobs:
           package="$(find /tmp/redro-local -maxdepth 1 -type f -name 'redro-os-[0-9]*.pkg.tar.zst' ! -name '*-debug-*' | head -n 1)"
           bsdtar -tf "$package" | grep -Fq 'usr/local/bin/redro-widget-position-watch'
           bsdtar -tf "$package" | grep -Fq 'usr/local/bin/redro-display-init'
+          bsdtar -tf "$package" | grep -Fq 'usr/local/bin/redro-desktop-recover'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/applications/redro-desktop-recovery.desktop'
           bsdtar -tf "$package" | grep -Fq 'etc/skel/.config/autostart/redro-welcome.desktop'
           bsdtar -tf "$package" | grep -Fq 'usr/share/applications/redro-welcome.desktop'
           bsdtar -tf "$package" | grep -Fq 'usr/share/themes/Redro-Dark/gtk-3.0/gtk.css'
@@ -93,8 +101,10 @@ jobs:
           cp -a iso/profile /tmp/redro-profile
           rm -rf /tmp/redro-profile/airootfs/etc/skel/.config
           rm -rf /tmp/redro-profile/airootfs/usr/share/applications/redro-welcome.desktop
+          rm -rf /tmp/redro-profile/airootfs/usr/share/applications/redro-desktop-recovery.desktop
           rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-widget-position-watch
           rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-display-init
+          rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-desktop-recover
           rm -rf /tmp/redro-profile/airootfs/usr/share/themes/Redro-Dark
           rm -rf /tmp/redro-profile/airootfs/usr/share/themes/Redro-Light
           rm -rf /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
