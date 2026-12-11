@@ -16,4 +16,5 @@ file_permissions=(
   ["/usr/local/bin/redro-hardware-scan"]="0:0:755"
   ["/usr/local/bin/redro-appearance"]="0:0:755"
   ["/usr/local/bin/redro-nemo-setup"]="0:0:755"
+  ["/usr/local/bin/redro-widget-launcher"]="0:0:755"
 )
