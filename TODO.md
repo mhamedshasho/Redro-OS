@@ -177,7 +177,8 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | Date | Commit / run | Environment | Result |
 |---|---|---|---|
 | 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
-| 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |\n| 2026-12-11 | 1d19ef6, 545a787 | GitHub Pages homepage | Rebuilt bilingual homepage from main-branch architecture and current implementation; added a source-tree map, Control Center target, update behavior, app policy, installer status, and validation gaps. Source commits verified; live Pages deployment not yet verified. |
+| 2026-12-11 | 48867012579 | GitHub Actions / linux-build | Native Qt 6 configure and compile passed; XFCE panel validation, Rust bridge tests, and JavaScript prototype transport tests passed. Compile/static CI only; no live XFCE runtime test. |
+| 2026-12-11 | 37fb421 | Native Qt System Settings | Search now hides category headings with no matching controls and filters informational states for Accounts, Privacy/Security, and Gaming. CI run 48867661809 is in progress; runtime UI behavior remains unverified. |\n| 2026-12-11 | 1d19ef6, 545a787 | GitHub Pages homepage | Rebuilt bilingual homepage from main-branch architecture and current implementation; added a source-tree map, Control Center target, update behavior, app policy, installer status, and validation gaps. Source commits verified; live Pages deployment not yet verified. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
 
