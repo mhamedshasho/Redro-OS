@@ -128,3 +128,14 @@ The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHEC
 - Clock, calendar and system-monitor Conky widgets can be independently enabled or disabled. The new launcher reads `~/.config/redro-widgets.conf` before starting each widget.
 - KDE is not bundled or installed by Redro; users may install another desktop environment themselves.
 - Region wallpaper selection safely falls back to the bundled Redro wallpaper if the corresponding artwork is not present in the image.
+
+
+## Upstream applications strategy
+
+- Redro uses existing upstream desktop applications rather than creating replacements.
+- Added to the ISO package selection: Wine, Bottles, LibreOffice Fresh, Pinta, Aisleriot, GNOME Chess, GNOME Mines and SuperTuxKart.
+- Existing Conky widgets remain the widget engine; Redro only configures their appearance and startup preferences.
+- Existing XFCE/GTK theme and Redro Papirus icon theme provide the shared visual identity wherever upstream applications support GTK theming and icon themes.
+- Wine application windows may require per-prefix theme configuration and are not guaranteed to inherit the host GTK theme.
+- The Games and Windows compatibility categories are surfaced in the Redro application catalog.
+- These packages are requested for the Arch ISO profile; package availability and full ISO dependency resolution must be confirmed by the next ISO build, which remains disabled until approval.
