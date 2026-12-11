@@ -4,7 +4,7 @@ Last reviewed: 2026-12-11
 
 ## Current development state
 
-Redro OS is under active source development on `main`. ISO generation is paused until the native frontend/backend milestones are complete. GitHub Actions are limited to useful build/package/deployment work; automated test, VM boot, installer-audit, and validation workflows have been removed at the project owner's request. The project owner performs all real boot, installation, desktop, and hardware testing.
+Redro OS is under active source development on `main`. Experimental x86_64 ISO builds are enabled for project-owner evaluation; stable release publishing remains gated on native frontend/backend completion and owner-reported real-world acceptance. GitHub Actions are limited to useful build/package/deployment work; automated test, VM boot, installer-audit, and validation workflows have been removed at the project owner's request. The project owner performs all real boot, installation, desktop, and hardware testing.
 
 ## Desktop and applications
 
@@ -56,17 +56,17 @@ Redro OS is under active source development on `main`. ISO generation is paused 
 - Native workflow: builds the Qt 6 desktop application; it does not run tests.
 - Package workflow: builds the Arch package as an unprivileged user.
 - Pages workflow: synchronizes and deploys the website; it does not run validation/test commands.
-- Automated test, VM boot, installer-audit, prototype-check, Rust-test, and ISO workflows have been removed or disabled.
+- Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts.
 - Build/package success is not runtime acceptance. The project owner performs and reports real testing.
 
 ## Release gate
 
-Do not call the next ISO stable or ready for broad physical installation until the project owner has completed and reported:
+Do not call a development ISO stable or ready for broad physical installation until the project owner has completed and reported:
 1. BIOS and UEFI boot to the live desktop.
 2. Welcome, themes, wallpaper, Nemo, panel, applications, updater, and widgets are visually checked in XFCE.
-4. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
-5. The installed system boots from disk and shows first-login Welcome.
-6. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.
+3. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
+4. The installed system boots from disk and shows first-login Welcome.
+5. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.
 
 ## Update policy
 
