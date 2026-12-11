@@ -65,8 +65,10 @@ jobs:
             printf 'Expected exactly one ISO, found %s\n' "${#images[@]}" >&2
             exit 1
           fi
-          sha256sum "${images[0]}" > "${images[0]}.sha256"
-          printf '%s\n' "ISO: ${images[0]}" "SHA256:" "$(cat "${images[0]}.sha256")" > out/BUILD-INFO.txt
+          iso_name="$(basename "${images[0]}")"
+          (cd out && sha256sum "$iso_name" > "$iso_name.sha256")
+          iso_sha256="$(awk '{print $1}' "out/$iso_name.sha256")"
+          printf '%s\n' "ISO: $iso_name" "SHA256: $iso_sha256" "Commit: $GITHUB_SHA" "Build run: $GITHUB_RUN_ID" > out/BUILD-INFO.txt
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
