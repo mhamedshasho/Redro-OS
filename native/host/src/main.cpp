@@ -453,7 +453,7 @@ private:
                 const QString name = QString::fromUtf8(app->name);
                 if (!query.isEmpty() && !name.contains(query, Qt::CaseInsensitive)) continue;
                 auto *row = new QListWidgetItem(name, list);
-                if (app->icon != nullptr && app->icon[0] != '\\0') {
+                if (app->icon != nullptr && app->icon[0] != '\0') {
                     row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
                 }
                 row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
