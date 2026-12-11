@@ -53,7 +53,7 @@ Use supported package upgrades and migration steps where possible. Before a majo
 ## Proposed architecture
 - **Repository layer:** signed Arch-compatible repositories for upstream and Redro packages.
 - **Transaction engine:** libalpm/pacman performs package resolution, signature checks, downloads, and transactions. Avoid writing a second package manager.
-- **Graphical updater:** lightweight GTK-native or Redro-shell interface that checks, displays package counts/download size, requests approval, shows progress, and reports outcomes.
+- **Graphical updater:** lightweight native Qt 6 interface integrated with XFCE that checks, displays package counts/download size, requests approval, shows progress, and reports outcomes.
 - **Privileged boundary:** a narrowly scoped system service with polkit authorization. The UI sends structured operations only; it never sends shell commands, arbitrary executable paths, or arbitrary package-manager flags.
 - **Scheduling:** manual check by default initially; optional low-frequency checks can be added later. Do not keep a heavyweight daemon running.
 - **Recovery:** preserve package-manager logs, detect interrupted transactions, and provide clear recovery guidance. A future snapshot/rollback feature must be designed for the selected filesystem and storage budget; do not promise atomic rollback on ext4.
@@ -71,7 +71,7 @@ Use supported package upgrades and migration steps where possible. Before a majo
 ## Low-memory requirements
 - Do not run a permanent heavyweight update daemon.
 - Run checks on demand or through a lightweight scheduled trigger.
-- Stream progress rather than loading full package metadata or logs into the WebKit UI.
+- Stream progress rather than loading full package metadata or logs into the native Qt UI.
 - Make update downloads resumable where the package manager supports it.
 - Keep the updater UI responsive on 2 GB RAM systems.
 
