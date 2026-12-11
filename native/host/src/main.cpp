@@ -20,6 +20,8 @@
 #include <QString>
 #include <QByteArray>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QStringList>
 #include <QListWidgetItem>
 #include <QCheckBox>
@@ -339,6 +341,65 @@ private:
                 });
             contentLayout->addWidget(toggle);
         }
+
+        auto *addWidgetButton = new QPushButton("Add more widgets", content);
+        addWidgetButton->setMinimumHeight(48);
+        connect(addWidgetButton, &QPushButton::clicked, this, [this] {
+            const QString selected = QFileDialog::getOpenFileName(
+                this, "Add a Conky widget", QDir::homePath(),
+                "Conky widget configurations (*.conf *.conky);;All files (*)");
+            if (selected.isEmpty()) return;
+            const QFileInfo sourceInfo(selected);
+            if (!sourceInfo.isFile() || sourceInfo.suffix().compare("conf", Qt::CaseInsensitive) != 0 &&
+                sourceInfo.suffix().compare("conky", Qt::CaseInsensitive) != 0) {
+                QMessageBox::warning(this, "Redro OS", "Choose a Conky .conf or .conky widget configuration.");
+                return;
+            }
+            const QString widgetDirectory = QStandardPaths::writableLocation(QStandardPaths::HomeLocation) +
+                "/.config/conky/custom";
+            if (!QDir().mkpath(widgetDirectory)) {
+                QMessageBox::warning(this, "Redro OS", "Could not create the custom widget folder.");
+                return;
+            }
+            QString id = sourceInfo.completeBaseName().toLower();
+            id.replace(QRegularExpression("[^a-z0-9_-]+"), "-");
+            if (id.isEmpty()) id = "custom-widget";
+            QString destination = widgetDirectory + "/" + id + ".conf";
+            for (int suffix = 2; QFile::exists(destination); ++suffix)
+                destination = widgetDirectory + "/" + id + "-" + QString::number(suffix) + ".conf";
+            if (!QFile::copy(selected, destination)) {
+                QMessageBox::warning(this, "Redro OS", "Could not copy the selected widget configuration.");
+                return;
+            }
+            const QString desktopPath = autostartDirectory() + "/redro-custom-" +
+                QFileInfo(destination).completeBaseName() + ".desktop";
+            const QString desktopContents =
+                "[Desktop Entry]\\nType=Application\\nName=Redro Custom Widget\\n"
+                "Comment=Custom Conky desktop widget\\nExec=conky -c \"" + destination +
+                "\" --daemonize\\nTerminal=false\\nOnlyShowIn=XFCE;\\n";
+            QFile desktopFile(desktopPath);
+            if (!desktopFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+                QFile::remove(destination);
+                QMessageBox::warning(this, "Redro OS", "Could not register this widget for startup.");
+                return;
+            }
+            const QByteArray desktopBytes = desktopContents.toUtf8();
+            if (desktopFile.write(desktopBytes) != desktopBytes.size()) {
+                desktopFile.close();
+                QFile::remove(desktopPath);
+                QFile::remove(destination);
+                QMessageBox::warning(this, "Redro OS", "Could not save this widget's startup entry.");
+                return;
+            }
+            desktopFile.close();
+            if (!QProcess::startDetached("conky", {"-c", destination, "--daemonize"})) {
+                QFile::remove(desktopPath);
+                QMessageBox::warning(this, "Redro OS", "The widget was saved, but Conky could not start it.");
+                return;
+            }
+            QMessageBox::information(this, "Redro OS", "Widget added. It will start automatically at your next login.");
+        });
+        contentLayout->addWidget(addWidgetButton);
 
         auto *note = new QLabel("Hide and show are reversible. Re-enabling a widget starts it now and restores its automatic startup. Drag widgets to reposition them.");
         note->setWordWrap(true);
