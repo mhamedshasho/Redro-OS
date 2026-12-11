@@ -28,10 +28,13 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed git rust cmake ninja qt6-base glib2 pkgconf zram-generator
       - name: Build package as an unprivileged user
+        env:
+          REDRO_BUILD_REF: ${{ github.head_ref || github.ref_name }}
         run: |
+          set -euo pipefail
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
-          su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/native/host' && REDRO_BUILD_REF='$REDRO_BUILD_REF' makepkg --cleanbuild --syncdeps --noconfirm"
       - name: Upload Arch package
         uses: actions/upload-artifact@v4
         with:
