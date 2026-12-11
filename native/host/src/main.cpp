@@ -29,6 +29,13 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <QLocale>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPixmap>
+#include <QDir>
+#include <QFileInfo>
+#include <QApplication>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -130,6 +137,182 @@ static QString readSystemUptime() {
     const quint64 minutes = (seconds % 3600) / 60;
     return QString::number(days) + "d " + QString::number(hours) + "h " +
         QString::number(minutes) + "m";
+}
+
+
+struct RedroRegion {
+    QString id;
+    QString englishName;
+    QString arabicName;
+    QString englishDescription;
+    QString arabicDescription;
+    QString image;
+};
+
+static QList<RedroRegion> redroRegions() {
+    return {
+        {"aleppo", "Aleppo", "حلب", "Historic northern city and Redro's default home.", "مدينة الشمال العريقة، وهي الاختيار الافتراضي في Redro.", "aleppo.png"},
+        {"damascus", "Damascus", "دمشق", "The historic capital, known for its old city.", "العاصمة التاريخية ومعروفة بمدينتها القديمة.", "damascus.png"},
+        {"deir-ez-zor", "Deir ez-Zor", "دير الزور", "An eastern Syrian city on the Euphrates.", "مدينة سورية شرقية على نهر الفرات.", "deir ez zor.png"},
+        {"hama", "Hama", "حماة", "Known for its historic water wheels.", "تشتهر بالنواعير ومعالمها التاريخية.", "hama.png"},
+        {"hasakah", "Hasakah", "الحسكة", "A northeastern governorate with diverse communities.", "محافظة في شمال شرق سوريا بتنوعها الثقافي.", "hasakah.png"},
+        {"homs", "Homs", "حمص", "A central Syrian city connecting several regions.", "مدينة سورية وسطى تصل بين عدة مناطق.", "homs.png"},
+        {"lattakia", "Latakia", "اللاذقية", "A coastal city on the Mediterranean.", "مدينة ساحلية على البحر المتوسط.", "lattakia.png"},
+        {"quneitra", "Quneitra", "القنيطرة", "A southwestern governorate in the Golan region.", "محافظة جنوبية غربية في منطقة الجولان.", "quneitra.png"},
+        {"raqqa", "Raqqa", "الرقة", "A northern city on the Euphrates.", "مدينة شمالية على نهر الفرات.", "raqqa.png"},
+        {"tartus", "Tartus", "طرطوس", "A Mediterranean coastal governorate.", "محافظة ساحلية على البحر المتوسط.", "tartus.png"},
+        {"other", "Other region", "منطقة أخرى", "No regional artwork yet — uses the Aleppo default image.", "لا تتوفر صورة خاصة حالياً — ستُستخدم صورة حلب الافتراضية.", ""}
+    };
+}
+
+static bool writeRedroGtkPalette(bool dark) {
+    const QString directory = QDir::homePath() + "/.config/gtk-3.0";
+    if (!QDir().mkpath(directory)) return false;
+    QFile file(directory + "/gtk.css");
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) return false;
+    const QByteArray css = dark
+        ? QByteArray("@define-color accent_color #e53945;\n@define-color accent_bg_color #b91f2b;\n@define-color accent_fg_color #ffffff;\n@define-color theme_bg_color #171719;\n@define-color theme_fg_color #f5f5f6;\n@define-color theme_base_color #202023;\n@define-color theme_text_color #f5f5f6;\n@define-color theme_selected_bg_color #b91f2b;\n@define-color theme_selected_fg_color #ffffff;\n")
+        : QByteArray("@define-color accent_color #c92736;\n@define-color accent_bg_color #c92736;\n@define-color accent_fg_color #ffffff;\n@define-color theme_bg_color #ffffff;\n@define-color theme_fg_color #202024;\n@define-color theme_base_color #ffffff;\n@define-color theme_text_color #202024;\n@define-color theme_selected_bg_color #c92736;\n@define-color theme_selected_fg_color #ffffff;\n");
+    return file.write(css) == css.size();
+}
+
+static bool applyRedroFirstRun(const QString &regionId, bool dark) {
+    const QString base = "/usr/share/backgrounds/redro/regions/";
+    const QList<RedroRegion> regions = redroRegions();
+    QString image = base + "aleppo.png";
+    QString selectedName = "aleppo";
+    for (const auto &region : regions) {
+        if (region.id == regionId && !region.image.isEmpty()) {
+            const QString candidate = base + region.image;
+            if (QFileInfo::exists(candidate)) {
+                image = candidate;
+                selectedName = region.id;
+            }
+            break;
+        }
+    }
+
+    QSettings settings("Redro", "ControlCenter");
+    settings.setValue("appearance", dark ? "dark" : "light");
+    settings.setValue("region", selectedName);
+    settings.setValue("welcomeCompleted", true);
+
+    bool success = writeRedroGtkPalette(dark);
+    const QString xfconf = QStandardPaths::findExecutable("xfconf-query");
+    if (!xfconf.isEmpty()) {
+        QProcess theme;
+        theme.start(xfconf, {"-c", "xsettings", "-p", "/Net/ThemeName", "--create", "-t", "string", "-s", dark ? "Adwaita-dark" : "Adwaita"});
+        if (!theme.waitForFinished(3000) || theme.exitCode() != 0) success = false;
+
+        QProcess icons;
+        icons.start(xfconf, {"-c", "xsettings", "-p", "/Net/IconThemeName", "--create", "-t", "string", "-s", dark ? "Papirus-Dark" : "Papirus"});
+        if (!icons.waitForFinished(3000) || icons.exitCode() != 0) success = false;
+
+        QProcess wallpaper;
+        wallpaper.start(xfconf, {"-c", "xfce4-desktop", "-p", "/backdrop/screen0/monitor0/workspace0/last-image", "--create", "-t", "string", "-s", image});
+        if (!wallpaper.waitForFinished(3000) || wallpaper.exitCode() != 0) success = false;
+        QProcess reload;
+        reload.start(QStandardPaths::findExecutable("xfdesktop"), {"--reload"});
+        reload.waitForFinished(2000);
+    }
+    return success;
+}
+
+static bool showRedroWelcome(QWidget *parent = nullptr) {
+    const bool arabic = QLocale::system().language() == QLocale::Arabic;
+    QDialog dialog(parent);
+    dialog.setWindowTitle(arabic ? "مرحباً بك في Redro OS" : "Welcome to Redro OS");
+    dialog.setMinimumSize(620, 560);
+    dialog.resize(720, 650);
+
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *logo = new QLabel(&dialog);
+    logo->setAlignment(Qt::AlignCenter);
+    QPixmap logoImage("/usr/share/pixmaps/redro-logo.png");
+    if (!logoImage.isNull()) logo->setPixmap(logoImage.scaled(112, 112, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    layout->addWidget(logo);
+
+    auto *title = new QLabel(arabic ? "أهلاً بك في عائلة Redro" : "Welcome to the Redro family", &dialog);
+    title->setAlignment(Qt::AlignCenter);
+    title->setStyleSheet("font-size:27px;font-weight:800;color:#e53945;padding:8px;");
+    layout->addWidget(title);
+    auto *subtitle = new QLabel(arabic
+        ? "لنخصص سطح مكتبك حسب منطقتك والمظهر الذي تفضله."
+        : "Let's personalize your desktop with your region and preferred appearance.", &dialog);
+    subtitle->setAlignment(Qt::AlignCenter);
+    subtitle->setWordWrap(true);
+    layout->addWidget(subtitle);
+
+    auto *regionLabel = new QLabel(arabic ? "من أي منطقة أنت؟" : "Where are you from?", &dialog);
+    regionLabel->setStyleSheet("font-size:17px;font-weight:700;padding-top:12px;");
+    layout->addWidget(regionLabel);
+    auto *region = new QComboBox(&dialog);
+    auto *preview = new QLabel(&dialog);
+    preview->setAlignment(Qt::AlignCenter);
+    preview->setMinimumHeight(190);
+    preview->setMaximumHeight(230);
+    preview->setStyleSheet("background:#202023;border:1px solid #444;border-radius:12px;padding:8px;");
+    auto *description = new QLabel(&dialog);
+    description->setWordWrap(true);
+    description->setAlignment(Qt::AlignCenter);
+    layout->addWidget(region);
+    layout->addWidget(preview);
+    layout->addWidget(description);
+
+    const auto entries = redroRegions();
+    for (const auto &entry : entries) {
+        region->addItem(arabic ? entry.arabicName : entry.englishName, entry.id);
+    }
+    region->setCurrentIndex(0);
+    const auto updateRegion = [&] {
+        const QString id = region->currentData().toString();
+        for (const auto &entry : entries) {
+            if (entry.id != id) continue;
+            const QString imagePath = "/usr/share/backgrounds/redro/regions/" +
+                (entry.image.isEmpty() ? QString("aleppo.png") : entry.image);
+            QPixmap image(imagePath);
+            if (image.isNull()) image.load("/usr/share/backgrounds/redro/regions/aleppo.png");
+            preview->setPixmap(image.isNull() ? QPixmap() : image.scaled(560, 210, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+            description->setText(arabic ? entry.arabicDescription : entry.englishDescription);
+            break;
+        }
+    };
+    QObject::connect(region, &QComboBox::currentIndexChanged, &dialog, updateRegion);
+    updateRegion();
+
+    auto *themeLabel = new QLabel(arabic ? "اختر مظهر النظام" : "Choose your system appearance", &dialog);
+    themeLabel->setStyleSheet("font-size:17px;font-weight:700;padding-top:8px;");
+    layout->addWidget(themeLabel);
+    auto *themeRow = new QHBoxLayout();
+    auto *dark = new QPushButton(arabic ? "داكن · أسود وأحمر" : "Dark · Black & Red", &dialog);
+    auto *light = new QPushButton(arabic ? "فاتح · أبيض وأحمر" : "Light · White & Red", &dialog);
+    dark->setCheckable(true);
+    light->setCheckable(true);
+    dark->setChecked(true);
+    dark->setMinimumHeight(44);
+    light->setMinimumHeight(44);
+    themeRow->addWidget(dark);
+    themeRow->addWidget(light);
+    layout->addLayout(themeRow);
+    const auto selectDark = [dark, light](bool isDark) {
+        dark->setChecked(isDark);
+        light->setChecked(!isDark);
+        dark->setStyleSheet(isDark ? "background:#8f1722;color:white;border:2px solid #e53945;border-radius:8px;padding:10px;" : "");
+        light->setStyleSheet(!isDark ? "background:#f4c9cd;color:#202024;border:2px solid #c92736;border-radius:8px;padding:10px;" : "");
+    };
+    QObject::connect(dark, &QPushButton::clicked, &dialog, [selectDark] { selectDark(true); });
+    QObject::connect(light, &QPushButton::clicked, &dialog, [selectDark] { selectDark(false); });
+    selectDark(true);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    buttons->button(QDialogButtonBox::Ok)->setText(arabic ? "ابدأ استخدام Redro" : "Start using Redro");
+    buttons->button(QDialogButtonBox::Cancel)->setText(arabic ? "لاحقاً" : "Later");
+    layout->addWidget(buttons);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    if (dialog.exec() != QDialog::Accepted) return false;
+    return applyRedroFirstRun(region->currentData().toString(), dark->isChecked());
 }
 
 class RedroWindow final : public QMainWindow {
@@ -490,8 +673,15 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("Redro OS");
     QApplication::setLayoutDirection(QLocale::system().textDirection());
+
+    const QStringList arguments = app.arguments();
+    QSettings settings("Redro", "ControlCenter");
+    if (arguments.contains("--welcome") ||
+        !settings.value("welcomeCompleted", false).toBool()) {
+        showRedroWelcome();
+    }
+
     RedroWindow window;
     window.show();
-    const int result = app.exec();
-    return result;
+    return app.exec();
 }
