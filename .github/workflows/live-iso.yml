@@ -45,6 +45,9 @@ jobs:
           grep -Fq 'redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq 'Add more widgets' native/host/src/main.cpp
           grep -Fq 'showRedroWelcome' native/host/src/main.cpp
+          grep -Fq 'Explore Redro Control Center' native/host/src/main.cpp
+          grep -Fq 'Open installer' native/host/src/main.cpp
+          grep -Fq 'Open file manager' native/host/src/main.cpp
           grep -Fq 'arch-chroot /mnt pacman -U' iso/profile/airootfs/usr/local/bin/redro-installer
           grep -Fq 'grub-mkconfig' iso/profile/airootfs/usr/local/bin/redro-installer
           grep -Fq 'redro-widget-position-watch' native/host/src/main.cpp
