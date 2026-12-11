@@ -171,7 +171,8 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 - [x] Refreshed the GitHub Pages homepage from the current main-branch architecture, implemented features, update behavior, compatibility policy, and honest development status.
 - [ ] Record real test results only when the project owner reports them, including commit, device/VM environment, and outcome.
-- [x] Add automatic GitHub development prerelease publishing for the exact successful ISO artifact, including its SHA256 checksum and build metadata.\n- [x] First automated development prerelease published: [v2026.5-dev.43](https://github.com/mhamedshasho/Redro-OS/releases/tag/v2026.5-dev.43), with ISO, SHA-256 checksum, and build metadata. Subsequent workflow hardening adds artifact/source-commit verification and duplicate-publication protection.
+- [x] Add automatic GitHub development prerelease publishing for successful main ISO builds, including SHA-256 checksum and build metadata.
+- [x] First automated development prerelease published: [v2026.5-dev.43](https://github.com/mhamedshasho/Redro-OS/releases/tag/v2026.5-dev.43), with ISO, SHA-256 checksum, and build metadata. Subsequent workflow hardening adds artifact/source-commit verification and duplicate-publication protection.
 - [ ] Define licensing before the first stable public release.
 - [ ] Keep release status explicitly marked as development until all Critical gates pass.
 
@@ -179,13 +180,15 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 | Date | Commit | Environment | Result |
 |---|---|---|---|
-| 2026-12-11 | Workflow policy commits | GitHub repository | Removed automated test and VM workflows. Native Actions builds only; Pages Actions deploys only; the experimental ISO workflow is build-only and does not publish a stable release. |
+| 2026-12-11 | Workflow policy commits | GitHub repository | Removed automated test and VM workflows. Native Actions build only; Pages Actions deploy only; successful main ISO builds publish development prereleases, never stable releases. |
 | 2026-12-11 | 2eb414b | Native Qt source | Added updater preflight checks for an existing pacman lock, required commands, and root-storage readiness. Source implementation only; runtime behavior awaits owner testing. |
 | 2026-12-11 | 48871059554 | ISO build workflow | Native package compile exposed an ambiguous Qt `QList::append` initializer; corrected in commit `1336294`. |
 | 2026-12-11 | 48871230075 | ISO build workflow | Native package built and staging succeeded. Archiso then failed because the GitHub job container could not mount `/proc`; enabled privileged container mode for the next build attempt in commit `8c1bfaf`. |
-| 2026-12-11 | 8cb1f2e / 4fdbd7f | Documentation audit | Corrected stale VM instructions (Thunar/Calamares) to match Nemo and the Archinstall TUI; clarified that production ISO publishing is paused while build-only experimental ISO artifacts remain available. Compared all 11 non-main branches with main; branches are divergent, and no wholesale merges were made. |
+| 2026-12-11 | 8cb1f2e / 4fdbd7f | Documentation audit | Corrected stale VM instructions (Thunar/Calamares) to match Nemo and the Archinstall TUI; clarified the experimental ISO build and development-only release policy. Compared all 11 non-main branches with main; branches are divergent, and no wholesale merges were made. |
 | 2026-12-11 | 66d3e59 / 6a37aac | Development release automation | ISO checksum files now use portable basenames and build metadata records the exact source commit and run ID. The publisher validates one ISO, its matching checksum, metadata/source SHA, and checksum contents; duplicate publication is skipped. First successful prerelease v2026.5-dev.43 is available. Earlier publisher runs for ISO runs 40–42 failed with GitHub API HTTP 403; run 43 succeeded. New workflow changes are awaiting their own build/publish result. |
-| 2026-12-11 | ef02765 / 881dc4a / d3c1385 / a49073a / afd106b / 9f9b445 | Regional wallpaper and Start menu | Added first-login governorate selection for all 14 Syrian governorates, the outside-Syria Redro default option, packaging for the 10 existing regional photos, and the Redro Start logo. Configured the XFCE applications menu to use the packaged Redro icon-theme entry and installed it in hicolor plus pixmaps. Rural Damascus, Idlib, Daraa, and As-Suwayda currently fall back to the Redro default because dedicated photos are not present in the repository. Source changes are not runtime-verified. |\n| — | — | Physical hardware | Owner testing not yet reported. |
+| 2026-12-11 | ef02765 / 881dc4a / d3c1385 / a49073a / afd106b / 9f9b445 | Regional wallpaper and Start menu | Added first-login governorate selection for all 14 Syrian governorates, the outside-Syria Redro default option, packaging for the 10 existing regional photos, and the Redro Start logo. Configured the XFCE applications menu to use the packaged Redro icon-theme entry and installed it in hicolor plus pixmaps. Rural Damascus, Idlib, Daraa, and As-Suwayda currently fall back to the Redro default because dedicated photos are not present in the repository. Source changes are not runtime-verified. 
+| 2026-12-12 | 54378ef | Live session setup | Found that the live-user setup copied only the Welcome autostart entry from `/etc/skel`, leaving the configured XFCE panel, themes, wallpaper, widgets, and desktop launcher out of the live user's home. Updated setup to seed the full skeleton tree and assign ownership to the live user. Build and live-session verification pending. |
+| — | — | Physical hardware | Owner testing not yet reported. |
 | — | — | Installed-system boot | Owner testing not yet reported. |
 
 ## Next task
