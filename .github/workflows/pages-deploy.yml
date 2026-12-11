@@ -55,7 +55,7 @@ jobs:
           test -s docs/assets/site.css
           test -s docs/assets/site.js
           python -m json.tool docs/data/site-data.json > /dev/null
-          for page in users developers updates wine; do
+          for page in users developers updates wine downloads; do
             grep -q 'data-data-path="../data/site-data.json"' "docs/$page/index.html"
           done
       - name: Configure GitHub Pages
