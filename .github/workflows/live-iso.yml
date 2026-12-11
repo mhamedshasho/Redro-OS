@@ -47,7 +47,7 @@ jobs:
           done
       - name: Install ISO build dependencies
         run: |
-          pacman -Syu --noconfirm --needed archiso syslinux xorriso
+          pacman -Syu --noconfirm --needed archiso syslinux xorriso flatpak
           while IFS= read -r package; do
             [[ -z "$package" || "$package" == \#* ]] && continue
             pacman -Sp --print-format '%n' "$package" >/dev/null
@@ -73,6 +73,10 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          export FLATPAK_SYSTEM_DIR=/tmp/redro-profile/airootfs/var/lib/flatpak
+          flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --system --noninteractive --assumeyes flathub com.usebottles.bottles
+          flatpak list --system --app --columns=application | grep -Fxq com.usebottles.bottles
           install -d /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
           install -d /tmp/redro-profile/airootfs/usr/share/pixmaps
           install -d /tmp/redro-profile/airootfs/usr/share/icons/hicolor/48x48/apps
