@@ -392,6 +392,12 @@ private:
     void setRedroTheme(bool dark) {
         QSettings settings("Redro", "ControlCenter");
         settings.setValue("appearance", dark ? "dark" : "light");
+        settings.sync();
+        if (settings.status() != QSettings::NoError) {
+            QMessageBox::warning(this, "Redro OS",
+                "The appearance preference could not be saved.");
+            return;
+        }
 
         const QString executable = QStandardPaths::findExecutable("xfconf-query");
         if (!executable.isEmpty()) {
