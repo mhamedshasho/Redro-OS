@@ -183,4 +183,4 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ## Next task
 
-**Continue C1 with a live-session test harness and non-destructive crash/restart verification. In parallel, begin the Redro Control Center parity design in `docs/CONTROL_CENTER_PARITY.md`; keep Wine and Bottles optional and out of the default ISO. Do not claim runtime acceptance without live-session evidence.
+**Verify commit 37fb421 with the Native Qt CI workflow, then add a live-session test harness for non-destructive Control Center launch/reopen verification. Continue expanding System Settings only when each underlying tool/service is confirmed present; keep Wine and Bottles optional and out of the default ISO. Do not claim runtime acceptance without live-session evidence.
