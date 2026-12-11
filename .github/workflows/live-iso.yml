@@ -128,7 +128,7 @@ jobs:
           xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
-          sha256sum "${images[0]}" > "${images[0]}.sha256"
+          (cd out && sha256sum "$(basename "${images[0]}")" > "$(basename "${images[0]}").sha256")
           cat "${images[0]}.sha256"
       - name: Upload testing ISO artifact only
         uses: actions/upload-artifact@v4
