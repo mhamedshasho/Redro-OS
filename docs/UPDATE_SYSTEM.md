@@ -76,7 +76,9 @@ Use supported package upgrades and migration steps where possible. Before a majo
 - Keep the updater UI responsive on 2 GB RAM systems.
 
 ## Current implementation status
-This document defines the intended architecture only. The graphical updater, privileged service, repository signing/release pipeline, edition manager, and upgrade/recovery flows are **not implemented yet**. The current native bridge intentionally has no package-installation method. Add package operations only after the privileged boundary and authorization design are implemented and reviewed.
+The Qt Control Center now exposes a visible **System Updates** page. Its interim action opens an XFCE terminal and runs the fixed `pkexec pacman -Syu` operation, allowing the user to review and approve the native pacman transaction. The PolicyKit authentication agent is enabled in the default XFCE session. This updates packages from the currently configured signed Arch repositories; it does not download or modify the ISO, and changes made in a non-persistent live session are lost after reboot.
+
+The dedicated graphical updater, signed Redro repository, Redro package signing/release pipeline, update changelog service, edition manager, and upgrade/recovery flows are **not implemented yet**. Do not describe the interim terminal action as the production Redro updater. The native bridge still exposes no package-installation method. Any future graphical package operation must use a reviewed privileged boundary and explicit authorization.
 
 ## Acceptance criteria
 - Routine updates never fetch an ISO.
