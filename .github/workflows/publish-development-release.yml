@@ -35,8 +35,14 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
+          latest_run_id="$(gh run list --workflow iso-build.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [[ "$latest_run_id" != "$SOURCE_RUN_ID" ]]; then
+            printf 'Skipping stale ISO build run %s; latest main ISO run is %s.\n' "$SOURCE_RUN_ID" "$latest_run_id"
+            exit 0
+          fi
           shopt -s nullglob
           isos=(release-files/*.iso)
           checksums=(release-files/*.iso.sha256)
