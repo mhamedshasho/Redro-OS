@@ -1,0 +1,64 @@
+name: Redro OS ISO build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "iso/**"
+      - "native/host/**"
+      - ".github/workflows/iso-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install build tools
+        run: |
+          pacman -Syu --noconfirm --needed archiso git cmake ninja gcc pkgconf qt6-base glib2 zram-generator
+      - uses: actions/checkout@v4
+      - name: Build Redro desktop package
+        working-directory: native/host
+        run: |
+          set -euo pipefail
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -s /bin/bash -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --nodeps --noconfirm"
+          install -d /tmp/redro-repo
+          install -m 0644 redro-os-*.pkg.tar.zst /tmp/redro-repo/
+          repo-add /tmp/redro-repo/redro.db.tar.gz /tmp/redro-repo/*.pkg.tar.zst
+      - name: Prepare local Redro package repository
+        run: |
+          set -euo pipefail
+          sed -i '/^\[core\]/i [redro]\nSigLevel = Optional TrustAll\nServer = file:///tmp/redro-repo\n' iso/profile/pacman.conf
+          install -d iso/profile/airootfs/usr/share/redro/installer
+          install -m 0644 /tmp/redro-repo/redro-os-*.pkg.tar.zst iso/profile/airootfs/usr/share/redro/installer/redro-os.pkg.tar.zst
+      - name: Build bootable Archiso image
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          mkarchiso -v -w /tmp/redro-archiso-work -o "$GITHUB_WORKSPACE/out" "$GITHUB_WORKSPACE/iso/profile"
+          shopt -s nullglob
+          images=(out/*.iso)
+          if (( ${#images[@]} != 1 )); then
+            printf 'Expected exactly one ISO, found %s\n' "${#images[@]}" >&2
+            exit 1
+          fi
+          sha256sum "${images[0]}" > "${images[0]}.sha256"
+          printf '%s\n' "ISO: ${images[0]}" "SHA256:" "$(cat "${images[0]}.sha256")" > out/BUILD-INFO.txt
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-os-2026.5-development-x86_64
+          path: |
+            out/*.iso
+            out/*.sha256
+            out/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 30
