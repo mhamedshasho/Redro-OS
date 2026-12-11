@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+if len(sys.argv) != 3:
+    raise SystemExit(2)
+
+wm_class = sys.argv[1]
+config = Path(sys.argv[2]).expanduser()
+last_position = None
+candidate = None
+stable = 0
+
+while True:
+    try:
+        found = subprocess.run(
+            ["xdotool", "search", "--class", wm_class],
+            capture_output=True, text=True, timeout=2
+        )
+        window_ids = found.stdout.split()
+        if window_ids:
+            geometry = subprocess.run(
+                ["xdotool", "getwindowgeometry", "--shell", window_ids[0]],
+                capture_output=True, text=True, timeout=2, check=True
+            ).stdout
+            values = dict(re.findall(r"^(X|Y)=(\d+)$", geometry, re.M))
+            position = (int(values["X"]), int(values["Y"]))
+            if position == candidate:
+                stable += 1
+            else:
+                candidate = position
+                stable = 0
+            if stable >= 2 and position != last_position and config.is_file():
+                data = config.read_text(encoding="utf-8")
+                data = re.sub(r"(?m)^\s*alignment\s*=.*$",
+                              "    alignment = 'top_left',", data)
+                data = re.sub(r"(?m)^\s*gap_x\s*=.*$",
+                              f"    gap_x = {position[0]},", data)
+                data = re.sub(r"(?m)^\s*gap_y\s*=.*$",
+                              f"    gap_y = {position[1]},", data)
+                config.write_text(data, encoding="utf-8")
+                last_position = position
+    except (OSError, subprocess.SubprocessError, KeyError, ValueError):
+        pass
+    time.sleep(1)
