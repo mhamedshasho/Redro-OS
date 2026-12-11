@@ -55,6 +55,17 @@ jobs:
           test -s iso/profile/airootfs/usr/share/icons/hicolor/scalable/apps/redro-logo.svg
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-logo.png
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg
+          test -s iso/profile/airootfs/usr/share/icons/hicolor/512x512/apps/redro-start.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/aleppo.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/damascus.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/deir-ez-zor.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/hama.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/hasakah.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/homs.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/lattakia.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/quneitra.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/raqqa.png
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/provinces/tartus.png
           test -s VERSION
           test -s iso/profile/airootfs/usr/share/applications/redro-installer.desktop
           test -s iso/profile/airootfs/etc/calamares/settings.conf
