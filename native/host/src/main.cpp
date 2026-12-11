@@ -233,7 +233,7 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
         if (!theme.waitForFinished(3000) || theme.exitCode() != 0) success = false;
 
         QProcess icons;
-        icons.start(xfconf, {"-c", "xsettings", "-p", "/Net/IconThemeName", "--create", "-t", "string", "-s", dark ? "Papirus-Dark" : "Papirus"});
+        icons.start(xfconf, {"-c", "xsettings", "-p", "/Net/IconThemeName", "--create", "-t", "string", "-s", dark ? "Redro-Papirus-Dark" : "Redro-Papirus"});
         if (!icons.waitForFinished(3000) || icons.exitCode() != 0) success = false;
 
         QProcess wallpaper;
@@ -903,10 +903,12 @@ private:
         };
         const auto refresh = [=] {
             const QString state = run("nmcli", {"-t", "-f", "STATE,CONNECTIVITY", "general"});
+            QString displayState = state;
+            displayState.replace("connected", redroText("Connected", "متصل"));
+            displayState.replace("disconnected", redroText("Disconnected", "غير متصل"));
             status->setText(state.isEmpty()
                 ? redroText("NetworkManager is unavailable or not responding.", "NetworkManager غير متاح أو لا يستجيب.")
-                : state.replace("connected", redroText("Connected", "متصل"))
-                       .replace("disconnected", redroText("Disconnected", "غير متصل")));
+                : displayState);
             profiles->clear();
             const QString rows = run("nmcli", {"-t", "-f", "NAME,TYPE", "connection", "show"});
             for (const QString &line : rows.split('\n', Qt::SkipEmptyParts)) {
@@ -919,8 +921,7 @@ private:
             }
         };
         connect(wifiOn, &QPushButton::clicked, this, [=] {
-            const QString result = run("nmcli", {"radio", "wifi", "on"});
-            if (result.isNull()) {}
+            run("nmcli", {"radio", "wifi", "on"});
             refresh();
         });
         connect(wifiOff, &QPushButton::clicked, this, [=] {
