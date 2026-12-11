@@ -678,10 +678,12 @@ int main(int argc, char **argv) {
 
     const QStringList arguments = app.arguments();
     QSettings settings("Redro", "ControlCenter");
-    if (arguments.contains("--welcome") ||
-        !settings.value("welcomeCompleted", false).toBool()) {
+    const bool welcomeOnly = arguments.contains("--welcome-only");
+    const bool welcomeCompleted = settings.value("welcomeCompleted", false).toBool();
+    if (arguments.contains("--welcome") || !welcomeCompleted) {
         showRedroWelcome();
     }
+    if (welcomeOnly) return 0;
 
     RedroWindow window;
     window.show();
