@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command -v xrandr >/dev/null 2>&1 || exit 0
+
+output="$(xrandr --query | awk '/ connected primary/ {print $1; exit} / connected/ && fallback == "" {fallback=$1} END {if (fallback != "") print fallback}')"
+[[ -n "$output" ]] || exit 0
+
+xrandr --output "$output" --auto
