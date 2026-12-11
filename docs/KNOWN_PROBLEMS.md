@@ -2,6 +2,13 @@
 
 Last reviewed: 2026-12-11
 
+## Desktop recovery
+
+- A Redro Desktop Recovery launcher is now included in the source profile and package. It attempts to restart the XFCE panel, replace the XFCE window manager, and reload/start the desktop manager without logging out.
+- This is a manual recovery aid, not an automatic crash supervisor. It has not yet been exercised in a live desktop or on physical hardware.
+- The Qt Control Center is a separate application process launched through the Applications menu. If it exits, the user should be able to reopen it while XFCE remains running; this behavior still needs live-session verification.
+- Recovery commands depend on the corresponding XFCE processes and an active graphical session. A complete X server/session failure still requires logging in again or using a TTY.
+
 ## Installer and installation
 
 - The visible installer entry launches Archinstall's interactive text interface; a graphical Calamares installer is not integrated.
@@ -28,6 +35,7 @@ Last reviewed: 2026-12-11
 
 - The native Qt 6 Control Center compiles in CI, but interactive runtime behavior has not been validated on physical hardware.
 - The update action runs `sudo pacman -Syu` in a terminal. It updates the configured Arch repositories; there is no signed Redro repository, graphical transaction preview, or changelog service yet.
+- Some system-information and update checks currently use synchronous process waits; slow commands or repositories can temporarily make the Control Center appear unresponsive. This needs asynchronous process handling and live testing.
 - Audio/network quick actions depend on their respective XFCE tools being installed.
 - Battery status is available only when the kernel exposes a battery under `/sys/class/power_supply`.
 
