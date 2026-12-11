@@ -164,6 +164,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
 | 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |
 | 2026-12-11 | `473da0ff80126ca27e40e54f1f72db63da668613` — [native build](https://github.com/mhamedshasho/Redro-OS/actions/runs/48863646148), [package build](https://github.com/mhamedshasho/Redro-OS/actions/runs/48863646060) | GitHub Actions / Ubuntu 24.04 + Arch container | Native Qt build and Arch package build passed; package artifact uploaded. No live XFCE or ISO test. |
+| 2026-12-11 | Package artifact `redro-os-0.1.0-12-x86_64.pkg.tar.zst` from run `48863646060` | Package archive inspection | Confirmed all ten Syrian PNG wallpapers plus the Redro SVG are installed under `/usr/share/backgrounds/redro/`; confirmed the first-login Welcome autostart entry is packaged. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
 
