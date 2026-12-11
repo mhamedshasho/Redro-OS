@@ -1,8 +1,8 @@
 [Nemo Action]
 Name=Open in Redro Terminal
 Comment=Open the selected folder in the Redro terminal
-Exec=xfce4-terminal --working-directory=%P
+Exec=xfce4-terminal --working-directory=%F
 Icon-Name=utilities-terminal
-Selection=Any
+Selection=Single
 Extensions=dir;
 Quote=double
