@@ -851,55 +851,175 @@ private:
         contentLayout->addStretch();
     }
 
+    QString applicationCategory(const RedroAppInfo *app) const {
+        const QString haystack = (QString::fromUtf8(app->desktop_id) + " " +
+            QString::fromUtf8(app->name) + " " +
+            (app->description ? QString::fromUtf8(app->description) : QString())).toLower();
+        const QList<QPair<QString, QStringList>> rules = {
+            {"Internet", {"browser", "firefox", "chrom", "web", "mail", "telegram", "discord", "network", "internet"}},
+            {"Office", {"office", "writer", "calc", "spreadsheet", "document", "libreoffice", "pdf", "calendar"}},
+            {"Graphics", {"graphics", "image", "photo", "paint", "draw", "gimp", "inkscape", "krita", "camera", "screenshot"}},
+            {"Multimedia", {"audio", "video", "music", "media", "vlc", "player", "sound", "obs", "record"}},
+            {"Development", {"code", "ide", "developer", "development", "git", "terminal", "qt", "editor", "programming"}},
+            {"Games", {"game", "steam", "lutris", "minecraft", "play"}},
+            {"Education", {"education", "learning", "school", "study", "science", "dictionary"}},
+            {"System", {"system", "settings", "disk", "partition", "monitor", "manager", "package", "hardware", "file manager"}},
+            {"Utilities", {"utility", "calculator", "archive", "compress", "clipboard", "text editor", "notes"}}
+        };
+        for (const auto &rule : rules) {
+            for (const QString &keyword : rule.second) {
+                if (haystack.contains(keyword)) return rule.first;
+            }
+        }
+        return "Other";
+    }
+
     void showApplications() {
         clearContent();
         if (applications) g_ptr_array_unref(applications);
         applications = redro_app_catalog_list();
-        auto *search = new QLineEdit(content);
+
+        QSettings settings("Redro", "ControlCenter");
+        QStringList favorites = settings.value("favoriteApplications").toStringList();
+
+        addSectionTitle("Applications", "Browse installed software, organize it by category and keep your daily apps close.");
+        auto *toolbar = new QFrame(content);
+        toolbar->setObjectName("metric");
+        auto *toolbarLayout = new QVBoxLayout(toolbar);
+        auto *search = new QLineEdit(toolbar);
         search->setPlaceholderText("Search installed applications");
+        auto *filters = new QHBoxLayout();
+        auto *category = new QComboBox(toolbar);
+        category->addItems({"All categories", "Favorites", "Internet", "Office", "Graphics",
+                            "Multimedia", "Development", "Games", "Education", "System",
+                            "Utilities", "Other"});
+        auto *favoriteOnly = new QCheckBox("Favorites only", toolbar);
+        filters->addWidget(category, 1);
+        filters->addWidget(favoriteOnly);
+        toolbarLayout->addWidget(search);
+        toolbarLayout->addLayout(filters);
+        contentLayout->addWidget(toolbar);
+
         auto *list = new QListWidget(content);
-        contentLayout->addWidget(search);
+        list->setSpacing(5);
+        list->setSelectionMode(QAbstractItemView::SingleSelection);
+        list->setMinimumHeight(260);
         contentLayout->addWidget(list, 1);
 
-        const auto populate = [this, list](const QString &query) {
+        auto *details = new QFrame(content);
+        details->setObjectName("metric");
+        auto *detailsLayout = new QVBoxLayout(details);
+        auto *selectedName = new QLabel("Select an application", details);
+        selectedName->setStyleSheet("font-size:18px;font-weight:800;");
+        auto *selectedDescription = new QLabel("Application details will appear here.", details);
+        selectedDescription->setWordWrap(true);
+        selectedDescription->setStyleSheet("color:#92929b;");
+        auto *actions = new QHBoxLayout();
+        auto *launch = new QPushButton("Launch", details);
+        auto *favorite = new QPushButton("☆ Add to favorites", details);
+        launch->setMinimumHeight(42);
+        favorite->setMinimumHeight(42);
+        actions->addWidget(launch, 1);
+        actions->addWidget(favorite, 1);
+        detailsLayout->addWidget(selectedName);
+        detailsLayout->addWidget(selectedDescription);
+        detailsLayout->addLayout(actions);
+        contentLayout->addWidget(details);
+
+        const auto selectedDesktopId = [list]() {
+            const auto *item = list->currentItem();
+            return item ? item->data(Qt::UserRole).toString() : QString();
+        };
+        const auto updateDetails = [this, list, selectedName, selectedDescription,
+                                    favorite, launch, &favorites]() {
+            const QString desktopId = list->currentItem()
+                ? list->currentItem()->data(Qt::UserRole).toString() : QString();
+            if (desktopId.isEmpty() || !applications) {
+                selectedName->setText("Select an application");
+                selectedDescription->setText("Application details will appear here.");
+                favorite->setEnabled(false);
+                launch->setEnabled(false);
+                return;
+            }
+            for (guint i = 0; i < applications->len; ++i) {
+                auto *app = static_cast<RedroAppInfo *>(g_ptr_array_index(applications, i));
+                if (QString::fromUtf8(app->desktop_id) != desktopId) continue;
+                selectedName->setText(QString::fromUtf8(app->name));
+                const QString description = app->description
+                    ? QString::fromUtf8(app->description) : QString("Installed application");
+                selectedDescription->setText(applicationCategory(app) + "  ·  " + description);
+                const bool isFavorite = favorites.contains(desktopId);
+                favorite->setText(isFavorite ? "★ Remove favorite" : "☆ Add to favorites");
+                favorite->setEnabled(true);
+                launch->setEnabled(true);
+                return;
+            }
+        };
+        const auto populate = [this, list, search, category, favoriteOnly,
+                               &favorites, updateDetails](const QString &) {
             list->clear();
             if (!applications) return;
+            const QString query = search->text().trimmed();
+            const QString selectedCategory = category->currentText();
+            const bool onlyFavorites = favoriteOnly->isChecked() || selectedCategory == "Favorites";
             for (guint i = 0; i < applications->len; ++i) {
                 auto *app = static_cast<RedroAppInfo *>(g_ptr_array_index(applications, i));
                 const QString name = QString::fromUtf8(app->name);
                 const QString description = app->description
                     ? QString::fromUtf8(app->description) : QString();
+                const QString desktopId = QString::fromUtf8(app->desktop_id);
+                const QString appCategory = applicationCategory(app);
                 if (!query.isEmpty() &&
                     !name.contains(query, Qt::CaseInsensitive) &&
-                    !description.contains(query, Qt::CaseInsensitive)) continue;
-                auto *row = new QListWidgetItem(name, list);
-                if (app->icon != nullptr && app->icon[0] != '\0') {
+                    !description.contains(query, Qt::CaseInsensitive) &&
+                    !desktopId.contains(query, Qt::CaseInsensitive)) continue;
+                if (selectedCategory != "All categories" && selectedCategory != "Favorites" &&
+                    appCategory != selectedCategory) continue;
+                if (onlyFavorites && !favorites.contains(desktopId)) continue;
+                auto *row = new QListWidgetItem(
+                    (favorites.contains(desktopId) ? "★  " : "") + name +
+                    "    ·    " + appCategory, list);
+                if (app->icon != nullptr && app->icon[0] != '\\0')
                     row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
-                }
-                row->setData(Qt::UserRole, QString::fromUtf8(app->desktop_id));
-                if (!description.isEmpty()) row->setToolTip(description);
+                row->setData(Qt::UserRole, desktopId);
+                row->setToolTip(description);
             }
             if (list->count() == 0) {
-                auto *empty = new QListWidgetItem("No matching applications found", list);
+                auto *empty = new QListWidgetItem("No applications match these filters", list);
                 empty->setFlags(Qt::NoItemFlags);
             }
+            updateDetails();
         };
+        connect(search, &QLineEdit::textChanged, this, [populate](const QString &value) { populate(value); });
+        connect(category, qOverload<int>(&QComboBox::currentIndexChanged), this,
+                [populate](int) { populate({}); });
+        connect(favoriteOnly, &QCheckBox::toggled, this,
+                [populate](bool) { populate({}); });
+        connect(list, &QListWidget::currentItemChanged, this,
+                [updateDetails](QListWidgetItem *, QListWidgetItem *) { updateDetails(); });
+        connect(favorite, &QPushButton::clicked, this, [this, selectedDesktopId, &favorites, populate] {
+            const QString desktopId = selectedDesktopId();
+            if (desktopId.isEmpty()) return;
+            if (favorites.contains(desktopId)) favorites.removeAll(desktopId);
+            else favorites.append(desktopId);
+            favorites.removeDuplicates();
+            QSettings("Redro", "ControlCenter").setValue("favoriteApplications", favorites);
+            populate({});
+        });
+        connect(launch, &QPushButton::clicked, this, [this, selectedDesktopId] {
+            const QString desktopId = selectedDesktopId();
+            if (desktopId.isEmpty()) return;
+            const QByteArray id = desktopId.toUtf8();
+            GError *error = nullptr;
+            if (!redro_app_catalog_launch(id.constData(), &error)) {
+                QMessageBox::warning(this, "Redro OS",
+                    error ? QString::fromUtf8(error->message) : "Unable to launch application");
+                if (error) g_error_free(error);
+            }
+        });
+        connect(list, &QListWidget::itemDoubleClicked, launch, &QPushButton::click);
         populate({});
-        connect(search, &QLineEdit::textChanged, this, populate);
-        connect(list, &QListWidget::itemDoubleClicked, this,
-            [this](QListWidgetItem *item) {
-                const QString desktopId = item->data(Qt::UserRole).toString();
-                if (desktopId.isEmpty()) return;
-                const QByteArray id = desktopId.toUtf8();
-                GError *error = nullptr;
-                if (!redro_app_catalog_launch(id.constData(), &error)) {
-                    QMessageBox::warning(this, "Redro OS",
-                        error ? QString::fromUtf8(error->message) : "Unable to launch application");
-                    if (error) g_error_free(error);
-                }
-            });
-        auto *hint = new QLabel("Double-click an application to open it.");
-        contentLayout->addWidget(hint);
+        if (list->count() > 0) list->setCurrentRow(0);
     }
 };
 
