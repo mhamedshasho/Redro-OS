@@ -43,6 +43,29 @@
 
 #include "app_catalog.h"
 
+static bool redroArabic() {
+    QSettings settings("Redro", "ControlCenter");
+    const QString language = settings.value("language",
+        QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+    return language == "ar";
+}
+
+static QString redroText(const char *english, const char *arabic) {
+    return QString::fromUtf8(redroArabic() ? arabic : english);
+}
+
+static QString redroCategoryText(const QString &category) {
+    static const QMap<QString, QString> arabic = {
+        {"All categories", "كل التصنيفات"}, {"Favorites", "المفضلة"},
+        {"Internet", "الإنترنت"}, {"Office", "المكتب"},
+        {"Graphics", "الرسوم والتصميم"}, {"Multimedia", "الوسائط"},
+        {"Development", "التطوير"}, {"Games", "الألعاب"},
+        {"Education", "التعليم"}, {"System", "النظام"},
+        {"Utilities", "الأدوات"}, {"Other", "أخرى"}
+    };
+    return redroArabic() ? arabic.value(category, category) : category;
+}
+
 static QString readCpuModel() {
     QFile file("/proc/cpuinfo");
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return redroText("Unavailable", "غير متاح");
@@ -84,7 +107,7 @@ static QString readBatterySummary() {
     for (const QString &entry : entries) {
         QFile type(power.filePath(entry + "/type"));
         if (!type.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
-        if (QString::fromUtf8(type.readAll()).trimmed() != redroText("Battery", "البطارية")) continue;
+        if (QString::fromUtf8(type.readAll()).trimmed() != "Battery") continue;
         QFile capacity(power.filePath(entry + "/capacity"));
         if (!capacity.open(QIODevice::ReadOnly | QIODevice::Text)) return redroText("Battery detected", "تم اكتشاف بطارية");
         const QString value = QString::fromUtf8(capacity.readAll()).trimmed();
@@ -92,7 +115,7 @@ static QString readBatterySummary() {
         const int percent = value.toInt(&ok);
         return ok && percent >= 0 && percent <= 100 ? QString::number(percent) + "%" : redroText("Battery detected", "تم اكتشاف بطارية");
     }
-    return redroText(redroText("Not available", "غير متوفر"), "غير متوفر");
+    return redroText("Not available", "غير متوفر");
 }
 
 static QString readNetworkSummary() {
@@ -221,29 +244,6 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
         reload.waitForFinished(2000);
     }
     return success;
-}
-
-static bool redroArabic() {
-    QSettings settings("Redro", "ControlCenter");
-    const QString language = settings.value("language",
-        QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
-    return language == "ar";
-}
-
-static QString redroText(const char *english, const char *arabic) {
-    return QString::fromUtf8(redroArabic() ? arabic : english);
-}
-
-static QString redroCategoryText(const QString &category) {
-    static const QMap<QString, QString> arabic = {
-        {"All categories", "كل التصنيفات"}, {"Favorites", "المفضلة"},
-        {"Internet", "الإنترنت"}, {"Office", "المكتب"},
-        {"Graphics", "الرسوم والتصميم"}, {"Multimedia", "الوسائط"},
-        {"Development", "التطوير"}, {"Games", "الألعاب"},
-        {"Education", "التعليم"}, {"System", "النظام"},
-        {"Utilities", "الأدوات"}, {"Other", "أخرى"}
-    };
-    return redroArabic() ? arabic.value(category, category) : category;
 }
 
 static bool showRedroWelcome(QWidget *parent = nullptr) {
