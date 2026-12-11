@@ -78,6 +78,7 @@ The current live profile is an experimental development baseline, not a stable i
 - [Known problems](docs/KNOWN_PROBLEMS.md)
 - [Verified fixes](docs/FIXES.md)
 - [VM test plan](docs/VM_TEST_PLAN.md)
+- [Runtime QA checklist](docs/QA_CHECKLIST.md)
 - [ISO profile notes](iso/README.md)
 
 ## Project team
