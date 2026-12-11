@@ -9,7 +9,6 @@ on:
       - "native/host/**"
       - "images/**"
       - "file_000000000d5482128af9d40d6d2cf02a.png"
-      - "images (2).jpeg"
       - ".github/workflows/live-iso.yml"
   workflow_dispatch:
 
@@ -56,7 +55,6 @@ jobs:
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
           test -s "file_000000000d5482128af9d40d6d2cf02a.png"
-          test -s "images (2).jpeg"
       - name: Install ISO build dependencies
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso
@@ -102,11 +100,9 @@ jobs:
           done
           install -m 0644 "$GITHUB_WORKSPACE/images/logo for start.png" /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
           install -m 0644 "$GITHUB_WORKSPACE/images/logo for start.png" /tmp/redro-profile/airootfs/usr/share/icons/hicolor/48x48/apps/redro-logo.png
-          install -m 0644 "$GITHUB_WORKSPACE/images (2).jpeg" /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
           test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
           test -s /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
           test -s /tmp/redro-profile/airootfs/usr/share/icons/hicolor/48x48/apps/redro-logo.png
-          test -s /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
           test -x /tmp/redro-profile/airootfs/usr/bin/redro-shell
           test -s /tmp/redro-profile/airootfs/usr/share/applications/redro-welcome.desktop
           test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/regions/aleppo.png
