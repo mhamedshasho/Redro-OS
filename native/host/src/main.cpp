@@ -497,7 +497,7 @@ private:
             applications = redro_app_catalog_list();
             populate(search->text());
         });
-        connect(list, &QListWidget::itemDoubleClicked, this,
+        connect(list, &QListWidget::itemActivated, this,
             [this](QListWidgetItem *item) {
                 const QByteArray id = item->data(Qt::UserRole).toString().toUtf8();
                 GError *error = nullptr;
@@ -507,7 +507,7 @@ private:
                     if (error) g_error_free(error);
                 }
             });
-        auto *hint = new QLabel("Double-click an application to open it.");
+        auto *hint = new QLabel("Select an application and press Enter or double-click to open it.");
         contentLayout->addWidget(hint);
     }
 };
