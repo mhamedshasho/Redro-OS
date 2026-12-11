@@ -5,7 +5,7 @@ Last reviewed: 2026-12-11
 ## Native desktop
 
 - The Qt 6 control center has not yet been verified in a live XFCE session on physical hardware.
-- A Redro-specific XFCE panel profile has not yet been committed. The panel still relies on XFCE defaults and needs application menu, launcher, task/window list, workspace switcher, status area, and clock configuration.
+- A Redro-specific XFCE panel profile is now committed with an applications menu, launchers, task list, workspace switcher, system tray, audio indicator, clock, and session actions. Its headless XFCE session smoke test and physical-hardware behavior still need verification.
 - Arabic locale detection switches layout direction, but a complete Arabic translation catalogue and per-screen RTL review are not finished.
 - Small-window sizing has been improved, but responsive behavior still needs visual testing at multiple resolutions and scaling factors.
 - Conky clock, calendar, and system monitor autostart entries need verification in a real XFCE login session.
