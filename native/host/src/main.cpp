@@ -30,6 +30,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <QTimer>
+#include <QTextEdit>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -155,14 +156,17 @@ public:
         auto *appsButton = new QPushButton("Applications");
         auto *widgetsButton = new QPushButton("Desktop Widgets");
         auto *settingsButton = new QPushButton("Desktop Settings");
+        auto *updatesButton = new QPushButton("Software Updates");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
         widgetsButton->setObjectName("navButton");
         settingsButton->setObjectName("navButton");
+        updatesButton->setObjectName("navButton");
         sideLayout->addWidget(overviewButton);
         sideLayout->addWidget(appsButton);
         sideLayout->addWidget(widgetsButton);
         sideLayout->addWidget(settingsButton);
+        sideLayout->addWidget(updatesButton);
         sideLayout->addStretch();
 
         auto *mainPanel = new QWidget(root);
@@ -185,6 +189,7 @@ public:
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
         connect(widgetsButton, &QPushButton::clicked, this, [this] { showWidgets(); });
         connect(settingsButton, &QPushButton::clicked, this, [this] { showDesktopSettings(); });
+        connect(updatesButton, &QPushButton::clicked, this, [this] { showUpdates(); });
         showOverview();
 
         QSettings settings("Redro", "ControlCenter");
@@ -461,20 +466,14 @@ private:
         themeNote->setWordWrap(true);
         contentLayout->addWidget(themeNote);
 
-        auto *updatesTitle = new QLabel("SYSTEM UPDATES", content);
+        auto *updatesTitle = new QLabel("SOFTWARE UPDATES", content);
         updatesTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:16px;");
         contentLayout->addWidget(updatesTitle);
-        auto *updateButton = new QPushButton("Check and install package updates", content);
+        auto *updateButton = new QPushButton("Open Software Update Center", content);
         updateButton->setMinimumHeight(48);
-        connect(updateButton, &QPushButton::clicked, this, [this] {
-            const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
-            if (terminal.isEmpty() || !QProcess::startDetached(terminal,
-                {"--title=Redro System Updates", "--command=sudo pacman -Syu"})) {
-                QMessageBox::warning(this, "Redro OS", "Could not open the system update terminal.");
-            }
-        });
+        connect(updateButton, &QPushButton::clicked, this, [this] { showUpdates(); });
         contentLayout->addWidget(updateButton);
-        auto *updateNote = new QLabel("This updates packages from the repositories configured on the installed system. Redro's own signed repository and graphical updater are not yet published.", content);
+        auto *updateNote = new QLabel("View available package versions and install updates from your configured Arch repositories.", content);
         updateNote->setWordWrap(true);
         contentLayout->addWidget(updateNote);
 
@@ -522,6 +521,100 @@ private:
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
+    }
+
+    void showUpdates() {
+        clearContent();
+        auto *title = new QLabel("Software Update Center", content);
+        title->setStyleSheet("font-size:22px;font-weight:700;color:#ef3f4d;");
+        contentLayout->addWidget(title);
+
+        auto *summary = new QLabel("Check installed packages against your configured repositories. Review the available updates before installing them.", content);
+        summary->setWordWrap(true);
+        contentLayout->addWidget(summary);
+
+        auto *status = new QLabel("Update information has not been refreshed yet.", content);
+        status->setWordWrap(true);
+        contentLayout->addWidget(status);
+
+        auto *list = new QListWidget(content);
+        list->setMinimumHeight(220);
+        contentLayout->addWidget(list, 1);
+
+        auto *refresh = new QPushButton("Refresh update list", content);
+        auto *install = new QPushButton("Install all updates", content);
+        refresh->setMinimumHeight(46);
+        install->setMinimumHeight(46);
+        contentLayout->addWidget(refresh);
+        contentLayout->addWidget(install);
+
+        connect(refresh, &QPushButton::clicked, this, [this, list, status, refresh, install] {
+            const QString executable = QStandardPaths::findExecutable("checkupdates");
+            if (executable.isEmpty()) {
+                status->setText("The update checker is missing. Install pacman-contrib to enable update detection.");
+                list->clear();
+                install->setEnabled(false);
+                return;
+            }
+
+            refresh->setEnabled(false);
+            install->setEnabled(false);
+            status->setText("Checking repositories for available updates...");
+            list->clear();
+
+            QProcess process;
+            process.start(executable, {});
+            if (!process.waitForStarted(5000) || !process.waitForFinished(120000)) {
+                process.kill();
+                process.waitForFinished(3000);
+                status->setText("The update check timed out or could not start. Check your network and repository configuration.");
+                refresh->setEnabled(true);
+                return;
+            }
+
+            const QString output = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+            const QString errors = QString::fromUtf8(process.readAllStandardError()).trimmed();
+            const int exitCode = process.exitCode();
+            if (process.exitStatus() != QProcess::NormalExit || (exitCode != 0 && exitCode != 2)) {
+                status->setText(errors.isEmpty() ? "Could not check updates. Check repository and network status." : errors);
+                refresh->setEnabled(true);
+                return;
+            }
+
+            const QStringList updates = output.split('\n', Qt::SkipEmptyParts);
+            for (const QString &entry : updates) {
+                auto *item = new QListWidgetItem(entry, list);
+                item->setToolTip(entry);
+            }
+
+            if (updates.isEmpty() || exitCode == 2) {
+                status->setText("Your installed packages are up to date.");
+                install->setEnabled(false);
+            } else {
+                status->setText(QString::number(updates.size()) + " package update(s) are available.");
+                install->setEnabled(true);
+            }
+            refresh->setEnabled(true);
+        });
+
+        connect(install, &QPushButton::clicked, this, [this, status] {
+            const auto answer = QMessageBox::question(this, "Install system updates",
+                "Install all available package updates now? Pacman may ask for your password and confirmation.",
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+            if (answer != QMessageBox::Yes) return;
+            const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+            if (terminal.isEmpty() || !QProcess::startDetached(terminal,
+                {"--title=Redro Software Updates", "--command=sudo pacman -Syu"})) {
+                QMessageBox::warning(this, "Redro OS", "Could not start the package update process.");
+                return;
+            }
+            status->setText("The package manager was opened in a terminal. Follow its progress and restart if requested.");
+        });
+
+        auto *note = new QLabel("This first Update Center release checks and installs packages from configured Arch repositories. Redro's own signed update repository and automatic background updates are not yet available.", content);
+        note->setWordWrap(true);
+        contentLayout->addWidget(note);
+        refresh->click();
     }
 
     void showApplications() {
