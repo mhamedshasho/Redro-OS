@@ -15,6 +15,11 @@ This is the project's active work queue and source of truth for the next enginee
 6. Do not call an ISO stable or recommend broad physical installation while Critical release gates remain open.
 7. Preserve user data and the ability to recover the desktop during updates, display changes, and failures.
 
+## Package CI source-ref review
+
+- [x] Corrected the package recipe and workflow so feature-branch CI builds the exact triggering branch instead of silently cloning main.
+- [ ] Verify package CI from this branch and a pull request; the source-ref correction is not accepted until the workflow run passes.
+
 ## Branch consolidation notes
 
 - Reviewed all seven non-main branches and the three open pull requests against the current main tree.
