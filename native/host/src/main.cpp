@@ -132,7 +132,7 @@ static void runRedroCommand(QObject *context, const QString &program, const QStr
     }
     auto *process = new QProcess(context);
     QObject::connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
-        process, [process, callback](int code, QProcess::ExitStatus status) {
+        process, [process, callback, program](int code, QProcess::ExitStatus status) {
             const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
             const bool success = status == QProcess::NormalExit &&
                 (code == 0 || (program == "checkupdates" && code == 2 && output.isEmpty()));
@@ -1492,7 +1492,7 @@ private:
             redroText("Check each software source separately. A clean result from one source never means every source is up to date.", "افحص كل مصدر برامج بشكل مستقل. عدم وجود تحديثات في مصدر واحد لا يعني أن جميع مصادر النظام محدّثة.")
         );
 
-        auto addSource = [this](const QString &title, const QString &description, const QString &checkProgram,
+        auto addSource = [this, generation](const QString &title, const QString &description, const QString &checkProgram,
                                 const QStringList &checkArgs, const QString &updateProgram,
                                 const QStringList &updateArgs, bool supported) {
             auto *card = new QFrame(content);
@@ -1528,7 +1528,8 @@ private:
                     update->setEnabled(false);
                     status->setText(redroText("Checking this source…", "جارٍ فحص هذا المصدر…"));
                     runRedroCommand(this, checkProgram, checkArgs,
-                        [this, status, check, update, updateProgram, updateArgs, interactive](const QString &output, bool success) {
+                        [this, status, check, update, updateProgram, updateArgs, generation](const QString &output, bool success) {
+                            if (generation != contentGeneration) return;
                             check->setEnabled(true);
                             if (!success) {
                                 status->setText(redroText("Check failed. This source is not verified as up to date.", "فشل الفحص. لا يمكن اعتبار هذا المصدر محدّثاً أو آمناً."));
