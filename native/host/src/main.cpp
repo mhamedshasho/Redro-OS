@@ -388,12 +388,52 @@ private:
         applyRedroStyle(dark);
     }
 
+    bool readXfconfBool(const QString &channel, const QString &property, bool fallback) const {
+        const QString executable = QStandardPaths::findExecutable("xfconf-query");
+        if (executable.isEmpty()) return fallback;
+        QProcess process;
+        process.start(executable, {"-c", channel, "-p", property});
+        if (!process.waitForFinished(2500) || process.exitCode() != 0) return fallback;
+        const QString value = QString::fromUtf8(process.readAllStandardOutput()).trimmed().toLower();
+        return value == "true" || value == "1" || value == "yes";
+    }
+
+    bool writeXfconfBool(const QString &channel, const QString &property, bool enabled) const {
+        const QString executable = QStandardPaths::findExecutable("xfconf-query");
+        if (executable.isEmpty()) return false;
+        QProcess process;
+        process.start(executable, {"-c", channel, "-p", property, "--create", "-t", "bool", "-s", enabled ? "true" : "false"});
+        return process.waitForFinished(3000) && process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+    }
+
     void showDesktopSettings() {
         clearContent();
         auto *intro = new QLabel(
             "Open the native XFCE settings panels. These tools change the actual Linux desktop, not a web preview.");
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
+
+        auto *enhancementTitle = new QLabel("DESKTOP ENHANCEMENTS", content);
+        enhancementTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
+        contentLayout->addWidget(enhancementTitle);
+
+        auto *compositorToggle = new QCheckBox("Enable desktop compositing and transparency", content);
+        compositorToggle->setChecked(readXfconfBool("xfwm4", "/general/use_compositing", true));
+        connect(compositorToggle, &QCheckBox::toggled, this, [this](bool enabled) {
+            if (!writeXfconfBool("xfwm4", "/general/use_compositing", enabled)) {
+                QMessageBox::warning(this, "Redro OS", "Could not change the desktop compositor setting.");
+            }
+        });
+        contentLayout->addWidget(compositorToggle);
+
+        auto *shadowToggle = new QCheckBox("Show window frame shadows", content);
+        shadowToggle->setChecked(readXfconfBool("xfwm4", "/general/show_frame_shadow", true));
+        connect(shadowToggle, &QCheckBox::toggled, this, [this](bool enabled) {
+            if (!writeXfconfBool("xfwm4", "/general/show_frame_shadow", enabled)) {
+                QMessageBox::warning(this, "Redro OS", "Could not change window shadow settings.");
+            }
+        });
+        contentLayout->addWidget(shadowToggle);
 
         auto *appearanceTitle = new QLabel("REDRO APPEARANCE", content);
         appearanceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
