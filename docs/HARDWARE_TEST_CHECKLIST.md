@@ -71,6 +71,6 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 - Per-application audio mixing is not yet implemented in the Redro sound page.
 - Some device settings still open native XFCE settings tools.
 - External application menus and dialogs depend on their upstream localization.
-- Network and audio commands currently run synchronously; slow hardware or services may temporarily delay the Control Center UI.
+- Network and audio page commands run asynchronously; verify that slow or unavailable services do not freeze the Control Center UI and that navigating away during a pending operation causes no stale UI updates.
 
 Record each issue with the hardware model, screen resolution, language, steps to reproduce and relevant logs.
