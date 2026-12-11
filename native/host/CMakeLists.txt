@@ -24,3 +24,15 @@ target_compile_options(redro-shell PRIVATE
 )
 install(TARGETS redro-shell RUNTIME DESTINATION bin)
 install(FILES redro.desktop DESTINATION share/applications)
+
+if(BUILD_TESTING)
+    add_executable(redro-app-catalog-tests
+        tests/app_catalog_test.c
+        src/app_catalog.c
+    )
+    target_link_libraries(redro-app-catalog-tests PRIVATE PkgConfig::GIO)
+    target_compile_options(redro-app-catalog-tests PRIVATE
+        -Wall -Wextra -Wpedantic -Werror
+    )
+    add_test(NAME app-catalog-validation COMMAND redro-app-catalog-tests)
+endif()
