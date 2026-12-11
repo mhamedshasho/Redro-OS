@@ -4,48 +4,53 @@ Last reviewed: 2026-12-11
 
 ## Current development state
 
-The project is back in active ISO integration on `main`. The current pipeline builds the native Redro package, stages it in a temporary local Arch repository, builds an Archiso image, validates the ISO output and BIOS/UEFI boot catalog, and uploads a testing artifact. A successful package build or ISO build is not proof of a successful live desktop or a completed installation.
+Redro OS is under active ISO integration on `main`. CI builds the native Qt desktop package, assembles an Archiso image, validates the ISO output and boot catalog, and uploads a testing artifact only after successful validation. A successful package build or ISO build is not proof of a successful live desktop or completed physical installation.
 
-## Implemented in the current source
+## Desktop and applications
 
-- XFCE is the real desktop session; the browser-based desktop remains a prototype only.
-- Native Qt 6 `redro-shell` Control Center with system overview, application catalog, desktop settings, theme selection, widget controls, and a package-update terminal action.
-- Redro Dark and Redro Light GTK 3 themes, Papirus icon selection, Redro XFWM defaults, and a new Redro SVG wallpaper.
+- XFCE is the actual desktop session.
+- Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates.
+- Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro SVG wallpaper.
 - XFCE defaults for Nemo, panel layout, desktop icons, wallpaper, and autostart.
-- Three Conky widgets: clock, calendar, and system monitor. Their positions are tracked after dragging; show/hide acts immediately and can be reversed.
-- Add more widgets imports a Conky configuration file and registers it for startup.
-- Redro Welcome is launched on first login for the live account and is packaged into `/etc/skel` for newly installed users.
-- Live desktop includes an Install Redro OS desktop shortcut and application-menu entry.
-- Installer currently uses Archinstall's interactive text interface. After Archinstall completes with the target still mounted at `/mnt`, the wrapper installs the bundled Redro package, enables NetworkManager and SDDM, applies Redro user defaults, and configures the Redro GRUB theme when GRUB is present.
-- The Redro package carries the native shell, GTK themes, wallpaper, GRUB theme, widget helpers, and XFCE user defaults into the installed system.
-- The Control Center's update action invokes `sudo pacman -Syu` in a terminal. It updates configured Arch repositories only.
+- Conky clock, calendar, and system monitor; show/hide is immediate and reversible, drag positions are tracked, and trusted Conky configuration files can be imported.
+- Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget.
+- Welcome screen is launched on first login and explains the installer, Software Update Center, and included applications.
 
-## Important limitations
+## Software Update Center
 
-- The installer is **not Calamares** and is not a graphical installer. It is an Archinstall TUI with a Redro post-install step.
-- The post-install wrapper depends on Archinstall leaving the completed target mounted at `/mnt`. This needs end-to-end testing before claiming installation reliability.
-- No physical-machine installation has been performed by CI. Hardware compatibility, bootloader behavior on real firmware, Wi-Fi, graphics, audio, suspend, and storage must be checked on supported hardware.
-- The ISO workflow validates the boot catalog, not a full successful BIOS/UEFI desktop boot unless a separate VM boot test is recorded.
-- The current updater is a temporary package-manager entry point. There is no signed Redro package repository, graphical transaction preview, changelog feed, or dedicated privileged update service.
-- Arabic translation and complete RTL review remain incomplete.
-- Redro Control Center and widget behavior still require interactive XFCE runtime verification.
+- A dedicated Software Updates page is available in the Control Center navigation.
+- It runs `checkupdates` from `pacman-contrib` to list package updates from configured Arch repositories.
+- It shows the update count and package/version lines, reports up-to-date and error states, and asks for confirmation before opening the package transaction.
+- Install uses `sudo pacman -Syu` in XFCE Terminal, so pacman displays transaction details, asks for authorization/confirmation, and reports its own result.
+- This is a first functional update-center implementation, not yet equivalent to Linux Mint's full graphical Update Manager.
+- No signed production Redro package repository, graphical transaction preview inside the Control Center, changelog feed, automatic background refresh, or rollback service exists yet.
+
+## Installer
+
+- Live desktop provides an Install Redro OS shortcut and application-menu entry.
+- Installer currently launches Archinstall's interactive text interface. It is not Calamares or a graphical installer.
+- After Archinstall returns with the target mounted at `/mnt`, the wrapper installs the bundled Redro package, enables NetworkManager and SDDM, applies user defaults, and configures the Redro GRUB theme when GRUB is present.
+- The Redro package brings the native shell, themes, wallpaper, widget helpers, XFCE defaults, and desktop applications into the installed system.
+- The post-install path still requires complete disposable-disk and physical-machine validation.
 
 ## Automated checks
 
-The native workflow runs Rust bridge tests, JavaScript transport tests, and a Qt 6 build. The Arch package workflow builds the package as an unprivileged user. The ISO workflow checks live setup, assets, package assembly, ISO generation, checksum, and BIOS/UEFI boot catalog.
+- Native workflow: Rust bridge tests, JavaScript transport tests, and Qt 6 desktop build.
+- Package workflow: builds the Arch package as an unprivileged user.
+- ISO workflow: validates desktop assets, updater and application presence, package dependency coverage, local package repository configuration, ISO generation, checksum, and BIOS/UEFI boot catalog.
 
 CI results must be tied to the exact commit and run URL. Do not mark runtime or installer acceptance items passed based only on compilation.
 
 ## Release gate
 
 Do not call the next ISO stable or ready for broad physical installation until:
-1. The current ISO build and checksum validation succeed.
-2. BIOS and UEFI boot to the live desktop in a repeatable smoke test.
-3. Welcome, themes, wallpaper, Nemo, panel, and widgets are visually checked in XFCE.
+1. Latest ISO build and checksum validation succeed.
+2. BIOS and UEFI boot to the live desktop in repeatable smoke tests.
+3. Welcome, themes, wallpaper, Nemo, panel, applications, updater, and widgets are visually checked in XFCE.
 4. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
-5. The installed system boots from disk, shows the first-login Welcome, and starts the Redro desktop.
+5. The installed system boots from disk and shows first-login Welcome.
 6. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.
 
 ## Update policy
 
-The ISO is an installation/recovery medium, not the normal update mechanism. The installed system currently uses the configured Arch package repositories. Redro-owned packages are not yet published through a signed production repository.
+The ISO is an installation/recovery medium, not the normal update mechanism. The installed system currently updates packages from configured Arch repositories. Redro-owned packages are not yet published through a signed production repository.
