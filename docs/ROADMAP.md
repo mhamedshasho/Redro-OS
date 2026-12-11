@@ -48,6 +48,14 @@
 - [ ] Design a narrowly scoped privileged package service with polkit authorization.
 - [ ] Add installer and recovery design only after frontend/backend foundations are stable.
 
+## Phase 4.5 — Optional Windows compatibility
+- [ ] Keep Wine and its dependencies optional so the base ISO remains lean.
+- [ ] Verify multilib repository configuration and 32-bit dependency resolution in a clean Arch build environment.
+- [ ] Package Wine and Winetricks as an opt-in compatibility group; evaluate Bottles as an optional GUI manager.
+- [ ] Use isolated per-application Wine prefixes and explicit user approval for runtime components.
+- [ ] Test representative applications and document exact versions, graphics paths, limitations, and results.
+- [ ] Keep DXVK/VKD3D-Proton optional and enable them only when Vulkan hardware and drivers are suitable.
+
 ## Phase 5 — ISO readiness (locked)
 - [ ] Complete native frontend and backend completion gate.
 - [ ] Complete integration, security, accessibility, and runtime verification.
