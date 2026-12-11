@@ -28,7 +28,7 @@
 - [x] Use Aleppo as the default region and fallback when a selected region has no supplied artwork.
 - [x] Add Redro Dark (charcoal/black + red) and Redro Light (white + red) welcome choices with Papirus icon variants.
 - [x] Autostart the welcome wizard on first XFCE login and provide a launcher to reopen it.
-- [ ] Runtime-test regional wallpaper changes, GTK accents, Papirus variants, and wizard persistence in XFCE.
+- [ ] Owner's real-device validation of regional wallpaper changes, GTK accents, Papirus variants, and wizard persistence in XFCE.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
 - [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
