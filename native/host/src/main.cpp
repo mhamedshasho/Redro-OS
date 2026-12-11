@@ -305,11 +305,16 @@ private:
         file.close();
         const QString config = QStandardPaths::writableLocation(QStandardPaths::HomeLocation) + "/.config/conky/" +
             (id == "clock" ? "conky.conf" : id == "calendar" ? "calendar.conf" : "system.conf");
+        const QString wmClass = id == "clock" ? "RedroClockWidget" :
+            id == "calendar" ? "RedroCalendarWidget" : "RedroSystemWidget";
         if (enabled) {
             if (!QProcess::startDetached("conky", {"-c", config, "--daemonize"})) return false;
+            QProcess::startDetached("redro-widget-position-watch", {wmClass, config});
         } else {
             const QString pattern = QString("[c]onky -c %1").arg(config);
             QProcess::execute("pkill", {"-f", pattern});
+            const QString watcherPattern = QString("[r]edro-widget-position-watch %1").arg(wmClass);
+            QProcess::execute("pkill", {"-f", watcherPattern});
         }
         return true;
     }
