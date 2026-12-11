@@ -167,15 +167,13 @@ static QList<RedroRegion> redroRegions() {
     };
 }
 
-static bool writeRedroGtkPalette(bool dark) {
-    const QString directory = QDir::homePath() + "/.config/gtk-3.0";
-    if (!QDir().mkpath(directory)) return false;
-    QFile file(directory + "/gtk.css");
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) return false;
-    const QByteArray css = dark
-        ? QByteArray("@define-color accent_color #e53945;\n@define-color accent_bg_color #b91f2b;\n@define-color accent_fg_color #ffffff;\n@define-color theme_bg_color #171719;\n@define-color theme_fg_color #f5f5f6;\n@define-color theme_base_color #202023;\n@define-color theme_text_color #f5f5f6;\n@define-color theme_selected_bg_color #b91f2b;\n@define-color theme_selected_fg_color #ffffff;\n")
-        : QByteArray("@define-color accent_color #c92736;\n@define-color accent_bg_color #c92736;\n@define-color accent_fg_color #ffffff;\n@define-color theme_bg_color #ffffff;\n@define-color theme_fg_color #202024;\n@define-color theme_base_color #ffffff;\n@define-color theme_text_color #202024;\n@define-color theme_selected_bg_color #c92736;\n@define-color theme_selected_fg_color #ffffff;\n");
-    return file.write(css) == css.size();
+static bool applyRedroAppearance(bool dark) {
+    const QString executable = QStandardPaths::findExecutable("redro-appearance");
+    if (executable.isEmpty()) return false;
+    QProcess process;
+    process.start(executable, {dark ? "dark" : "light"});
+    return process.waitForFinished(5000) &&
+        process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
 }
 
 static bool applyRedroFirstRun(const QString &regionId, bool dark) {
@@ -199,7 +197,7 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
     settings.setValue("region", selectedName);
     settings.setValue("welcomeCompleted", true);
 
-    bool success = writeRedroGtkPalette(dark);
+    bool success = applyRedroAppearance(dark);
     const QString xfconf = QStandardPaths::findExecutable("xfconf-query");
     if (!xfconf.isEmpty()) {
         QProcess theme;
@@ -607,16 +605,9 @@ private:
     void setRedroTheme(bool dark) {
         QSettings settings("Redro", "ControlCenter");
         settings.setValue("appearance", dark ? "dark" : "light");
-
-        const QString executable = QStandardPaths::findExecutable("xfconf-query");
-        if (!executable.isEmpty()) {
-            QProcess process;
-            const QString theme = dark ? "Adwaita-dark" : "Adwaita";
-            process.start(executable, {"-c", "xsettings", "-p", "/Net/ThemeName", "-s", theme});
-            if (!process.waitForFinished(3000) || process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
-                QMessageBox::warning(this, "Redro OS",
-                    "Redro appearance was saved, but XFCE could not update its GTK theme.");
-            }
+        if (!applyRedroAppearance(dark)) {
+            QMessageBox::warning(this, "Redro OS",
+                "The Redro appearance helper could not apply the GTK and XFCE theme.");
         }
         applyRedroStyle(dark);
     }
