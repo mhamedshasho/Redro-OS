@@ -4,23 +4,46 @@
 
 Redro OS is an Arch Linux-based desktop operating system project. Its desktop is XFCE on X11, with a native Qt 6 Redro Control Center and a small Rust bridge foundation.
 
-## First live ISO milestone
+## Current development release
 
-The current milestone is to build an experimental x86_64 live ISO so the project owner can test it on real hardware.
+**Version: 2026.1**
+
+The current milestone is an experimental x86_64 live ISO with a Calamares graphical installer. It is intended for VM testing before any physical installation.
 
 The image includes:
 - Arch Linux live base and XFCE desktop.
-- Native Qt 6 Redro Control Center, compiled from the current repository commit during the ISO build.
+- Native Qt 6 Redro Control Center installed as the managed `redro-os` package.
 - Conky clock/date, calendar, and system-monitor widgets.
 - NetworkManager and wpa_supplicant.
 - PipeWire and WirePlumber audio stack.
 - Mesa, linux-firmware, CPU microcode, and ZRAM.
 - Read-only redro-hardware-scan inventory command.
 - BIOS and UEFI boot entries.
+- Calamares graphical installer and account creation.
+- Pacman configuration for the Redro testing package repository.
 
-**This is a live testing image, not a stable release. There is no graphical installer.** Boot it to evaluate the desktop only; do not attempt disk installation or partitioning.
+This is an experimental testing release, not a stable release. A successful ISO build does not prove that the installer works correctly. Test in a disposable virtual machine first.
 
-The ISO workflow uploads a GitHub Actions artifact. It does not publish a GitHub Release.
+## Release numbering
+
+Redro OS uses calendar-year release numbering:
+- First release of 2026: `2026.1`
+- Next release in the same year: `2026.2`, then `2026.3`, and so on.
+- When the year changes, numbering restarts: `2027.1`, `2027.2`, etc.
+
+The ISO release version is separate from the internal Arch package version and package revision.
+
+## Updates without reinstalling the ISO
+
+The ISO is the initial bootstrap medium. The installed Redro desktop is delivered as the `redro-os` Arch package through the rolling `redro-testing` repository. After installation, routine Redro application and desktop-asset updates are delivered through:
+
+```bash
+sudo pacman -Syu
+```
+
+This updates Redro packages and the configured Arch system repositories. It does not download a new ISO.
+
+The update repository is currently a testing channel and its package/database signatures are not yet provisioned. Do not treat it as a stable security channel. Kernel, bootloader, initramfs, installer, partitioning, or installation-layout changes may require special handling and sometimes recovery media or a new ISO. See [Update Channel](docs/UPDATE_CHANNEL.md).
 
 ## Current implementation
 
@@ -42,9 +65,9 @@ The ISO workflow uploads a GitHub Actions artifact. It does not publish a GitHub
     cd native/bridge-core
     cargo test
 
-## Updates without reinstalling the ISO\n\nRedro is moving toward package-based updates. The rolling `redro-testing` repository publishes versioned Arch packages; once an installed system has the repository configured and `redro-os` installed, routine Redro application fixes are delivered with `sudo pacman -Syu`. The ISO is only the initial bootstrap image. The installer is not integrated yet, and the testing repository is unsigned; see [Update Channel](docs/UPDATE_CHANNEL.md).\n\n## Live testing
+## Live testing
 
-- First live test guide: docs/LIVE_TEST_GUIDE.md
+- Live test guide: docs/LIVE_TEST_GUIDE.md
 - Live test report: docs/LIVE_TEST_REPORT.md
 - Hardware compatibility and limitations: docs/HARDWARE_COMPATIBILITY.md
 - Runtime QA checklist: docs/QA_CHECKLIST.md
@@ -53,7 +76,7 @@ The ISO workflow uploads a GitHub Actions artifact. It does not publish a GitHub
 
 ## Development status
 
-The first live ISO is for hands-on testing. The installer, updater, recovery flow, full Rust service integration, complete Arabic translations, and broad hardware compatibility are not complete. Do not call the project stable until these areas are implemented and verified.
+The installer, installed-system first boot, graphical updater, rollback, package signing, full Rust service integration, complete Arabic translations, and broad hardware compatibility still require validation or implementation.
 
 ## Project team
 
