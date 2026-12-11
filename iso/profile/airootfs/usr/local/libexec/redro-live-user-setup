@@ -5,6 +5,7 @@ if ! id redro >/dev/null 2>&1; then
   useradd --create-home --user-group --groups audio,video,wheel --shell /bin/bash redro
 fi
 
+usermod --append --groups audio,video,wheel redro
 install -d -o redro -g redro -m 0755 /home/redro
 cat > /home/redro/.bash_profile <<'EOF'
 if [[ -z "${DISPLAY:-}" && "$(tty)" == "/dev/tty1" ]]; then
@@ -23,7 +24,7 @@ for attempt in $(seq 1 20); do
   fi
   sleep 1
 done
-xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s /usr/share/backgrounds/redro/redro-wallpaper.png
+xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s /usr/share/backgrounds/redro/redro-wallpaper.svg
 xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/image-style --create -t int -s 5
 xfdesktop --reload
 wait "$session_pid"
