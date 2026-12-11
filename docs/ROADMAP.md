@@ -14,14 +14,15 @@
 - [x] Stage the supplied Redro start-button logo in the hicolor icon theme during live-profile preparation.
 - [ ] Verify Nemo, Papirus package resolution, folder associations, removable media, Whisker panel behavior, start-button logo rendering, and icon rendering in a real XFCE session.
 - [x] Implement the first-run native Qt 6 welcome wizard and regional artwork selection.
-- [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
+- [ ] Complete and validate the optional native Qt 6 Redro control center in XFCE, including small-screen navigation, accessibility and RTL.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [x] Implement native application search across names and descriptions, themed icons, and launch feedback.
 - [ ] Add app categories and favorites.
 - [x] Add baseline XFCE appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
 - [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through xfconf.
 - [x] Add native XFCE panel preferences to the settings shortcuts.
-- [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
+- [x] Build Redro-native NetworkManager and PipeWire/WirePlumber control surfaces for saved network profiles, Wi-Fi radio, audio devices, volume and mute.
+- [ ] Add first-time Wi-Fi onboarding/password flow, Bluetooth controls, per-application audio mixer, and richer loading/error/confirmation states.
 - [x] Detect Arabic locale and apply RTL layout direction.
 - [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
 - [x] Add a first-run bilingual welcome wizard with Syrian governorate descriptions and image previews.
