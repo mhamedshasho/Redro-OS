@@ -1,6 +1,16 @@
 name: Redro live ISO
 
 on:
+  push:
+    branches:
+      - work/nemo-papirus-xfce
+    paths:
+      - "iso/profile/**"
+      - "native/host/**"
+      - "images/**"
+      - "file_000000000d5482128af9d40d6d2cf02a.png"
+      - "images (2).jpeg"
+      - ".github/workflows/live-iso.yml"
   workflow_dispatch:
 
 permissions:
@@ -52,9 +62,9 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed archiso syslinux xorriso
           while IFS= read -r package; do
-            [[ -z "$package" || "$package" == \\#* ]] && continue
+            [[ -z "$package" || "$package" == \#* ]] && continue
             pacman -Si "$package" >/dev/null
-done < iso/profile/packages.x86_64
+          done < iso/profile/packages.x86_64
       - name: Build native Redro desktop and welcome wizard
         run: |
           pacman -Syu --noconfirm --needed cmake ninja pkgconf gcc qt6-base qt6-svg glib2
