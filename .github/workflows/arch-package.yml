@@ -9,6 +9,7 @@ on:
       - "native/host/**"
       - "native/bridge-core/**"
       - "desktop/prototype/**"
+      - "iso/profile/airootfs/**"
       - ".github/workflows/arch-package.yml"
   workflow_dispatch:
 
