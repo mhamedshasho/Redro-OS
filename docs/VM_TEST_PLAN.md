@@ -4,14 +4,13 @@
 VM testing is required before physical-device testing. CI can prove that packages and an ISO were produced; it cannot prove that the ISO boots or that the desktop works.
 
 ## Current desktop target
-The live image is being migrated to a native XFCE X11 session:
+The live image uses a native XFCE X11 session:
 - Xorg started by `startx`.
 - XFCE started by `startxfce4` inside a D-Bus session.
 - Window manager: xfwm4.
 - Default file manager: Nemo, with the `inode/directory` MIME association set in the live user's profile.
 - Icon theme: Papirus-Dark; verify icon rendering and fallback behavior.
 - Panel and application menu: xfce4-panel and xfce4-appfinder.
-- File manager: Nemo.
 - Terminal: XFCE Terminal.
 
 The old HTML/WebKit prototype is not the live desktop and is not an acceptable desktop test target.
