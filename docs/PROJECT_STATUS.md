@@ -16,14 +16,17 @@ The project is moving from source-only development toward a bootable live test i
 - PipeWire, pipewire-pulse, and WirePlumber.
 - Mesa, linux-firmware, CPU microcode, and ZRAM.
 - Read-only hardware inventory script.
-- BIOS Syslinux and UEFI systemd-boot boot entries.
+- BIOS Syslinux and UEFI systemd-boot live boot entries.
+- Calamares 3.4.2 built from a pinned upstream release source, with Redro branding and guided installation configuration.
+- GRUB, LightDM, and filesystem tools for the installed-system path.
+- Redro dark GTK styling, red-accent Control Center styling, installer desktop shortcut, and branded LightDM greeter.
 
 ## Update channel foundation\n\n- [x] Version the native Redro package independently from the ISO.
 - [x] Move Redro-owned desktop defaults and hardware inventory assets into the updateable package.
 - [x] Keep ordinary native-app fixes on the package channel instead of rebuilding the ISO.\n- [x] Add a rolling GitHub-hosted testing package repository.\n- [x] Document package-based updates with pacman.\n- [ ] Sign repository databases and packages and provision a trusted key.\n- [ ] Integrate the repository and package into the installed-system installer.\n- [ ] Add update UI, changelog, progress, failure recovery, and rollback.\n\n## Deliberately outside this milestone
 
-- Graphical disk installer: not integrated.
-- Installed-system configuration and first-boot installer: not implemented.
+- Graphical installer: integrated in the development ISO build pipeline; final ISO verification and disposable-VM installation are still pending.
+- Installed-system first boot: target cleanup, initramfs regeneration, and LightDM setup are configured but not VM-verified.
 - Graphical updater, rollback, and recovery workflow: not implemented; package repository foundation exists.
 - Persistent live-session storage: not guaranteed.
 - Proprietary NVIDIA drivers: not bundled.
@@ -62,14 +65,14 @@ The CI build does not claim the ISO has been boot-tested. Physical hardware resu
 | Graphics | Mesa and kernel stack included | Record actual adapter, driver, resolution, and acceleration |
 | Network | NetworkManager and wpa_supplicant included | Verify Ethernet and Wi-Fi on target devices |
 | Audio | PipeWire/WirePlumber included | Verify output, microphone, and volume controls |
-| Installer | Not integrated | Separate future milestone; not required for this live test |
+| Installer | Calamares configuration staged in the ISO profile; build/VM validation pending | Verify wizard, safe disk-selection defaults, installation, and first boot in a disposable VM |
 | Backend service | Rust validator only | Implement service and local IPC after live-image baseline |
 | Arabic UI | RTL detection only | Complete translation and RTL review |
 | Hardware support | No certified devices | Maintain the hardware compatibility report |
 
 ## Release policy
 
-The first ISO is an experimental live testing artifact, not a stable release. No public stable release or installer claim should be made until the live-session findings, installation design, recovery path, update strategy, and hardware limitations are documented.
+The ISO remains experimental. Calamares inclusion in the image is not proof of a safe or successful installation. No public stable release or real-hardware installation claim should be made until the VM install, first boot, recovery path, update security, and hardware limitations are validated.
 
 ## Costs
 
