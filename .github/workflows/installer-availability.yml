@@ -8,7 +8,6 @@ on:
       - work/architecture-docs-and-validation
     paths:
       - ".github/workflows/installer-availability.yml"
-      - "iso/profile/**"
       - "iso/installer/**"
 
 permissions:
