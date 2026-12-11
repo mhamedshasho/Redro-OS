@@ -8,6 +8,10 @@
 - [ ] Keep the browser desktop as a non-production design reference only.
 
 ## Phase 1 — Native frontend
+## Phase 1 — Native frontend
+- [x] Stage Nemo as the default XFCE file manager using preferred-application and XDG MIME defaults.
+- [x] Stage Papirus-Dark as the default icon theme.
+- [ ] Verify Nemo, Papirus package resolution, folder associations, removable media, and icon rendering in a real XFCE session.
 - [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [x] Implement native application search and launch feedback.
