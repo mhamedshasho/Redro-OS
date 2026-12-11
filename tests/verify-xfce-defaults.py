@@ -27,6 +27,8 @@ assert "gchar *description;" in app_catalog_h, "Application descriptions are mis
 assert "g_app_info_get_description(app_info)" in app_catalog_c, "Installed app descriptions are not captured"
 assert "description.contains(query, Qt::CaseInsensitive)" in native_host, "Application search must include descriptions"
 assert "if (desktopId.isEmpty()) return;" in native_host, "Empty application rows must not be launched"
+assert "#include <QLocale>" in native_host, "System locale direction support is missing"
+assert "QApplication::setLayoutDirection(QLocale::system().textDirection());" in native_host, "Control Center must follow the system text direction"
 
 panel_path = root / "iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
 panel = ET.parse(panel_path).getroot()
