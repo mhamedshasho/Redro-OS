@@ -51,20 +51,22 @@ No package manifest changes are recommended in this audit. Preserve the current 
 
 - The latest inspected testing ISO run is run **232**, commit `69dfb42fd84c035977af6a2fa987d221030c6da1`.
 - Its package/profile validation, native package build, hardware-inventory smoke test, ISO build, BIOS/UEFI boot-catalog validation, checksum generation, and artifact upload steps completed successfully.
-- At the time of this audit, the separate `vm-smoke` job was still running. BIOS boot was in progress; UEFI boot and evidence upload were pending. Therefore VM boot success is not claimed here.
-- Earlier run 228 ended in failure and run 231 was cancelled; run 232 is the newer run and must be used for current verification.
+- The separate `vm-smoke` job subsequently **failed** in the BIOS boot step. The ISO download and SHA-256 verification succeeded, and QEMU produced a non-empty BIOS screenshot, but the OCR output did not match any of the expected strings (`Redro`, `XFCE`, `login`, or `terminal`). The workflow therefore exited before the UEFI boot step, which was skipped.
+- The uploaded VM evidence artifact was created, but the logs show only three files were uploaded; the BIOS screenshot and OCR text were not present in the artifact. The immediate failure is the OCR assertion, not a demonstrated package-resolution or ISO-build failure. The actual desktop boot state remains unverified.
+- Earlier run 228 ended in failure and run 231 was cancelled; run 232 is the newest inspected run.
 
 ## Recommendations
 
 1. Keep the current testing manifest unchanged until the current VM smoke job finishes.
 2. Before adding Firefox, LibreOffice, GIMP, and VLC, measure the resulting ISO size and build time, then add explicit package-presence checks for the later ISO profile.
-3. Run a clean Arch package resolution/build after any manifest or PKGBUILD change; static checks alone cannot prove every package remains available in the configured repositories.
-4. Consider removing `rust` from the Arch package workflow's install list only if the workflow no longer needs it; the current PKGBUILD does not declare or invoke a Rust build. This is an efficiency suggestion, not a build blocker.
-5. Keep the bridge-core packaging/integration as a separate task; do not imply that installing `redro-os` currently enables a bridge daemon.
+3. Fix the BIOS VM smoke test before treating the ISO as VM-verified: preserve the screenshot and OCR output even on failure, inspect the captured screen and QEMU log, and avoid relying on a single fragile OCR text match as the only boot criterion. Then rerun BIOS and UEFI tests.
+4. Run a clean Arch package resolution/build after any manifest or PKGBUILD change; static checks alone cannot prove every package remains available in the configured repositories.
+5. Consider removing `rust` from the Arch package workflow's install list only if the workflow no longer needs it; the current PKGBUILD does not declare or invoke a Rust build. This is an efficiency suggestion, not a build blocker.
+6. Keep the bridge-core packaging/integration as a separate task; do not imply that installing `redro-os` currently enables a bridge daemon.
 
 ## Audit conclusion
 
 **Static audit: complete.** No blocking package-manifest defect was identified in the inspected files.  
 **Runtime package resolution: not independently performed.**  
-**ISO VM verification: pending at audit time.**  
+**ISO VM verification: failed/incomplete in run 232.**  
 **Stable release approval: not granted or implied.**
