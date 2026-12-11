@@ -516,17 +516,17 @@ private:
     void showOverview() {
         clearContent();
         QStorageInfo storage(QDir::rootPath());
-        addMetric(redroText("Operating system", "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty()
+        addMetric(redroText(redroText("Operating system", "نظام التشغيل"), "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty()
             ? "Linux" : QSysInfo::prettyProductName());
-        addMetric(redroText("Kernel", "النواة"), QSysInfo::kernelVersion());
-        addMetric(redroText("Processor", "المعالج"), readCpuModel());
-        addMetric(redroText("Memory", "الذاكرة"), readMemorySummary());
+        addMetric(redroText(redroText("Kernel", "النواة"), "النواة"), QSysInfo::kernelVersion());
+        addMetric(redroText(redroText("Processor", "المعالج"), "المعالج"), readCpuModel());
+        addMetric(redroText(redroText("Memory", "الذاكرة"), "الذاكرة"), readMemorySummary());
         addMetric(redroText("System uptime", "مدة تشغيل النظام"), readSystemUptime());
-        addMetric(redroText("Root filesystem free", "المساحة الحرة في قسم النظام"), storage.isValid()
+        addMetric(redroText(redroText("Root filesystem free", "المساحة الحرة في قسم النظام"), "المساحة الحرة في قسم النظام"), storage.isValid()
             ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
             : redroText("Unavailable", "غير متاح"));
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
-        addMetric(redroText("Desktop environment", "بيئة سطح المكتب"), desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
+        addMetric(redroText(redroText("Desktop environment", "بيئة سطح المكتب"), "بيئة سطح المكتب"), desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
         addMetric(redroText("Battery", "البطارية"), readBatterySummary());
         addMetric(redroText("Network", "الشبكة"), readNetworkSummary());
         addMetric(redroText("Audio output", "مخرج الصوت"), readAudioSummary());
@@ -534,12 +534,12 @@ private:
         quickControls->setObjectName("metric");
         auto *quickLayout = new QHBoxLayout(quickControls);
         auto *networkButton = new QPushButton(redroText("Open network settings", "فتح إعدادات الشبكة"), quickControls);
-        auto *audioButton = new QPushButton(redroText("Open audio mixer", "فتح خالط الصوت"), quickControls);
+        auto *audioButton = new QPushButton(redroText(redroText("Open audio mixer", "فتح خالط الصوت"), "فتح خالط الصوت"), quickControls);
         connect(networkButton, &QPushButton::clicked, this, [this] {
-            launchSettingsTool("nm-connection-editor", "Network settings");
+            launchSettingsTool("nm-connection-editor", redroText("Network settings", "إعدادات الشبكة"));
         });
         connect(audioButton, &QPushButton::clicked, this, [this] {
-            launchSettingsTool("pavucontrol", redroText("Audio mixer", "خالط الصوت"));
+            launchSettingsTool("pavucontrol", redroText(redroText("Audio mixer", "خالط الصوت"), "خالط الصوت"));
         });
         quickLayout->addWidget(networkButton);
         quickLayout->addWidget(audioButton);
@@ -722,7 +722,7 @@ private:
             {redroText("Session and startup", "الجلسة وبدء التشغيل"), "xfce4-session-settings"},
             {redroText("Accessibility", "إمكانية الوصول"), "xfce4-accessibility-settings"},
             {redroText(redroText("Network connections", "اتصالات الشبكة"), "اتصالات الشبكة"), "nm-connection-editor"},
-            {redroText("Audio mixer", "خالط الصوت"), "pavucontrol"},
+            {redroText(redroText("Audio mixer", "خالط الصوت"), "خالط الصوت"), "pavucontrol"},
             {redroText("Nemo file manager", "مدير الملفات Nemo"), "nemo"}
         };
 
@@ -836,46 +836,46 @@ private:
 
     void showDevices() {
         clearContent();
-        addSectionTitle(redroText("Devices", "الأجهزة"), redroText("Manage connected hardware and input/display preferences.", "إدارة الأجهزة المتصلة وتفضيلات الإدخال والشاشة."));
+        addSectionTitle(redroText("Devices", "الأجهزة"), redroText(redroText("Manage connected hardware and input/display preferences.", "إدارة الأجهزة المتصلة وتفضيلات الإدخال والشاشة."), "إدارة الأجهزة المتصلة وتفضيلات الإدخال والشاشة."));
         addActionCard(redroText("Display and monitors", "الشاشة والشاشات"), redroText("Resolution, refresh rate and monitor arrangement.", "الدقة ومعدل التحديث وترتيب الشاشات."), "xfce4-display-settings", redroText("Display settings", "إعدادات الشاشة"));
         addActionCard("Keyboard", redroText("Keyboard layout, shortcuts and repeat behavior.", "تخطيط لوحة المفاتيح والاختصارات وسلوك تكرار المفاتيح."), "xfce4-keyboard-settings", redroText("Keyboard settings", "إعدادات لوحة المفاتيح"));
         addActionCard(redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), redroText("Pointer speed, buttons and touchpad behavior.", "سرعة المؤشر والأزرار وسلوك لوحة اللمس."), "xfce4-mouse-settings", redroText("Mouse settings", "إعدادات الفأرة"));
         addActionCard(redroText("Power management", "إدارة الطاقة"), redroText("Screen blanking, power profile and battery behavior.", "إطفاء الشاشة ووضع الطاقة وسلوك البطارية."), "xfce4-power-manager-settings", redroText("Power settings", "إعدادات الطاقة"));
-        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", redroText("Nemo", "Nemo"));
+        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", redroText(redroText("Nemo", "Nemo"), redroText("Nemo", "Nemo")));
         contentLayout->addStretch();
     }
 
     void showNetwork() {
         clearContent();
-        addSectionTitle(redroText("Network", "الشبكة"), redroText("Network status and connection management.", "حالة الشبكة وإدارة الاتصالات."));
-        addMetric(redroText("Connection", "الاتصال"), readNetworkSummary());
-        addActionCard(redroText("Connections", "الاتصالات"), redroText("Manage Wi-Fi, Ethernet, VPN and saved connections.", "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "nm-connection-editor", redroText(redroText("Network connections", "اتصالات الشبكة"), "اتصالات الشبكة"));
-        addActionCard(redroText("Network indicator", "مؤشر الشبكة"), redroText("Open the NetworkManager tray applet.", "فتح أداة NetworkManager في شريط النظام."), "nm-applet", redroText("Network applet", "أداة الشبكة"));
+        addSectionTitle(redroText("Network", "الشبكة"), redroText(redroText("Network status and connection management.", "حالة الشبكة وإدارة الاتصالات."), "حالة الشبكة وإدارة الاتصالات."));
+        addMetric(redroText(redroText("Connection", "الاتصال"), "الاتصال"), readNetworkSummary());
+        addActionCard(redroText("Connections", "الاتصالات"), redroText(redroText("Manage Wi-Fi, Ethernet, VPN and saved connections.", "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "nm-connection-editor", redroText(redroText("Network connections", "اتصالات الشبكة"), "اتصالات الشبكة"));
+        addActionCard(redroText("Network indicator", "مؤشر الشبكة"), redroText(redroText("Open the NetworkManager tray applet.", "فتح أداة NetworkManager في شريط النظام."), "فتح أداة NetworkManager في شريط النظام."), "nm-applet", redroText("Network applet", "أداة الشبكة"));
         contentLayout->addStretch();
     }
 
     void showSound() {
         clearContent();
-        addSectionTitle(redroText("Sound", "الصوت"), redroText("Audio output and input controls.", "إعدادات أجهزة إدخال وإخراج الصوت."));
-        addMetric(redroText("Current output", "مخرج الصوت الحالي"), readAudioSummary());
-        addActionCard(redroText("Volume mixer", "خالط الصوت"), redroText("Control application volume, output devices and input sources.", "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "pavucontrol", redroText("Audio mixer", "خالط الصوت"));
+        addSectionTitle(redroText("Sound", "الصوت"), redroText(redroText("Audio output and input controls.", "إعدادات أجهزة إدخال وإخراج الصوت."), "إعدادات أجهزة إدخال وإخراج الصوت."));
+        addMetric(redroText(redroText("Current output", "مخرج الصوت الحالي"), "مخرج الصوت الحالي"), readAudioSummary());
+        addActionCard(redroText("Volume mixer", "خالط الصوت"), redroText(redroText("Control application volume, output devices and input sources.", "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "pavucontrol", redroText(redroText("Audio mixer", "خالط الصوت"), "خالط الصوت"));
         contentLayout->addStretch();
     }
 
     void showSystem() {
         clearContent();
-        addSectionTitle("System", redroText("Hardware, operating system and resource information.", "معلومات العتاد ونظام التشغيل وموارد الجهاز."));
+        addSectionTitle("System", redroText(redroText("Hardware, operating system and resource information.", "معلومات العتاد ونظام التشغيل وموارد الجهاز."), "معلومات العتاد ونظام التشغيل وموارد الجهاز."));
         QStorageInfo root(QDir::rootPath());
-        addMetric(redroText("Operating system", "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty() ? "Linux" : QSysInfo::prettyProductName());
-        addMetric(redroText("Kernel", "النواة"), QSysInfo::kernelVersion());
-        addMetric(redroText("Architecture", "المعمارية"), QSysInfo::currentCpuArchitecture());
-        addMetric(redroText("Processor", "المعالج"), readCpuModel());
-        addMetric(redroText("Memory", "الذاكرة"), readMemorySummary());
-        addMetric(redroText("Root filesystem", "قسم النظام"), root.isValid()
+        addMetric(redroText(redroText("Operating system", "نظام التشغيل"), "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty() ? "Linux" : QSysInfo::prettyProductName());
+        addMetric(redroText(redroText("Kernel", "النواة"), "النواة"), QSysInfo::kernelVersion());
+        addMetric(redroText(redroText("Architecture", "المعمارية"), "المعمارية"), QSysInfo::currentCpuArchitecture());
+        addMetric(redroText(redroText("Processor", "المعالج"), "المعالج"), readCpuModel());
+        addMetric(redroText(redroText("Memory", "الذاكرة"), "الذاكرة"), readMemorySummary());
+        addMetric(redroText(redroText("Root filesystem", "قسم النظام"), "قسم النظام"), root.isValid()
             ? QString::number(root.bytesTotal() / (1024 * 1024 * 1024)) + " GB total · " +
               QString::number(root.bytesAvailable() / (1024 * 1024 * 1024)) + " GB free"
             : redroText("Unavailable", "غير متاح"));
-        addMetric(redroText("Uptime", "مدة التشغيل"), readSystemUptime());
+        addMetric(redroText(redroText("Uptime", "مدة التشغيل"), "مدة التشغيل"), readSystemUptime());
         addMetric(redroText("Battery", "البطارية"), readBatterySummary());
         contentLayout->addStretch();
     }
@@ -959,7 +959,7 @@ private:
         auto *detailsLayout = new QVBoxLayout(details);
         auto *selectedName = new QLabel(redroText("Select an application", "اختر تطبيقاً"), details);
         selectedName->setStyleSheet("font-size:18px;font-weight:800;");
-        auto *selectedDescription = new QLabel(redroText("Application details will appear here.", "ستظهر تفاصيل التطبيق هنا."), details);
+        auto *selectedDescription = new QLabel(redroText(redroText("Application details will appear here.", "ستظهر تفاصيل التطبيق هنا."), "ستظهر تفاصيل التطبيق هنا."), details);
         selectedDescription->setWordWrap(true);
         selectedDescription->setStyleSheet("color:#92929b;");
         auto *actions = new QHBoxLayout();
@@ -984,7 +984,7 @@ private:
                 ? list->currentItem()->data(Qt::UserRole).toString() : QString();
             if (desktopId.isEmpty() || !applications) {
                 selectedName->setText(redroText("Select an application", "اختر تطبيقاً"));
-                selectedDescription->setText(redroText("Application details will appear here.", "ستظهر تفاصيل التطبيق هنا."));
+                selectedDescription->setText(redroText(redroText("Application details will appear here.", "ستظهر تفاصيل التطبيق هنا."), "ستظهر تفاصيل التطبيق هنا."));
                 favorite->setEnabled(false);
                 launch->setEnabled(false);
                 return;
@@ -1033,7 +1033,7 @@ private:
                 row->setToolTip(description);
             }
             if (list->count() == 0) {
-                auto *empty = new QListWidgetItem(redroText("No applications match these filters", "لا توجد تطبيقات تطابق عوامل التصفية"), list);
+                auto *empty = new QListWidgetItem(redroText(redroText("No applications match these filters", "لا توجد تطبيقات تطابق عوامل التصفية"), "لا توجد تطبيقات تطابق عوامل التصفية"), list);
                 empty->setFlags(Qt::NoItemFlags);
             }
             updateDetails();
