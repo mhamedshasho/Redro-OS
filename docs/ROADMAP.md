@@ -13,6 +13,7 @@
 - [x] Configure a Redro-branded XFCE panel with Whisker menu, task list, system tray, and 24-hour clock.
 - [x] Stage the supplied Redro start-button logo in the hicolor icon theme during live-profile preparation.
 - [ ] Verify Nemo, Papirus package resolution, folder associations, removable media, Whisker panel behavior, start-button logo rendering, and icon rendering in a real XFCE session.
+- [x] Implement the first-run native Qt 6 welcome wizard and regional artwork selection.
 - [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [x] Implement native application search across names and descriptions, themed icons, and launch feedback.
@@ -23,6 +24,11 @@
 - [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
 - [x] Detect Arabic locale and apply RTL layout direction.
 - [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
+- [x] Add a first-run bilingual welcome wizard with Syrian governorate descriptions and image previews.
+- [x] Use Aleppo as the default region and fallback when a selected region has no supplied artwork.
+- [x] Add Redro Dark (charcoal/black + red) and Redro Light (white + red) welcome choices with Papirus icon variants.
+- [x] Autostart the welcome wizard on first XFCE login and provide a launcher to reopen it.
+- [ ] Runtime-test regional wallpaper changes, GTK accents, Papirus variants, and wizard persistence in XFCE.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
 - [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
