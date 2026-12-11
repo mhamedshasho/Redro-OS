@@ -25,8 +25,8 @@ The Redro Control Center uses a matching Qt 6 palette and stylesheet. The first-
 
 ## Theme variants
 
-- Dark: Adwaita-dark + Papirus-Dark with Redro red accents.
-- Light: Adwaita + Papirus with Redro red accents.
+- Dark: Adwaita-dark + Redro-Papirus-Dark (inherits Papirus-Dark) with Redro red accents.
+- Light: Adwaita + Redro-Papirus (inherits Papirus) with Redro red accents.
 
 The icon artwork remains Papirus; Redro controls the accent and surface palette. This avoids claiming a custom recolored icon pack that has not been produced.
 
@@ -37,3 +37,7 @@ GTK applications that honor GTK theme CSS receive the Redro palette. Qt applicat
 ## Hardware validation
 
 This integration is source-level and build-checked. Confirm both modes on real hardware, including GTK 2/3/4 applications, Nemo, XFCE panel and menus, window decorations, notifications, and the Redro Control Center. Verify that the selected mode persists after logout and reboot.
+
+## Icon identity
+
+The Whisker start button and About Redro launcher resolve the `redro-logo` icon from the Redro-Papirus theme. The native Control Center launcher uses `redro-shell`. Both variants inherit the matching upstream Papirus theme, so all standard application, device, MIME and status icons remain consistent with Papirus while Redro's own entry points use the brand palette.
