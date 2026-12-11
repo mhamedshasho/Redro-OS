@@ -50,7 +50,7 @@ jobs:
           pacman -Syu --noconfirm --needed archiso syslinux xorriso
           while IFS= read -r package; do
             [[ -z "$package" || "$package" == \#* ]] && continue
-            pacman -Si "$package" >/dev/null
+            pacman -Sp --print-format '%n' "$package" >/dev/null
           done < iso/profile/packages.x86_64
       - name: Build native Redro desktop and welcome wizard
         run: |
