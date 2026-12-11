@@ -76,7 +76,13 @@ Use supported package upgrades and migration steps where possible. Before a majo
 - Keep the updater UI responsive on 2 GB RAM systems.
 
 ## Current implementation status
-This document defines the intended architecture only. The graphical updater, privileged service, repository signing/release pipeline, edition manager, and upgrade/recovery flows are **not implemented yet**. The current native bridge intentionally has no package-installation method. Add package operations only after the privileged boundary and authorization design are implemented and reviewed.
+- The native Qt Control Center now has an Arabic/English System Updates page.
+- It uses `pacman-contrib` `checkupdates` to refresh package metadata safely and display available package upgrades.
+- Installation is an explicit user action and opens a fixed `pkexec pacman -Syu` transaction in XFCE Terminal. Pacman displays its transaction plan and asks for confirmation before changes are applied.
+- The update page links to the Redro OS GitHub repository and clearly distinguishes official Arch package updates from Redro project releases.
+- The Arch ISO profile includes `pacman-contrib`; the Redro package depends on it and `xfce4-terminal`.
+- A dedicated signed Redro binary package repository, automatic Redro package releases, graphical transaction progress, changelog feed, rollback, and edition manager remain **not implemented**. Redro source/releases are currently linked through GitHub rather than falsely advertised as a configured pacman repository.
+- The current native bridge intentionally has no general package-installation method. The updater launches only a fixed system-upgrade operation after explicit confirmation; it does not accept arbitrary package names or shell commands.
 
 ## Acceptance criteria
 - Routine updates never fetch an ISO.
