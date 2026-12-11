@@ -688,9 +688,10 @@ static void showRedroWelcome() {
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
-    if (app.arguments().contains("--welcome")) {
+    if (app.arguments().contains("--welcome") || app.arguments().contains("--welcome-again")) {
         QSettings settings("Redro", "FirstRun");
-        if (!settings.value("welcomeShown", false).toBool()) {
+        const bool forceWelcome = app.arguments().contains("--welcome-again");
+        if (forceWelcome || !settings.value("welcomeShown", false).toBool()) {
             showRedroWelcome();
             settings.setValue("welcomeShown", true);
         }
