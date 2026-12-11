@@ -16,7 +16,7 @@ The production desktop is not Openbox, GTK/WebKit, or an HTML application. The b
 
 - The live profile is experimental and is not a stable release.
 - There is no completed graphical disk installer.
-- The default XFCE panel configuration still needs a Redro-specific profile and runtime verification.
+- A Redro-specific XFCE panel profile is present. Headless session smoke testing and physical-hardware verification remain pending.
 - The Qt Control Center and Conky startup behavior have not been fully validated in a real XFCE session.
 - The Rust bridge is not yet a running service and is not integrated end-to-end with Qt.
 - Hardware compatibility has not been established across representative systems.
