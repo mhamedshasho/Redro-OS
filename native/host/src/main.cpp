@@ -300,7 +300,8 @@ private:
 
     bool widgetEnabled(const QString &id) const {
         if (!isKnownWidgetId(id)) return false;
-        const QString path = autostartDirectory() + "/redro-" + id + ".desktop";
+        QString path = autostartDirectory() + "/redro-" + id + ".desktop";
+        if (!QFile::exists(path)) path = "/etc/xdg/autostart/redro-" + id + ".desktop";
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
         const QString contents = QString::fromUtf8(file.readAll());
@@ -309,8 +310,10 @@ private:
 
     bool setWidgetEnabled(const QString &id, bool enabled) {
         if (!isKnownWidgetId(id)) return false;
-        const QString path = autostartDirectory() + "/redro-" + id + ".desktop";
-        QFile file(path);
+        const QString userPath = autostartDirectory() + "/redro-" + id + ".desktop";
+        QString sourcePath = userPath;
+        if (!QFile::exists(sourcePath)) sourcePath = "/etc/xdg/autostart/redro-" + id + ".desktop";
+        QFile file(sourcePath);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return false;
         QString contents = QString::fromUtf8(file.readAll());
         file.close();
@@ -322,7 +325,7 @@ private:
         contents = lines.join('\n');
         if (!contents.endsWith('\n')) contents += '\n';
         if (!QDir().mkpath(autostartDirectory())) return false;
-        QSaveFile output(path);
+        QSaveFile output(userPath);
         if (!output.open(QIODevice::WriteOnly | QIODevice::Text)) return false;
         const QByteArray bytes = contents.toUtf8();
         if (output.write(bytes) != bytes.size()) {

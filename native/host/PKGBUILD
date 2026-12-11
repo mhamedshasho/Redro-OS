@@ -1,13 +1,14 @@
 pkgname=redro-os
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 options=(!debug)
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-depends=('qt6-base' 'glib2' 'zram-generator')
+depends=('qt6-base' 'glib2' 'zram-generator' 'conky' 'ristretto' 'pciutils' 'usbutils' 'iproute2')
 makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#branch=work/architecture-docs-and-validation")
+install=redro-os.install
 sha256sums=('SKIP')
 
 build() {
@@ -20,6 +21,22 @@ package() {
   cd "$srcdir/redro-os"
   DESTDIR="$pkgdir" cmake --install build/pkg
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/systemd/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
-  install -d "$pkgdir/usr/share/redro"
+  install -d "$pkgdir/usr/share/redro/conky"
   printf '%s-%s\n' "$pkgver" "$pkgrel" > "$pkgdir/usr/share/redro/version"
+  for widget in conky.conf calendar.conf system.conf; do
+    install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/skel/.config/conky/$widget" "$pkgdir/usr/share/redro/conky/$widget"
+  done
+  for widget in clock calendar system; do
+    source_file="$srcdir/redro-os/iso/profile/airootfs/etc/skel/.config/autostart/redro-$widget.desktop"
+    install -d "$pkgdir/etc/xdg/autostart"
+    sed 's|~/.config/conky|/usr/share/redro/conky|g' "$source_file" > "$pkgdir/etc/xdg/autostart/redro-$widget.desktop"
+  done
+  for config in "$srcdir/redro-os/iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/"*.xml; do
+    install -Dm644 "$config" "$pkgdir/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/$(basename "$config")"
+  done
+  install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-hardware-scan" "$pkgdir/usr/bin/redro-hardware-scan"
+  install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/applications/redro-about.desktop" "$pkgdir/usr/share/applications/redro-about.desktop"
+  install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png" "$pkgdir/usr/share/backgrounds/redro/redro-wallpaper.png"
+  install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/pixmaps/redro-logo.png" "$pkgdir/usr/share/pixmaps/redro-logo.png"
+  install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg" "$pkgdir/usr/share/pixmaps/redro-internet-computer-icons.jpg"
 }

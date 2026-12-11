@@ -1,0 +1,14 @@
+post_install() {
+    if [[ -f /etc/pacman.conf ]] && ! grep -q '^\[redro-testing\]$' /etc/pacman.conf; then
+        cat >> /etc/pacman.conf <<'EOF'
+
+[redro-testing]
+SigLevel = Optional DatabaseOptional
+Server = https://github.com/mhamedshasho/Redro-OS/releases/download/testing
+EOF
+    fi
+}
+
+post_upgrade() {
+    post_install
+}
