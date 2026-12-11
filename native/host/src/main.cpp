@@ -998,8 +998,24 @@ private:
                     refreshState();
                 });
         });
-        connect(agent, &QPushButton::clicked, this, [runBluetooth] {
-            runBluetooth({"agent", "on"}, redroText("Pairing agent", "وكيل الاقتران"));
+        connect(agent, &QPushButton::clicked, this, [this, feedback, refreshState, generation] {
+            feedback->setText(redroText("Enabling pairing agent…", "جارٍ تفعيل وكيل الاقتران…"));
+            runRedroCommand(this, "bluetoothctl", {"agent", "on"},
+                [this, feedback, refreshState, generation](const QString &, bool agentOk) {
+                    if (generation != contentGeneration) return;
+                    if (!agentOk) {
+                        feedback->setText(redroText("Could not enable pairing agent.", "تعذر تفعيل وكيل الاقتران."));
+                        return;
+                    }
+                    runRedroCommand(this, "bluetoothctl", {"default-agent"},
+                        [this, feedback, refreshState, generation](const QString &, bool defaultOk) {
+                            if (generation != contentGeneration) return;
+                            feedback->setText(defaultOk
+                                ? redroText("Pairing agent is active and set as default.", "وكيل الاقتران نشط وتم تعيينه افتراضياً.")
+                                : redroText("Agent enabled, but could not set it as default.", "تم تفعيل الوكيل لكن تعذر تعيينه افتراضياً."));
+                            refreshState();
+                        });
+                });
         });
         connect(scanStart, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "on"}, redroText("Discovery started", "بدأ البحث")); });
         connect(scanStop, &QPushButton::clicked, this, [runBluetooth] { runBluetooth({"scan", "off"}, redroText("Discovery stopped", "توقف البحث")); });
