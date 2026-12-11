@@ -92,11 +92,16 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           config = Path("/tmp/redro-profile/pacman.conf")
-          text = config.read_text()
-          stanza = "[redro-local]\nSigLevel = Optional DatabaseOptional\nServer = file:///tmp/redro-local\n\n"
-          if "[redro-local]" not in text:
-              text = text.replace("[core]", stanza + "[core]", 1)
-          config.write_text(text)
+          lines = config.read_text().splitlines()
+          if "[redro-local]" not in lines:
+              index = lines.index("[core]")
+              lines[index:index] = [
+                  "[redro-local]",
+                  "SigLevel = Optional DatabaseOptional",
+                  "Server = file:///tmp/redro-local",
+                  "",
+              ]
+          config.write_text("\n".join(lines) + "\n")
           PY
           grep -Fq '[redro-local]' /tmp/redro-profile/pacman.conf
 
