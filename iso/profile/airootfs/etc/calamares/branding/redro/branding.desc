@@ -1,0 +1,38 @@
+---
+componentName: Redro OS
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 980px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Redro OS"
+  shortProductName: "Redro"
+  version: "0.1.2"
+  shortVersion: "0.1"
+  versionedName: "Redro OS 0.1.2"
+  shortVersionedName: "Redro OS"
+  bootloaderEntryName: "Redro OS"
+  productUrl: "https://github.com/mhamedshasho/Redro-OS"
+  supportUrl: "https://github.com/mhamedshasho/Redro-OS/issues"
+  knownIssuesUrl: "https://github.com/mhamedshasho/Redro-OS/issues"
+  releaseNotesUrl: "https://github.com/mhamedshasho/Redro-OS/releases"
+  donateUrl: ""
+images:
+  productIcon: "redro-logo.png"
+  productLogo: "redro-logo.png"
+  productWelcome: "redro-logo.png"
+style:
+  SidebarBackground: "#171719"
+  SidebarText: "#f4f4f5"
+  SidebarTextCurrent: "#ffffff"
+  SidebarBackgroundCurrent: "#a51f2b"
+slideshow:
+  - "redro-logo.png"
+slideshowAPI: 1
+uploadServer:
+  type: none
+  url: ""
+  sizeLimit: -1
