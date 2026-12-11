@@ -1,79 +1,135 @@
 # Redro OS Virtual Machine Test Plan
 
 ## Purpose
-VM testing is required before physical-device testing. CI can prove that packages and an ISO were produced; it cannot prove that the ISO boots or that the desktop works.
 
-## Current desktop target
-The live image is being migrated to a native XFCE X11 session:
-- Xorg started by `startx`.
-- XFCE started by `startxfce4` inside a D-Bus session.
-- Window manager: xfwm4.
-- Panel and application menu: xfce4-panel and xfce4-appfinder.
-- File manager: Thunar.
-- Terminal: XFCE Terminal.
+This plan records owner-run VM checks before physical-device testing. GitHub Actions are intentionally limited to build, package, and website deployment work; they do not run tests or boot virtual machines. A successful package or ISO build is not runtime acceptance.
 
-The old HTML/WebKit prototype is not the live desktop and is not an acceptable desktop test target.
+## Current live-system target
 
-## Boot test configuration
-- Memory: 4096 MB.
+- Architecture: x86_64 Arch Linux live image built with Archiso.
+- Display server: Xorg on X11.
+- Desktop session: XFCE, started through the configured live-session startup.
+- Window manager and panel: xfwm4 and xfce4-panel.
+- File manager: Nemo (not Thunar).
+- Native settings application: Qt 6 Redro Control Center.
+- Widgets: Conky clock, calendar, and system monitor.
+- Networking: NetworkManager.
+- Audio: PipeWire / WirePlumber.
+- Installer: Archinstall's interactive TUI launched from the Redro installer shortcut, followed by the Redro post-install wrapper. This is not a graphical installer.
+- The HTML/CSS/JavaScript desktop is a browser preview only; it is not the installed or live desktop shell.
+
+## Safe VM configuration
+
+- Use a disposable VM and disposable virtual disk only.
+- Memory baseline: 4 GiB; repeat at 2 GiB and 8 GiB for performance characterization.
 - CPUs: 2.
 - Firmware: test UEFI and legacy BIOS separately.
 - Display: QEMU standard VGA or virtio-vga.
 - Network: NAT.
-- Boot the ISO as a live system; do not install to a real disk.
+- Keep snapshots before installer, update, and recovery experiments.
+- Never point destructive installer or recovery experiments at a physical disk.
 
-## Gate A — Native live desktop
+## Gate A — Boot and live session
+
 - [ ] ISO reaches the live session in UEFI.
 - [ ] ISO reaches the live session in legacy BIOS.
-- [ ] Automatic login creates and uses the unprivileged `redro` account.
-- [ ] Xorg starts successfully on tty1.
-- [ ] XFCE session starts without WebKitGTK or `redro-host`.
-- [ ] xfwm4 manages windows and keyboard shortcuts.
-- [ ] xfce4-panel and application menu respond.
-- [ ] Thunar opens and browses the actual live filesystem.
+- [ ] Live user is unprivileged and automatic login succeeds.
+- [ ] Xorg and XFCE start without a black screen or fallback to an unusable TTY.
+- [ ] xfwm4 manages windows, focus, shortcuts, minimize, maximize, and close.
+- [ ] XFCE panel, Redro Start menu, task list, tray, clock, and workspace pager respond.
+- [ ] Nemo opens from the panel, desktop folders, and file-open actions.
 - [ ] XFCE Terminal opens a real shell.
-- [ ] NetworkManager applet reports network state.
-- [ ] Audio devices are visible to PipeWire / WirePlumber where supported.
-- [ ] Reboot and shutdown actions work safely.
+- [ ] Redro Control Center opens independently of the XFCE session.
+- [ ] Welcome screen appears on first login and can be reopened from Applications.
+- [ ] Redro Dark/Light theme and Papirus icon selection apply correctly.
+- [ ] Regional wallpaper selection offers Syrian governorates and an outside-Syria default.
+- [ ] Redro Start icon is used by the panel menu.
+- [ ] Conky widgets appear, can be hidden/shown, and do not block normal windows.
+- [ ] Shutdown and reboot complete without hanging.
 
-## Gate B — Hardware
-- [ ] Graphics acceleration or a usable fallback display works.
-- [ ] Keyboard and pointer work.
-- [ ] Wi-Fi and Ethernet are detected.
-- [ ] Audio output and input are detected.
-- [ ] Storage devices are listed correctly.
-- [ ] Hardware inventory report is read-only.
+## Gate B — Desktop workflows
 
-## Gate C — Memory and responsiveness
-Run at 2 GB, 4 GB, and 8 GB:
+- [ ] Control Center Overview reports available system information without freezing.
+- [ ] Searchable System Settings opens the correct native XFCE tool for each implemented action.
+- [ ] Missing tools or services produce a clear unavailable message rather than a fake success.
+- [ ] Software Update Center distinguishes available updates, no updates, and repository errors.
+- [ ] Update action asks for explicit approval and opens the package transaction visibly.
+- [ ] Desktop Recovery can restart panel/window-manager/desktop components without logging out.
+- [ ] Control Center can be reopened after its process is closed.
+- [ ] Widget positions remain stable after moving, toggling, and logging out/in.
+- [ ] Imported widget configuration is treated as trusted input only.
+- [ ] Nemo copy, move, rename, delete, archive, removable-media, and Arabic filename workflows work.
+
+## Gate C — Hardware and peripherals
+
+- [ ] Graphics acceleration works where supported; fallback rendering remains usable.
+- [ ] Keyboard, pointer, and display resolution work at the VM's initial resolution.
+- [ ] Resizing the VM display does not leave panels or windows inaccessible.
+- [ ] NetworkManager starts and connects through the VM NAT adapter.
+- [ ] Disconnect/reconnect restores network state.
+- [ ] PipeWire/WirePlumber starts; volume, mute, and available output selection work.
+- [ ] Storage devices and USB passthrough are detected where the VM supports them.
+- [ ] Read-only hardware inventory completes and reports devices without changing them.
+- [ ] Suspend/resume is recorded as not applicable when the VM does not expose it.
+
+## Gate D — Installer and installed-system first boot
+
+The current installer is Archinstall's TUI, not Calamares. Run this gate only against a disposable virtual disk.
+
+- [ ] Installer shortcut is visible on the live desktop and in the application menu.
+- [ ] Archinstall starts from the Redro launcher without manual terminal commands.
+- [ ] Cancelling Archinstall does not start Redro post-install changes.
+- [ ] Complete installation to the disposable virtual disk.
+- [ ] Verify whether the target remains mounted at /mnt after Archinstall returns.
+- [ ] Redro post-install wrapper installs the bundled Redro package and enables required services.
+- [ ] Redro defaults are copied without overwriting existing user files.
+- [ ] GRUB theme is applied only when GRUB is installed and selected.
+- [ ] Remove the ISO and boot the installed system.
+- [ ] First-login Welcome, Nemo, panel, wallpaper, themes, widgets, networking, and audio work.
+- [ ] Reboot and confirm settings and user files persist.
+
+## Gate E — Update and recovery
+
+- [ ] Capture a VM snapshot before package updates.
+- [ ] Verify updater preflight behavior with a clean package database and network.
+- [ ] Verify package-manager lock detection without deleting or modifying the lock.
+- [ ] Test network interruption and failed transaction recovery only in the disposable VM.
+- [ ] Confirm the system remains bootable and user files remain intact.
+- [ ] Verify documented boot-repair steps against a snapshot, without touching host disks.
+
+## Gate F — Resource and responsiveness characterization
+
+Repeat at 2 GiB, 4 GiB, and 8 GiB:
+
 1. Boot and wait for the desktop to settle.
-2. Record idle RAM and zram status.
-3. Open Thunar, Terminal, settings, and several windows.
-4. Launch a browser only if installed.
-5. Close applications and observe memory recovery.
+2. Record idle RAM, CPU, zram, and time to usable desktop.
+3. Open Nemo, Terminal, Control Center, settings tools, and several windows.
+4. Open the browser and office applications only when available in the tested image.
+5. Exercise widgets and switch Control Center pages.
+6. Close applications and observe memory recovery and desktop responsiveness.
 
-Record idle/peak RAM, zram use, CPU load, UI stalls, and application failures. Do not claim 2 GB compatibility until repeated tests pass.
+Record idle/peak RAM, CPU load, zram use, startup time, UI stalls, and application failures. Do not publish a minimum-RAM claim until repeated runs pass.
 
-## Gate D — Installer
-This gate is blocked until a graphical installer is integrated.
-- [ ] Install to a disposable virtual disk.
-- [ ] Complete first boot with ISO detached.
-- [ ] Verify normal user, network, audio, graphics, and storage.
-- [ ] Reboot and confirm persistence.
+## Test evidence
 
-## Test report
 | Field | Result |
 |---|---|
-| Date / tester | |
-| VM platform/version | |
+| Test date / tester | |
 | ISO filename / SHA-256 | |
+| Commit SHA | |
+| VM platform/version | |
 | RAM / vCPU | |
-| Firmware | |
-| Native desktop boot | Pass / Fail / Blocked |
-| Xorg / XFCE logs | |
-| Keyboard / pointer | |
-| Network / audio | |
-| Issues and logs | |
+| Firmware (UEFI/BIOS) | |
+| Display adapter / resolution | |
+| Live desktop | PASS / FAIL / NOT RUN |
+| Nemo / Control Center / Welcome | PASS / FAIL / NOT RUN |
+| Network / audio | PASS / FAIL / NOT RUN |
+| Installer / installed first boot | PASS / FAIL / NOT RUN |
+| Update / recovery | PASS / FAIL / NOT RUN |
+| Logs / screenshots | |
+
+Record PASS only after observing the behavior on the named ISO and commit. Keep build evidence, VM evidence, and physical-hardware evidence separate.
 
 ## Release criteria
-A CI build is not a VM test result. Record the ISO checksum, VM configuration, logs, screenshots, and observed result before marking a gate passed.
+
+A successful build is not a boot test, installation test, or hardware test. Any Critical release gate that is FAIL, BLOCKED, or NOT RUN prevents a stable-release claim.
