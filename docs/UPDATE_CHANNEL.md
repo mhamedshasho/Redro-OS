@@ -2,13 +2,13 @@
 
 ## Goal
 
-The ISO is the initial bootstrap medium. Routine Redro application updates are delivered as Arch packages through the rolling `redro-testing` repository. A tester should not need to download a new ISO for ordinary Control Center fixes.
+The ISO is the initial bootstrap medium. Routine Redro application updates are delivered as Arch packages through the rolling `redro-testing` repository. Changes to the native Control Center build and publish a package update; they do not trigger another ISO build. A tester should not need to download a new ISO for ordinary Control Center fixes.
 
 ## Current channel
 
 - Repository: `redro-testing`
 - Package: `redro-os`
-- Initial package version: `0.1.1-1`
+- Initial package version: `0.1.1`; CI assigns an increasing package release revision to each build.
 - Repository URL: `https://github.com/mhamedshasho/Redro-OS/releases/download/testing`
 - Publishing: GitHub Actions rebuilds the package and replaces the assets attached to the rolling `testing` prerelease.
 - Update command on an installed system with the repository configured and `redro-os` installed: `sudo pacman -Syu`.
