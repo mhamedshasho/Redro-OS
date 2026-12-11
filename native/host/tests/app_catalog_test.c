@@ -1,6 +1,7 @@
 #include "app_catalog.h"
 
 #include <glib.h>
+#include <string.h>
 
 static void test_valid_identifiers(void) {
     const gchar *valid[] = {
