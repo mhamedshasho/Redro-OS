@@ -28,6 +28,13 @@
 - The native host and Arch package have build workflows. Automated test workflows are intentionally excluded from the current owner-requested process; compilation is not runtime verification. Changes are validated through successful builds followed by manual checks in a real XFCE session.
 - `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
 
+## XFCE settings integration
+
+- The Control Center includes a dedicated **More settings / إعدادات إضافية** page that groups native XFCE dialogs for appearance, desktop background/icons, window manager, session/startup, default applications, accessibility, and the complete XFCE settings manager.
+- These are launchers for existing XFCE tools, not replacement implementations. Arabic guidance is provided in Redro; individual dialogs use their upstream translations where available.
+- The live package profile and Redro package dependencies explicitly include `xfce4-settings`, `xfce4-power-manager`, and `exo` for the relevant settings tools.
+- Build verification and manual runtime checks are required to confirm every executable is present in the installed session.
+
 ## Frontend decision
 
 - XFCE is the selected desktop environment; Redro-specific control-center UI is a separate native Qt 6 application.
