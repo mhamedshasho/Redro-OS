@@ -6,10 +6,6 @@ Redro OS is a Linux distribution. Windows applications are not converted into Li
 
 - **Wine:** compatibility runtime for Windows desktop applications.
 - **Bottles:** optional graphical manager for isolated Wine prefixes and per-application configuration.
-- **Winetricks:** optional installation of runtime components required by a particular application.
-- **DXVK:** Direct3D 9/10/11 translation to Vulkan where the GPU and driver support Vulkan.
-- **VKD3D-Proton:** Direct3D 12 translation through Vulkan, mainly for compatible games.
-- **Proton:** Steam-oriented compatibility runtime, not a universal desktop application runtime.
 
 ## Current repository facts
 
