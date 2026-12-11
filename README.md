@@ -74,3 +74,7 @@ The Archiso package selection includes Wine, Bottles, LibreOffice Fresh, Pinta, 
 ## License
 
 License selection will be made before the first public stable release.
+
+### Linux application compatibility
+
+Redro includes Flatpak support and FUSE2 for AppImage compatibility. The System Updates page checks configured Flatpak remotes, optional Snap installations, and AUR helpers when present, while clearly distinguishing these sources from official signed Arch repositories. Flathub is enabled only with user approval. Snap and AUR are optional; AppImage updates depend on each publisher. Redro does not claim that one package manager can securely update every Linux application format.
