@@ -199,7 +199,7 @@ static bool applyRedroAppearance(bool dark) {
         process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
 }
 
-static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString &fileManager, const QString &iconChoice, const QString &wallpaperChoice, bool clockWidget, bool calendarWidget, bool systemWidget) {
+static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString &fileManager, const QString &browser, const QString &textEditor, const QString &iconChoice, const QString &wallpaperChoice, bool clockWidget, bool calendarWidget, bool systemWidget) {
     const QString base = "/usr/share/backgrounds/redro/regions/";
     const QList<RedroRegion> regions = redroRegions();
     QString image = "/usr/share/backgrounds/redro/redro-wallpaper.png";
@@ -220,6 +220,8 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark, const QString
     settings.setValue("region", selectedName);
     settings.setValue("welcomeCompleted", true);
     settings.setValue("fileManager", fileManager);
+    settings.setValue("browser", browser);
+    settings.setValue("textEditor", textEditor);
     settings.setValue("browser", browser);
     settings.setValue("textEditor", textEditor);
     settings.setValue("iconTheme", iconChoice);
