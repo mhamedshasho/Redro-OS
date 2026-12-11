@@ -11,10 +11,12 @@
 ## Phase 1 — Native frontend
 - [x] Stage Nemo as the default XFCE file manager using preferred-application and XDG MIME defaults.
 - [x] Stage Papirus-Dark as the default icon theme.
-- [ ] Verify Nemo, Papirus package resolution, folder associations, removable media, and icon rendering in a real XFCE session.
+- [x] Configure a Redro-branded XFCE panel with Whisker menu, task list, system tray, and 24-hour clock.
+- [x] Stage the supplied Redro start-button logo in the hicolor icon theme during live-profile preparation.
+- [ ] Verify Nemo, Papirus package resolution, folder associations, removable media, Whisker panel behavior, start-button logo rendering, and icon rendering in a real XFCE session.
 - [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
 - [ ] Implement native application launcher and desktop-entry integration.
-- [x] Implement native application search and launch feedback.
+- [x] Implement native application search across names and descriptions, themed icons, and launch feedback.
 - [ ] Add app categories and favorites.
 - [x] Add baseline XFCE appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
 - [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through xfconf.
