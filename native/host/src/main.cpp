@@ -247,8 +247,9 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     QDialog dialog(parent);
     dialog.setObjectName("welcomeDialog");
     dialog.setWindowTitle(arabic ? "مرحباً بك في Redro OS" : "Welcome to Redro OS");
-    dialog.setMinimumSize(680, 620);
-    dialog.resize(860, 760);
+    dialog.setLayoutDirection(arabic ? Qt::RightToLeft : Qt::LeftToRight);
+    dialog.setMinimumSize(560, 560);
+    dialog.resize(800, 720);
     dialog.setStyleSheet(
         "QDialog#welcomeDialog { background:#151518; color:#f6f6f7; }"
         "QLabel#eyebrow { color:#ef4652; font-size:11px; font-weight:800; letter-spacing:2px; }"
@@ -269,8 +270,8 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     );
 
     auto *outer = new QVBoxLayout(&dialog);
-    outer->setContentsMargins(26, 22, 26, 22);
-    outer->setSpacing(15);
+    outer->setContentsMargins(22, 18, 22, 18);
+    outer->setSpacing(12);
 
     auto *brandRow = new QHBoxLayout();
     auto *logo = new QLabel(&dialog);
@@ -312,7 +313,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     auto *preview = new QLabel(regionSection);
     preview->setObjectName("preview");
     preview->setAlignment(Qt::AlignCenter);
-    preview->setMinimumHeight(190);
+    preview->setMinimumHeight(145);
     preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     auto *regionName = new QLabel(regionSection);
     regionName->setObjectName("regionName");
@@ -450,7 +451,7 @@ public:
             });
         }
         sideLayout->addStretch();
-        auto *version = new QLabel(redroText("REDRO OS  ·  XFCE", "ريدرو OS  ·  XFCE"));
+        auto *version = new QLabel(redroText("REDRO OS  ·  DESKTOP", "ريدرو OS  ·  سطح المكتب"));
         version->setStyleSheet("color:#92929b;font-size:10px;padding:8px;");
         sideLayout->addWidget(version);
         auto *mainPanel = new QWidget(root);
