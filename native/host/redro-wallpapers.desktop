@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Wallpapers
+Name[ar]=خلفيات ريدرو
+Comment=Browse the Syrian provinces wallpaper collection
+Comment[ar]=استعراض خلفيات المحافظات السورية
+Exec=ristretto /usr/share/backgrounds/redro/provinces
+TryExec=ristretto
+Icon=redro-start
+Terminal=false
+StartupNotify=true
+Categories=Graphics;Utility;
