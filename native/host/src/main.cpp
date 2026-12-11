@@ -531,7 +531,8 @@ public:
             {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("Personalization", "التخصيص"), "appearance"},
             {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Bluetooth", "بلوتوث"), "bluetooth"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
             {redroText("Applications", "التطبيقات"), "applications"}, {redroText("Desktop Widgets", "ودجات سطح المكتب"), "widgets"},
-            {redroText("System updates", "تحديث النظام"), "updates"}, {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
+            {redroText("More settings", "إعدادات إضافية"), "settings"}, {redroText("System updates", "تحديث النظام"), "updates"},
+            {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
         };
         for (const auto &item : navigation) {
             auto *button = new QPushButton(item.first, sidebar);
@@ -609,6 +610,7 @@ private:
         else if (page == "sound") showSound();
         else if (page == "applications") showApplications();
         else if (page == "widgets") showWidgets();
+        else if (page == "settings") showMoreSettings();
         else if (page == "updates") showSystemUpdates();
         else if (page == "system") showSystem();
         else if (page == "about") showAbout();
@@ -962,6 +964,43 @@ private:
         addActionCard(redroText("GTK appearance", "مظهر GTK"), redroText("Open XFCE theme and icon settings.", "فتح إعدادات السمات والأيقونات في XFCE."), "xfce4-appearance-settings", "Appearance settings");
         addActionCard(redroText("Window decorations", "زخارف النوافذ"), redroText("Configure title bars, buttons and focus behavior.", "ضبط أشرطة العناوين والأزرار وسلوك التركيز."), "xfwm4-settings", "Window manager");
         addActionCard(redroText("Desktop background", "خلفية سطح المكتب"), redroText("Choose wallpaper and desktop icon behavior.", "اختيار الخلفية وسلوك أيقونات سطح المكتب."), "xfdesktop-settings", "Desktop settings");
+        contentLayout->addStretch();
+    }
+
+    void showMoreSettings() {
+        clearContent();
+        addSectionTitle(
+            redroText("More settings", "إعدادات إضافية"),
+            redroText("Familiar XFCE tools, organized with clear descriptions. These open the original system settings dialogs.",
+                      "أدوات XFCE الأصلية مرتبة مع شرح واضح. يفتح كل خيار نافذة الإعدادات المعروفة دون اختراع بدائل جديدة.")
+        );
+
+        addSectionTitle(redroText("Desktop and appearance", "سطح المكتب والمظهر"),
+                        redroText("Change how your desktop looks and behaves.", "تحكم بشكل سطح المكتب وطريقة عمله."));
+        addActionCard(redroText("Appearance and themes", "المظهر والسمات"),
+                      redroText("GTK themes, icons, fonts and interface styling.", "سمات GTK والأيقونات والخطوط ومظهر الواجهة."),
+                      "xfce4-appearance-settings", redroText("Appearance settings", "إعدادات المظهر"));
+        addActionCard(redroText("Desktop background and icons", "خلفية سطح المكتب والأيقونات"),
+                      redroText("Wallpaper, desktop icons and behavior.", "الخلفية وأيقونات سطح المكتب وسلوكها."),
+                      "xfdesktop-settings", redroText("Desktop settings", "إعدادات سطح المكتب"));
+        addActionCard(redroText("Window manager", "مدير النوافذ"),
+                      redroText("Window borders, title bars, focus and workspaces.", "إطارات النوافذ وأشرطة العناوين والتركيز ومساحات العمل."),
+                      "xfwm4-settings", redroText("Window manager settings", "إعدادات مدير النوافذ"));
+        addActionCard(redroText("Session and startup", "الجلسة وبدء التشغيل"),
+                      redroText("Choose startup applications and session behavior.", "اختر تطبيقات بدء التشغيل وسلوك جلسة سطح المكتب."),
+                      "xfce4-session-settings", redroText("Session settings", "إعدادات الجلسة"));
+
+        addSectionTitle(redroText("Applications and input", "التطبيقات والإدخال"),
+                        redroText("Choose default applications and configure accessibility.", "حدد التطبيقات الافتراضية واضبط خيارات تسهيل الاستخدام."));
+        addActionCard(redroText("Default applications", "التطبيقات الافتراضية"),
+                      redroText("Choose your preferred web browser, mail client and file manager.", "اختر متصفح الويب وبرنامج البريد ومدير الملفات المفضل."),
+                      "exo-preferred-applications", redroText("Default applications", "التطبيقات الافتراضية"));
+        addActionCard(redroText("Accessibility", "تسهيل الاستخدام"),
+                      redroText("Assistive features for keyboard and interface interaction.", "ميزات مساعدة للتعامل مع لوحة المفاتيح والواجهة."),
+                      "xfce4-accessibility-settings", redroText("Accessibility settings", "إعدادات تسهيل الاستخدام"));
+        addActionCard(redroText("XFCE settings manager", "مدير إعدادات XFCE"),
+                      redroText("Open the complete collection of native XFCE settings.", "افتح مجموعة إعدادات XFCE الأصلية كاملة."),
+                      "xfce4-settings-manager", redroText("XFCE settings manager", "مدير إعدادات XFCE"));
         contentLayout->addStretch();
     }
 
