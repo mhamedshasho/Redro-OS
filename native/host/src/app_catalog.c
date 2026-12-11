@@ -9,7 +9,7 @@ gboolean redro_app_catalog_is_valid_desktop_id(const gchar *desktop_id) {
 
     gsize length = strlen(desktop_id);
     if (length <= strlen(".desktop") || length > 255 ||
-        !g_str_has_suffix(desktop_id, ".desktop")) {
+        desktop_id[0] == '.' || !g_str_has_suffix(desktop_id, ".desktop")) {
         return FALSE;
     }
 
