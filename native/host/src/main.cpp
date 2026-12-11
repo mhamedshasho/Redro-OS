@@ -286,8 +286,8 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     dialog.setObjectName("welcomeDialog");
     dialog.setWindowTitle(arabic ? "مرحباً بك في Redro OS" : "Welcome to Redro OS");
     dialog.setLayoutDirection(arabic ? Qt::RightToLeft : Qt::LeftToRight);
-    dialog.setMinimumSize(600, 650);
-    dialog.resize(860, 900);
+    dialog.setMinimumSize(420, 500);
+    dialog.resize(760, 760);
     dialog.setStyleSheet(
         "QDialog#welcomeDialog { background:#151518; color:#f6f6f7; }"
         "QLabel#eyebrow { color:#ef4652; font-size:11px; font-weight:800; letter-spacing:2px; }"
@@ -308,8 +308,17 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     );
 
     auto *outer = new QVBoxLayout(&dialog);
-    outer->setContentsMargins(22, 18, 22, 18);
-    outer->setSpacing(12);
+    outer->setContentsMargins(16, 14, 16, 14);
+    outer->setSpacing(10);
+    auto *scroll = new QScrollArea(&dialog);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    auto *scrollContent = new QWidget(scroll);
+    auto *contentLayout = new QVBoxLayout(scrollContent);
+    contentLayout->setContentsMargins(6, 6, 6, 12);
+    contentLayout->setSpacing(12);
+    scroll->setWidget(scrollContent);
+    contentLayout->addWidget(scroll, 1);
 
     auto *brandRow = new QHBoxLayout();
     auto *logo = new QLabel(&dialog);
@@ -328,7 +337,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     auto *step = new QLabel(arabic ? "الإعداد الأول · 01 / 01" : "FIRST-RUN SETUP  ·  01 / 01", &dialog);
     step->setObjectName("muted");
     brandRow->addWidget(step);
-    outer->addLayout(brandRow);
+    contentLayout->addLayout(brandRow);
 
     auto *heroTitle = new QLabel(arabic ? "أهلاً بك. هذا سطح مكتبك." : "Welcome home. Make it yours.", &dialog);
     heroTitle->setObjectName("heroTitle");
@@ -337,8 +346,8 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
         : "Choose your region and preferred look. We'll prepare your Redro desktop.", &dialog);
     subtitle->setObjectName("muted");
     subtitle->setWordWrap(true);
-    outer->addWidget(heroTitle);
-    outer->addWidget(subtitle);
+    contentLayout->addWidget(heroTitle);
+    contentLayout->addWidget(subtitle);
 
     auto *regionSection = new QFrame(&dialog);
     regionSection->setObjectName("section");
@@ -363,7 +372,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     regionLayout->addWidget(preview, 1);
     regionLayout->addWidget(regionName);
     regionLayout->addWidget(description);
-    outer->addWidget(regionSection, 1);
+    contentLayout->addWidget(regionSection, 1);
 
     const auto entries = redroRegions();
     for (const auto &entry : entries) region->addItem(arabic ? entry.arabicName : entry.englishName, entry.id);
@@ -412,7 +421,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     themeRow->addWidget(light);
     appearanceLayout->addWidget(appearanceTitle);
     appearanceLayout->addLayout(themeRow);
-    outer->addWidget(appearanceSection);
+    contentLayout->addWidget(appearanceSection);
 
     auto *defaultsSection = new QFrame(&dialog);
     defaultsSection->setObjectName("section");
@@ -467,7 +476,7 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
     defaultsLayout->addWidget(clockWidget);
     defaultsLayout->addWidget(calendarWidget);
     defaultsLayout->addWidget(systemWidget);
-    outer->addWidget(defaultsSection);
+    contentLayout->addWidget(defaultsSection);
 
     const auto selectDark = [dark, light](bool value) {
         dark->setChecked(value);
