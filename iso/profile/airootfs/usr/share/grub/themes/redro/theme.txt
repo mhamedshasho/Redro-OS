@@ -1,0 +1,17 @@
+title-text: "REDRO OS"
+title-color: "#f4f4f5"
+message-color: "#a1a1aa"
+message-bg-color: "#101012"
+desktop-color: "#101012"
+terminal-font: "DejaVu Sans Mono 12"
++ boot_menu {
+  left = 28%
+  top = 32%
+  width = 48%
+  height = 42%
+  item_font = "DejaVu Sans 14"
+  item_color = "#f4f4f5"
+  selected_item_color = "#ffffff"
+  item_height = 44
+  item_padding = 10
+}
