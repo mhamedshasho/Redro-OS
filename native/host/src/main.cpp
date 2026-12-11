@@ -29,6 +29,7 @@
 #include <QProcess>
 #include <QSettings>
 #include <QScreen>
+#include <QScrollArea>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QComboBox>
@@ -388,55 +389,73 @@ static bool showRedroWelcome(QWidget *parent = nullptr) {
 class RedroWindow final : public QMainWindow {
 public:
     RedroWindow() {
-        setWindowTitle("Redro OS");
-        resize(980, 680);
+        setWindowTitle("Redro OS Control Center");
+        resize(1120, 760);
         setMinimumSize(360, 480);
-
         auto *root = new QWidget(this);
         auto *layout = new QHBoxLayout(root);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(0);
         auto *sidebar = new QWidget(root);
         sidebar->setObjectName("sidebar");
-        sidebar->setMinimumWidth(132);
-        sidebar->setMaximumWidth(220);
+        sidebar->setMinimumWidth(172);
+        sidebar->setMaximumWidth(228);
         auto *sideLayout = new QVBoxLayout(sidebar);
+        sideLayout->setContentsMargins(14, 20, 14, 18);
+        sideLayout->setSpacing(8);
         auto *brand = new QLabel("REDRO");
         brand->setObjectName("brand");
         sideLayout->addWidget(brand);
-
-        auto *overviewButton = new QPushButton("Overview");
-        auto *appsButton = new QPushButton("Applications");
-        auto *widgetsButton = new QPushButton("Desktop Widgets");
-        auto *settingsButton = new QPushButton("Desktop Settings");
-        overviewButton->setObjectName("navButton");
-        appsButton->setObjectName("navButton");
-        widgetsButton->setObjectName("navButton");
-        settingsButton->setObjectName("navButton");
-        sideLayout->addWidget(overviewButton);
-        sideLayout->addWidget(appsButton);
-        sideLayout->addWidget(widgetsButton);
-        sideLayout->addWidget(settingsButton);
+        auto *tagline = new QLabel("CONTROL CENTER");
+        tagline->setStyleSheet("color:#92929b;font-size:10px;font-weight:800;letter-spacing:2px;padding:0 8px 14px;");
+        sideLayout->addWidget(tagline);
+        const QList<QPair<QString, QString>> navigation = {
+            {"Overview", "overview"}, {"Personalization", "appearance"},
+            {"Devices", "devices"}, {"Network", "network"}, {"Sound", "sound"},
+            {"Applications", "applications"}, {"Desktop Widgets", "widgets"},
+            {"System", "system"}, {"About Redro", "about"}
+        };
+        for (const auto &item : navigation) {
+            auto *button = new QPushButton(item.first, sidebar);
+            button->setObjectName("navButton");
+            button->setMinimumHeight(42);
+            sideLayout->addWidget(button);
+            connect(button, &QPushButton::clicked, this, [this, page = item.second] {
+                if (page == "overview") showOverview();
+                else if (page == "appearance") showAppearance();
+                else if (page == "devices") showDevices();
+                else if (page == "network") showNetwork();
+                else if (page == "sound") showSound();
+                else if (page == "applications") showApplications();
+                else if (page == "widgets") showWidgets();
+                else if (page == "system") showSystem();
+                else if (page == "about") showAbout();
+            });
+        }
         sideLayout->addStretch();
-
+        auto *version = new QLabel("REDRO OS  ·  XFCE");
+        version->setStyleSheet("color:#92929b;font-size:10px;padding:8px;");
+        sideLayout->addWidget(version);
         auto *mainPanel = new QWidget(root);
         auto *mainLayout = new QVBoxLayout(mainPanel);
-        auto *heading = new QLabel("Redro Desktop");
+        mainLayout->setContentsMargins(24, 22, 24, 20);
+        mainLayout->setSpacing(14);
+        auto *heading = new QLabel("Redro Control Center");
         heading->setObjectName("heading");
         mainLayout->addWidget(heading);
-
-        content = new QWidget(mainPanel);
+        auto *scroll = new QScrollArea(mainPanel);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        content = new QWidget(scroll);
         contentLayout = new QVBoxLayout(content);
-        mainLayout->addWidget(content);
-
+        contentLayout->setContentsMargins(8, 8, 8, 18);
+        contentLayout->setSpacing(12);
+        scroll->setWidget(content);
+        mainLayout->addWidget(scroll, 1);
         layout->addWidget(sidebar);
         layout->addWidget(mainPanel, 1);
         setCentralWidget(root);
-
-        connect(overviewButton, &QPushButton::clicked, this, [this] { showOverview(); });
-        connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
-        connect(widgetsButton, &QPushButton::clicked, this, [this] { showWidgets(); });
-        connect(settingsButton, &QPushButton::clicked, this, [this] { showDesktopSettings(); });
         showOverview();
-
         QSettings settings("Redro", "ControlCenter");
         applyRedroStyle(settings.value("appearance", "dark").toString() == "dark");
     }
@@ -702,6 +721,133 @@ private:
             "Redro keeps XFCE's native configuration tools so wallpaper, theme, display, and panel changes remain compatible with the desktop environment.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
+        contentLayout->addStretch();
+    }
+
+    void addSectionTitle(const QString &title, const QString &description) {
+        auto *heading = new QLabel(title, content);
+        heading->setStyleSheet("font-size:21px;font-weight:800;padding:6px 2px 0;");
+        contentLayout->addWidget(heading);
+        auto *subtitle = new QLabel(description, content);
+        subtitle->setWordWrap(true);
+        subtitle->setStyleSheet("color:#92929b;padding:0 2px 8px;");
+        contentLayout->addWidget(subtitle);
+    }
+
+    void addActionCard(const QString &title, const QString &description,
+                       const QString &tool, const QString &label) {
+        auto *card = new QFrame(content);
+        card->setObjectName("metric");
+        auto *row = new QHBoxLayout(card);
+        auto *texts = new QVBoxLayout();
+        auto *name = new QLabel(title, card);
+        name->setStyleSheet("font-size:15px;font-weight:800;");
+        auto *detail = new QLabel(description, card);
+        detail->setWordWrap(true);
+        detail->setStyleSheet("color:#92929b;");
+        texts->addWidget(name);
+        texts->addWidget(detail);
+        auto *button = new QPushButton("Open", card);
+        button->setMinimumWidth(90);
+        connect(button, &QPushButton::clicked, this, [this, tool, label] {
+            launchSettingsTool(tool, label);
+        });
+        row->addLayout(texts, 1);
+        row->addWidget(button);
+        contentLayout->addWidget(card);
+    }
+
+    void showAppearance() {
+        clearContent();
+        addSectionTitle("Personalization", "Make Redro feel consistent across your desktop.");
+        auto *card = new QFrame(content);
+        card->setObjectName("metric");
+        auto *box = new QVBoxLayout(card);
+        auto *title = new QLabel("Redro appearance", card);
+        title->setStyleSheet("font-size:17px;font-weight:800;");
+        auto *description = new QLabel("Choose charcoal and red dark mode or white and red light mode. GTK applications and the Control Center follow the selected mode.", card);
+        description->setWordWrap(true);
+        auto *buttons = new QHBoxLayout();
+        auto *dark = new QPushButton("Redro Dark", card);
+        auto *light = new QPushButton("Redro Light", card);
+        dark->setMinimumHeight(48);
+        light->setMinimumHeight(48);
+        buttons->addWidget(dark);
+        buttons->addWidget(light);
+        connect(dark, &QPushButton::clicked, this, [this] { setRedroTheme(true); });
+        connect(light, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
+        box->addWidget(title);
+        box->addWidget(description);
+        box->addLayout(buttons);
+        contentLayout->addWidget(card);
+        addActionCard("GTK appearance", "Open XFCE theme and icon settings.", "xfce4-appearance-settings", "Appearance settings");
+        addActionCard("Window decorations", "Configure title bars, buttons and focus behavior.", "xfwm4-settings", "Window manager");
+        addActionCard("Desktop background", "Choose wallpaper and desktop icon behavior.", "xfdesktop-settings", "Desktop settings");
+        contentLayout->addStretch();
+    }
+
+    void showDevices() {
+        clearContent();
+        addSectionTitle("Devices", "Manage connected hardware and input/display preferences.");
+        addActionCard("Display and monitors", "Resolution, refresh rate and monitor arrangement.", "xfce4-display-settings", "Display settings");
+        addActionCard("Keyboard", "Keyboard layout, shortcuts and repeat behavior.", "xfce4-keyboard-settings", "Keyboard settings");
+        addActionCard("Mouse and touchpad", "Pointer speed, buttons and touchpad behavior.", "xfce4-mouse-settings", "Mouse settings");
+        addActionCard("Power management", "Screen blanking, power profile and battery behavior.", "xfce4-power-manager-settings", "Power settings");
+        addActionCard("File manager", "Browse disks, removable media and mounted devices.", "nemo", "Nemo");
+        contentLayout->addStretch();
+    }
+
+    void showNetwork() {
+        clearContent();
+        addSectionTitle("Network", "Network status and connection management.");
+        addMetric("Connection", readNetworkSummary());
+        addActionCard("Connections", "Manage Wi-Fi, Ethernet, VPN and saved connections.", "nm-connection-editor", "Network connections");
+        addActionCard("Network indicator", "Open the NetworkManager tray applet.", "nm-applet", "Network applet");
+        contentLayout->addStretch();
+    }
+
+    void showSound() {
+        clearContent();
+        addSectionTitle("Sound", "Audio output and input controls.");
+        addMetric("Current output", readAudioSummary());
+        addActionCard("Volume mixer", "Control application volume, output devices and input sources.", "pavucontrol", "Audio mixer");
+        contentLayout->addStretch();
+    }
+
+    void showSystem() {
+        clearContent();
+        addSectionTitle("System", "Hardware, operating system and resource information.");
+        QStorageInfo root(QDir::rootPath());
+        addMetric("Operating system", QSysInfo::prettyProductName().isEmpty() ? "Linux" : QSysInfo::prettyProductName());
+        addMetric("Kernel", QSysInfo::kernelVersion());
+        addMetric("Architecture", QSysInfo::currentCpuArchitecture());
+        addMetric("Processor", readCpuModel());
+        addMetric("Memory", readMemorySummary());
+        addMetric("Root filesystem", root.isValid()
+            ? QString::number(root.bytesTotal() / (1024 * 1024 * 1024)) + " GB total · " +
+              QString::number(root.bytesAvailable() / (1024 * 1024 * 1024)) + " GB free"
+            : "Unavailable");
+        addMetric("Uptime", readSystemUptime());
+        addMetric("Battery", readBatterySummary());
+        contentLayout->addStretch();
+    }
+
+    void showAbout() {
+        clearContent();
+        addSectionTitle("About Redro OS", "A community-driven Arch Linux desktop built around XFCE and Redro's native tools.");
+        auto *card = new QFrame(content);
+        card->setObjectName("metric");
+        auto *box = new QVBoxLayout(card);
+        auto *brand = new QLabel("REDRO OS", card);
+        brand->setStyleSheet("font-size:28px;font-weight:900;color:#d52d3b;letter-spacing:2px;");
+        auto *summary = new QLabel("Redro combines XFCE, Nemo, Papirus icons and a native Qt 6 Control Center. Its modular core is designed for desktop, hardware and industrial integrations.", card);
+        summary->setWordWrap(true);
+        auto *details = new QLabel("Desktop: XFCE\nFile manager: Nemo\nControl Center: Qt 6\nBase: Arch Linux", card);
+        details->setWordWrap(true);
+        box->addWidget(brand);
+        box->addWidget(summary);
+        box->addWidget(details);
+        contentLayout->addWidget(card);
         contentLayout->addStretch();
     }
 
