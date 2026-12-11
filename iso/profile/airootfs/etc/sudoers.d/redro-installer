@@ -1,0 +1,1 @@
+redro ALL=(root) NOPASSWD: /usr/local/bin/redro-installer-launcher ""
