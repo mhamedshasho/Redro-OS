@@ -939,6 +939,7 @@ private:
                 profiles->addItem(name, name);
                 profiles->setItemData(profiles->count() - 1, type, Qt::ToolTipRole);
             }
+            if (profiles->count() == 0) profiles->addItem(redroText("No saved connections", "لا توجد اتصالات محفوظة"), QString());
         };
         connect(wifiOn, &QPushButton::clicked, this, [=] {
             run("nmcli", {"radio", "wifi", "on"});
@@ -1021,13 +1022,21 @@ private:
                 const QStringList fields = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
                 if (fields.size() >= 2) outputs->addItem(fields[1], fields[1]);
             }
+            const QString defaultSink = run("pactl", {"get-default-sink"});
+            const int sinkIndex = outputs->findData(defaultSink);
+            if (sinkIndex >= 0) outputs->setCurrentIndex(sinkIndex);
+            if (outputs->count() == 0) outputs->addItem(redroText("No output devices found", "لم يتم العثور على أجهزة إخراج"), QString());
             const QString sourceRows = run("pactl", {"list", "short", "sources"});
             for (const QString &line : sourceRows.split('\n', Qt::SkipEmptyParts)) {
                 const QStringList fields = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
                 if (fields.size() >= 2 && !fields[1].endsWith(".monitor")) inputs->addItem(fields[1], fields[1]);
             }
+            const QString defaultSource = run("pactl", {"get-default-source"});
+            const int sourceIndex = inputs->findData(defaultSource);
+            if (sourceIndex >= 0) inputs->setCurrentIndex(sourceIndex);
+            if (inputs->count() == 0) inputs->addItem(redroText("No input devices found", "لم يتم العثور على أجهزة إدخال"), QString());
             volumeLabel->setText(run("wpctl", {"get-volume", "@DEFAULT_AUDIO_SINK@"}));
-            if (volumeLabel->text().isEmpty()) volumeLabel->setText(readAudioSummary());
+            if (volumeLabel->text().isEmpty()) volumeLabel->setText(redroText("Audio service unavailable.", "خدمة الصوت غير متاحة."));
         };
         connect(outputs, qOverload<int>(&QComboBox::activated), this, [=](int) {
             const QString name = outputs->currentData().toString();
