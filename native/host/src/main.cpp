@@ -841,7 +841,7 @@ private:
         addActionCard("Keyboard", redroText("Keyboard layout, shortcuts and repeat behavior.", "تخطيط لوحة المفاتيح والاختصارات وسلوك تكرار المفاتيح."), "xfce4-keyboard-settings", redroText("Keyboard settings", "إعدادات لوحة المفاتيح"));
         addActionCard(redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), redroText("Pointer speed, buttons and touchpad behavior.", "سرعة المؤشر والأزرار وسلوك لوحة اللمس."), "xfce4-mouse-settings", redroText("Mouse settings", "إعدادات الفأرة"));
         addActionCard(redroText("Power management", "إدارة الطاقة"), redroText("Screen blanking, power profile and battery behavior.", "إطفاء الشاشة ووضع الطاقة وسلوك البطارية."), "xfce4-power-manager-settings", redroText("Power settings", "إعدادات الطاقة"));
-        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", redroText(redroText("Nemo", "Nemo"), redroText("Nemo", "Nemo")));
+        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", "Nemo");
         contentLayout->addStretch();
     }
 
