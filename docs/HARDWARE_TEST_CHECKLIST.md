@@ -31,7 +31,9 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 - [ ] Confirm the Bluetooth service can be enabled from Redro Control Center.
 - [ ] Confirm adapter power state is displayed and can be toggled.
 - [ ] Start and stop device discovery.
+- [ ] Enable the BlueZ pairing agent.
 - [ ] Pair and trust a test device; complete any system pairing confirmation prompt.
+- [ ] Confirm each Bluetooth action reports success or failure in the page.
 - [ ] Connect and disconnect a paired device.
 - [ ] Confirm a missing adapter or inactive service is reported clearly.
 
