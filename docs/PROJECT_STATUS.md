@@ -8,7 +8,8 @@
 
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
 - XFCE and SDDM packages are configured as the live desktop session.
-- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
+- Initial XFCE defaults are staged in the skeleton user's xfconf channels:- Nemo and Papirus icon-theme packages are staged in the live package list. New-user XFCE defaults select Nemo as the preferred file manager and Papirus-Dark as the icon theme; source-level configuration is committed, but clean-package and live-session validation remain pending.
+ Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
 - Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
