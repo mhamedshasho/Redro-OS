@@ -60,6 +60,7 @@
 
 ## Phase 5 — Testing ISO and validation
 - [x] Add an explicit opt-in Archiso testing workflow on `work/iso-testing-readiness`.
+- [x] Add a dependent QEMU smoke-test job for legacy BIOS and UEFI boots, including checksum verification and retained boot evidence.
 - [x] Keep testing builds artifact-only; do not publish GitHub Releases automatically.
 - [x] Build the native Redro package from the selected branch and stage it in a temporary CI-only local package repository.
 - [x] Include Nemo as the default file manager and Papirus-Dark as the live icon theme.
