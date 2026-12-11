@@ -39,7 +39,9 @@ jobs:
           { printf '%s\n' '[redro]' 'SigLevel = Optional TrustAll' 'Server = file:///tmp/redro-repo' ''; cat iso/profile/pacman.conf; } > /tmp/redro-pacman.conf
           install -m 0644 /tmp/redro-pacman.conf iso/profile/pacman.conf
           install -d iso/profile/airootfs/usr/share/redro/installer
-          install -m 0644 /tmp/redro-repo/redro-os-*.pkg.tar.zst iso/profile/airootfs/usr/share/redro/installer/redro-os.pkg.tar.zst
+          package_file="$(find /tmp/redro-repo -maxdepth 1 -type f -name 'redro-os-[0-9]*-x86_64.pkg.tar.zst' -print -quit)"
+          test -n "$package_file"
+          install -m 0644 "$package_file" iso/profile/airootfs/usr/share/redro/installer/redro-os.pkg.tar.zst
       - name: Build bootable Archiso image
         run: |
           set -euo pipefail
