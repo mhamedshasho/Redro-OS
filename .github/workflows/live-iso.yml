@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(cat VERSION)"
-          grep -Fqx "iso_version=\"$version\"" iso/profile/profiledef.sh
+          [[ "$version" =~ ^[0-9]{4}\.[0-9]+$ ]]
           sed -i "s|#branch=work/architecture-docs-and-validation|#commit=$GITHUB_SHA|" native/host/PKGBUILD
           sed -i "s/^pkgrel=.*/pkgrel=$GITHUB_RUN_NUMBER/" native/host/PKGBUILD
           chown -R builder:builder "$GITHUB_WORKSPACE/native/host"
@@ -121,6 +121,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          version="$(cat VERSION)"
+          sed -i "s/^iso_version=.*/iso_version=\"$version\"/" /tmp/redro-profile/profiledef.sh
           install -d /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
           ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
           ln -s /usr/lib/systemd/system/vboxservice.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/vboxservice.service
@@ -166,6 +168,7 @@ jobs:
           {
             echo "## Redro OS live ISO artifact"
             echo
+            echo "Release: $(cat VERSION)"
             echo "Image: $(basename "${images[0]}")"
             echo "Size: $(du -h "${images[0]}" | cut -f1)"
             echo "Commit: $GITHUB_SHA"
