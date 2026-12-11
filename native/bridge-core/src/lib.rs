@@ -325,3 +325,40 @@ mod identifier_boundary_tests {
         assert_eq!(validate_request(request.as_bytes()), Err(ValidationError::InvalidDesktopId));
     }
 }
+
+
+#[cfg(test)]
+mod ffi_error_code_tests {
+    use super::*;
+
+    #[test]
+    fn c_abi_validator_matches_documented_error_codes() {
+        let cases: &[(&[u8], i32)] = &[
+            (br#"{"version":2,"requestId":"x","method":"apps.list","params":{}}"#, 4),
+            (br#"{"version":1,"requestId":"","method":"apps.list","params":{}}"#, 5),
+            (br#"{"version":1,"requestId":"x","method":"unknown","params":{}}"#, 6),
+            (br#"{"version":1,"requestId":"x","method":"apps.list","params":{"extra":true}}"#, 7),
+            (br#"{"version":1,"requestId":"x","method":"apps.launch","params":{"desktopId":"../bad.desktop"}}"#, 8),
+        ];
+        for (request, expected) in cases {
+            let actual = unsafe {
+                redro_bridge_validate_request(request.as_ptr(), request.len())
+            };
+            assert_eq!(actual, *expected);
+        }
+        let malformed = br#"{"version":"invalid"}"#;
+        assert_eq!(
+            unsafe { redro_bridge_validate_request(malformed.as_ptr(), malformed.len()) },
+            2
+        );
+    }
+
+    #[test]
+    fn c_abi_validator_rejects_oversized_input_with_code_one() {
+        let request = vec![b'a'; MAX_MESSAGE_BYTES + 1];
+        assert_eq!(
+            unsafe { redro_bridge_validate_request(request.as_ptr(), request.len()) },
+            1
+        );
+    }
+}
