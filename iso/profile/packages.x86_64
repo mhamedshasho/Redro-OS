@@ -43,3 +43,7 @@ xdotool
 xorg-xrandr
 nemo
 zenity
+sudo
+python
+librsvg
+util-linux
