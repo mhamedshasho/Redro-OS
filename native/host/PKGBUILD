@@ -1,6 +1,7 @@
 pkgname=redro-os
 pkgver=0.1.1
 pkgrel=1
+options=(!debug)
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"

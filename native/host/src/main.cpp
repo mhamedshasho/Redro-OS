@@ -256,6 +256,7 @@ private:
         clearContent();
         QStorageInfo storage(QDir::rootPath());
         addMetric("Redro version", readRedroVersion());
+        addMetric("Update channel", "redro-testing (installed systems)");
         addMetric("Operating system", QSysInfo::prettyProductName().isEmpty()
             ? "Linux" : QSysInfo::prettyProductName());
         addMetric("Kernel", QSysInfo::kernelVersion());
@@ -276,7 +277,6 @@ private:
         auto *quickLayout = new QHBoxLayout(quickControls);
         auto *networkButton = new QPushButton("Open network settings", quickControls);
         auto *audioButton = new QPushButton("Open audio mixer", quickControls);
-        auto *updatesButton = new QPushButton("Check for updates", quickControls);
         connect(networkButton, &QPushButton::clicked, this, [this] {
             launchSettingsTool("nm-connection-editor", "Network settings");
         });
@@ -285,10 +285,6 @@ private:
         });
         quickLayout->addWidget(networkButton);
         quickLayout->addWidget(audioButton);
-        quickLayout->addWidget(updatesButton);
-        connect(updatesButton, &QPushButton::clicked, this, [this] {
-            launchSettingsTool("xfce4-terminal", "System updates", {"--command=sudo pacman -Syu"});
-        });
         contentLayout->addWidget(quickControls);
         contentLayout->addStretch();
     }
