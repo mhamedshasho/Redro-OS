@@ -10,6 +10,7 @@ on:
     paths:
       - "iso/profile/**"
       - "VERSION"
+      - "native/host/PKGBUILD"
       - "iso/installer/**"
       - ".github/workflows/live-iso.yml"
 
