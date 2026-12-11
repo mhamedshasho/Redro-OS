@@ -1,6 +1,13 @@
 name: Redro live ISO
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "iso/**"
+      - "native/host/**"
+      - ".github/workflows/live-iso.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,7 +19,6 @@ concurrency:
 
 jobs:
   build-iso:
-    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     container:
@@ -24,6 +30,24 @@ jobs:
         run: |
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
+          bash -n iso/profile/airootfs/usr/local/bin/redro-installer
+          python3 -m py_compile iso/profile/airootfs/usr/local/bin/redro-widget-position-watch
+          grep -Fq 'redro-welcome.desktop' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq 'redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          grep -Fq 'Redro-Dark' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+          grep -Fq 'Papirus-Dark' iso/profile/airootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+          grep -Fq 'Add more widgets' native/host/src/main.cpp
+          grep -Fq 'redro-widget-position-watch' native/host/src/main.cpp
+          grep -Fq 'showRedroWelcome' native/host/src/main.cpp
+          grep -Fq 'Redro-Dark' native/host/src/main.cpp
+          test -s iso/profile/airootfs/usr/share/themes/Redro-Dark/gtk-3.0/gtk.css
+          test -s iso/profile/airootfs/usr/share/themes/Redro-Light/gtk-3.0/gtk.css
+          test -s iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg
+          test -s iso/profile/airootfs/usr/share/applications/redro-installer.desktop
+          test -s iso/profile/airootfs/etc/default/grub
+          test -s iso/profile/airootfs/usr/share/grub/themes/redro/theme.txt
+          grep -qx 'archinstall' iso/profile/packages.x86_64
+          grep -qx 'redro-os' iso/profile/packages.x86_64
           grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
           grep -q 'dbus-run-session -- sh -c' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
@@ -40,8 +64,7 @@ jobs:
             grep -qx "$package" iso/profile/packages.x86_64
           done
           ! grep -Eiq '(^|[-_])(ai|llm|ollama|openai)([-_]|$)' iso/profile/packages.x86_64
-          ! grep -Eq '^(redro-os|openbox|webkitgtk|gtk4)$' iso/profile/packages.x86_64
-          ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
+          ! grep -Eq '^(openbox|webkitgtk|gtk4)          ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
@@ -51,7 +74,19 @@ jobs:
           grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
       - name: Install ISO build dependencies
         run: |
-          pacman -Syu --noconfirm --needed archiso syslinux
+          pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
+      - name: Build Redro native desktop package for this commit
+        run: |
+          set -euo pipefail
+          useradd --create-home builder
+          install -d -o builder -g builder /tmp/redro-pkgbuild
+          cp native/host/PKGBUILD /tmp/redro-pkgbuild/PKGBUILD
+          chown -R builder:builder /tmp/redro-pkgbuild
+          su builder -s /bin/bash -c "cd /tmp/redro-pkgbuild && makepkg --cleanbuild --noconfirm"
+          install -d /tmp/redro-local
+          cp /tmp/redro-pkgbuild/*.pkg.tar.zst /tmp/redro-local/
+          repo-add /tmp/redro-local/redro-local.db.tar.gz /tmp/redro-local/*.pkg.tar.zst
+          test -s /tmp/redro-local/redro-local.db
       - name: Smoke-test read-only hardware inventory
         run: |
           report="$(bash iso/profile/airootfs/usr/local/bin/redro-hardware-scan)"
@@ -67,6 +102,127 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          { printf '%s\\n' '[redro-local]' 'SigLevel = Optional DatabaseOptional' 'Server = file:///tmp/redro-local' ''; cat /tmp/redro-profile/pacman.conf; } > /tmp/redro-profile/pacman.conf.new
+          mv /tmp/redro-profile/pacman.conf.new /tmp/redro-profile/pacman.conf
+          install -d /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
+          install -d /tmp/redro-profile/airootfs/usr/share/pixmaps
+          install -d /tmp/redro-profile/airootfs/usr/share/redro/branding
+          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          install -m 0644 "$GITHUB_WORKSPACE/file_000000000d5482128af9d40d6d2cf02a.png" /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
+          install -m 0644 "$GITHUB_WORKSPACE/images (2).jpeg" /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
+          test -s /tmp/redro-profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
+          test -s /tmp/redro-profile/airootfs/usr/share/pixmaps/redro-logo.png
+          test -s /tmp/redro-profile/airootfs/usr/share/redro/branding/redro-icon-sheet.jpeg
+          mkdir -p /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
+          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -s /usr/lib/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          test -L /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+      - name: Build bootable Redro live ISO
+        run: |
+          mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
+      - name: Validate ISO output and boot catalog
+        run: |
+          shopt -s nullglob
+          images=(out/*.iso)
+          test "${#images[@]}" -eq 1
+          test -s "${images[0]}"
+          file "${images[0]}"
+          xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
+          sha256sum "${images[0]}" > "${images[0]}.sha256"
+          cat "${images[0]}.sha256"
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-live-x86_64-iso
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: ${{ needs.build-iso.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    needs: build-iso
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: redro-live-x86_64-iso
+          path: release-assets
+      - name: Publish build to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: redro-build-${{ github.run_number }}
+          name: Redro OS — ISO Build ${{ github.run_number }}
+          body: |
+            ## إصدار بناء تلقائي من Redro OS
+
+            - رقم البناء: ${{ github.run_number }}
+            - Commit: \`${{ github.sha }}\`
+            - الفرع: \`${{ github.ref_name }}\`
+            - المعمارية: x86_64
+            - سطح المكتب: XFCE أصلي (X11)
+            - الملفات: ISO وصمة SHA-256
+
+            ### حالة الاختبار
+            هذا إصدار تجريبي تلقائي. نجاح البناء لا يثبت نجاح الإقلاع أو التثبيت أو توافق العتاد. راجع صفحة المشروع وحالة الاختبارات قبل الاستخدام.
+
+            ### التحقق
+            استخدم ملف SHA-256 المرفق للتحقق من سلامة التنزيل.
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: |
+            release-assets/*.iso
+            release-assets/*.iso.sha256
+          fail_on_unmatched_files: true
+ iso/profile/packages.x86_64
+          ! grep -Eq 'openbox-session|redro-host' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.xinitrc
+          grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
+          grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
+          grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
+          grep -Fq 'quiet loglevel=3' iso/profile/syslinux/archiso_sys-linux.cfg
+          test -s "file_000000000d5482128af9d40d6d2cf02a.png"
+          test -s "images (2).jpeg"
+          grep -Fq '/usr/share/backgrounds/redro/redro-wallpaper.png' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+      - name: Install ISO build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed archiso syslinux xorriso git base-devel cmake ninja gcc pkgconf qt6-base glib2 zram-generator rust
+      - name: Build Redro native desktop package for this commit
+        run: |
+          set -euo pipefail
+          useradd --create-home builder
+          install -d -o builder -g builder /tmp/redro-pkgbuild
+          cp native/host/PKGBUILD /tmp/redro-pkgbuild/PKGBUILD
+          chown -R builder:builder /tmp/redro-pkgbuild
+          su builder -s /bin/bash -c "cd /tmp/redro-pkgbuild && makepkg --cleanbuild --noconfirm"
+          install -d /tmp/redro-local
+          cp /tmp/redro-pkgbuild/*.pkg.tar.zst /tmp/redro-local/
+          repo-add /tmp/redro-local/redro-local.db.tar.gz /tmp/redro-local/*.pkg.tar.zst
+          test -s /tmp/redro-local/redro-local.db
+      - name: Smoke-test read-only hardware inventory
+        run: |
+          report="$(bash iso/profile/airootfs/usr/local/bin/redro-hardware-scan)"
+          grep -Fq 'Redro OS hardware inventory' <<< "$report"
+          grep -Fq 'PCI graphics devices' <<< "$report"
+          grep -Fq 'PCI network devices' <<< "$report"
+          grep -Fq 'PCI audio devices' <<< "$report"
+          grep -Fq 'USB devices' <<< "$report"
+          grep -Fq 'Storage devices' <<< "$report"
+          grep -Fq 'Network interfaces' <<< "$report"
+          grep -Fq 'This report is read-only' <<< "$report"
+      - name: Prepare live profile
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          { printf '%s\\n' '[redro-local]' 'SigLevel = Optional DatabaseOptional' 'Server = file:///tmp/redro-local' ''; cat /tmp/redro-profile/pacman.conf; } > /tmp/redro-profile/pacman.conf.new
+          mv /tmp/redro-profile/pacman.conf.new /tmp/redro-profile/pacman.conf
           install -d /tmp/redro-profile/airootfs/usr/share/backgrounds/redro
           install -d /tmp/redro-profile/airootfs/usr/share/pixmaps
           install -d /tmp/redro-profile/airootfs/usr/share/redro/branding
