@@ -14,6 +14,7 @@
 #include <QDir>
 #include <QStorageInfo>
 #include <QFont>
+#include <QPalette>
 #include <QFrame>
 #include <QList>
 #include <QString>
@@ -577,29 +578,54 @@ private:
     }
 
     void applyRedroStyle(bool dark) {
-        if (dark) {
-            setStyleSheet(
-                "QMainWindow,QWidget { background:#171719; color:#f4f4f5; }"
-                "#sidebar { background:#202023; }"
-                "#brand { color:#ef3f4d; font-size:26px; font-weight:800; padding:18px 8px; }"
-                "#heading { color:#ef3f4d; font-size:25px; font-weight:700; padding:8px; }"
-                "#navButton,QPushButton { background:#2b2b30; border:0; border-radius:8px; padding:11px; text-align:left; }"
-                "#navButton:hover,QPushButton:hover { background:#791c24; }"
-                "#metric { background:#252529; border:1px solid #39393f; border-radius:10px; padding:18px; }"
-                "QLineEdit,QListWidget { background:#222226; border:1px solid #3b3b42; border-radius:8px; padding:8px; }"
-            );
-        } else {
-            setStyleSheet(
-                "QMainWindow,QWidget { background:#f5f5f6; color:#202024; }"
-                "#sidebar { background:#e8e8eb; }"
-                "#brand { color:#c92736; font-size:26px; font-weight:800; padding:18px 8px; }"
-                "#heading { color:#c92736; font-size:25px; font-weight:700; padding:8px; }"
-                "#navButton,QPushButton { background:#dedee3; color:#202024; border:0; border-radius:8px; padding:11px; text-align:left; }"
-                "#navButton:hover,QPushButton:hover { background:#f2c9cd; }"
-                "#metric { background:#ffffff; border:1px solid #d6d6dc; border-radius:10px; padding:18px; }"
-                "QLineEdit,QListWidget { background:#ffffff; color:#202024; border:1px solid #c9c9d0; border-radius:8px; padding:8px; }"
-            );
-        }
+        const QColor window = dark ? QColor("#171719") : QColor("#f5f5f6");
+        const QColor surface = dark ? QColor("#202024") : QColor("#ffffff");
+        const QColor raised = dark ? QColor("#2b2b30") : QColor("#eeeeF1");
+        const QColor foreground = dark ? QColor("#f4f4f5") : QColor("#202024");
+        const QColor muted = dark ? QColor("#b8b8c0") : QColor("#666670");
+        const QColor border = dark ? QColor("#3b3b43") : QColor("#d6d6dc");
+        const QColor accent = dark ? QColor("#d52d3b") : QColor("#c92736");
+        const QColor hover = dark ? QColor("#791c24") : QColor("#f3c5ca");
+        QPalette palette;
+        palette.setColor(QPalette::Window, window);
+        palette.setColor(QPalette::WindowText, foreground);
+        palette.setColor(QPalette::Base, surface);
+        palette.setColor(QPalette::AlternateBase, raised);
+        palette.setColor(QPalette::Text, foreground);
+        palette.setColor(QPalette::Button, raised);
+        palette.setColor(QPalette::ButtonText, foreground);
+        palette.setColor(QPalette::Highlight, accent);
+        palette.setColor(QPalette::HighlightedText, QColor("#ffffff"));
+        palette.setColor(QPalette::PlaceholderText, muted);
+        setPalette(palette);
+        const QString bg = window.name();
+        const QString panel = surface.name();
+        const QString button = raised.name();
+        const QString text = foreground.name();
+        const QString secondary = muted.name();
+        const QString line = border.name();
+        const QString red = accent.name();
+        const QString over = hover.name();
+        setStyleSheet(
+            "QMainWindow,QWidget { background:" + bg + "; color:" + text + "; }"
+            "QWidget#sidebar { background:" + panel + "; border-right:1px solid " + line + "; }"
+            "QLabel#brand { background:transparent; color:" + red + "; font-size:26px; font-weight:900; padding:18px 8px; }"
+            "QLabel#heading { background:transparent; color:" + red + "; font-size:25px; font-weight:800; padding:8px; }"
+            "QLabel { background:transparent; }"
+            "QPushButton { background:" + button + "; color:" + text + "; border:1px solid " + line + "; border-radius:8px; padding:11px; }"
+            "QPushButton:hover { background:" + over + "; border-color:" + red + "; }"
+            "QPushButton:checked { background:" + red + "; color:#ffffff; }"
+            "QPushButton#navButton { text-align:left; border:0; }"
+            "QFrame#metric { background:" + panel + "; border:1px solid " + line + "; border-radius:10px; padding:18px; }"
+            "QLineEdit,QListWidget,QTreeWidget,QTableWidget,QPlainTextEdit,QTextEdit,QComboBox { background:" + panel + "; color:" + text + "; border:1px solid " + line + "; border-radius:8px; padding:8px; selection-background-color:" + red + "; selection-color:#ffffff; }"
+            "QComboBox QAbstractItemView,QMenu { background:" + panel + "; color:" + text + "; border:1px solid " + line + "; selection-background-color:" + red + "; }"
+            "QCheckBox,QRadioButton { background:transparent; color:" + text + "; spacing:8px; }"
+            "QHeaderView::section { background:" + button + "; color:" + text + "; border:0; padding:7px; }"
+            "QScrollBar:vertical { background:" + bg + "; width:10px; margin:0; }"
+            "QScrollBar::handle:vertical { background:" + secondary + "; border-radius:5px; min-height:24px; }"
+            "QToolTip { background:" + panel + "; color:" + text + "; border:1px solid " + line + "; padding:5px; }"
+            "QMessageBox,QDialog { background:" + bg + "; color:" + text + "; }"
+        );
     }
 
     void setRedroTheme(bool dark) {
