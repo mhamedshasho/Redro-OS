@@ -25,6 +25,7 @@ static void test_invalid_identifiers(void) {
         "org.example.Editor",
         "org/example.desktop",
         "org example.desktop",
+        "org.exämple.desktop",
         "org;example.desktop",
         "org.example.desktop/..",
         NULL
