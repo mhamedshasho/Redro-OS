@@ -26,6 +26,15 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 - [ ] Check that every page remains reachable and scrollable.
 - [ ] Check that long Arabic labels do not overlap buttons or cards.
 
+## Bluetooth
+
+- [ ] Confirm the Bluetooth service can be enabled from Redro Control Center.
+- [ ] Confirm adapter power state is displayed and can be toggled.
+- [ ] Start and stop device discovery.
+- [ ] Pair and trust a test device; complete any system pairing confirmation prompt.
+- [ ] Connect and disconnect a paired device.
+- [ ] Confirm a missing adapter or inactive service is reported clearly.
+
 ## Network
 
 - [ ] Confirm NetworkManager is active.
@@ -67,7 +76,7 @@ This checklist is for manual validation on a real PC or virtual machine. Automat
 ## Known scope limits to record
 
 - Wi-Fi onboarding for a brand-new network (including password entry) is not yet implemented in the Redro network page.
-- Bluetooth pairing is not yet implemented in the Redro network page.
+- Bluetooth controls are available in a dedicated Redro page; pairing still depends on BlueZ/system confirmation prompts and must be validated on hardware.
 - Per-application audio mixing is not yet implemented in the Redro sound page.
 - Some device settings still open native XFCE settings tools.
 - External application menus and dialogs depend on their upstream localization.
