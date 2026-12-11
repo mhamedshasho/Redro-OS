@@ -1,78 +1,51 @@
-> **Release note (2026-12-11):** GitHub Releases contains a non-prerelease `v2026.1` with an x86_64 ISO and SHA-256 sidecar. This confirms that an ISO artifact was published; it does **not** by itself prove successful boot, installation, hardware compatibility, or production readiness. Keep the completion gate below in force until those checks are documented.
-
 # Redro OS — Project Status
 
-## Current development phase
+Last reviewed: 2026-12-11
 
-**ISO builds and ISO releases are paused.** The project is now focused on completing and validating the native frontend and backend before producing another image. The ISO workflow is intentionally disabled; do not enable it as part of routine frontend/backend work.
+## Current development state
 
-## Implemented foundations
+The project is back in active ISO integration on `main`. The current pipeline builds the native Redro package, stages it in a temporary local Arch repository, builds an Archiso image, validates the ISO output and BIOS/UEFI boot catalog, and uploads a testing artifact. A successful package build or ISO build is not proof of a successful live desktop or a completed installation.
 
-- Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
-- XFCE and SDDM packages are configured as the live desktop session.
-- Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
-- Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
-- NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
-- Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
-- Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
-- Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
-- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted and shows an explicit empty-search state; catalog memory is released when the window closes.
-- The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
-- Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
-- Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
-- The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
-- The host and bridge have CI build/test workflows, but compilation is not runtime verification.
-- `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
+## Implemented in the current source
 
-## Frontend decision
+- XFCE is the real desktop session; the browser-based desktop remains a prototype only.
+- Native Qt 6 `redro-shell` Control Center with system overview, application catalog, desktop settings, theme selection, widget controls, and a package-update terminal action.
+- Redro Dark and Redro Light GTK 3 themes, Papirus icon selection, Redro XFWM defaults, and a new Redro SVG wallpaper.
+- XFCE defaults for Nemo, panel layout, desktop icons, wallpaper, and autostart.
+- Three Conky widgets: clock, calendar, and system monitor. Their positions are tracked after dragging; show/hide acts immediately and can be reversed.
+- Add more widgets imports a Conky configuration file and registers it for startup.
+- Redro Welcome is launched on first login for the live account and is packaged into `/etc/skel` for newly installed users.
+- Live desktop includes an Install Redro OS desktop shortcut and application-menu entry.
+- Installer currently uses Archinstall's interactive text interface. After Archinstall completes with the target still mounted at `/mnt`, the wrapper installs the bundled Redro package, enables NetworkManager and SDDM, applies Redro user defaults, and configures the Redro GRUB theme when GRUB is present.
+- The Redro package carries the native shell, GTK themes, wallpaper, GRUB theme, widget helpers, and XFCE user defaults into the installed system.
+- The Control Center's update action invokes `sudo pacman -Syu` in a terminal. It updates configured Arch repositories only.
 
-- XFCE is the selected desktop environment; Redro-specific control-center UI is a separate native Qt 6 application.
-- The HTML/CSS/JavaScript desktop is a visual prototype only; it is not the OS and must not be presented as the production desktop.
-- The earlier GTK4 host has been superseded by the XFCE/Qt 6 architecture. No WebKit or browser runtime is part of the production desktop.
-- XFCE is the real desktop environment and remains the usable desktop baseline while Redro's optional Qt control center is developed.
-- The GitHub Pages website remains a documentation/download portal only.
+## Important limitations
 
-## Backend decision
+- The installer is **not Calamares** and is not a graphical installer. It is an Archinstall TUI with a Redro post-install step.
+- The post-install wrapper depends on Archinstall leaving the completed target mounted at `/mnt`. This needs end-to-end testing before claiming installation reliability.
+- No physical-machine installation has been performed by CI. Hardware compatibility, bootloader behavior on real firmware, Wi-Fi, graphics, audio, suspend, and storage must be checked on supported hardware.
+- The ISO workflow validates the boot catalog, not a full successful BIOS/UEFI desktop boot unless a separate VM boot test is recorded.
+- The current updater is a temporary package-manager entry point. There is no signed Redro package repository, graphical transaction preview, changelog feed, or dedicated privileged update service.
+- Arabic translation and complete RTL review remain incomplete.
+- Redro Control Center and widget behavior still require interactive XFCE runtime verification.
 
-- Keep the Rust bridge core small and strictly validated.
-- Keep normal user-session operations separate from privileged administration.
-- Do not add arbitrary shell execution, arbitrary file access, package-manager commands, or root access to the UI bridge.
-- Package updates, installer operations, power controls, and account management need independent authorization designs and explicit user confirmation.
-- No AI components are part of the initial OS.
+## Automated checks
 
-## Known gaps
+The native workflow runs Rust bridge tests, JavaScript transport tests, and a Qt 6 build. The Arch package workflow builds the package as an unprivileged user. The ISO workflow checks live setup, assets, package assembly, ISO generation, checksum, and BIOS/UEFI boot catalog.
 
-| Area | Current state | Required work |
-|---|---|---|
-| Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
-| Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
-| App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
-| System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
-| Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify theme availability, panel commands, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
-| Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
-| Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
-| Hardware validation | Scanner only | Test representative graphics, Wi-Fi, audio, storage, and power behavior. |
-| Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design and test an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports. |
+CI results must be tied to the exact commit and run URL. Do not mark runtime or installer acceptance items passed based only on compilation.
 
-## Completion gate before ISO resumes
+## Release gate
 
-1. Native Qt 6 control center builds and launches in an XFCE session.
-2. Backend API contracts are documented and covered by automated tests.
-3. Frontend-to-backend integration works without WebKit or a browser runtime.
-4. App discovery and launch are verified in a real Linux session.
-5. Error handling, accessibility, keyboard navigation, and RTL behavior are reviewed.
-6. No unsafe privileged operation is exposed through the unprivileged bridge.
-7. Project owner explicitly approves resuming ISO builds.
+Do not call the next ISO stable or ready for broad physical installation until:
+1. The current ISO build and checksum validation succeed.
+2. BIOS and UEFI boot to the live desktop in a repeatable smoke test.
+3. Welcome, themes, wallpaper, Nemo, panel, and widgets are visually checked in XFCE.
+4. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
+5. The installed system boots from disk, shows the first-login Welcome, and starts the Redro desktop.
+6. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.
 
-## Costs
+## Update policy
 
-The project currently relies on GitHub repository hosting, GitHub Pages, Actions, and Releases. Availability, quotas, artifact retention, and storage limits depend on GitHub's current plan and policies. Practical costs include developer time, electricity, internet access, and test hardware. No paid subscription or user fee is currently announced.
-
-## Team
-
-- **Mhamed Shasho** — project creator.
-- **Safaa Alkadoar (صفاء القدور)** — mother; acknowledged with love and gratitude.
-- **Husain Sha Sho (حسين شاشو)** — father; acknowledged with love and gratitude.
-
-**Redro** is the project/team identity. The family acknowledgements do not imply technical roles or endorsements beyond what is stated here.
+The ISO is an installation/recovery medium, not the normal update mechanism. The installed system currently uses the configured Arch package repositories. Redro-owned packages are not yet published through a signed production repository.
