@@ -38,5 +38,6 @@ if mountpoint -q /mnt && [[ -f /mnt/etc/os-release ]]; then
 
   printf '%s\n' "Redro desktop setup was applied. You can now reboot into the installed system."
 else
-  printf '%s\n' "No completed installation was detected at /mnt. No post-install changes were made."
+  printf '%s\n' "No completed installation was detected at /mnt. Redro post-install setup did not run." >&2
+  exit 3
 fi
