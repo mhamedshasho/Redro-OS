@@ -8,6 +8,7 @@ on:
       - "iso/**"
       - "native/host/**"
       - ".github/workflows/iso-build.yml"
+      - ".github/workflows/publish-development-release.yml"
   workflow_dispatch:
 
 permissions:
