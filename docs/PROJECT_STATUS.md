@@ -119,3 +119,12 @@ The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHEC
 - Widget preferences are saved in the user's configuration and respected by the XFCE autostart launcher.
 - Default MIME handling for folders is applied with xdg-mime.
 - KDE is not installed or bundled; users who want another desktop environment can install it themselves.
+
+
+### Expanded first-run defaults
+
+- Welcome offers Nemo or Thunar as the folder handler, Firefox as the web browser, Mousepad as the plain-text editor, Redro Papirus or Papirus icons, and Redro/region-based wallpaper selection.
+- Firefox and Mousepad are included in the live package set so the selected MIME defaults point to installed applications.
+- Clock, calendar and system-monitor Conky widgets can be independently enabled or disabled. The new launcher reads `~/.config/redro-widgets.conf` before starting each widget.
+- KDE is not bundled or installed by Redro; users may install another desktop environment themselves.
+- Region wallpaper selection safely falls back to the bundled Redro wallpaper if the corresponding artwork is not present in the image.
