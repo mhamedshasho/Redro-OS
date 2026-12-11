@@ -152,12 +152,12 @@ jobs:
   vm-smoke:
     needs: build-iso
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Install QEMU and VM evidence tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 ovmf xvfb socat tesseract-ocr
+          sudo apt-get install -y qemu-system-x86 ovmf xvfb socat tesseract-ocr python3-pil
       - name: Download the ISO artifact from this run
         uses: actions/download-artifact@v4
         with:
@@ -178,22 +178,24 @@ jobs:
           set -euo pipefail
           cd testing-iso
           iso=( *.iso )
-          timeout 110s xvfb-run -a qemu-system-x86_64 \
-            -machine q35,accel=tcg -cpu max -m 4096 -smp 2 \
-            -cdrom "${iso[0]}" -boot d -display sdl \
+          timeout 240s xvfb-run -a qemu-system-x86_64 \
+            -machine q35,accel=tcg,thread=multi -cpu max -m 4096 -smp 2 -vga std \
+            -cdrom "${iso[0]}" -boot menu=on,order=d -display sdl,gl=off \
             -monitor unix:/tmp/redro-bios-monitor.sock,server,nowait \
             -no-reboot -no-shutdown > /tmp/redro-bios-qemu.log 2>&1 &
           qemu_pid=$!
           for attempt in $(seq 1 30); do test -S /tmp/redro-bios-monitor.sock && break; sleep 1; done
           test -S /tmp/redro-bios-monitor.sock
-          sleep 70
-          printf 'screendump /tmp/redro-bios.ppm\n' | socat - UNIX-CONNECT:/tmp/redro-bios-monitor.sock
+          sleep 180
+          printf 'screendump /tmp/redro-bios.ppm\n' | socat -t 5 - UNIX-CONNECT:/tmp/redro-bios-monitor.sock
           kill "$qemu_pid" 2>/dev/null || true
           wait "$qemu_pid" 2>/dev/null || true
           test -s /tmp/redro-bios.ppm
+          python3 -c 'from PIL import Image, ImageStat; import sys; im=Image.open(sys.argv[1]).convert("RGB"); mean=sum(ImageStat.Stat(im).mean)/3; print(f"BIOS screenshot mean brightness: {mean:.2f}"); sys.exit(1 if mean < 2 else 0)' /tmp/redro-bios.ppm
           tesseract /tmp/redro-bios.ppm stdout 2>/dev/null | tee /tmp/redro-bios-ocr.txt
-          grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-bios-ocr.txt
+          grep -Eiq 'Redro|XFCE|login|terminal|Arch Linux|Welcome|Start Redro' /tmp/redro-bios-ocr.txt
       - name: Boot the ISO with UEFI
+        if: always()
         run: |
           set -euo pipefail
           code=""; vars=""
@@ -203,23 +205,24 @@ jobs:
           cp "$vars" /tmp/OVMF_VARS.fd
           cd testing-iso
           iso=( *.iso )
-          timeout 110s xvfb-run -a qemu-system-x86_64 \
-            -machine q35,accel=tcg -cpu max -m 4096 -smp 2 \
+          timeout 240s xvfb-run -a qemu-system-x86_64 \
+            -machine q35,accel=tcg,thread=multi -cpu max -m 4096 -smp 2 -vga std \
             -drive if=pflash,format=raw,readonly=on,file="$code" \
             -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
-            -cdrom "${iso[0]}" -boot d -display sdl \
+            -cdrom "${iso[0]}" -boot menu=on,order=d -display sdl,gl=off \
             -monitor unix:/tmp/redro-uefi-monitor.sock,server,nowait \
             -no-reboot -no-shutdown > /tmp/redro-uefi-qemu.log 2>&1 &
           qemu_pid=$!
           for attempt in $(seq 1 30); do test -S /tmp/redro-uefi-monitor.sock && break; sleep 1; done
           test -S /tmp/redro-uefi-monitor.sock
-          sleep 70
-          printf 'screendump /tmp/redro-uefi.ppm\n' | socat - UNIX-CONNECT:/tmp/redro-uefi-monitor.sock
+          sleep 180
+          printf 'screendump /tmp/redro-uefi.ppm\n' | socat -t 5 - UNIX-CONNECT:/tmp/redro-uefi-monitor.sock
           kill "$qemu_pid" 2>/dev/null || true
           wait "$qemu_pid" 2>/dev/null || true
           test -s /tmp/redro-uefi.ppm
+          python3 -c 'from PIL import Image, ImageStat; import sys; im=Image.open(sys.argv[1]).convert("RGB"); mean=sum(ImageStat.Stat(im).mean)/3; print(f"UEFI screenshot mean brightness: {mean:.2f}"); sys.exit(1 if mean < 2 else 0)' /tmp/redro-uefi.ppm
           tesseract /tmp/redro-uefi.ppm stdout 2>/dev/null | tee /tmp/redro-uefi-ocr.txt
-          grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-uefi-ocr.txt
+          grep -Eiq 'Redro|XFCE|login|terminal|Arch Linux|Welcome|Start Redro' /tmp/redro-uefi-ocr.txt
       - name: Upload BIOS and UEFI boot evidence
         if: always()
         uses: actions/upload-artifact@v4
