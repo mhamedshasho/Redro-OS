@@ -98,3 +98,13 @@ The project currently relies on GitHub repository hosting, GitHub Pages, Actions
 
 
 The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHECKLIST.md`. It covers first login, Papirus/Redro appearance, RTL, compact Control Center navigation, Nemo, network, sound, storage and device checks. The Arch package workflow successfully built commit `a8de8a16` and uploaded artifact `redro-os-arch-x86_64`; the native Qt build succeeded for commit `893a867a`. These are build results, not a stable OS release or ISO.
+
+
+## Boot menu and first-run welcome polish
+
+- BIOS boot menu uses the Redro-branded Syslinux/vesamenu configuration.
+- UEFI boot menu uses systemd-boot; this repository does not currently ship GRUB.
+- Boot entry labels and timeout defaults were refined for a clearer Redro startup experience.
+- First-run Welcome now applies the selected Arabic/English layout direction, uses a more compact responsive window size, and reduces the regional preview minimum height.
+- Control Center branding is desktop-neutral rather than hard-coding XFCE, supporting the long-term option of additional desktop environments.
+- These are configuration/source changes only; ISO generation remains disabled pending owner approval and device validation.
