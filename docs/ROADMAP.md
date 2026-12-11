@@ -13,10 +13,11 @@
 - [x] Include BIOS Syslinux and UEFI systemd-boot live boot entries.
 - [x] Include XFCE, NetworkManager, PipeWire, firmware, Mesa, and ZRAM.
 - [x] Include a read-only hardware inventory command.
-- [x] Build the native Qt 6 Control Center from the current commit during ISO creation.
-- [x] Configure CI to upload an ISO artifact without publishing a release.
+- [x] Build the native Qt 6 Control Center as the `redro-os` Pacman package from the exact ISO source commit.
+- [x] Configure CI to upload ISO artifacts and publish versioned GitHub Releases from `release/*` branches.
+- [x] Set calendar-based ISO versioning: `2026.1`, `2026.2`, then restart at `2027.1`.
 - [x] Produce an earlier successful ISO artifact.
-- [ ] Build and verify the current Calamares-enabled ISO.
+- [ ] Build and verify the current Calamares-enabled 2026.1 ISO release.
 - [ ] Owner boots the image in a virtual machine and records the result.
 - [x] Include guest integration packages for VirtualBox, QEMU/KVM, SPICE, and VMware.
 - [x] Gate guest services by detected virtualization platform.
@@ -57,10 +58,12 @@
 - [x] Version the Redro package independently of the ISO.
 - [x] Publish a rolling GitHub-hosted testing package repository.
 - [x] Publish machine-readable update metadata with package version, archive size, SHA-256, and source commit.
+- [x] Install the same-commit `redro-os` package into the ISO through Pacman and verify its local package database record.
 - [x] Configure the installed-system pacman repository definition.
 - [x] Verify package installation and required installed files in CI.
 - [ ] Add package/database signing and trusted-key provisioning.
-- [ ] Integrate the repository and package into the installed-system installer.
+- [x] Integrate the Redro repository configuration and managed package into the installed system image.
+- [ ] Verify `sudo pacman -Syu` on a completed VM installation.
 - [ ] Add graphical update UI, changelogs, progress, and transaction history.
 - [ ] Add disk-space preflight and conservative package-cache management.
 - [ ] Add recovery/rollback strategy and test interrupted updates.
@@ -83,4 +86,4 @@
 
 ## Release rule
 
-The current image is an experimental live testing ISO. A successful image build does not prove runtime boot compatibility or installation readiness. Do not call Redro stable until VM installation, first boot, recovery, update security, accessibility, and hardware gates are completed.
+The current 2026.1 image is an experimental release. A successful image build does not prove runtime boot compatibility or installation readiness. Do not call Redro stable until VM installation, first boot, recovery, update security, accessibility, and hardware gates are completed.
