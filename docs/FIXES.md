@@ -16,3 +16,9 @@ This file records verified repository changes. A successful CI build is not proo
 - Added a default XFCE panel profile with application menu, Redro/file-manager/terminal launchers, task list, workspace switcher, system tray, audio indicator, clock, and session actions.
 - Added structural validation for XFCE panel plugin references and launchers, plus a headless XFCE session smoke-test job. The smoke-test result is pending and no physical-hardware runtime claim is made.
 - Made Control Center page content vertically scrollable to improve access to long pages on smaller displays.
+
+- Added native CTest coverage for desktop-entry identifier validation, including malformed IDs, non-ASCII input, and the 255-byte boundary.
+- Improved the Qt application catalog with theme icons, desktop-ID search, keyboard activation, explicit empty-catalog messaging, and refresh accessibility labels.
+- Improved Arabic locale detection using Qt's system locale and LC_ALL/LC_MESSAGES/LANG environment precedence.
+- Restricted widget startup toggles to the three known Redro widgets and made appearance preference write failures visible.
+- Added CPU model fallback through device-tree metadata and displayed root filesystem free space in GiB.

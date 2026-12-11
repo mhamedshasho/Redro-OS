@@ -19,7 +19,9 @@
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
 - [x] Add a native Qt 6 widget manager for enabling/disabling gadget autostart.
 - [x] Implement native application discovery, search, and launch feedback.
-- [ ] Add app categories, icon resolution, and favorites.
+- [x] Add theme-icon resolution, search by application name or desktop ID, catalog refresh, keyboard activation, and explicit empty states.
+- [x] Add native CTest coverage for desktop-entry identifier validation.
+- [ ] Add app categories and favorites.
 - [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
 - [ ] Apply and verify Redro charcoal/black and red design tokens with accessible contrast.
 - [ ] Validate keyboard navigation, scaling, small-screen layout, and modest-hardware performance in a live XFCE session.

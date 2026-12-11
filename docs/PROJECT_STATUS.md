@@ -14,7 +14,7 @@
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
 - Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
-- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted and shows an explicit empty-search state; catalog memory is released when the window closes.
+- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted, displays theme icons when available, searches both display names and desktop IDs, supports keyboard activation, distinguishes an empty catalog from no search matches, and can be refreshed; catalog memory is released when the window closes. A CTest target validates desktop-entry identifier rules.
 - The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
 - Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
 - Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
@@ -44,7 +44,7 @@
 |---|---|---|
 | Native frontend | Not complete | Complete and test the optional native Qt 6 Redro control center in an XFCE session. |
 | Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
-| App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
+| App catalog | Discovery, deterministic sorting, theme icons, name/ID search, refresh, keyboard activation, empty states, and launch feedback | Add categories/favorites and verify icon rendering and launch behavior in a live XFCE session. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
 | Settings | XFCE defaults, a Redro panel profile, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify panel plugin loading, theme availability, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
