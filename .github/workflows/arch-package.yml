@@ -31,7 +31,7 @@ jobs:
         run: |
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
-          su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
+          su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --nodeps --noconfirm"
       - name: Upload Arch package
         uses: actions/upload-artifact@v4
         with:
