@@ -1,12 +1,12 @@
 pkgname=redro-os
-pkgver=0.1.0
-pkgrel=5
+pkgver=0.1.1
+pkgrel=1
 pkgdesc="Redro OS native desktop tools for XFCE"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
 depends=('qt6-base' 'glib2' 'zram-generator')
 makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
-source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git")
+source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#branch=work/architecture-docs-and-validation")
 sha256sums=('SKIP')
 
 build() {

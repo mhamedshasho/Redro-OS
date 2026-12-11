@@ -47,7 +47,7 @@
 - [ ] Design a narrowly scoped privileged service with authorization.
 - [ ] Design updater rollback and recovery.
 
-## Phase 5 — Installer and installed-system experience
+## Phase 5 — Package updates without ISO downloads\n- [x] Version the Redro package independently of the ISO.\n- [x] Publish a rolling testing package repository through GitHub Releases.\n- [x] Configure the installed-system pacman repository definition.\n- [ ] Add package/database signing and trusted-key provisioning.\n- [ ] Integrate package installation and repository setup into the installer.\n- [ ] Add graphical update UI, changelogs, progress, and transaction history.\n- [ ] Add recovery/rollback strategy and test interrupted updates.\n\n## Phase 6 — Installer and installed-system experience
 - [ ] Select and integrate a graphical installer.
 - [ ] Test installation only in a disposable virtual machine.
 - [ ] Verify first boot after installation and persistence.

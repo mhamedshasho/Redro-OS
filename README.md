@@ -42,7 +42,7 @@ The ISO workflow uploads a GitHub Actions artifact. It does not publish a GitHub
     cd native/bridge-core
     cargo test
 
-## Live testing
+## Updates without reinstalling the ISO\n\nRedro is moving toward package-based updates. The rolling `redro-testing` repository publishes versioned Arch packages; once an installed system has the repository configured and `redro-os` installed, routine Redro application fixes are delivered with `sudo pacman -Syu`. The ISO is only the initial bootstrap image. The installer is not integrated yet, and the testing repository is unsigned; see [Update Channel](docs/UPDATE_CHANNEL.md).\n\n## Live testing
 
 - First live test guide: docs/LIVE_TEST_GUIDE.md
 - Live test report: docs/LIVE_TEST_REPORT.md

@@ -2,12 +2,8 @@ name: Arch Linux package
 
 on:
   push:
-    paths:
-      - "native/host/**"
-      - "native/bridge-core/**"
-      - "desktop/prototype/**"
-      - ".github/workflows/arch-package.yml"
-  pull_request:
+    branches:
+      - work/architecture-docs-and-validation
     paths:
       - "native/host/**"
       - "native/bridge-core/**"
@@ -16,7 +12,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: redro-testing-repository
+  cancel-in-progress: true
 
 jobs:
   package:
@@ -32,9 +32,27 @@ jobs:
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
           su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
-      - name: Upload Arch package
-        uses: actions/upload-artifact@v4
+      - name: Assemble rolling testing repository
+        run: |
+          set -euo pipefail
+          mkdir -p repo
+          cp native/host/redro-os-*.pkg.tar.zst repo/
+          repo-add --quiet repo/redro-testing.db.tar.gz repo/*.pkg.tar.zst
+          cp -L repo/redro-testing.db.tar.gz repo/redro-testing.db
+          cp -L repo/redro-testing.files.tar.gz repo/redro-testing.files
+          (cd repo && sha256sum *.pkg.tar.zst *.db *.files > SHA256SUMS)
+          git tag -f testing "$GITHUB_SHA"
+          git push origin refs/tags/testing --force
+      - name: Publish latest testing packages
+        uses: softprops/action-gh-release@v2
         with:
-          name: redro-os-arch-x86_64
-          path: native/host/redro-os-*.pkg.tar.zst
-          if-no-files-found: error
+          tag_name: testing
+          name: Redro OS Testing Updates
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            repo/*.pkg.tar.zst
+            repo/redro-testing.db
+            repo/redro-testing.files
+            repo/SHA256SUMS

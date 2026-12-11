@@ -1,0 +1,33 @@
+# Redro OS update channel
+
+## Goal
+
+The ISO is the initial bootstrap medium. Routine Redro application updates are delivered as Arch packages through the rolling `redro-testing` repository. A tester should not need to download a new ISO for ordinary Control Center fixes.
+
+## Current channel
+
+- Repository: `redro-testing`
+- Package: `redro-os`
+- Initial package version: `0.1.1-1`
+- Repository URL: `https://github.com/mhamedshasho/Redro-OS/releases/download/testing`
+- Publishing: GitHub Actions rebuilds the package and replaces the assets attached to the rolling `testing` prerelease.
+- Update command on an installed system with the repository configured and `redro-os` installed: `sudo pacman -Syu`.
+
+The ISO remains a separate boot/install image. Package updates do not rebuild or replace an existing ISO.
+
+## Important limitations
+
+- The current project does not yet include an installer, so this channel is not yet a complete installed-system experience.
+- The current testing repository accepts unsigned package/database metadata over HTTPS. This is a temporary testing arrangement, not an acceptable stable/public release security model. Package signing and trusted-key provisioning are required before public stable deployment.
+- Updates to the kernel, bootloader, initramfs, partitioning, or installation layout may need special handling. Some changes may require recovery media or a new ISO.
+- The package currently contains the native Redro Control Center and its zram-generator configuration; it is not a full replacement for Arch Linux system repositories.
+
+## Planned update experience
+
+1. Installer configures the Redro package repository and installs the `redro-os` package.
+2. Redro Control Center displays installed version, available version, changelog, and download size.
+3. User confirms an update.
+4. Pacman performs a normal package transaction; no ISO download is involved.
+5. The updater records the result and offers rollback/recovery guidance where supported.
+
+Do not promise automatic rollback until it is implemented and tested.
