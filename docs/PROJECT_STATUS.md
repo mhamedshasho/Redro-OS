@@ -15,7 +15,8 @@
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
 - Rust bridge core validates protocol v1 requests, request identifiers, exact method parameters, desktop-entry identifiers, and message size.
-- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted and shows an explicit empty-search state; catalog memory is released when the window closes.
+- Native Qt 6 host code provides an initial control-center interface and uses GLib/GIO to enumerate and launch visible desktop applications through desktop-entry identifiers. The catalog is alphabetically sorted, refreshed when the Applications page opens, displays available themed icons, and shows an explicit empty-search state; catalog memory is released when the window closes.
+- The Control Center's file-manager shortcut launches Nemo, matching the XFCE preferred-application and XDG folder defaults.
 - The overview reads processor model, memory usage, system uptime, kernel, desktop session, root filesystem free space, battery availability, NetworkManager connectivity, and audio output status using read-only system interfaces and optional command-line status tools.
 - Overview quick actions open the native network connection editor and audio mixer when installed; the settings page also exposes those native tools.
 - Arabic locale detection applies right-to-left layout direction. Full Arabic translation and complete small-screen visual validation remain open.
