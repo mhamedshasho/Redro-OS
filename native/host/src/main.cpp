@@ -83,7 +83,7 @@ static QString readBatterySummary() {
     for (const QString &entry : entries) {
         QFile type(power.filePath(entry + "/type"));
         if (!type.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
-        if (QString::fromUtf8(type.readAll()).trimmed() != "Battery") continue;
+        if (QString::fromUtf8(type.readAll()).trimmed() != redroText("Battery", "البطارية")) continue;
         QFile capacity(power.filePath(entry + "/capacity"));
         if (!capacity.open(QIODevice::ReadOnly | QIODevice::Text)) return "Battery detected";
         const QString value = QString::fromUtf8(capacity.readAll()).trimmed();
@@ -222,8 +222,31 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
     return success;
 }
 
+static bool redroArabic() {
+    QSettings settings("Redro", "ControlCenter");
+    const QString language = settings.value("language",
+        QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+    return language == "ar";
+}
+
+static QString redroText(const char *english, const char *arabic) {
+    return QString::fromUtf8(redroArabic() ? arabic : english);
+}
+
+static QString redroCategoryText(const QString &category) {
+    static const QMap<QString, QString> arabic = {
+        {"All categories", "كل التصنيفات"}, {"Favorites", "المفضلة"},
+        {"Internet", "الإنترنت"}, {"Office", "المكتب"},
+        {"Graphics", "الرسوم والتصميم"}, {"Multimedia", "الوسائط"},
+        {"Development", "التطوير"}, {"Games", "الألعاب"},
+        {"Education", "التعليم"}, {"System", "النظام"},
+        {"Utilities", "الأدوات"}, {"Other", "أخرى"}
+    };
+    return redroArabic() ? arabic.value(category, category) : category;
+}
+
 static bool showRedroWelcome(QWidget *parent = nullptr) {
-    const bool arabic = QLocale::system().language() == QLocale::Arabic;
+    const bool arabic = redroArabic();
     QSettings settings("Redro", "ControlCenter");
     QDialog dialog(parent);
     dialog.setObjectName("welcomeDialog");
@@ -411,10 +434,10 @@ public:
         tagline->setStyleSheet("color:#92929b;font-size:10px;font-weight:800;letter-spacing:2px;padding:0 8px 14px;");
         sideLayout->addWidget(tagline);
         const QList<QPair<QString, QString>> navigation = {
-            {"Overview", "overview"}, {"Personalization", "appearance"},
-            {"Devices", "devices"}, {"Network", "network"}, {"Sound", "sound"},
-            {"Applications", "applications"}, {"Desktop Widgets", "widgets"},
-            {"System", "system"}, {"About Redro", "about"}
+            {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("Personalization", "التخصيص"), "appearance"},
+            {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
+            {redroText("Applications", "التطبيقات"), "applications"}, {redroText("Desktop Widgets", "ودجات سطح المكتب"), "widgets"},
+            {"System", "system"}, {redroText("About Redro", "حول Redro"), "about"}
         };
         for (const auto &item : navigation) {
             auto *button = new QPushButton(item.first, sidebar);
@@ -434,14 +457,14 @@ public:
             });
         }
         sideLayout->addStretch();
-        auto *version = new QLabel("REDRO OS  ·  XFCE");
+        auto *version = new QLabel(redroText("REDRO OS  ·  XFCE", "ريدرو OS  ·  XFCE"));
         version->setStyleSheet("color:#92929b;font-size:10px;padding:8px;");
         sideLayout->addWidget(version);
         auto *mainPanel = new QWidget(root);
         auto *mainLayout = new QVBoxLayout(mainPanel);
         mainLayout->setContentsMargins(24, 22, 24, 20);
         mainLayout->setSpacing(14);
-        auto *heading = new QLabel("Redro Control Center");
+        auto *heading = new QLabel(redroText("Redro Control Center", "مركز تحكم Redro"));
         heading->setObjectName("heading");
         mainLayout->addWidget(heading);
         auto *scroll = new QScrollArea(mainPanel);
@@ -492,25 +515,25 @@ private:
     void showOverview() {
         clearContent();
         QStorageInfo storage(QDir::rootPath());
-        addMetric("Operating system", QSysInfo::prettyProductName().isEmpty()
+        addMetric(redroText("Operating system", "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty()
             ? "Linux" : QSysInfo::prettyProductName());
-        addMetric("Kernel", QSysInfo::kernelVersion());
-        addMetric("Processor", readCpuModel());
-        addMetric("Memory", readMemorySummary());
-        addMetric("System uptime", readSystemUptime());
-        addMetric("Root filesystem free", storage.isValid()
+        addMetric(redroText("Kernel", "النواة"), QSysInfo::kernelVersion());
+        addMetric(redroText("Processor", "المعالج"), readCpuModel());
+        addMetric(redroText("Memory", "الذاكرة"), readMemorySummary());
+        addMetric(redroText("System uptime", "مدة تشغيل النظام"), readSystemUptime());
+        addMetric(redroText("Root filesystem free", "المساحة الحرة في قسم النظام"), storage.isValid()
             ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
             : "Unavailable");
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
-        addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
-        addMetric("Battery", readBatterySummary());
-        addMetric("Network", readNetworkSummary());
-        addMetric("Audio output", readAudioSummary());
+        addMetric(redroText("Desktop environment", "بيئة سطح المكتب"), desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
+        addMetric(redroText("Battery", "البطارية"), readBatterySummary());
+        addMetric(redroText("Network", "الشبكة"), readNetworkSummary());
+        addMetric(redroText("Audio output", "مخرج الصوت"), readAudioSummary());
         auto *quickControls = new QFrame(content);
         quickControls->setObjectName("metric");
         auto *quickLayout = new QHBoxLayout(quickControls);
-        auto *networkButton = new QPushButton("Open network settings", quickControls);
-        auto *audioButton = new QPushButton("Open audio mixer", quickControls);
+        auto *networkButton = new QPushButton(redroText("Open network settings", "فتح إعدادات الشبكة"), quickControls);
+        auto *audioButton = new QPushButton(redroText("Open audio mixer", "فتح خالط الصوت"), quickControls);
         connect(networkButton, &QPushButton::clicked, this, [this] {
             launchSettingsTool("nm-connection-editor", "Network settings");
         });
@@ -670,8 +693,8 @@ private:
         appearanceTitle->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:12px;");
         contentLayout->addWidget(appearanceTitle);
 
-        auto *darkButton = new QPushButton("Redro Dark", content);
-        auto *lightButton = new QPushButton("Redro Light", content);
+        auto *darkButton = new QPushButton(redroText("Redro Dark", "ريدرو الداكن"), content);
+        auto *lightButton = new QPushButton(redroText("Redro Light", "ريدرو الفاتح"), content);
         darkButton->setMinimumHeight(44);
         lightButton->setMinimumHeight(44);
         connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme(true); });
@@ -684,15 +707,15 @@ private:
         contentLayout->addWidget(xfceTitle);
 
         const QList<QPair<QString, QString>> panels = {
-            {"Desktop background", "xfdesktop-settings"},
+            {redroText("Desktop background", "خلفية سطح المكتب"), "xfdesktop-settings"},
             {"Appearance and themes", "xfce4-appearance-settings"},
-            {"Display and monitors", "xfce4-display-settings"},
+            {redroText("Display and monitors", "الشاشة والشاشات"), "xfce4-display-settings"},
             {"Window manager", "xfwm4-settings"},
             {"Panel preferences", "xfce4-panel --preferences"},
             {"Window manager tweaks", "xfwm4-tweaks-settings"},
             {"Keyboard", "xfce4-keyboard-settings"},
-            {"Mouse and touchpad", "xfce4-mouse-settings"},
-            {"Power management", "xfce4-power-manager-settings"},
+            {redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), "xfce4-mouse-settings"},
+            {redroText("Power management", "إدارة الطاقة"), "xfce4-power-manager-settings"},
             {"Notifications", "xfce4-notifyd-config"},
             {"Preferred applications", "exo-preferred-applications"},
             {"Session and startup", "xfce4-session-settings"},
@@ -748,7 +771,7 @@ private:
         detail->setStyleSheet("color:#92929b;");
         texts->addWidget(name);
         texts->addWidget(detail);
-        auto *button = new QPushButton("Open", card);
+        auto *button = new QPushButton(redroText("Open", "فتح"), card);
         button->setMinimumWidth(90);
         connect(button, &QPushButton::clicked, this, [this, tool, label] {
             launchSettingsTool(tool, label);
@@ -760,17 +783,40 @@ private:
 
     void showAppearance() {
         clearContent();
-        addSectionTitle("Personalization", "Make Redro feel consistent across your desktop.");
+        addSectionTitle(redroText("Personalization", "التخصيص"), redroText("Make Redro feel consistent across your desktop.", "خصص مظهر Redro ووحّد التجربة عبر سطح المكتب."));
+        auto *languageCard = new QFrame(content);
+        languageCard->setObjectName("metric");
+        auto *languageLayout = new QVBoxLayout(languageCard);
+        auto *languageTitle = new QLabel(redroText("Interface language", "لغة الواجهة"), languageCard);
+        auto *languageSelect = new QComboBox(languageCard);
+        languageSelect->addItem("العربية", "ar");
+        languageSelect->addItem("English", "en");
+        QSettings languageSettings("Redro", "ControlCenter");
+        const QString savedLanguage = languageSettings.value("language",
+            QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+        languageSelect->setCurrentIndex(languageSelect->findData(savedLanguage));
+        auto *languageNote = new QLabel(redroText("Choose the language used across Redro Control Center.", "اختر لغة جميع صفحات مركز تحكم Redro. سيُعاد فتح المركز لتطبيق التغيير."), languageCard);
+        languageNote->setWordWrap(true);
+        languageLayout->addWidget(languageTitle);
+        languageLayout->addWidget(languageSelect);
+        languageLayout->addWidget(languageNote);
+        contentLayout->addWidget(languageCard);
+        connect(languageSelect, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this, languageSelect](int) {
+                QSettings("Redro", "ControlCenter").setValue("language", languageSelect->currentData().toString());
+                QMessageBox::information(this, redroText("Language updated", "تم تحديث اللغة"),
+                    redroText("Restart Control Center to apply the new language.", "أعد فتح مركز التحكم لتطبيق اللغة الجديدة."));
+            });
         auto *card = new QFrame(content);
         card->setObjectName("metric");
         auto *box = new QVBoxLayout(card);
-        auto *title = new QLabel("Redro appearance", card);
+        auto *title = new QLabel(redroText("Redro appearance", "مظهر Redro"), card);
         title->setStyleSheet("font-size:17px;font-weight:800;");
-        auto *description = new QLabel("Choose charcoal and red dark mode or white and red light mode. GTK applications and the Control Center follow the selected mode.", card);
+        auto *description = new QLabel(redroText("Choose charcoal and red dark mode or white and red light mode. GTK applications and the Control Center follow the selected mode.", "اختر الوضع الداكن بالفحمي والأحمر أو الوضع الفاتح بالأبيض والأحمر. ستتبع تطبيقات GTK ومركز التحكم الوضع المحدد."), card);
         description->setWordWrap(true);
         auto *buttons = new QHBoxLayout();
-        auto *dark = new QPushButton("Redro Dark", card);
-        auto *light = new QPushButton("Redro Light", card);
+        auto *dark = new QPushButton(redroText("Redro Dark", "ريدرو الداكن"), card);
+        auto *light = new QPushButton(redroText("Redro Light", "ريدرو الفاتح"), card);
         dark->setMinimumHeight(48);
         light->setMinimumHeight(48);
         buttons->addWidget(dark);
@@ -781,69 +827,69 @@ private:
         box->addWidget(description);
         box->addLayout(buttons);
         contentLayout->addWidget(card);
-        addActionCard("GTK appearance", "Open XFCE theme and icon settings.", "xfce4-appearance-settings", "Appearance settings");
-        addActionCard("Window decorations", "Configure title bars, buttons and focus behavior.", "xfwm4-settings", "Window manager");
-        addActionCard("Desktop background", "Choose wallpaper and desktop icon behavior.", "xfdesktop-settings", "Desktop settings");
+        addActionCard(redroText("GTK appearance", "مظهر GTK"), redroText("Open XFCE theme and icon settings.", "فتح إعدادات السمات والأيقونات في XFCE."), "xfce4-appearance-settings", "Appearance settings");
+        addActionCard(redroText("Window decorations", "زخارف النوافذ"), redroText("Configure title bars, buttons and focus behavior.", "ضبط أشرطة العناوين والأزرار وسلوك التركيز."), "xfwm4-settings", "Window manager");
+        addActionCard(redroText("Desktop background", "خلفية سطح المكتب"), redroText("Choose wallpaper and desktop icon behavior.", "اختيار الخلفية وسلوك أيقونات سطح المكتب."), "xfdesktop-settings", "Desktop settings");
         contentLayout->addStretch();
     }
 
     void showDevices() {
         clearContent();
-        addSectionTitle("Devices", "Manage connected hardware and input/display preferences.");
-        addActionCard("Display and monitors", "Resolution, refresh rate and monitor arrangement.", "xfce4-display-settings", "Display settings");
-        addActionCard("Keyboard", "Keyboard layout, shortcuts and repeat behavior.", "xfce4-keyboard-settings", "Keyboard settings");
-        addActionCard("Mouse and touchpad", "Pointer speed, buttons and touchpad behavior.", "xfce4-mouse-settings", "Mouse settings");
-        addActionCard("Power management", "Screen blanking, power profile and battery behavior.", "xfce4-power-manager-settings", "Power settings");
-        addActionCard("File manager", "Browse disks, removable media and mounted devices.", "nemo", "Nemo");
+        addSectionTitle(redroText("Devices", "الأجهزة"), redroText("Manage connected hardware and input/display preferences.", "إدارة الأجهزة المتصلة وتفضيلات الإدخال والشاشة."));
+        addActionCard(redroText("Display and monitors", "الشاشة والشاشات"), redroText("Resolution, refresh rate and monitor arrangement.", "الدقة ومعدل التحديث وترتيب الشاشات."), "xfce4-display-settings", "Display settings");
+        addActionCard("Keyboard", redroText("Keyboard layout, shortcuts and repeat behavior.", "تخطيط لوحة المفاتيح والاختصارات وسلوك تكرار المفاتيح."), "xfce4-keyboard-settings", "Keyboard settings");
+        addActionCard(redroText("Mouse and touchpad", "الفأرة ولوحة اللمس"), redroText("Pointer speed, buttons and touchpad behavior.", "سرعة المؤشر والأزرار وسلوك لوحة اللمس."), "xfce4-mouse-settings", "Mouse settings");
+        addActionCard(redroText("Power management", "إدارة الطاقة"), redroText("Screen blanking, power profile and battery behavior.", "إطفاء الشاشة ووضع الطاقة وسلوك البطارية."), "xfce4-power-manager-settings", "Power settings");
+        addActionCard(redroText("File manager", "مدير الملفات"), redroText("Browse disks, removable media and mounted devices.", "استعراض الأقراص والوسائط القابلة للإزالة والأجهزة الموصولة."), "nemo", "Nemo");
         contentLayout->addStretch();
     }
 
     void showNetwork() {
         clearContent();
-        addSectionTitle("Network", "Network status and connection management.");
-        addMetric("Connection", readNetworkSummary());
-        addActionCard("Connections", "Manage Wi-Fi, Ethernet, VPN and saved connections.", "nm-connection-editor", "Network connections");
-        addActionCard("Network indicator", "Open the NetworkManager tray applet.", "nm-applet", "Network applet");
+        addSectionTitle(redroText("Network", "الشبكة"), redroText("Network status and connection management.", "حالة الشبكة وإدارة الاتصالات."));
+        addMetric(redroText("Connection", "الاتصال"), readNetworkSummary());
+        addActionCard(redroText("Connections", "الاتصالات"), redroText("Manage Wi-Fi, Ethernet, VPN and saved connections.", "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "nm-connection-editor", "Network connections");
+        addActionCard(redroText("Network indicator", "مؤشر الشبكة"), redroText("Open the NetworkManager tray applet.", "فتح أداة NetworkManager في شريط النظام."), "nm-applet", "Network applet");
         contentLayout->addStretch();
     }
 
     void showSound() {
         clearContent();
-        addSectionTitle("Sound", "Audio output and input controls.");
-        addMetric("Current output", readAudioSummary());
-        addActionCard("Volume mixer", "Control application volume, output devices and input sources.", "pavucontrol", "Audio mixer");
+        addSectionTitle(redroText("Sound", "الصوت"), redroText("Audio output and input controls.", "إعدادات أجهزة إدخال وإخراج الصوت."));
+        addMetric(redroText("Current output", "مخرج الصوت الحالي"), readAudioSummary());
+        addActionCard(redroText("Volume mixer", "خالط الصوت"), redroText("Control application volume, output devices and input sources.", "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "pavucontrol", "Audio mixer");
         contentLayout->addStretch();
     }
 
     void showSystem() {
         clearContent();
-        addSectionTitle("System", "Hardware, operating system and resource information.");
+        addSectionTitle("System", redroText("Hardware, operating system and resource information.", "معلومات العتاد ونظام التشغيل وموارد الجهاز."));
         QStorageInfo root(QDir::rootPath());
-        addMetric("Operating system", QSysInfo::prettyProductName().isEmpty() ? "Linux" : QSysInfo::prettyProductName());
-        addMetric("Kernel", QSysInfo::kernelVersion());
-        addMetric("Architecture", QSysInfo::currentCpuArchitecture());
-        addMetric("Processor", readCpuModel());
-        addMetric("Memory", readMemorySummary());
-        addMetric("Root filesystem", root.isValid()
+        addMetric(redroText("Operating system", "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty() ? "Linux" : QSysInfo::prettyProductName());
+        addMetric(redroText("Kernel", "النواة"), QSysInfo::kernelVersion());
+        addMetric(redroText("Architecture", "المعمارية"), QSysInfo::currentCpuArchitecture());
+        addMetric(redroText("Processor", "المعالج"), readCpuModel());
+        addMetric(redroText("Memory", "الذاكرة"), readMemorySummary());
+        addMetric(redroText("Root filesystem", "قسم النظام"), root.isValid()
             ? QString::number(root.bytesTotal() / (1024 * 1024 * 1024)) + " GB total · " +
               QString::number(root.bytesAvailable() / (1024 * 1024 * 1024)) + " GB free"
             : "Unavailable");
-        addMetric("Uptime", readSystemUptime());
-        addMetric("Battery", readBatterySummary());
+        addMetric(redroText("Uptime", "مدة التشغيل"), readSystemUptime());
+        addMetric(redroText("Battery", "البطارية"), readBatterySummary());
         contentLayout->addStretch();
     }
 
     void showAbout() {
         clearContent();
-        addSectionTitle("About Redro OS", "A community-driven Arch Linux desktop built around XFCE and Redro's native tools.");
+        addSectionTitle(redroText("About Redro OS", "حول Redro OS"), redroText("A community-driven Arch Linux desktop built around XFCE and Redro's native tools.", "توزيعة سطح مكتب مبنية على Arch Linux وXFCE، وتضم أدوات Redro الأصلية."));
         auto *card = new QFrame(content);
         card->setObjectName("metric");
         auto *box = new QVBoxLayout(card);
         auto *brand = new QLabel("REDRO OS", card);
         brand->setStyleSheet("font-size:28px;font-weight:900;color:#d52d3b;letter-spacing:2px;");
-        auto *summary = new QLabel("Redro combines XFCE, Nemo, Papirus icons and a native Qt 6 Control Center. Its modular core is designed for desktop, hardware and industrial integrations.", card);
+        auto *summary = new QLabel(redroText("Redro combines XFCE, Nemo, Papirus icons and a native Qt 6 Control Center. Its modular core is designed for desktop, hardware and industrial integrations.", "يجمع Redro بين XFCE وNemo وأيقونات Papirus ومركز تحكم أصلي مبني بـ Qt 6. صُممت نواته المعيارية لدعم سطح المكتب والعتاد والتكاملات الصناعية."), card);
         summary->setWordWrap(true);
-        auto *details = new QLabel("Desktop: XFCE\nFile manager: Nemo\nControl Center: Qt 6\nBase: Arch Linux", card);
+        auto *details = new QLabel(redroText("Desktop: XFCE\nFile manager: Nemo\nControl Center: Qt 6\nBase: Arch Linux", "سطح المكتب: XFCE\nمدير الملفات: Nemo\nمركز التحكم: Qt 6\nالأساس: Arch Linux"), card);
         details->setWordWrap(true);
         box->addWidget(brand);
         box->addWidget(summary);
@@ -883,12 +929,12 @@ private:
         QSettings settings("Redro", "ControlCenter");
         auto favorites = QSharedPointer<QStringList>::create(settings.value("favoriteApplications").toStringList());
 
-        addSectionTitle("Applications", "Browse installed software, organize it by category and keep your daily apps close.");
+        addSectionTitle(redroText("Applications", "التطبيقات"), redroText("Browse installed software, organize it by category and keep your daily apps close.", "استعرض البرامج المثبتة ونظّمها حسب التصنيف وأضف تطبيقاتك اليومية إلى المفضلة."));
         auto *toolbar = new QFrame(content);
         toolbar->setObjectName("metric");
         auto *toolbarLayout = new QVBoxLayout(toolbar);
         auto *search = new QLineEdit(toolbar);
-        search->setPlaceholderText("Search installed applications");
+        search->setPlaceholderText(redroText("Search installed applications", "ابحث في التطبيقات المثبتة"));
         auto *filters = new QHBoxLayout();
         auto *category = new QComboBox(toolbar);
         category->addItems({"All categories", "Favorites", "Internet", "Office", "Graphics",
@@ -910,14 +956,14 @@ private:
         auto *details = new QFrame(content);
         details->setObjectName("metric");
         auto *detailsLayout = new QVBoxLayout(details);
-        auto *selectedName = new QLabel("Select an application", details);
+        auto *selectedName = new QLabel(redroText("Select an application", "اختر تطبيقاً"), details);
         selectedName->setStyleSheet("font-size:18px;font-weight:800;");
-        auto *selectedDescription = new QLabel("Application details will appear here.", details);
+        auto *selectedDescription = new QLabel(redroText("Application details will appear here.", "ستظهر تفاصيل التطبيق هنا."), details);
         selectedDescription->setWordWrap(true);
         selectedDescription->setStyleSheet("color:#92929b;");
         auto *actions = new QHBoxLayout();
-        auto *launch = new QPushButton("Launch", details);
-        auto *favorite = new QPushButton("☆ Add to favorites", details);
+        auto *launch = new QPushButton(redroText("Launch", "تشغيل"), details);
+        auto *favorite = new QPushButton(redroText("☆ Add to favorites", "☆ إضافة إلى المفضلة"), details);
         launch->setMinimumHeight(42);
         favorite->setMinimumHeight(42);
         actions->addWidget(launch, 1);
@@ -936,8 +982,8 @@ private:
             const QString desktopId = list->currentItem()
                 ? list->currentItem()->data(Qt::UserRole).toString() : QString();
             if (desktopId.isEmpty() || !applications) {
-                selectedName->setText("Select an application");
-                selectedDescription->setText("Application details will appear here.");
+                selectedName->setText(redroText("Select an application", "اختر تطبيقاً"));
+                selectedDescription->setText(redroText("Application details will appear here.", "ستظهر تفاصيل التطبيق هنا."));
                 favorite->setEnabled(false);
                 launch->setEnabled(false);
                 return;
@@ -947,10 +993,10 @@ private:
                 if (QString::fromUtf8(app->desktop_id) != desktopId) continue;
                 selectedName->setText(QString::fromUtf8(app->name));
                 const QString description = app->description
-                    ? QString::fromUtf8(app->description) : QString("Installed application");
-                selectedDescription->setText(applicationCategory(app) + "  ·  " + description);
+                    ? QString::fromUtf8(app->description) : QString(redroText("Installed application", "تطبيق مثبت"));
+                selectedDescription->setText(redroCategoryText(applicationCategory(app)) + "  ·  " + description);
                 const bool isFavorite = favorites->contains(desktopId);
-                favorite->setText(isFavorite ? "★ Remove favorite" : "☆ Add to favorites");
+                favorite->setText(isFavorite ? redroText("★ Remove favorite", "★ إزالة من المفضلة") : redroText("☆ Add to favorites", "☆ إضافة إلى المفضلة"));
                 favorite->setEnabled(true);
                 launch->setEnabled(true);
                 return;
@@ -961,7 +1007,7 @@ private:
             list->clear();
             if (!applications) return;
             const QString query = search->text().trimmed();
-            const QString selectedCategory = category->currentText();
+            const QString selectedCategory = category->currentData().toString();
             const bool onlyFavorites = favoriteOnly->isChecked() || selectedCategory == "Favorites";
             for (guint i = 0; i < applications->len; ++i) {
                 auto *app = static_cast<RedroAppInfo *>(g_ptr_array_index(applications, i));
@@ -979,14 +1025,14 @@ private:
                 if (onlyFavorites && !favorites->contains(desktopId)) continue;
                 auto *row = new QListWidgetItem(
                     (favorites->contains(desktopId) ? "★  " : "") + name +
-                    "    ·    " + appCategory, list);
+                    "    ·    " + redroCategoryText(appCategory), list);
                 if (app->icon != nullptr && app->icon[0] != '\0')
                     row->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon)));
                 row->setData(Qt::UserRole, desktopId);
                 row->setToolTip(description);
             }
             if (list->count() == 0) {
-                auto *empty = new QListWidgetItem("No applications match these filters", list);
+                auto *empty = new QListWidgetItem(redroText("No applications match these filters", "لا توجد تطبيقات تطابق عوامل التصفية"), list);
                 empty->setFlags(Qt::NoItemFlags);
             }
             updateDetails();
@@ -1014,7 +1060,7 @@ private:
             GError *error = nullptr;
             if (!redro_app_catalog_launch(id.constData(), &error)) {
                 QMessageBox::warning(this, "Redro OS",
-                    error ? QString::fromUtf8(error->message) : "Unable to launch application");
+                    error ? QString::fromUtf8(error->message) : redroText("Unable to launch application", "تعذر تشغيل التطبيق"));
                 if (error) g_error_free(error);
             }
         });
@@ -1027,7 +1073,10 @@ private:
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("Redro OS");
-    QApplication::setLayoutDirection(QLocale::system().textDirection());
+    QSettings languageSettings("Redro", "ControlCenter");
+    const QString interfaceLanguage = languageSettings.value("language",
+        QLocale::system().language() == QLocale::Arabic ? "ar" : "en").toString();
+    QApplication::setLayoutDirection(interfaceLanguage == "ar" ? Qt::RightToLeft : Qt::LeftToRight);
 
     const QStringList arguments = app.arguments();
     QSettings settings("Redro", "ControlCenter");
