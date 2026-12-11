@@ -15,9 +15,8 @@
 - [x] Include a read-only hardware inventory command.
 - [x] Build the native Qt 6 Control Center from the current commit during ISO creation.
 - [x] Configure CI to upload an ISO artifact without publishing a release.
-- [x] Document the first live test procedure and hardware report.
-- [ ] Produce the first successful ISO artifact.
-- [ ] Owner boots the image on real hardware.
+- [x] Produce a successful ISO build artifact.
+- [ ] Owner boots the image in a virtual machine and records the result.
 - [ ] Record graphics, display, input, network, audio, widgets, Control Center, and shutdown results.
 - [ ] Fix issues discovered during the first live test.
 
@@ -42,12 +41,23 @@
 ## Phase 4 — System management
 - [ ] Add in-app audio output controls and device selection.
 - [ ] Add in-app network status and connection management.
-- [ ] Design signed package metadata and update workflow.
 - [ ] Add transaction previews, changelogs, and update history.
 - [ ] Design a narrowly scoped privileged service with authorization.
 - [ ] Design updater rollback and recovery.
 
-## Phase 5 — Package updates without ISO downloads\n- [x] Version the Redro package independently of the ISO.\n- [x] Publish a rolling testing package repository through GitHub Releases.\n- [x] Configure the installed-system pacman repository definition.\n- [ ] Add package/database signing and trusted-key provisioning.\n- [ ] Integrate package installation and repository setup into the installer.\n- [ ] Add graphical update UI, changelogs, progress, and transaction history.\n- [ ] Add recovery/rollback strategy and test interrupted updates.\n\n## Phase 6 — Installer and installed-system experience
+## Phase 5 — Package updates without ISO downloads
+- [x] Version the Redro package independently of the ISO.
+- [x] Publish a rolling testing package repository through GitHub Releases.
+- [x] Publish machine-readable update metadata with package version, archive size, SHA-256, and source commit.
+- [x] Configure the installed-system pacman repository definition.
+- [x] Verify package installation and required installed files in CI.
+- [ ] Add package/database signing and trusted-key provisioning.
+- [ ] Integrate package installation and repository setup into the installer.
+- [ ] Add graphical update UI, changelogs, progress, and transaction history.
+- [ ] Add disk-space preflight and conservative package-cache management.
+- [ ] Add recovery/rollback strategy and test interrupted updates.
+
+## Phase 6 — Installer and installed-system experience
 - [ ] Select and integrate a graphical installer.
 - [ ] Test installation only in a disposable virtual machine.
 - [ ] Verify first boot after installation and persistence.
@@ -55,4 +65,4 @@
 
 ## Release rule
 
-The first ISO is an experimental live testing image. A successful image build does not prove hardware compatibility or installation readiness. Do not call Redro stable until runtime, installer, recovery, update, accessibility, and hardware gates are completed.
+The current ISO is an experimental live testing image. A successful image build does not prove runtime boot compatibility or installation readiness. The graphical installer is not integrated. Do not call Redro stable until runtime, installer, recovery, update security, accessibility, and hardware gates are completed.
