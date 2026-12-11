@@ -8,7 +8,6 @@
 - [ ] Keep the browser desktop as a non-production design reference only.
 
 ## Phase 1 — Native frontend
-## Phase 1 — Native frontend
 - [x] Stage Nemo as the default XFCE file manager using preferred-application and XDG MIME defaults.
 - [x] Stage Papirus-Dark as the default icon theme.
 - [x] Configure a Redro-branded XFCE panel with Whisker menu, task list, system tray, and 24-hour clock.
