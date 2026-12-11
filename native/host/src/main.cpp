@@ -408,7 +408,7 @@ private:
             {"Accessibility", "xfce4-accessibility-settings"},
             {"Network connections", "nm-connection-editor"},
             {"Audio mixer", "pavucontrol"},
-            {"File manager", "thunar"}
+            {"Nemo file manager", "nemo"}
         };
 
         for (const auto &panel : panels) {
