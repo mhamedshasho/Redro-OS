@@ -61,6 +61,7 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 - [VM test plan](docs/VM_TEST_PLAN.md)
 - [Release acceptance matrix](docs/RELEASE_ACCEPTANCE_MATRIX.md)
 - [Runtime QA checklist](docs/QA_CHECKLIST.md)
+- [Package CI source-ref audit](docs/PACKAGE_AUDIT.md)
 - [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md)
 - [Live test report template](docs/LIVE_TEST_REPORT.md)
 - [Signed repository operations](docs/SIGNED_REPOSITORY_OPERATIONS.md)
