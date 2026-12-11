@@ -222,96 +222,165 @@ static bool applyRedroFirstRun(const QString &regionId, bool dark) {
 
 static bool showRedroWelcome(QWidget *parent = nullptr) {
     const bool arabic = QLocale::system().language() == QLocale::Arabic;
+    QSettings settings("Redro", "ControlCenter");
     QDialog dialog(parent);
+    dialog.setObjectName("welcomeDialog");
     dialog.setWindowTitle(arabic ? "مرحباً بك في Redro OS" : "Welcome to Redro OS");
-    dialog.setMinimumSize(620, 560);
-    dialog.resize(720, 650);
+    dialog.setMinimumSize(680, 620);
+    dialog.resize(860, 760);
+    dialog.setStyleSheet(
+        "QDialog#welcomeDialog { background:#151518; color:#f6f6f7; }"
+        "QLabel#eyebrow { color:#ef4652; font-size:11px; font-weight:800; letter-spacing:2px; }"
+        "QLabel#heroTitle { color:#ffffff; font-size:30px; font-weight:800; }"
+        "QLabel#muted { color:#b8b8c0; font-size:13px; }"
+        "QFrame#section { background:#202025; border:1px solid #37373e; border-radius:16px; }"
+        "QComboBox { background:#2a2a30; color:white; border:1px solid #484850; border-radius:9px; padding:12px; min-height:22px; }"
+        "QComboBox QAbstractItemView { background:#242429; color:white; selection-background-color:#a91f2b; }"
+        "QPushButton { background:#2b2b32; color:#f5f5f6; border:1px solid #45454d; border-radius:10px; padding:12px 16px; font-weight:700; }"
+        "QPushButton:hover { border:1px solid #e53945; background:#382329; }"
+        "QPushButton:checked { background:#791d27; border:2px solid #ef4652; color:white; }"
+        "QPushButton#primary { background:#c92736; border:0; color:white; padding:14px 22px; }"
+        "QPushButton#primary:hover { background:#e13947; }"
+        "QPushButton#secondary { background:transparent; border:0; color:#b8b8c0; }"
+        "QLabel#preview { background:#111114; border:1px solid #414149; border-radius:14px; }"
+        "QLabel#regionName { color:#ffffff; font-size:21px; font-weight:800; }"
+        "QLabel#description { color:#c6c6ce; font-size:13px; }"
+    );
 
-    auto *layout = new QVBoxLayout(&dialog);
+    auto *outer = new QVBoxLayout(&dialog);
+    outer->setContentsMargins(26, 22, 26, 22);
+    outer->setSpacing(15);
+
+    auto *brandRow = new QHBoxLayout();
     auto *logo = new QLabel(&dialog);
-    logo->setAlignment(Qt::AlignCenter);
     QPixmap logoImage("/usr/share/pixmaps/redro-logo.png");
-    if (!logoImage.isNull()) logo->setPixmap(logoImage.scaled(112, 112, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    layout->addWidget(logo);
+    if (!logoImage.isNull()) logo->setPixmap(logoImage.scaled(54, 54, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    brandRow->addWidget(logo);
+    auto *brandText = new QVBoxLayout();
+    auto *eyebrow = new QLabel("REDRO OS  /  PERSONAL SETUP", &dialog);
+    eyebrow->setObjectName("eyebrow");
+    auto *brandName = new QLabel("REDRO", &dialog);
+    brandName->setStyleSheet("font-size:20px;font-weight:900;letter-spacing:3px;color:#ffffff;");
+    brandText->addWidget(eyebrow);
+    brandText->addWidget(brandName);
+    brandRow->addLayout(brandText);
+    brandRow->addStretch();
+    auto *step = new QLabel(arabic ? "الإعداد الأول · 01 / 01" : "FIRST-RUN SETUP  ·  01 / 01", &dialog);
+    step->setObjectName("muted");
+    brandRow->addWidget(step);
+    outer->addLayout(brandRow);
 
-    auto *title = new QLabel(arabic ? "أهلاً بك في عائلة Redro" : "Welcome to the Redro family", &dialog);
-    title->setAlignment(Qt::AlignCenter);
-    title->setStyleSheet("font-size:27px;font-weight:800;color:#e53945;padding:8px;");
-    layout->addWidget(title);
+    auto *heroTitle = new QLabel(arabic ? "أهلاً بك. هذا سطح مكتبك." : "Welcome home. Make it yours.", &dialog);
+    heroTitle->setObjectName("heroTitle");
     auto *subtitle = new QLabel(arabic
-        ? "لنخصص سطح مكتبك حسب منطقتك والمظهر الذي تفضله."
-        : "Let's personalize your desktop with your region and preferred appearance.", &dialog);
-    subtitle->setAlignment(Qt::AlignCenter);
+        ? "اختر منطقتك ومظهرك المفضل لنجهّز تجربة Redro الخاصة بك."
+        : "Choose your region and preferred look. We'll prepare your Redro desktop.", &dialog);
+    subtitle->setObjectName("muted");
     subtitle->setWordWrap(true);
-    layout->addWidget(subtitle);
+    outer->addWidget(heroTitle);
+    outer->addWidget(subtitle);
 
-    auto *regionLabel = new QLabel(arabic ? "من أي منطقة أنت؟" : "Where are you from?", &dialog);
-    regionLabel->setStyleSheet("font-size:17px;font-weight:700;padding-top:12px;");
-    layout->addWidget(regionLabel);
-    auto *region = new QComboBox(&dialog);
-    auto *preview = new QLabel(&dialog);
+    auto *regionSection = new QFrame(&dialog);
+    regionSection->setObjectName("section");
+    auto *regionLayout = new QVBoxLayout(regionSection);
+    regionLayout->setContentsMargins(16, 15, 16, 16);
+    regionLayout->setSpacing(10);
+    auto *regionHeading = new QLabel(arabic ? "من أي منطقة أنت؟" : "Where are you from?", regionSection);
+    regionHeading->setStyleSheet("font-size:16px;font-weight:800;color:#ffffff;");
+    auto *region = new QComboBox(regionSection);
+    auto *preview = new QLabel(regionSection);
+    preview->setObjectName("preview");
     preview->setAlignment(Qt::AlignCenter);
     preview->setMinimumHeight(190);
-    preview->setMaximumHeight(230);
-    preview->setStyleSheet("background:#202023;border:1px solid #444;border-radius:12px;padding:8px;");
-    auto *description = new QLabel(&dialog);
+    preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    auto *regionName = new QLabel(regionSection);
+    regionName->setObjectName("regionName");
+    auto *description = new QLabel(regionSection);
+    description->setObjectName("description");
     description->setWordWrap(true);
-    description->setAlignment(Qt::AlignCenter);
-    layout->addWidget(region);
-    layout->addWidget(preview);
-    layout->addWidget(description);
+    regionLayout->addWidget(regionHeading);
+    regionLayout->addWidget(region);
+    regionLayout->addWidget(preview, 1);
+    regionLayout->addWidget(regionName);
+    regionLayout->addWidget(description);
+    outer->addWidget(regionSection, 1);
 
     const auto entries = redroRegions();
-    for (const auto &entry : entries) {
-        region->addItem(arabic ? entry.arabicName : entry.englishName, entry.id);
-    }
-    region->setCurrentIndex(0);
+    for (const auto &entry : entries) region->addItem(arabic ? entry.arabicName : entry.englishName, entry.id);
+    const QString savedRegion = settings.value("region", "aleppo").toString();
+    const int savedIndex = region->findData(savedRegion);
+    region->setCurrentIndex(savedIndex >= 0 ? savedIndex : 0);
+
     const auto updateRegion = [&] {
         const QString id = region->currentData().toString();
         for (const auto &entry : entries) {
             if (entry.id != id) continue;
-            const QString imagePath = "/usr/share/backgrounds/redro/regions/" +
-                (entry.image.isEmpty() ? QString("aleppo.png") : entry.image);
-            QPixmap image(imagePath);
-            if (image.isNull()) image.load("/usr/share/backgrounds/redro/regions/aleppo.png");
-            preview->setPixmap(image.isNull() ? QPixmap() : image.scaled(560, 210, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-            description->setText(arabic ? entry.arabicDescription : entry.englishDescription);
+            const QString fallback = "/usr/share/backgrounds/redro/regions/aleppo.png";
+            const QString candidate = entry.image.isEmpty()
+                ? fallback : "/usr/share/backgrounds/redro/regions/" + entry.image;
+            QPixmap image(candidate);
+            if (image.isNull()) image.load(fallback);
+            preview->setPixmap(image.isNull() ? QPixmap() : image.scaled(
+                preview->size() * preview->devicePixelRatioF(),
+                Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation));
+            regionName->setText(arabic ? entry.arabicName : entry.englishName);
+            const QString fallbackNote = entry.image.isEmpty()
+                ? (arabic ? "صورة حلب الافتراضية مؤقتاً لهذه المنطقة." : "Using the Aleppo default artwork for now.")
+                : QString();
+            description->setText((arabic ? entry.arabicDescription : entry.englishDescription) +
+                (fallbackNote.isEmpty() ? QString() : "\n" + fallbackNote));
             break;
         }
     };
     QObject::connect(region, qOverload<int>(&QComboBox::currentIndexChanged), &dialog, updateRegion);
+    QObject::connect(&dialog, &QDialog::resizeEvent, &dialog, updateRegion);
     updateRegion();
 
-    auto *themeLabel = new QLabel(arabic ? "اختر مظهر النظام" : "Choose your system appearance", &dialog);
-    themeLabel->setStyleSheet("font-size:17px;font-weight:700;padding-top:8px;");
-    layout->addWidget(themeLabel);
+    auto *appearanceSection = new QFrame(&dialog);
+    appearanceSection->setObjectName("section");
+    auto *appearanceLayout = new QVBoxLayout(appearanceSection);
+    appearanceLayout->setContentsMargins(16, 13, 16, 14);
+    auto *appearanceTitle = new QLabel(arabic ? "اختر هوية سطح المكتب" : "Choose your desktop style", appearanceSection);
+    appearanceTitle->setStyleSheet("font-size:15px;font-weight:800;color:#ffffff;");
     auto *themeRow = new QHBoxLayout();
-    auto *dark = new QPushButton(arabic ? "داكن · أسود وأحمر" : "Dark · Black & Red", &dialog);
-    auto *light = new QPushButton(arabic ? "فاتح · أبيض وأحمر" : "Light · White & Red", &dialog);
+    auto *dark = new QPushButton(arabic ? "داكن\nأسود + أحمر" : "DARK\nBlack + Red", appearanceSection);
+    auto *light = new QPushButton(arabic ? "فاتح\nأبيض + أحمر" : "LIGHT\nWhite + Red", appearanceSection);
     dark->setCheckable(true);
     light->setCheckable(true);
-    dark->setChecked(true);
-    dark->setMinimumHeight(44);
-    light->setMinimumHeight(44);
+    dark->setMinimumHeight(62);
+    light->setMinimumHeight(62);
     themeRow->addWidget(dark);
     themeRow->addWidget(light);
-    layout->addLayout(themeRow);
-    const auto selectDark = [dark, light](bool isDark) {
-        dark->setChecked(isDark);
-        light->setChecked(!isDark);
-        dark->setStyleSheet(isDark ? "background:#8f1722;color:white;border:2px solid #e53945;border-radius:8px;padding:10px;" : "");
-        light->setStyleSheet(!isDark ? "background:#f4c9cd;color:#202024;border:2px solid #c92736;border-radius:8px;padding:10px;" : "");
+    appearanceLayout->addWidget(appearanceTitle);
+    appearanceLayout->addLayout(themeRow);
+    outer->addWidget(appearanceSection);
+
+    const auto selectDark = [dark, light](bool value) {
+        dark->setChecked(value);
+        light->setChecked(!value);
+        dark->setStyleSheet(value
+            ? "background:#351b20;border:2px solid #ef4652;color:white;border-radius:10px;font-weight:800;"
+            : "background:#242429;border:1px solid #45454d;color:#eeeeef;border-radius:10px;");
+        light->setStyleSheet(!value
+            ? "background:#fff0f1;border:2px solid #c92736;color:#242429;border-radius:10px;font-weight:800;"
+            : "background:#242429;border:1px solid #45454d;color:#eeeeef;border-radius:10px;");
     };
     QObject::connect(dark, &QPushButton::clicked, &dialog, [selectDark] { selectDark(true); });
     QObject::connect(light, &QPushButton::clicked, &dialog, [selectDark] { selectDark(false); });
-    selectDark(true);
+    const bool savedDark = settings.value("appearance", "dark").toString() == "dark";
+    selectDark(savedDark);
 
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    buttons->button(QDialogButtonBox::Ok)->setText(arabic ? "ابدأ استخدام Redro" : "Start using Redro");
-    buttons->button(QDialogButtonBox::Cancel)->setText(arabic ? "لاحقاً" : "Later");
-    layout->addWidget(buttons);
-    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    auto *footer = new QHBoxLayout();
+    auto *cancel = new QPushButton(arabic ? "لاحقاً" : "Not now", &dialog);
+    cancel->setObjectName("secondary");
+    auto *finish = new QPushButton(arabic ? "ابدأ استخدام Redro  →" : "Start using Redro  →", &dialog);
+    finish->setObjectName("primary");
+    footer->addWidget(cancel);
+    footer->addStretch();
+    footer->addWidget(finish);
+    outer->addLayout(footer);
+    QObject::connect(cancel, &QPushButton::clicked, &dialog, &QDialog::reject);
+    QObject::connect(finish, &QPushButton::clicked, &dialog, &QDialog::accept);
 
     if (dialog.exec() != QDialog::Accepted) return false;
     return applyRedroFirstRun(region->currentData().toString(), dark->isChecked());
