@@ -10,7 +10,8 @@ on:
   pull_request:
     paths:
       - "native/host/**"
-      - "native/bridge-core/**"
+      - "iso/profile/**"
+      - "images/**"
       - ".github/workflows/native-host.yml"
   workflow_dispatch:
 
