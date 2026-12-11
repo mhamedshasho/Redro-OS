@@ -6,12 +6,18 @@ on:
       - "native/host/**"
       - "native/bridge-core/**"
       - "desktop/prototype/**"
+      - "iso/profile/airootfs/etc/skel/.config/xfce4/**"
+      - "iso/profile/packages.x86_64"
+      - "tests/**"
       - ".github/workflows/native-host.yml"
   pull_request:
     paths:
       - "native/host/**"
       - "native/bridge-core/**"
       - "desktop/prototype/**"
+      - "iso/profile/airootfs/etc/skel/.config/xfce4/**"
+      - "iso/profile/packages.x86_64"
+      - "tests/**"
       - ".github/workflows/native-host.yml"
   workflow_dispatch:
 
@@ -27,6 +33,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-dev libglib2.0-dev
+      - name: Validate XFCE panel profile
+        run: python3 tests/validate-xfce-panel.py
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Test bridge validator

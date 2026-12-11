@@ -11,6 +11,7 @@ xorg-xinit
 xorg-xauth
 xfce4
 xfce4-goodies
+xfce4-pulseaudio-plugin
 conky
 sddm
 gvfs-mtp
