@@ -4,15 +4,19 @@
 
 ## Current development phase
 
-**Production ISO publishing remains paused.** An opt-in testing ISO workflow is being prepared on `work/iso-testing-readiness`. It requires an explicit `yes` confirmation, builds only an artifact, and does not publish a GitHub Release. The workflow has not yet been executed; do not describe the new image as built or tested until Actions completes and the artifact is boot-tested.
+**Production ISO publishing remains paused.** The opt-in testing workflow on `work/iso-testing-readiness` has successfully built test images in earlier runs, but the latest desktop-fix build is being validated. It uploads Actions artifacts only and does not publish a GitHub Release. The VM smoke tests have not yet demonstrated a successful BIOS/UEFI desktop boot.
 
 ## Implemented foundations
 
 - Arch Linux base and Archiso live profile are present. The opt-in testing workflow is staged on the development branch; no new ISO artifact has been built from it yet.
 - XFCE is the live desktop session. The live image uses a dedicated unprivileged `redro` account and tty1 autologin followed by `startx`; SDDM is not the active live-session login path.
 - Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, Papirus-Dark icon theme, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
-- The testing profile sets Nemo as the default directory handler through XDG MIME associations and XFCE helper preferences; Thunar remains available as an XFCE dependency/tool.
-- Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. They launch separately at login and use normal movable windows.
+- The testing profile sets Nemo as the default directory handler through XDG MIME associations and XFCE helper preferences; the Control Center File Manager setting also launches Nemo. Thunar remains available as an XFCE dependency/tool.
+- Three independent Conky widgets are configured for the XFCE live-session user: clock/date, calendar, and CPU/memory/root-disk monitor. Their appearance has been refreshed. Control Center toggles now save autostart state and immediately start/stop the selected widget; live XFCE behavior remains to be verified.
+- A Redro XFCE panel profile is seeded with an applications menu, task list, system tray, audio control, clock, and session actions. It still needs runtime validation.
+- A display initializer uses XRandR preferred modes for connected outputs instead of forcing a fixed resolution; multi-monitor and scaling tests remain open.
+- A first-run Redro welcome dialog is implemented in the native Control Center.
+- The Control Center now provides an interim System Updates page that launches `pkexec pacman -Syu` in a terminal and relies on pacman/PolicyKit for transaction review and approval. It updates configured Arch repository packages, not the ISO. The dedicated graphical updater and signed Redro repository are still not implemented.
 - NetworkManager, hardware inventory tools, Mesa, firmware, CPU microcode, and ZRAM are included in the live profile.
 - Repository-root Redro artwork is staged for later image integration: logo and icon contact sheet.
 - Read-only `redro-hardware-scan` inventories PCI graphics/network/audio, USB devices, block storage, network interfaces, and kernel details.
@@ -50,9 +54,9 @@
 | Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
 | App catalog | Basic discovery and launch | Add deterministic sorting, categories, icon resolution, empty/error states, and launch feedback. |
 | System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
-| Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
-| Settings | XFCE defaults, persistent Redro Dark/Light control-center themes, native settings launchers, and network/audio quick actions | Verify theme availability, panel commands, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
-| Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
+| Desktop widgets | Three styled Conky widgets; immediate reversible show/hide controls | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
+| Settings | XFCE defaults, Redro Dark/Light themes, compositor/shadow controls, display initializer, native settings launchers, Nemo file manager | Verify theme availability, panel profile, display scaling, persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
+| Package updater | Interim terminal action runs `pkexec pacman -Syu` against configured Arch repositories | Build signed Redro repository, graphical updater, update metadata/changelogs, and a narrowly scoped privileged service. |
 | Installer | Not implemented | Complete installer research, authorization design, and disposable-VM tests later. |
 | Hardware validation | Read-only scanner and VM/hardware test plans | Run the opt-in ISO workflow, boot in UEFI and BIOS VMs, then test representative graphics, Wi-Fi, audio, storage, and power behavior. |
 | Windows compatibility | multilib repository section is present in the Archiso pacman configuration; Wine tools are not in the ISO package list | Design and test an optional Wine/Bottles/Winetricks package set, per-app prefixes, graphics paths, and application-specific compatibility reports. |
