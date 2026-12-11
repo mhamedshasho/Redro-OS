@@ -25,7 +25,7 @@
 - A first-run native Qt welcome wizard is implemented with a redesigned Redro-branded layout, bilingual Arabic/English greeting, governorate selector, large regional artwork preview, saved preferences, and Redro Dark/Light appearance selection. Dedicated artwork now exists for all 14 governorates: ten supplied PNGs plus four new regional SVG illustrations. It persists the selected region and appearance, applies a matching GTK accent palette, switches Redro-Papirus-Dark/Redro-Papirus icons, and updates the XFCE wallpaper.
 - The live profile autostarts the welcome wizard on the first XFCE login and includes a menu launcher for reopening it. The live ISO workflow now builds and stages the native Qt shell and supplied regional artwork; ISO generation remains disabled pending owner approval and runtime validation.
 - The Rust bridge validator has expanded edge-case coverage. The v1 request contract, method parameters, and C ABI validation codes are documented in `docs/BRIDGE_API.md`.
-- The host and bridge have CI build/test workflows, but compilation is not runtime verification.
+- The native host and Arch package have build workflows. Automated test workflows are intentionally not part of the current owner-requested validation process; compilation is not runtime verification.
 - `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
 
 ## Frontend decision
@@ -49,9 +49,9 @@
 | Area | Current state | Required work |
 |---|---|---|
 | Native frontend | Initial Qt control center and first-run welcome wizard implemented | Complete and test the optional native Qt 6 Redro control center and welcome flow in an XFCE session. |
-| Backend API | Request protocol v1 and validator error codes documented; expanded Rust edge-case tests | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
+| Backend API | Request protocol v1 and validator error codes documented; expanded Rust request validation coverage | Freeze response schemas, implement a running service/transport, and define timeout/reconnect behavior. |
 | App catalog | Sorted discovery, name/description search, themed icons, launch feedback, category filters, persistent favorites, and empty state | Validate category accuracy, desktop-entry icon resolution, favorite persistence, and application launching in a real XFCE session. |
-| System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Add automated parser tests and runtime verification on supported hardware and audio/network stacks. |
+| System status | Read-only CPU, memory, uptime, kernel, session, storage, battery, network, and audio summaries | Complete manual runtime verification on supported hardware and audio/network stacks. |
 | Desktop widgets | Three independent movable Conky widgets configured | Verify dragging, window controls, scaling, calendar availability, startup, and resource use in a real XFCE session. |
 | Settings | XFCE defaults, Redro-branded panel, first-run regional welcome wizard, Redro Dark/Light presets, Papirus variants, native settings launchers | Verify panel plugin loading, regional wallpaper selection/fallback, GTK palette, theme persistence, Arabic translation, responsive behavior, and runtime behavior in a real XFCE session. |
 | Package updater | Not implemented | Design signed metadata, transaction previews, changelogs, and a narrowly scoped privileged service. |
@@ -62,7 +62,7 @@
 ## Completion gate before ISO resumes
 
 1. Native Qt 6 control center builds and launches in an XFCE session.
-2. Backend API contracts are documented and covered by automated tests.
+2. Backend API contracts are documented and reviewed; runtime integration is manually validated.
 3. Frontend-to-backend integration works without WebKit or a browser runtime.
 4. App discovery and launch are verified in a real Linux session.
 5. Error handling, accessibility, keyboard navigation, and RTL behavior are reviewed.
@@ -95,4 +95,4 @@ The project currently relies on GitHub repository hosting, GitHub Pages, Actions
 - This improves narrow-window usability in source; visual verification at 360 px, 480 px and desktop widths remains part of the live-session review.
 
 
-The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHECKLIST.md`. It covers first login, Papirus/Redro appearance, RTL, compact Control Center navigation, Nemo, network, sound, storage and device checks.
+The owner-facing real-device checklist is maintained in `docs/HARDWARE_TEST_CHECKLIST.md`. It covers first login, Papirus/Redro appearance, RTL, compact Control Center navigation, Nemo, network, sound, storage and device checks. The Arch package workflow successfully built commit `a8de8a16` and uploaded artifact `redro-os-arch-x86_64`; the native Qt build succeeded for commit `893a867a`. These are build results, not a stable OS release or ISO.
