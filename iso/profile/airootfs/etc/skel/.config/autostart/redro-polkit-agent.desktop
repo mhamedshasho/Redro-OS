@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Redro Authentication Agent
-Comment=Handle authorization requests for system settings
-Exec=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
-Terminal=false
-OnlyShowIn=XFCE;
-X-GNOME-Autostart-enabled=true
