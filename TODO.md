@@ -1,6 +1,6 @@
 # Redro OS — Living TODO
 
-Last reviewed: 2026-12-11  
+Last reviewed: 2026-12-12  
 Default branch: `main`
 
 This is the project's active work queue and source of truth for the next engineering tasks.
@@ -30,7 +30,7 @@ This is the project's active work queue and source of truth for the next enginee
 
 ## Branch consolidation notes
 
-- Reviewed all seven non-main branches and the three open pull requests against the current main tree.
+- Reviewed all 11 non-main branches against the current main tree.
 - The current main already contains the core Welcome, Nemo, XFCE panel, display initialization, widgets, and manual desktop-recovery foundations; older branch copies are not safe to merge wholesale because they are divergent and include superseded workflow changes.
 - Added a release acceptance matrix, hardware compatibility guide, runtime QA checklist, live test report template, signed repository operations design, and XFCE defaults guide from useful branch work, updated to match current main and clearly mark unverified behavior.
 - These are documentation additions only; no runtime, hardware, installer, update-recovery, or boot-repair test is claimed.
@@ -171,7 +171,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 - [x] Refreshed the GitHub Pages homepage from the current main-branch architecture, implemented features, update behavior, compatibility policy, and honest development status.
 - [ ] Record real test results only when the project owner reports them, including commit, device/VM environment, and outcome.
-- [x] Add automatic GitHub development prerelease publishing for the exact successful ISO artifact, including its SHA256 checksum and build metadata.\n- [ ] Verify the first automated development prerelease is published and its assets are downloadable.
+- [x] Add automatic GitHub development prerelease publishing for the exact successful ISO artifact, including its SHA256 checksum and build metadata.\n- [x] First automated development prerelease published: [v2026.5-dev.43](https://github.com/mhamedshasho/Redro-OS/releases/tag/v2026.5-dev.43), with ISO, SHA-256 checksum, and build metadata. Subsequent workflow hardening adds artifact/source-commit verification and duplicate-publication protection.
 - [ ] Define licensing before the first stable public release.
 - [ ] Keep release status explicitly marked as development until all Critical gates pass.
 
@@ -184,6 +184,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | 2026-12-11 | 48871059554 | ISO build workflow | Native package compile exposed an ambiguous Qt `QList::append` initializer; corrected in commit `1336294`. |
 | 2026-12-11 | 48871230075 | ISO build workflow | Native package built and staging succeeded. Archiso then failed because the GitHub job container could not mount `/proc`; enabled privileged container mode for the next build attempt in commit `8c1bfaf`. |
 | 2026-12-11 | 8cb1f2e / 4fdbd7f | Documentation audit | Corrected stale VM instructions (Thunar/Calamares) to match Nemo and the Archinstall TUI; clarified that production ISO publishing is paused while build-only experimental ISO artifacts remain available. Compared all 11 non-main branches with main; branches are divergent, and no wholesale merges were made. |
+| 2026-12-11 | 66d3e59 / 6a37aac | Development release automation | ISO checksum files now use portable basenames and build metadata records the exact source commit and run ID. The publisher validates one ISO, its matching checksum, metadata/source SHA, and checksum contents; duplicate publication is skipped. First successful prerelease v2026.5-dev.43 is available. Earlier publisher runs for ISO runs 40–42 failed with GitHub API HTTP 403; run 43 succeeded. New workflow changes are awaiting their own build/publish result. |
 | 2026-12-11 | ef02765 / 881dc4a / d3c1385 / a49073a / afd106b / 9f9b445 | Regional wallpaper and Start menu | Added first-login governorate selection for all 14 Syrian governorates, the outside-Syria Redro default option, packaging for the 10 existing regional photos, and the Redro Start logo. Configured the XFCE applications menu to use the packaged Redro icon-theme entry and installed it in hicolor plus pixmaps. Rural Damascus, Idlib, Daraa, and As-Suwayda currently fall back to the Redro default because dedicated photos are not present in the repository. Source changes are not runtime-verified. |\n| — | — | Physical hardware | Owner testing not yet reported. |
 | — | — | Installed-system boot | Owner testing not yet reported. |
 
