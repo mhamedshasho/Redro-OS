@@ -55,6 +55,9 @@ jobs:
           test -s iso/profile/airootfs/etc/calamares/modules/partition.conf
           test -s iso/profile/airootfs/etc/calamares/branding/redro/branding.desc
           test -s iso/profile/airootfs/etc/polkit-1/rules.d/49-redro-installer.rules
+          test -s "iso/profile/airootfs/etc/skel/Desktop/Install Redro OS.desktop"
+          test -s iso/profile/airootfs/etc/lightdm/lightdm-gtk-greeter.conf
+          test -s iso/profile/airootfs/etc/lightdm/lightdm.conf.d/50-redro.conf
           grep -qx 'qt6-base' iso/profile/packages.x86_64
           grep -qx 'glib2' iso/profile/packages.x86_64
           grep -qx 'xfce4' iso/profile/packages.x86_64
@@ -66,6 +69,7 @@ jobs:
           grep -qx 'lightdm' iso/profile/packages.x86_64
           grep -qx 'lightdm-gtk-greeter' iso/profile/packages.x86_64
           grep -qx 'kpmcore' iso/profile/packages.x86_64
+          grep -qx 'sudo' iso/profile/packages.x86_64
           grep -Fq 'bios.syslinux' iso/profile/profiledef.sh
           grep -Fq 'uefi.systemd-boot' iso/profile/profiledef.sh
           grep -Fq 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
@@ -122,6 +126,7 @@ jobs:
           grep -Eq 'squashfs-root/etc/calamares/settings.conf$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/calamares/branding/redro/branding.desc$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/calamares/branding/redro/redro-logo.png$' /tmp/redro-live-files.txt
+          grep -Eq 'squashfs-root/etc/skel/Desktop/Install Redro OS.desktop$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/skel/.config/gtk-3.0/gtk.css$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/skel/.config/gtk-4.0/gtk.css$' /tmp/redro-live-files.txt
 
