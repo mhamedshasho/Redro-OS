@@ -21,4 +21,4 @@ target_compile_options(redro-shell PRIVATE
     $<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic;-Werror>
 )
 install(TARGETS redro-shell RUNTIME DESTINATION bin)
-install(FILES redro.desktop DESTINATION share/applications)
+install(FILES redro.desktop redro-welcome.desktop DESTINATION share/applications)
