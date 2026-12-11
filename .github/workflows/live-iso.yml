@@ -50,12 +50,22 @@ jobs:
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-logo.png
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg
           test -s iso/profile/airootfs/usr/share/applications/redro-installer.desktop
+          test -s iso/profile/airootfs/etc/calamares/settings.conf
+          test -s iso/profile/airootfs/etc/calamares/modules/unpackfs.conf
+          test -s iso/profile/airootfs/etc/calamares/modules/partition.conf
+          test -s iso/profile/airootfs/etc/calamares/branding/redro/branding.desc
+          test -s iso/profile/airootfs/etc/polkit-1/rules.d/49-redro-installer.rules
           grep -qx 'qt6-base' iso/profile/packages.x86_64
           grep -qx 'glib2' iso/profile/packages.x86_64
           grep -qx 'xfce4' iso/profile/packages.x86_64
           grep -qx 'networkmanager' iso/profile/packages.x86_64
           grep -qx 'pipewire' iso/profile/packages.x86_64
           grep -qx 'wireplumber' iso/profile/packages.x86_64
+          grep -qx 'grub' iso/profile/packages.x86_64
+          grep -qx 'efibootmgr' iso/profile/packages.x86_64
+          grep -qx 'lightdm' iso/profile/packages.x86_64
+          grep -qx 'lightdm-gtk-greeter' iso/profile/packages.x86_64
+          grep -qx 'kpmcore' iso/profile/packages.x86_64
           grep -Fq 'bios.syslinux' iso/profile/profiledef.sh
           grep -Fq 'uefi.systemd-boot' iso/profile/profiledef.sh
           grep -Fq 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
@@ -74,6 +84,8 @@ jobs:
           grep -Eq '^usr/lib/calamares/modules/' /tmp/redro-calamares-package-files.txt
           install -d iso/profile/airootfs/root
           install -m 0644 "$package" iso/profile/airootfs/root/redro-installer.pkg.tar.zst
+          install -d iso/profile/airootfs/etc/calamares/branding/redro
+          install -m 0644 iso/profile/airootfs/usr/share/pixmaps/redro-logo.png iso/profile/airootfs/etc/calamares/branding/redro/redro-logo.png
 
       - name: Build and stage the native Redro Control Center
         run: |
@@ -107,6 +119,9 @@ jobs:
           xorriso -osirrox on -indev "$image" -extract /arch/x86_64/airootfs.sfs /tmp/redro-airootfs.sfs
           unsquashfs -ll /tmp/redro-airootfs.sfs > /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/usr/bin/calamares$' /tmp/redro-live-files.txt
+          grep -Eq 'squashfs-root/etc/calamares/settings.conf$' /tmp/redro-live-files.txt
+          grep -Eq 'squashfs-root/etc/calamares/branding/redro/branding.desc$' /tmp/redro-live-files.txt
+          grep -Eq 'squashfs-root/etc/calamares/branding/redro/redro-logo.png$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/skel/.config/gtk-3.0/gtk.css$' /tmp/redro-live-files.txt
           grep -Eq 'squashfs-root/etc/skel/.config/gtk-4.0/gtk.css$' /tmp/redro-live-files.txt
 
