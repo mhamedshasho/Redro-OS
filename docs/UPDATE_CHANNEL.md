@@ -10,7 +10,7 @@ The ISO is the initial bootstrap medium. Routine Redro application updates are d
 - Package: `redro-os`
 - Initial package version: `0.1.2`; CI assigns an increasing package release revision to each build.
 - Repository URL: `https://github.com/mhamedshasho/Redro-OS/releases/download/testing`
-- Publishing: GitHub Actions rebuilds the package and replaces the assets attached to the rolling `testing` prerelease.
+- Publishing: GitHub Actions rebuilds and installation-smoke-tests the package, then replaces the assets attached to the rolling `testing` prerelease. It also publishes `redro-update.json` with package version, archive size, SHA-256, source commit, and a commit-linked summary.
 - Update command on an installed system with the repository configured and `redro-os` installed: `sudo pacman -Syu`.
 
 The ISO remains a separate boot/install image. Package updates do not rebuild or replace an existing ISO.
@@ -18,9 +18,9 @@ The ISO remains a separate boot/install image. Package updates do not rebuild or
 ## Important limitations
 
 - The current project does not yet include an installer, so this channel is not yet a complete installed-system experience.
-- The current testing repository accepts unsigned package/database metadata over HTTPS. This is a temporary testing arrangement, not an acceptable stable/public release security model. Package signing and trusted-key provisioning are required before public stable deployment.
+- The current testing repository accepts unsigned package/database metadata over HTTPS. The manifest's SHA-256 helps identify accidental corruption but does not authenticate the publisher. This is a temporary testing arrangement, not an acceptable stable/public release security model. Package signing and trusted-key provisioning are required before public stable deployment.
 - Updates to the kernel, bootloader, initramfs, partitioning, or installation layout may need special handling. Some changes may require recovery media or a new ISO.
-- The package contains the native Redro Control Center, XFCE defaults, Conky widgets, wallpaper and icons, hardware inventory command, and zram-generator configuration; it is not a full replacement for Arch Linux system repositories.
+- The package contains the native Redro Control Center, XFCE defaults, Conky widgets, wallpaper and icons, hardware inventory command, and zram-generator configuration; it is not a full replacement for Arch Linux system repositories. Upstream Arch packages continue to receive system, kernel, and security updates through their own configured repositories.
 
 ## Planned update experience
 
