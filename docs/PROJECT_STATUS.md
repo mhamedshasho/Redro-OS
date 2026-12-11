@@ -6,6 +6,9 @@
 
 ## Implemented foundations
 
+- The System Updates page now reports Arch, Flatpak, optional Snap, optional AUR-helper, AppImage, and Redro release-channel status separately. Flatpak and FUSE2 are included for app-format compatibility; Flathub setup is user-approved. AUR recipes remain untrusted community build scripts, Snap is optional and not bundled, and AppImage updates remain publisher-specific.
+
+
 - Arch Linux base and Archiso live profile are present in the repository, but image generation is on hold.
 - XFCE and SDDM packages are configured as the live desktop session.
 - Initial XFCE defaults are staged in the skeleton user's xfconf channels: Adwaita dark appearance, font rendering and cursor defaults, four workspaces, compositor settings, desktop icon visibility, and session logout behavior.
