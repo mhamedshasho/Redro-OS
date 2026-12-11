@@ -19,6 +19,7 @@ Papirus-Dark is the default icon theme. The theme is selected through XFCE XSett
 
 - Confirm `nemo` and `papirus-icon-theme` resolve from the configured Arch repositories in a clean package build.
 - Confirm `nemo.desktop` is present after installation.
+- Confirm the Control Center's file-manager shortcut launches Nemo.
 - Confirm XFCE's preferred file manager and `inode/directory` association resolve to Nemo for a newly created live user.
 - Verify opening folders from the desktop, file chooser, and removable media.
 - Verify Thunar-dependent plugins remain functional or are removed deliberately in a later reviewed change.
