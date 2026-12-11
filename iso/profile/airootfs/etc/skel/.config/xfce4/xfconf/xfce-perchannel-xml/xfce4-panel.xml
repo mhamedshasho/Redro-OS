@@ -34,7 +34,7 @@
     </property>
     <property name="plugin-3" type="string" value="launcher">
       <property name="items" type="array">
-        <value type="string" value="org.xfce.Thunar.desktop"/>
+        <value type="string" value="nemo.desktop"/>
       </property>
     </property>
     <property name="plugin-4" type="string" value="launcher">
