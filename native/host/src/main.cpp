@@ -528,10 +528,11 @@ public:
         tagline->setStyleSheet("color:#92929b;font-size:10px;font-weight:800;letter-spacing:2px;padding:0 8px 14px;");
         sideLayout->addWidget(tagline);
         const QList<QPair<QString, QString>> navigation = {
-            {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("Personalization", "التخصيص"), "appearance"},
-            {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Bluetooth", "بلوتوث"), "bluetooth"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
+            {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("System updates", "تحديث النظام"), "updates"},
+            {redroText("Personalization", "التخصيص"), "appearance"}, {redroText("Devices", "الأجهزة"), "devices"},
+            {redroText("Bluetooth", "بلوتوث"), "bluetooth"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
             {redroText("Applications", "التطبيقات"), "applications"}, {redroText("Desktop Widgets", "ودجات سطح المكتب"), "widgets"},
-            {redroText("More settings", "إعدادات إضافية"), "settings"}, {redroText("System updates", "تحديث النظام"), "updates"},
+            {redroText("More settings", "إعدادات إضافية"), "settings"},
             {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
         };
         for (const auto &item : navigation) {
@@ -752,8 +753,8 @@ private:
     void launchSettingsTool(const QString &tool, const QString &label) {
         const QString executable = QStandardPaths::findExecutable(tool);
         if (executable.isEmpty() || !QProcess::startDetached(executable, {})) {
-            QMessageBox::warning(this, "Redro OS",
-                label + " is not available in this installation.");
+            QMessageBox::warning(this, redroText("Redro OS", "ريدرو OS"),
+                redroText("%1 is not available in this installation.", "الخيار %1 غير متوفر في هذا التثبيت.").arg(label));
         }
     }
 
