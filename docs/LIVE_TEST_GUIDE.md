@@ -1,6 +1,6 @@
 # Redro OS — first live test guide
 
-This first image is intended for manual evaluation by the project owner. It is a live desktop image, not an installer.
+This image is intended for manual evaluation by the project owner. It includes a Calamares graphical installer, but the installer is still experimental and must be validated in a disposable virtual machine before any real-machine installation.
 
 ## 1. Get the image
 
@@ -28,7 +28,7 @@ Use a trusted ISO-writing utility. Writing an image erases the selected USB driv
 4. Choose Redro OS Live Desktop.
 5. Allow the live session to start.
 
-The first image has no graphical installer. Do not attempt to install it, repartition a disk, or format internal storage. The purpose is to test the live desktop.
+The desktop includes an **Install Redro OS** shortcut and an Applications-menu entry. Open it to verify that the Calamares wizard starts and displays Redro branding. Do not write to a real computer's disk yet. Complete an installation only inside a disposable VM with a throwaway virtual disk and no host-disk passthrough.
 
 ## 4. Check the desktop
 
@@ -45,6 +45,13 @@ The first image has no graphical installer. Do not attempt to install it, repart
 - Can you connect to Wi-Fi or Ethernet?
 - Does audio output work? Does microphone input work if present?
 - Does shutdown complete normally?
+- Does the **Install Redro OS** desktop shortcut open Calamares?
+- Does the installer show Redro branding and the expected welcome page?
+- Are language and keyboard pages usable?
+- Does the partition page start with no disk action preselected?
+- Does the summary clearly show the selected target and destructive operations?
+
+For VM installation testing, take a VM snapshot first, use only its disposable virtual disk, and record whether installation completes, whether the VM boots from its virtual disk after detaching the ISO, whether LightDM appears, and whether the created user can log in. Do not attach or pass through a physical host disk.
 
 ## 5. Collect hardware information
 
@@ -72,7 +79,8 @@ Keep the ISO filename, commit, and checksum with the report. If the screen goes 
 ## Scope of this image
 
 - Live desktop evaluation only.
-- No graphical installer.
-- No promise of persistence across reboot.
+- Calamares is included in the development build but has not yet passed a complete VM installation test.
+- No certified physical-hardware installation compatibility.
+- No promise of persistence across live-session reboot.
 - No certified hardware compatibility.
 - No stable-release or upgrade path.
