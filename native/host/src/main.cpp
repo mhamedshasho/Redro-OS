@@ -34,6 +34,8 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QGuiApplication>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QLocale>
 #include <QComboBox>
 #include <QDialog>
@@ -529,7 +531,7 @@ public:
             {redroText("Overview", "نظرة عامة"), "overview"}, {redroText("Personalization", "التخصيص"), "appearance"},
             {redroText("Devices", "الأجهزة"), "devices"}, {redroText("Bluetooth", "بلوتوث"), "bluetooth"}, {redroText("Network", "الشبكة"), "network"}, {redroText("Sound", "الصوت"), "sound"},
             {redroText("Applications", "التطبيقات"), "applications"}, {redroText("Desktop Widgets", "ودجات سطح المكتب"), "widgets"},
-            {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
+            {redroText("System updates", "تحديث النظام"), "updates"}, {redroText("System", "النظام"), "system"}, {redroText("About Redro", "حول Redro"), "about"}
         };
         for (const auto &item : navigation) {
             auto *button = new QPushButton(item.first, sidebar);
@@ -607,6 +609,7 @@ private:
         else if (page == "sound") showSound();
         else if (page == "applications") showApplications();
         else if (page == "widgets") showWidgets();
+        else if (page == "updates") showSystemUpdates();
         else if (page == "system") showSystem();
         else if (page == "about") showAbout();
     }
@@ -1433,6 +1436,119 @@ private:
         });
         refresh();
         contentLayout->addStretch();
+    }
+
+    void showSystemUpdates() {
+        clearContent();
+        addSectionTitle(
+            redroText("System updates", "تحديث النظام"),
+            redroText("Keep Redro OS secure and current using Arch Linux signed package repositories. Updates are installed in place; no ISO download is needed.", "حافظ على أمان Redro OS وحداثته عبر مستودعات Arch Linux الموقّعة. تُثبّت التحديثات على النظام مباشرة دون تنزيل ملف ISO.")
+        );
+
+        auto *sourceCard = new QFrame(content);
+        sourceCard->setObjectName("metric");
+        auto *sourceLayout = new QVBoxLayout(sourceCard);
+        auto *sourceTitle = new QLabel(redroText("Update sources", "مصادر التحديث"), sourceCard);
+        sourceTitle->setStyleSheet("font-size:15px;font-weight:800;");
+        auto *sourceText = new QLabel(
+            redroText("System packages: official Arch Linux repositories (pacman). Redro project releases and source code: GitHub. A dedicated signed Redro package repository is not published yet.", "حزم النظام: مستودعات Arch Linux الرسمية عبر pacman. إصدارات Redro والشيفرة المصدرية: GitHub. لم يُنشر مستودع Redro مستقل وموقّع للحزم بعد."),
+            sourceCard);
+        sourceText->setWordWrap(true);
+        auto *repositoryButton = new QPushButton(redroText("Open Redro GitHub repository", "فتح مستودع Redro على GitHub"), sourceCard);
+        sourceLayout->addWidget(sourceTitle);
+        sourceLayout->addWidget(sourceText);
+        sourceLayout->addWidget(repositoryButton);
+        contentLayout->addWidget(sourceCard);
+        QObject::connect(repositoryButton, &QPushButton::clicked, this, [] {
+            QDesktopServices::openUrl(QUrl("https://github.com/mhamedshasho/Redro-OS"));
+        });
+
+        auto *statusCard = new QFrame(content);
+        statusCard->setObjectName("metric");
+        auto *statusLayout = new QVBoxLayout(statusCard);
+        auto *statusTitle = new QLabel(redroText("Update status", "حالة التحديثات"), statusCard);
+        statusTitle->setStyleSheet("font-size:15px;font-weight:800;");
+        auto *status = new QLabel(redroText("Check for available package updates.", "تحقق من وجود تحديثات للحزم."), statusCard);
+        status->setWordWrap(true);
+        status->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        auto *packages = new QLabel(statusCard);
+        packages->setWordWrap(true);
+        packages->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        auto *actions = new QHBoxLayout();
+        auto *checkButton = new QPushButton(redroText("Check for updates", "التحقق من التحديثات"), statusCard);
+        auto *installButton = new QPushButton(redroText("Install system updates", "تثبيت تحديثات النظام"), statusCard);
+        installButton->setEnabled(false);
+        actions->addWidget(checkButton);
+        actions->addWidget(installButton);
+        statusLayout->addWidget(statusTitle);
+        statusLayout->addWidget(status);
+        statusLayout->addWidget(packages);
+        statusLayout->addLayout(actions);
+        contentLayout->addWidget(statusCard);
+
+        const quint64 generation = contentGeneration;
+        auto *check = [this, status, packages, checkButton, installButton, generation] {
+            const QString executable = QStandardPaths::findExecutable("checkupdates");
+            if (executable.isEmpty()) {
+                status->setText(redroText("The update checker is not installed. Install the pacman-contrib package first.", "أداة فحص التحديثات غير مثبتة. يجب تثبيت حزمة pacman-contrib أولاً."));
+                packages->clear();
+                installButton->setEnabled(false);
+                return;
+            }
+            checkButton->setEnabled(false);
+            installButton->setEnabled(false);
+            status->setText(redroText("Refreshing package metadata and checking updates…", "جارٍ تحديث بيانات المستودعات وفحص الحزم…"));
+            packages->clear();
+            auto *process = new QProcess(this);
+            QObject::connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+                [this, process, status, packages, checkButton, installButton, generation](int code, QProcess::ExitStatus exitStatus) {
+                    const QString output = QString::fromLocal8Bit(process->readAllStandardOutput()).trimmed();
+                    const QString errors = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
+                    process->deleteLater();
+                    if (generation != contentGeneration) return;
+                    checkButton->setEnabled(true);
+                    if (exitStatus == QProcess::NormalExit && code == 0) {
+                        const QStringList updates = output.split(QRegularExpression("\\r?\\n"), Qt::SkipEmptyParts);
+                        status->setText(redroText("%1 package update(s) are available.", "تتوفر %1 من تحديثات الحزم.").arg(updates.size()));
+                        packages->setText(updates.join("\\n"));
+                        installButton->setEnabled(!updates.isEmpty());
+                    } else if (exitStatus == QProcess::NormalExit && code == 2 && output.isEmpty()) {
+                        status->setText(redroText("Your installed packages are up to date.", "نظامك محدّث ولا توجد حزم أحدث حالياً."));
+                        packages->clear();
+                        installButton->setEnabled(false);
+                    } else {
+                        status->setText(redroText("Could not check for updates. Check your internet connection, repository mirrors and pacman configuration.", "تعذّر فحص التحديثات. تحقق من اتصال الإنترنت ومرايا المستودعات وإعدادات pacman."));
+                        packages->setText(errors);
+                        installButton->setEnabled(false);
+                    }
+                });
+            QObject::connect(process, &QProcess::errorOccurred, this,
+                [this, process, status, checkButton, generation](QProcess::ProcessError) {
+                    if (generation != contentGeneration) return;
+                    status->setText(redroText("The update checker could not start.", "تعذّر تشغيل أداة فحص التحديثات."));
+                    checkButton->setEnabled(true);
+                    process->deleteLater();
+                });
+            process->start(executable, {});
+        };
+        QObject::connect(checkButton, &QPushButton::clicked, this, *check);
+        QObject::connect(installButton, &QPushButton::clicked, this,
+            [this, status, generation] {
+                if (generation != contentGeneration) return;
+                const auto answer = QMessageBox::question(
+                    this, redroText("Install system updates?", "تثبيت تحديثات النظام؟"),
+                    redroText("The terminal will show the exact package transaction. Review the package list and confirm it there. Administrator authentication may be required. Do not turn off the computer during installation.", "ستعرض نافذة الطرفية تفاصيل تغييرات الحزم. راجع القائمة وأكّد العملية من هناك. قد يُطلب تأكيد صلاحيات المدير. لا تطفئ الحاسوب أثناء التثبيت."),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+                if (answer != QMessageBox::Yes) return;
+                const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+                if (terminal.isEmpty() || !QProcess::startDetached(terminal, {"--hold", "--command", "pkexec pacman -Syu"})) {
+                    status->setText(redroText("Could not open the system update terminal.", "تعذّر فتح نافذة تحديث النظام."));
+                    return;
+                }
+                status->setText(redroText("The package manager was opened. Review and approve its transaction in the terminal.", "تم فتح مدير الحزم. راجع عملية التحديث ووافق عليها من نافذة الطرفية."));
+            });
+        contentLayout->addStretch();
+        (*check)();
     }
 
     void showSystem() {
