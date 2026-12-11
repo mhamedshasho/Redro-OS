@@ -274,3 +274,54 @@ mod ffi_tests {
         assert_ne!(unsafe { redro_bridge_validate_request([].as_ptr(), 0) }, 0);
     }
 }
+
+
+#[cfg(test)]
+mod identifier_boundary_tests {
+    use super::*;
+
+    #[test]
+    fn accepts_maximum_length_request_identifier() {
+        let request_id = "a".repeat(MAX_REQUEST_ID_BYTES);
+        let request = format!(
+            r#"{{"version":1,"requestId":"{}","method":"apps.list","params":{{}}}}"#,
+            request_id
+        );
+        assert_eq!(validate_request(request.as_bytes()).unwrap().request_id, request_id);
+    }
+
+    #[test]
+    fn rejects_request_identifier_over_maximum_length() {
+        let request_id = "a".repeat(MAX_REQUEST_ID_BYTES + 1);
+        let request = format!(
+            r#"{{"version":1,"requestId":"{}","method":"apps.list","params":{{}}}}"#,
+            request_id
+        );
+        assert_eq!(validate_request(request.as_bytes()), Err(ValidationError::InvalidRequestId));
+    }
+
+    #[test]
+    fn accepts_maximum_length_desktop_identifier() {
+        let prefix = "a".repeat(MAX_DESKTOP_ID_BYTES - ".desktop".len());
+        let desktop_id = format!("{}{}", prefix, ".desktop");
+        let request = format!(
+            r#"{{"version":1,"requestId":"boundary","method":"apps.launch","params":{{"desktopId":"{}"}}}}"#,
+            desktop_id
+        );
+        assert_eq!(
+            validate_request(request.as_bytes()).unwrap().method,
+            BridgeMethod::AppsLaunch { desktop_id }
+        );
+    }
+
+    #[test]
+    fn rejects_desktop_identifier_over_maximum_length() {
+        let prefix = "a".repeat(MAX_DESKTOP_ID_BYTES - ".desktop".len() + 1);
+        let desktop_id = format!("{}{}", prefix, ".desktop");
+        let request = format!(
+            r#"{{"version":1,"requestId":"boundary","method":"apps.launch","params":{{"desktopId":"{}"}}}}"#,
+            desktop_id
+        );
+        assert_eq!(validate_request(request.as_bytes()), Err(ValidationError::InvalidDesktopId));
+    }
+}
