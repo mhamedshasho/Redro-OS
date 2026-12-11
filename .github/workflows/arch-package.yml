@@ -37,6 +37,17 @@ jobs:
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
           su builder -c "cd '$GITHUB_WORKSPACE/native/host' && makepkg --cleanbuild --syncdeps --noconfirm"
+      - name: Verify package installation and update-channel setup
+        run: |
+          set -euo pipefail
+          pacman -U --noconfirm native/host/redro-os-*.pkg.tar.zst
+          test -x /usr/bin/redro-shell
+          test -x /usr/bin/redro-hardware-scan
+          test -s /usr/share/redro/version
+          test -s /usr/share/redro/conky/conky.conf
+          test -s /etc/xdg/autostart/redro-clock.desktop
+          test -s /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+          grep -Fq '[redro-testing]' /etc/pacman.conf
       - name: Assemble rolling testing repository
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
