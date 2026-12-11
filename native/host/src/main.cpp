@@ -666,7 +666,8 @@ static void showRedroWelcome() {
         "<p>A focused Linux desktop built around Redro's dark and crimson identity.</p>"
         "<p><b>Getting started</b><br>Open Applications to launch software, use Desktop Widgets to manage your clock and system monitor, and open Desktop Settings to choose a theme or configure your devices.</p>"
         "<p><b>Install Redro OS</b><br>The guided installer opens from the desktop shortcut. Review the target disk and partition choices carefully before confirming installation.</p>"
-        "<p><b>Updates</b><br>Package updates can be checked from Desktop Settings. Redro's signed package repository is still being prepared.</p>");
+        "<p><b>Software Update Center</b><br>Open Software Updates to refresh the package list, review available versions, and install updates from your configured repositories.</p>"
+        "<p><b>Included applications</b><br>Redro includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, and common desktop utilities.</p>");
     auto *installButton = dialog.addButton("Open installer", QMessageBox::ActionRole);
     dialog.addButton(QMessageBox::Ok);
     dialog.exec();
