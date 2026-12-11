@@ -28,6 +28,8 @@
 - The native host and Arch package have build workflows. Automated test workflows are intentionally excluded from the current owner-requested process; compilation is not runtime verification. Changes are validated through successful builds followed by manual checks in a real XFCE session.
 - `docs/BRIDGE_API.md`, `docs/FIXES.md`, and `docs/KNOWN_PROBLEMS.md` track the current contract and verified development status.
 
+- The live image defaults to `ar_SY.UTF-8`, with `en_US.UTF-8` generated as an available fallback. Noto fonts are included for Arabic glyph coverage; the desktop language selector still controls Redro Control Center language and RTL/LTR direction.
+
 ## XFCE settings integration
 
 - The Control Center includes a dedicated **More settings / إعدادات إضافية** page that groups native XFCE dialogs for appearance, desktop background/icons, window manager, session/startup, default applications, accessibility, and the complete XFCE settings manager.
