@@ -29,7 +29,7 @@ jobs:
       - name: Install Archiso and native desktop build dependencies
         run: |
           pacman -Syu --noconfirm --needed archlinux-keyring
-          pacman -S --noconfirm --needed archiso syslinux xorriso cmake ninja gcc pkgconf qt6-base glib2
+          pacman -S --noconfirm --needed archiso syslinux xorriso cmake ninja gcc pkgconf qt6-base glib2 base-devel kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp extra-cmake-modules libglvnd qt6-tools qt6-translations
 
       - name: Validate live profile inputs
         run: |
@@ -37,12 +37,14 @@ jobs:
           bash -n iso/profile/profiledef.sh
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
+          bash -n iso/profile/airootfs/root/customize_airootfs.sh
           test -s iso/profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf
           test -s iso/profile/airootfs/etc/systemd/system/redro-live-user-setup.service
           test -s iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
           test -s iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.png
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-logo.png
           test -s iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg
+          test -s iso/profile/airootfs/usr/share/applications/redro-installer.desktop
           grep -qx 'qt6-base' iso/profile/packages.x86_64
           grep -qx 'glib2' iso/profile/packages.x86_64
           grep -qx 'xfce4' iso/profile/packages.x86_64
@@ -53,6 +55,77 @@ jobs:
           grep -Fq 'uefi.systemd-boot' iso/profile/profiledef.sh
           grep -Fq 'exec startx' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq 'autologin redro' iso/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
+
+      - name: Build pinned Calamares installer package
+        run: |
+          set -euo pipefail
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE/iso/installer"
+          su builder -c "cd '$GITHUB_WORKSPACE/iso/installer' && makepkg --cleanbuild --nodeps --noconfirm"
+          package="$(find iso/installer -maxdepth 1 -type f -name 'calamares-*.pkg.tar.zst' -print -quit)"
+          test -n "$package"
+          bsdtar -tf "$package" > /tmp/redro-calamares-package-files.txt
+          grep -Eq '^usr/bin/calamares        run: |
+          set -euo pipefail
+          cmake -S native/host -B /tmp/redro-native-build -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build /tmp/redro-native-build --parallel 2
+          DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
+          install -d iso/profile/airootfs/usr/share/redro
+          sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
+          awk -F= '/^pkgver=/{v=$2} /^pkgrel=/{r=$2} END{print v "-" r}' native/host/PKGBUILD > iso/profile/airootfs/usr/share/redro/version
+          test -s iso/profile/airootfs/usr/share/redro/version
+          test -x iso/profile/airootfs/usr/bin/redro-shell
+          test -s iso/profile/airootfs/usr/share/applications/redro.desktop
+
+      - name: Build bootable Redro live ISO
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
+          install -d /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
+          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+          ln -s /etc/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          export SOURCE_DATE_EPOCH="$(date +%s)"
+          mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
+
+      - name: Validate ISO image and boot catalog
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          images=(out/*.iso)
+          test "${#images[@]}" -eq 1
+          test -s "${images[0]}"
+          file "${images[0]}"
+          xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
+          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
+          image_name="$(basename "${images[0]}")"
+          (cd out && sha256sum "$image_name" > "$image_name.sha256")
+          cat "out/$image_name.sha256"
+          {
+            echo "## Redro OS live ISO artifact"
+            echo
+            echo "Image: $(basename "${images[0]}")"
+            echo "Size: $(du -h "${images[0]}" | cut -f1)"
+            echo "Commit: $GITHUB_SHA"
+            echo "SHA-256: $(cut -d ' ' -f1 "${images[0]}.sha256")"
+            echo
+            echo "Experimental live image with the Calamares graphical installer. ISO creation and boot-catalog validation do not prove that the installer works or that installation is safe; test only in a disposable virtual machine until the installer acceptance checks pass."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload ISO for manual live testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-live-x86_64-${{ github.run_number }}
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          if-no-files-found: error
+          retention-days: 30
+ /tmp/redro-calamares-package-files.txt
+          grep -Eq '^usr/lib/calamares/modules/' /tmp/redro-calamares-package-files.txt
+          install -d iso/profile/airootfs/root
+          install -m 0644 "$package" iso/profile/airootfs/root/redro-installer.pkg.tar.zst
 
       - name: Build and stage the native Redro Control Center
         run: |
