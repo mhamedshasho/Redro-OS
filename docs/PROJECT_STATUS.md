@@ -4,7 +4,7 @@ Last reviewed: 2026-12-11
 
 ## Current development state
 
-Redro OS is under active ISO integration on `main`. CI builds the native Qt desktop package, assembles an Archiso image, validates the ISO output and boot catalog, and uploads a testing artifact only after successful validation. A successful package build or ISO build is not proof of correct live-session behavior or a completed physical installation.
+Redro OS is under active source development on `main`. ISO generation is paused until the native frontend/backend milestones are complete. GitHub Actions are limited to useful build/package/deployment work; automated test, VM boot, installer-audit, and validation workflows have been removed at the project owner's request. The project owner performs all real boot, installation, desktop, and hardware testing.
 
 ## Desktop and applications
 
@@ -20,7 +20,7 @@ Redro OS is under active ISO integration on `main`. CI builds the native Qt desk
 
 - Repository inspection confirms that the Qt Control Center is launched as a normal desktop application process through its own desktop entry. It is not the XFCE session manager, so a Control Center process exit should not itself log out the XFCE session.
 - Added a Redro Desktop Recovery command and Applications-menu launcher. It attempts to restart the XFCE panel, replace the XFCE window manager, and reload or start XFCE desktop management without intentionally ending the user session.
-- Added shell syntax and package-content checks to the ISO workflow for the recovery helper and launcher.
+- The helper and launcher are part of the Redro package source.
 - This is a source-level recovery path only. No controlled live-session crash/restart test has yet been run; do not mark C1 accepted until panel/window-manager/desktop recovery and Control Center relaunch are exercised in a live XFCE session.
 - The Control Center still contains synchronous process waits for some system status and update operations. Slow commands may make its window appear frozen; asynchronous handling remains a follow-up item.
 
@@ -50,18 +50,18 @@ Redro OS is under active ISO integration on `main`. CI builds the native Qt desk
 - After Archinstall returns with the target mounted at `/mnt`, the wrapper installs the bundled Redro package, enables NetworkManager and SDDM, applies user defaults, and configures the Redro GRUB theme when GRUB is present.
 - The post-install path still requires complete disposable-disk and physical-machine validation.
 
-## Automated checks
+## Build and deployment automation
 
-- Native workflow: Rust bridge tests, JavaScript transport tests, and Qt 6 desktop build.
+- Native workflow: builds the Qt 6 desktop application; it does not run tests.
 - Package workflow: builds the Arch package as an unprivileged user.
-- ISO workflow: validates desktop assets, updater and application presence, package dependency coverage, local package repository configuration, ISO generation, checksum, and BIOS/UEFI boot catalog. It now also checks the recovery helper syntax and confirms the helper and launcher are included in the package.
-- CI results must be tied to the exact commit and run URL. Do not mark runtime or installer acceptance items passed based only on compilation.
+- Pages workflow: synchronizes and deploys the website; it does not run validation/test commands.
+- Automated test, VM boot, installer-audit, prototype-check, Rust-test, and ISO workflows have been removed or disabled.
+- Build/package success is not runtime acceptance. The project owner performs and reports real testing.
 
 ## Release gate
 
-Do not call the next ISO stable or ready for broad physical installation until:
-1. Latest ISO build and checksum validation succeed.
-2. BIOS and UEFI boot to the live desktop in repeatable smoke tests.
+Do not call the next ISO stable or ready for broad physical installation until the project owner has completed and reported:
+1. BIOS and UEFI boot to the live desktop.
 3. Welcome, themes, wallpaper, Nemo, panel, applications, updater, and widgets are visually checked in XFCE.
 4. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
 5. The installed system boots from disk and shows first-login Welcome.
