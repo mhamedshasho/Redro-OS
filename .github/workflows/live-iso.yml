@@ -62,6 +62,7 @@ jobs:
           cmake --build /tmp/redro-native-build --parallel 2
           DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
           install -d iso/profile/airootfs/usr/share/redro
+          sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
           awk -F= '/^pkgver=/{v=$2} /^pkgrel=/{r=$2} END{print v "-" r}' native/host/PKGBUILD > iso/profile/airootfs/usr/share/redro/version
           test -s iso/profile/airootfs/usr/share/redro/version
           test -x iso/profile/airootfs/usr/bin/redro-shell

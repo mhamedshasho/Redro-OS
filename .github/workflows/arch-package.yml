@@ -27,6 +27,9 @@ jobs:
       - name: Install Arch build dependencies
         run: |
           pacman -Syu --noconfirm --needed git rust cmake ninja qt6-base glib2 pkgconf zram-generator
+      - name: Set a unique package release number
+        run: |
+          sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
       - name: Build package as an unprivileged user
         run: |
           useradd --create-home builder
