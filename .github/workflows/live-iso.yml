@@ -45,6 +45,8 @@ jobs:
           grep -Fq 'redro-wallpaper.svg' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq 'Add more widgets' native/host/src/main.cpp
           grep -Fq 'showRedroWelcome' native/host/src/main.cpp
+          grep -Fq -- '--welcome-again' native/host/src/main.cpp
+          test -s iso/profile/airootfs/usr/share/applications/redro-welcome.desktop
           grep -Fq 'Explore Redro Control Center' native/host/src/main.cpp
           grep -Fq 'Open installer' native/host/src/main.cpp
           grep -Fq 'Open file manager' native/host/src/main.cpp
@@ -80,6 +82,7 @@ jobs:
           bsdtar -tf "$package" | grep -Fq 'usr/local/bin/redro-widget-position-watch'
           bsdtar -tf "$package" | grep -Fq 'usr/local/bin/redro-display-init'
           bsdtar -tf "$package" | grep -Fq 'etc/skel/.config/autostart/redro-welcome.desktop'
+          bsdtar -tf "$package" | grep -Fq 'usr/share/applications/redro-welcome.desktop'
           bsdtar -tf "$package" | grep -Fq 'usr/share/themes/Redro-Dark/gtk-3.0/gtk.css'
           repo-add /tmp/redro-local/redro-local.db.tar.gz /tmp/redro-local/*.pkg.tar.zst
           test -s /tmp/redro-local/redro-local.db
@@ -89,6 +92,7 @@ jobs:
           set -euo pipefail
           cp -a iso/profile /tmp/redro-profile
           rm -rf /tmp/redro-profile/airootfs/etc/skel/.config
+          rm -rf /tmp/redro-profile/airootfs/usr/share/applications/redro-welcome.desktop
           rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-widget-position-watch
           rm -rf /tmp/redro-profile/airootfs/usr/local/bin/redro-display-init
           rm -rf /tmp/redro-profile/airootfs/usr/share/themes/Redro-Dark
