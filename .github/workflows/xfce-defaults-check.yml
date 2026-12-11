@@ -1,0 +1,29 @@
+name: XFCE desktop defaults
+
+on:
+  push:
+    paths:
+      - "iso/profile/packages.x86_64"
+      - "iso/profile/airootfs/etc/skel/.config/**"
+      - "tests/verify-xfce-defaults.py"
+      - ".github/workflows/xfce-defaults-check.yml"
+  pull_request:
+    paths:
+      - "iso/profile/packages.x86_64"
+      - "iso/profile/airootfs/etc/skel/.config/**"
+      - "tests/verify-xfce-defaults.py"
+      - ".github/workflows/xfce-defaults-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-defaults:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Nemo and Papirus defaults
+        run: python tests/verify-xfce-defaults.py
