@@ -9,8 +9,9 @@
 - [ ] Remove or archive the unbuilt legacy GTK host source after confirming no remaining references.
 
 ## Phase 1 — XFCE desktop and native frontend
-- [ ] Commit a proper default XFCE panel profile with application menu, launchers, task/window list, workspace switcher, status area, and clock.
-- [ ] Verify the panel configuration in an actual XFCE session.
+- [x] Commit a default XFCE panel profile with application menu, launchers, task/window list, workspace switcher, status area, audio indicator, and clock.
+- [x] Add structural panel configuration validation to CI.
+- [ ] Pass the headless XFCE session smoke test and verify the panel in a physical XFCE session.
 - [x] Add baseline XFCE appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
 - [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through xfconf.
 - [x] Add native XFCE settings shortcuts.
