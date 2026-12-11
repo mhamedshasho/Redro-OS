@@ -134,7 +134,8 @@ static void runRedroCommand(QObject *context, const QString &program, const QStr
     QObject::connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
         process, [process, callback](int code, QProcess::ExitStatus status) {
             const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
-            const bool success = status == QProcess::NormalExit && code == 0;
+            const bool success = status == QProcess::NormalExit &&
+                (code == 0 || (program == "checkupdates" && code == 2 && output.isEmpty()));
             callback(output, success);
             process->deleteLater();
         });
@@ -1542,16 +1543,14 @@ private:
                 });
 
             QObject::connect(update, &QPushButton::clicked, this,
-                [this, status, updateProgram, updateArgs, interactive] {
-                    if (interactive) {
-                        const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
-                        QStringList terminalArgs = {"--hold", "--command", updateProgram + (updateArgs.isEmpty() ? QString() : " " + updateArgs.join(" "))};
-                        if (terminal.isEmpty() || !QProcess::startDetached(terminal, terminalArgs)) {
-                            status->setText(redroText("Could not open the update terminal.", "تعذّر فتح نافذة التحديث."));
-                            return;
-                        }
-                        status->setText(redroText("Review the package transaction in the terminal. The source must confirm completion.", "راجع تفاصيل التحديث في الطرفية وتأكد من اكتمال العملية."));
+                [this, status, updateProgram, updateArgs] {
+                    const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+                    const QString command = updateProgram + (updateArgs.isEmpty() ? QString() : " " + updateArgs.join(" "));
+                    if (terminal.isEmpty() || !QProcess::startDetached(terminal, {"--hold", "--command", command})) {
+                        status->setText(redroText("Could not open the update terminal.", "تعذّر فتح نافذة التحديث."));
+                        return;
                     }
+                    status->setText(redroText("Review the package transaction in the terminal. The source must confirm completion.", "راجع تفاصيل التحديث في الطرفية وتأكد من اكتمال العملية."));
                 });
         };
 
@@ -1569,31 +1568,31 @@ private:
         addSource(
             redroText("Arch Linux packages", "حزم Arch Linux"),
             redroText("Official signed pacman repositories. Includes the base system and packages installed from these repositories.", "مستودعات pacman الرسمية الموقّعة. تشمل النظام والحزم المثبتة منها."),
-            "checkupdates", {}, "xfce4-terminal", {"--hold", "--command", "pkexec pacman -Syu"}, false, hasArch);
+            "checkupdates", {}, "pkexec", {"pacman", "-Syu"}, false, hasArch);
 
         const bool hasFlatpak = !QStandardPaths::findExecutable("flatpak").isEmpty();
         addSource(
             "Flatpak / Flathub",
             redroText("Independent applications and runtimes installed through Flatpak. Only configured remotes can be checked.", "تطبيقات وبيئات تشغيل مستقلة عبر Flatpak. يمكن فحص المستودعات المضافة فقط."),
-            "flatpak", {"remote-ls", "--updates"}, "xfce4-terminal", {"--hold", "--command", "flatpak update"}, true, hasFlatpak);
+            "flatpak", {"remote-ls", "--updates"}, "flatpak", {"update"}, true, hasFlatpak);
 
         const bool hasSnap = !QStandardPaths::findExecutable("snap").isEmpty();
         addSource(
             "Snap",
             redroText("Optional Snap packages. Snap support requires snapd to be installed and its service configured.", "حزم Snap اختيارية. يتطلب دعمها تثبيت snapd وتهيئة خدمته."),
-            "snap", {"refresh", "--list"}, "xfce4-terminal", {"--hold", "--command", "snap refresh"}, true, hasSnap);
+            "snap", {"refresh", "--list"}, "snap", {"refresh"}, true, hasSnap);
 
         const QString aurHelper = !QStandardPaths::findExecutable("paru").isEmpty() ? "paru" :
                                   (!QStandardPaths::findExecutable("yay").isEmpty() ? "yay" : QString());
         addSource(
             "AUR",
             redroText("Community build recipes are not official signed binary packages. Review PKGBUILDs and build scripts before upgrading; do not treat AUR as a trusted system repository.", "وصفات بناء مجتمعية وليست حزمًا ثنائية رسمية موقّعة. راجع PKGBUILD وسكربتات البناء قبل التحديث، ولا تعامل AUR كمستودع نظام موثوق."),
-            aurHelper, aurHelper.isEmpty() ? QStringList() : QStringList{"-Qua"}, QString(), {}, false, !aurHelper.isEmpty());
+            aurHelper, aurHelper.isEmpty() ? QStringList() : QStringList{"-Qua"}, aurHelper, {"-Sua"}, false, !aurHelper.isEmpty());
 
         addSource(
             "AppImage",
             redroText("Portable AppImages do not have one shared update service. Update each image through its publisher or a verified updater embedded by that publisher.", "ملفات AppImage المحمولة لا تملك خدمة تحديث موحدة. حدّث كل ملف من ناشره أو عبر أداة تحديث موثوقة يوفرها الناشر."),
-            QString(), {}, QString(), {}, false, false);
+            QString(), {}, QString(), {}, QString(), {}, false, false);
 
         auto *redroCard = new QFrame(content);
         redroCard->setObjectName("metric");
