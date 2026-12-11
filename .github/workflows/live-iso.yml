@@ -8,26 +8,31 @@ on:
       - work/architecture-docs-and-validation
     paths:
       - "iso/profile/**"
+      - "iso/installer/**"
+      - ".github/workflows/live-iso.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: redro-live-iso-${{ github.ref }}
+  group: redro-live-iso-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-iso:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     container:
       image: archlinux:base-devel
       options: --privileged
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Archiso and native desktop build dependencies
+      - name: Install Archiso and Calamares build dependencies
         run: |
+          set -euo pipefail
+          pacman-key --init
+          pacman-key --populate archlinux
           pacman -Syu --noconfirm --needed archlinux-keyring
           pacman -S --noconfirm --needed archiso syslinux xorriso cmake ninja gcc pkgconf qt6-base glib2 base-devel kcoreaddons kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp extra-cmake-modules libglvnd qt6-tools qt6-translations
 
@@ -65,64 +70,7 @@ jobs:
           package="$(find iso/installer -maxdepth 1 -type f -name 'calamares-*.pkg.tar.zst' -print -quit)"
           test -n "$package"
           bsdtar -tf "$package" > /tmp/redro-calamares-package-files.txt
-          grep -Eq '^usr/bin/calamares        run: |
-          set -euo pipefail
-          cmake -S native/host -B /tmp/redro-native-build -G Ninja -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-          cmake --build /tmp/redro-native-build --parallel 2
-          DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
-          install -d iso/profile/airootfs/usr/share/redro
-          sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
-          awk -F= '/^pkgver=/{v=$2} /^pkgrel=/{r=$2} END{print v "-" r}' native/host/PKGBUILD > iso/profile/airootfs/usr/share/redro/version
-          test -s iso/profile/airootfs/usr/share/redro/version
-          test -x iso/profile/airootfs/usr/bin/redro-shell
-          test -s iso/profile/airootfs/usr/share/applications/redro.desktop
-
-      - name: Build bootable Redro live ISO
-        run: |
-          set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
-          install -d /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants
-          ln -s /usr/lib/systemd/system/NetworkManager.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
-          ln -s /etc/systemd/system/redro-live-user-setup.service /tmp/redro-profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
-          export SOURCE_DATE_EPOCH="$(date +%s)"
-          mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
-
-      - name: Validate ISO image and boot catalog
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          images=(out/*.iso)
-          test "${#images[@]}" -eq 1
-          test -s "${images[0]}"
-          file "${images[0]}"
-          xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
-          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
-          grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
-          image_name="$(basename "${images[0]}")"
-          (cd out && sha256sum "$image_name" > "$image_name.sha256")
-          cat "out/$image_name.sha256"
-          {
-            echo "## Redro OS live ISO artifact"
-            echo
-            echo "Image: $(basename "${images[0]}")"
-            echo "Size: $(du -h "${images[0]}" | cut -f1)"
-            echo "Commit: $GITHUB_SHA"
-            echo "SHA-256: $(cut -d ' ' -f1 "${images[0]}.sha256")"
-            echo
-            echo "Experimental live image with the Calamares graphical installer. ISO creation and boot-catalog validation do not prove that the installer works or that installation is safe; test only in a disposable virtual machine until the installer acceptance checks pass."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload ISO for manual live testing
-        uses: actions/upload-artifact@v4
-        with:
-          name: redro-live-x86_64-${{ github.run_number }}
-          path: |
-            out/*.iso
-            out/*.iso.sha256
-          if-no-files-found: error
-          retention-days: 30
- /tmp/redro-calamares-package-files.txt
+          grep -Eq '^usr/bin/calamares$' /tmp/redro-calamares-package-files.txt
           grep -Eq '^usr/lib/calamares/modules/' /tmp/redro-calamares-package-files.txt
           install -d iso/profile/airootfs/root
           install -m 0644 "$package" iso/profile/airootfs/root/redro-installer.pkg.tar.zst
@@ -134,7 +82,7 @@ jobs:
           cmake --build /tmp/redro-native-build --parallel 2
           DESTDIR="$GITHUB_WORKSPACE/iso/profile/airootfs" cmake --install /tmp/redro-native-build
           install -d iso/profile/airootfs/usr/share/redro
-          sed -i "s/^pkgrel=.*/pkgrel=${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
+          sed -i "s/^pkgrel=.*/pkgrel=\${GITHUB_RUN_NUMBER}/" native/host/PKGBUILD
           awk -F= '/^pkgver=/{v=$2} /^pkgrel=/{r=$2} END{print v "-" r}' native/host/PKGBUILD > iso/profile/airootfs/usr/share/redro/version
           test -s iso/profile/airootfs/usr/share/redro/version
           test -x iso/profile/airootfs/usr/bin/redro-shell
@@ -156,30 +104,30 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           images=(out/*.iso)
-          test "${#images[@]}" -eq 1
-          test -s "${images[0]}"
-          file "${images[0]}"
-          xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
+          test "\${#images[@]}" -eq 1
+          test -s "\${images[0]}"
+          file "\${images[0]}"
+          xorriso -indev "\${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
-          image_name="$(basename "${images[0]}")"
+          image_name="$(basename "\${images[0]}")"
           (cd out && sha256sum "$image_name" > "$image_name.sha256")
           cat "out/$image_name.sha256"
           {
             echo "## Redro OS live ISO artifact"
             echo
-            echo "Image: $(basename "${images[0]}")"
-            echo "Size: $(du -h "${images[0]}" | cut -f1)"
+            echo "Image: $(basename "\${images[0]}")"
+            echo "Size: $(du -h "\${images[0]}" | cut -f1)"
             echo "Commit: $GITHUB_SHA"
-            echo "SHA-256: $(cut -d ' ' -f1 "${images[0]}.sha256")"
+            echo "SHA-256: $(cut -d ' ' -f1 "\${images[0]}.sha256")"
             echo
-            echo "Experimental live image for manual testing. No installer is included. ISO creation and boot-catalog validation do not prove successful boot on physical hardware."
+            echo "Experimental live image with the Calamares graphical installer. ISO creation and boot-catalog validation do not prove that the installer works or that installation is safe; test only in a disposable virtual machine until the installer acceptance checks pass."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload ISO for manual live testing
         uses: actions/upload-artifact@v4
         with:
-          name: redro-live-x86_64-${{ github.run_number }}
+          name: redro-live-x86_64-\${{ github.run_number }}
           path: |
             out/*.iso
             out/*.iso.sha256
