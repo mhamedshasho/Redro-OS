@@ -54,6 +54,7 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 ## Build and deployment automation
 
 - Native workflow: builds the Qt 6 desktop application; it does not run tests.
+- First ISO build attempt `48871059554` stopped during the native package compile because of an ambiguous Qt `QList::append` initializer in System Settings. Fixed in commit `1336294`; the next build is running. No ISO artifact was produced by the failed attempt.
 - Package workflow: builds the Arch package as an unprivileged user.
 - Pages workflow: synchronizes and deploys the website; it does not run validation/test commands.
 - Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts.
