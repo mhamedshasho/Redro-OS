@@ -465,18 +465,23 @@ private:
         contentLayout->addWidget(search);
 
         QList<QPushButton *> settingButtons;
-        const auto addCategory = [this](const QString &name) {
+        QList<QPair<QLabel *, QList<QWidget *>>> categories;
+        int activeCategory = -1;
+        const auto addCategory = [this, &categories, &activeCategory](const QString &name) {
             auto *heading = new QLabel(name.toUpper(), content);
             heading->setStyleSheet("color:#ef3f4d;font-weight:700;padding-top:14px;");
             contentLayout->addWidget(heading);
+            categories.append({heading, {}});
+            activeCategory = categories.size() - 1;
         };
-        const auto addSetting = [this, &settingButtons](const QString &name,
+        const auto addSetting = [this, &settingButtons, &categories, &activeCategory](const QString &name,
             const QString &keywords, const QString &tool, const QString &label,
             const QStringList &arguments = QStringList()) {
             auto *button = new QPushButton(name, content);
             button->setMinimumHeight(46);
             button->setProperty("searchText", (name + " " + keywords).toCaseFolded());
             settingButtons.append(button);
+            if (activeCategory >= 0) categories[activeCategory].second.append(button);
             connect(button, &QPushButton::clicked, this,
                 [this, tool, label, arguments] {
                     const QString executable = QStandardPaths::findExecutable(tool);
@@ -514,6 +519,8 @@ private:
         lightButton->setProperty("searchText", QString("redro light theme appearance colors"));
         settingButtons.append(darkButton);
         settingButtons.append(lightButton);
+        categories[activeCategory].second.append(darkButton);
+        categories[activeCategory].second.append(lightButton);
         connect(darkButton, &QPushButton::clicked, this, [this] { setRedroTheme(true); });
         connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
@@ -528,6 +535,7 @@ private:
         installedApps->setMinimumHeight(46);
         installedApps->setProperty("searchText", QString("installed applications catalog search launch"));
         settingButtons.append(installedApps);
+        categories[activeCategory].second.append(installedApps);
         connect(installedApps, &QPushButton::clicked, this, [this] { showApplications(); });
         contentLayout->addWidget(installedApps);
         addSetting("Default application associations", "default apps file types", "exo-preferred-applications", "Default applications");
@@ -542,6 +550,8 @@ private:
         auto *account = new QLabel("Current user: " + qEnvironmentVariable("USER", "Unknown") +
             ". User administration is not yet integrated into Redro Control Center.", content);
         account->setWordWrap(true);
+        account->setProperty("searchText", QString("current user account administration"));
+        categories[activeCategory].second.append(account);
         contentLayout->addWidget(account);
 
         addCategory("Privacy & security");
@@ -549,12 +559,16 @@ private:
             "Firewall management, application permissions, and account administration are not yet integrated. "
             "No security control is presented as active until its system service is detected and safely connected.", content);
         security->setWordWrap(true);
+        security->setProperty("searchText", QString("firewall permissions privacy security unavailable"));
+        categories[activeCategory].second.append(security);
         contentLayout->addWidget(security);
 
         addCategory("Gaming");
         auto *gaming = new QLabel(
             "Gaming launchers and specialist tools remain the user's choice and are not installed by default.", content);
         gaming->setWordWrap(true);
+        gaming->setProperty("searchText", QString("gaming games launchers specialist software"));
+        categories[activeCategory].second.append(gaming);
         contentLayout->addWidget(gaming);
 
         auto *updates = new QPushButton("Open Software Update Center", content);
@@ -562,14 +576,29 @@ private:
         updates->setProperty("searchText", QString("updates software packages system"));
         settingButtons.append(updates);
         connect(updates, &QPushButton::clicked, this, [this] { showUpdates(); });
+        categories[activeCategory].second.append(updates);
         contentLayout->addWidget(updates);
 
         connect(search, &QLineEdit::textChanged, this,
-            [settingButtons](const QString &query) {
+            [settingButtons, categories](const QString &query) {
                 const QString needle = query.trimmed().toCaseFolded();
                 for (auto *button : settingButtons)
                     button->setVisible(needle.isEmpty() ||
                         button->property("searchText").toString().contains(needle));
+                for (const auto &category : categories) {
+                    bool hasMatch = false;
+                    for (auto *item : category.second) {
+                        if (auto *button = qobject_cast<QPushButton *>(item)) {
+                            hasMatch = hasMatch || button->isVisible();
+                        } else {
+                            const bool matches = needle.isEmpty() ||
+                                item->property("searchText").toString().contains(needle);
+                            item->setVisible(matches);
+                            hasMatch = hasMatch || matches;
+                        }
+                    }
+                    category.first->setVisible(hasMatch);
+                }
             });
 
         auto *note = new QLabel(
