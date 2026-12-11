@@ -43,8 +43,10 @@ jobs:
           bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           bash -n iso/profile/airootfs/usr/local/bin/redro-hardware-scan
           bash -n iso/profile/airootfs/usr/local/bin/redro-display-init
+          python3 -m py_compile iso/profile/airootfs/usr/local/bin/redro-widget-position-watch
           grep -Fq '["/usr/local/bin/redro-hardware-scan"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/bin/redro-display-init"]="0:0:755"' iso/profile/profiledef.sh
+          grep -Fq '["/usr/local/bin/redro-widget-position-watch"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq '["/usr/local/libexec/redro-live-user-setup"]="0:0:755"' iso/profile/profiledef.sh
           grep -Fq 'dbus-run-session -- sh -c' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq 'startxfce4' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
@@ -68,6 +70,10 @@ jobs:
           grep -Fq '{"File manager", "nemo"}' native/host/src/main.cpp
           grep -Fq 'showUpdates()' native/host/src/main.cpp
           grep -Fq 'showWelcome()' native/host/src/main.cpp
+          grep -Fq 'Add more widgets' native/host/src/main.cpp
+          grep -Fq 'QFileDialog::getOpenFileName' native/host/src/main.cpp
+          grep -Fq 'redro-widget-position-watch' native/host/src/main.cpp
+          grep -Fq 'redro-welcome.desktop' iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
           grep -Fq 'arguments().contains("--welcome")' native/host/src/main.cpp
           test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-welcome.desktop
           grep -Fq 'writeXfconfBool' native/host/src/main.cpp
@@ -79,6 +85,7 @@ jobs:
           test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-display-init.desktop
           test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-polkit-agent.desktop
           grep -qx 'xorg-xrandr' iso/profile/packages.x86_64
+          grep -qx 'xdotool' iso/profile/packages.x86_64
           grep -Fq 'systemd.show_status=false' iso/profile/efiboot/loader/entries/01-redro-linux.conf
           grep -Fq 'systemd.show_status=false' iso/profile/syslinux/archiso_sys-linux.cfg
           grep -Fq 'quiet loglevel=3' iso/profile/efiboot/loader/entries/01-redro-linux.conf
