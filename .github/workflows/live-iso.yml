@@ -149,3 +149,88 @@ jobs:
             out/*.iso.sha256
           if-no-files-found: error
           retention-days: 30
+  vm-smoke:
+    needs: build-iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Install QEMU and VM evidence tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf xvfb socat tesseract-ocr
+      - name: Download the ISO artifact from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: redro-testing-x86_64-${{ github.run_number }}
+          path: ./testing-iso
+      - name: Verify the downloaded ISO checksum
+        run: |
+          set -euo pipefail
+          cd testing-iso
+          iso=( *.iso )
+          test "${#iso[@]}" -eq 1
+          test -s "${iso[0]}"
+          sha256sum --check "${iso[0]}.sha256"
+          printf 'Testing ISO: %s\n' "${iso[0]}"
+          sha256sum "${iso[0]}"
+      - name: Boot the ISO with legacy BIOS
+        run: |
+          set -euo pipefail
+          cd testing-iso
+          iso=( *.iso )
+          timeout 110s xvfb-run -a qemu-system-x86_64 \
+            -machine q35,accel=tcg -cpu max -m 4096 -smp 2 \
+            -cdrom "${iso[0]}" -boot d -display sdl \
+            -monitor unix:/tmp/redro-bios-monitor.sock,server,nowait \
+            -no-reboot -no-shutdown > /tmp/redro-bios-qemu.log 2>&1 &
+          qemu_pid=$!
+          for attempt in $(seq 1 30); do test -S /tmp/redro-bios-monitor.sock && break; sleep 1; done
+          test -S /tmp/redro-bios-monitor.sock
+          sleep 70
+          printf 'screendump /tmp/redro-bios.ppm\n' | socat - UNIX-CONNECT:/tmp/redro-bios-monitor.sock
+          kill "$qemu_pid" 2>/dev/null || true
+          wait "$qemu_pid" 2>/dev/null || true
+          test -s /tmp/redro-bios.ppm
+          tesseract /tmp/redro-bios.ppm stdout 2>/dev/null | tee /tmp/redro-bios-ocr.txt
+          grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-bios-ocr.txt
+      - name: Boot the ISO with UEFI
+        run: |
+          set -euo pipefail
+          code=""; vars=""
+          for candidate in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd; do if test -f "$candidate"; then code="$candidate"; break; fi; done
+          for candidate in /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd; do if test -f "$candidate"; then vars="$candidate"; break; fi; done
+          test -n "$code" && test -n "$vars"
+          cp "$vars" /tmp/OVMF_VARS.fd
+          cd testing-iso
+          iso=( *.iso )
+          timeout 110s xvfb-run -a qemu-system-x86_64 \
+            -machine q35,accel=tcg -cpu max -m 4096 -smp 2 \
+            -drive if=pflash,format=raw,readonly=on,file="$code" \
+            -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
+            -cdrom "${iso[0]}" -boot d -display sdl \
+            -monitor unix:/tmp/redro-uefi-monitor.sock,server,nowait \
+            -no-reboot -no-shutdown > /tmp/redro-uefi-qemu.log 2>&1 &
+          qemu_pid=$!
+          for attempt in $(seq 1 30); do test -S /tmp/redro-uefi-monitor.sock && break; sleep 1; done
+          test -S /tmp/redro-uefi-monitor.sock
+          sleep 70
+          printf 'screendump /tmp/redro-uefi.ppm\n' | socat - UNIX-CONNECT:/tmp/redro-uefi-monitor.sock
+          kill "$qemu_pid" 2>/dev/null || true
+          wait "$qemu_pid" 2>/dev/null || true
+          test -s /tmp/redro-uefi.ppm
+          tesseract /tmp/redro-uefi.ppm stdout 2>/dev/null | tee /tmp/redro-uefi-ocr.txt
+          grep -Eiq 'Redro|XFCE|login|terminal' /tmp/redro-uefi-ocr.txt
+      - name: Upload BIOS and UEFI boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-vm-evidence-${{ github.run_number }}
+          path: |
+            /tmp/redro-bios.ppm
+            /tmp/redro-uefi.ppm
+            /tmp/redro-bios-ocr.txt
+            /tmp/redro-uefi-ocr.txt
+            /tmp/redro-bios-qemu.log
+            /tmp/redro-uefi-qemu.log
+          if-no-files-found: warn
+          retention-days: 14
