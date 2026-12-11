@@ -864,7 +864,7 @@ private:
 
     void showSystem() {
         clearContent();
-        addSectionTitle("System", redroText(redroText("Hardware, operating system and resource information.", "معلومات العتاد ونظام التشغيل وموارد الجهاز."), "معلومات العتاد ونظام التشغيل وموارد الجهاز."));
+        addSectionTitle(redroText("System", "النظام"), redroText("Hardware, operating system and resource information.", "معلومات العتاد ونظام التشغيل وموارد الجهاز."));
         QStorageInfo root(QDir::rootPath());
         addMetric(redroText(redroText("Operating system", "نظام التشغيل"), "نظام التشغيل"), QSysInfo::prettyProductName().isEmpty() ? "Linux" : QSysInfo::prettyProductName());
         addMetric(redroText(redroText("Kernel", "النواة"), "النواة"), QSysInfo::kernelVersion());
@@ -938,9 +938,8 @@ private:
         search->setPlaceholderText(redroText("Search installed applications", "ابحث في التطبيقات المثبتة"));
         auto *filters = new QHBoxLayout();
         auto *category = new QComboBox(toolbar);
-        category->addItems({"All categories", "Favorites", "Internet", "Office", "Graphics",
-                            "Multimedia", "Development", "Games", "Education", "System",
-                            "Utilities", "Other"});
+        const QStringList categoryKeys = {"All categories", "Favorites", "Internet", "Office", "Graphics", "Multimedia", "Development", "Games", "Education", "System", "Utilities", "Other"};
+        for (const QString &key : categoryKeys) category->addItem(redroCategoryText(key), key);
         auto *favoriteOnly = new QCheckBox("Favorites only", toolbar);
         filters->addWidget(category, 1);
         filters->addWidget(favoriteOnly);
