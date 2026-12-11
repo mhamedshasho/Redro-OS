@@ -74,7 +74,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp -a "$GITHUB_WORKSPACE/iso/profile" /tmp/redro-profile
-          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH="$(date +%s)"
           mkarchiso -v -w /tmp/redro-work -o "$GITHUB_WORKSPACE/out" /tmp/redro-profile
 
       - name: Validate ISO image and boot catalog
@@ -88,7 +88,9 @@ jobs:
           xorriso -indev "${images[0]}" -report_el_torito plain | tee /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+BIOS' /tmp/redro-el-torito-report.txt
           grep -Eiq 'El Torito boot img[[:space:]]*:[[:space:]]*[0-9]+[[:space:]]+UEFI' /tmp/redro-el-torito-report.txt
-          sha256sum "${images[0]}" | tee "${images[0]}.sha256"
+          image_name="$(basename "${images[0]}")"
+          (cd out && sha256sum "$image_name" > "$image_name.sha256")
+          cat "out/$image_name.sha256"
           {
             echo "## Redro OS live ISO artifact"
             echo
