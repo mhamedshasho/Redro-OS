@@ -68,6 +68,8 @@ jobs:
           grep -Fq '{"File manager", "nemo"}' native/host/src/main.cpp
           grep -Fq 'showUpdates()' native/host/src/main.cpp
           grep -Fq 'showWelcome()' native/host/src/main.cpp
+          grep -Fq 'arguments().contains("--welcome")' native/host/src/main.cpp
+          test -s iso/profile/airootfs/etc/skel/.config/autostart/redro-welcome.desktop
           grep -Fq 'writeXfconfBool' native/host/src/main.cpp
           grep -Fq 'Enable desktop compositing and transparency' native/host/src/main.cpp
           grep -Fq 'Show window frame shadows' native/host/src/main.cpp
