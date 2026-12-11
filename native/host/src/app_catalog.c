@@ -36,7 +36,12 @@ static gchar *get_icon_name(GAppInfo *app_info) {
         return NULL;
     }
 
-    return g_icon_to_string(icon);
+    if (G_IS_THEMED_ICON(icon)) {
+        const gchar * const *names = g_themed_icon_get_names(G_THEMED_ICON(icon));
+        return names != NULL && names[0] != NULL ? g_strdup(names[0]) : NULL;
+    }
+
+    return NULL;
 }
 
 GPtrArray *redro_app_catalog_list(void) {
