@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Redro OS
+Name[ar]=مرحباً بك في Redro OS
+Comment=Open the Redro first-run guide again
+Comment[ar]=افتح دليل البدء في Redro OS
+Exec=redro-shell --welcome-again
+Icon=redro-os
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
