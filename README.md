@@ -46,6 +46,7 @@ Wine support is a planned optional compatibility layer, not a feature currently 
 - [Project status](docs/PROJECT_STATUS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Bridge API](docs/BRIDGE_API.md)
+- [Redro Core integration guide for developers and industrial devices](docs/CORE_FOR_INTEGRATORS.md)
 - [Known problems](docs/KNOWN_PROBLEMS.md)
 - [Fixes log](docs/FIXES.md)
 - [VM test plan](docs/VM_TEST_PLAN.md)
