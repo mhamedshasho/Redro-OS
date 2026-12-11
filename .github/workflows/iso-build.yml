@@ -43,6 +43,16 @@ jobs:
           package_file="$(find /tmp/redro-repo -maxdepth 1 -type f -name 'redro-os-[0-9]*-x86_64.pkg.tar.zst' -print -quit)"
           test -n "$package_file"
           install -m 0644 "$package_file" iso/profile/airootfs/usr/share/redro/installer/redro-os.pkg.tar.zst
+          rm -rf iso/profile/airootfs/etc/skel/.config
+          rm -f iso/profile/airootfs/usr/local/bin/redro-desktop-recover
+          rm -f iso/profile/airootfs/usr/local/bin/redro-display-init
+          rm -f iso/profile/airootfs/usr/local/bin/redro-widget-position-watch
+          rm -f iso/profile/airootfs/usr/share/applications/redro-desktop-recovery.desktop
+          rm -f iso/profile/airootfs/usr/share/applications/redro-welcome.desktop
+          rm -f iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg
+          rm -f iso/profile/airootfs/usr/share/grub/themes/redro/theme.txt
+          rm -rf iso/profile/airootfs/usr/share/themes/Redro-Dark
+          rm -rf iso/profile/airootfs/usr/share/themes/Redro-Light
       - name: Build bootable Archiso image
         run: |
           set -euo pipefail
