@@ -26,16 +26,20 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Desktop application bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, archive tools, Htop, Fastfetch, Git, curl, and wget.
 - [x] Live installer entry launches Archinstall's interactive text interface and runs a Redro post-install wrapper.
 - [x] CI workflows exist for native desktop, Arch package, and ISO build/validation.
+- [x] Added a manual XFCE desktop recovery helper and Applications-menu launcher; package and ISO workflow checks are updated.
 
-These checkmarks mean the source/configuration implementation exists. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
+These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
 
 ## Critical — release blockers
 
 ### C1. Desktop crash and session recovery
-- [ ] Reproduce and investigate desktop/control-center crashes in a live session.
-- [ ] Ensure a crashed Control Center can be reopened without logging out.
-- [ ] Ensure XFCE panel/window-manager failure has a documented recovery path.
-- [ ] Confirm an application crash does not terminate the user session or lose unrelated work.
+- [x] Inspect the Control Center launch path and confirm it is a separate desktop process, not the XFCE session manager.
+- [x] Add a manual recovery entry to restart XFCE panel/window manager/desktop components without intentionally logging out.
+- [x] Add shell syntax and package-content checks for the recovery helper.
+- [ ] Reproduce and investigate actual desktop/control-center crashes in a live session.
+- [ ] Verify a crashed Control Center can be reopened without logging out.
+- [ ] Verify panel, window-manager, and desktop recovery on a live session.
+- [ ] Confirm application crashes do not terminate the user session or lose unrelated work.
 - Acceptance: repeatedly trigger/reopen affected components in a live session; user session remains active and files remain intact.
 
 ### C2. Update failure and recovery
@@ -127,10 +131,11 @@ These checkmarks mean the source/configuration implementation exists. They do **
 
 | Date | Commit / run | Environment | Result |
 |---|---|---|---|
-| 2026-12-11 | Existing CI workflows | GitHub Actions | Native/package/ISO checks are configured; latest run status must be checked before relying on it. |
+| 2026-12-11 | Source commits through recovery helper | Repository inspection | Control Center launch path and XFCE recovery commands inspected; no live-session reproduction performed. |
+| 2026-12-11 | Pending CI for recovery integration | GitHub Actions | Workflow updated to syntax-check helper and inspect packaged recovery files; result not yet available. |
 | — | — | Physical hardware | Not yet recorded. |
 | — | — | Disposable-disk installation | Not yet recorded. |
 
 ## Next task
 
-**Start with C1: desktop crash and session recovery.** Inspect the current crash reports, process boundaries, XFCE session configuration, and Control Center launch path; reproduce the failure before changing code. Update this TODO immediately after the investigation and each fix.
+**Continue C1 with a live-session test harness and non-destructive crash/restart verification.** Confirm the helper's commands against the XFCE versions in the Arch build environment, then test Control Center exit/relaunch and panel/window-manager recovery in a disposable live VM. Do not claim C1 accepted until that runtime evidence exists.
