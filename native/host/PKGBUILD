@@ -50,6 +50,7 @@ package() {
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/provinces/raqqa.png" "$pkgdir/usr/share/backgrounds/redro/provinces/raqqa.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/backgrounds/redro/provinces/tartus.png" "$pkgdir/usr/share/backgrounds/redro/provinces/tartus.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/icons/hicolor/scalable/apps/redro-logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redro-logo.svg"
+  install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/icons/hicolor/512x512/apps/redro-start.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/redro-start.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/pixmaps/redro-logo.png" "$pkgdir/usr/share/pixmaps/redro-logo.png"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/pixmaps/redro-internet-computer-icons.jpg" "$pkgdir/usr/share/pixmaps/redro-internet-computer-icons.jpg"
 }
