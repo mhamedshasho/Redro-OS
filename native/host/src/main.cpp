@@ -30,6 +30,7 @@
 #include <QSettings>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QLocale>
 #include <cstdlib>
 
 #include "app_catalog.h"
@@ -192,8 +193,13 @@ public:
         layout->addWidget(sidebar);
         layout->addWidget(mainPanel, 1);
         setCentralWidget(root);
-        const QString locale = qEnvironmentVariable("LANG");
-        if (locale.startsWith("ar") || locale.startsWith("AR")) setLayoutDirection(Qt::RightToLeft);
+        const QString locale = qEnvironmentVariable(
+            "LC_ALL",
+            qEnvironmentVariable("LC_MESSAGES", qEnvironmentVariable("LANG")));
+        if (locale.startsWith("ar", Qt::CaseInsensitive) ||
+            QLocale::system().language() == QLocale::Arabic) {
+            setLayoutDirection(Qt::RightToLeft);
+        }
 
         connect(overviewButton, &QPushButton::clicked, this, [this] { showOverview(); });
         connect(appsButton, &QPushButton::clicked, this, [this] { showApplications(); });
