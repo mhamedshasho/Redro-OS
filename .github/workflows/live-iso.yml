@@ -47,10 +47,11 @@ jobs:
           done
       - name: Install ISO build dependencies
         run: |
+          set -euo pipefail
           pacman -Syu --noconfirm --needed archiso syslinux xorriso flatpak
           while IFS= read -r package; do
             [[ -z "$package" || "$package" == \#* ]] && continue
-            pacman -Sp --print-format '%n' "$package" >/dev/null
+            pacman -Sp --noconfirm --print-format '%n' "$package" >/dev/null
           done < iso/profile/packages.x86_64
       - name: Build native Redro desktop and welcome wizard
         run: |
