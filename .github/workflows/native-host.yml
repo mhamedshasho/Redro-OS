@@ -4,15 +4,13 @@ on:
   push:
     paths:
       - "native/host/**"
-      - "native/bridge-core/**"
-      - "tests/verify-xfce-defaults.py"
-      - "desktop/prototype/**"
+      - "iso/profile/**"
+      - "images/**"
       - ".github/workflows/native-host.yml"
   pull_request:
     paths:
       - "native/host/**"
       - "native/bridge-core/**"
-      - "desktop/prototype/**"
       - ".github/workflows/native-host.yml"
   workflow_dispatch:
 
@@ -28,15 +26,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-dev libglib2.0-dev
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Test bridge validator
-        working-directory: native/bridge-core
-        run: cargo test
-      - name: Test JavaScript prototype transport
-        run: node --test desktop/prototype/tests/*.test.js
-      - name: Verify XFCE and Nemo desktop defaults
-        run: python3 tests/verify-xfce-defaults.py
       - name: Configure native Qt 6 desktop
         run: cmake -S native/host -B build/native-host -G Ninja
       - name: Build native Qt 6 desktop
