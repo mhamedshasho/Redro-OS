@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - "index.html"
       - "docs/**"
       - "desktop/prototype/**"
       - ".github/workflows/pages-deploy.yml"
@@ -30,8 +31,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Sync browser desktop preview
+      - name: Sync website homepage and browser desktop preview
         run: |
+          cp index.html docs/index.html
           mkdir -p docs/preview
           cp desktop/prototype/index.html desktop/prototype/styles.css desktop/prototype/bridge.js desktop/prototype/native-transport.js desktop/prototype/appearance.js desktop/prototype/window-manager.js desktop/prototype/workspace-manager.js desktop/prototype/launcher-manager.js desktop/prototype/app.js docs/preview/
       - name: Configure GitHub Pages
