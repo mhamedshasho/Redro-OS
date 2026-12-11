@@ -88,3 +88,8 @@ The project currently relies on GitHub repository hosting, GitHub Pages, Actions
 - Sound page: lists PipeWire/PulseAudio-compatible output and input devices, switches the default sink/source, adjusts the default output in 5% increments, and toggles output/microphone mute through WirePlumber's `wpctl`.
 - These are Redro-owned Qt interfaces; NetworkManager and PipeWire remain the system services underneath. No network or audio settings daemon is replaced.
 - Limitations before device validation: saved network profiles only (no new Wi-Fi password onboarding yet); audio controls depend on `wpctl` and `pactl`; application-specific mixer controls and Bluetooth pairing UI are not yet implemented.
+
+## Responsive Control Center navigation
+
+- The Qt Control Center switches from its desktop sidebar to a compact page selector below 760 px window width. The selector and desktop navigation share the same page routing.
+- This improves narrow-window usability in source; visual verification at 360 px, 480 px and desktop widths remains part of the live-session review.
