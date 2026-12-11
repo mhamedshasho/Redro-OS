@@ -76,6 +76,48 @@ Use docs/LIVE_TEST_REPORT.md and docs/HARDWARE_COMPATIBILITY.md. Record failures
 
 Keep the ISO filename, commit, and checksum with the report. If the screen goes black or the session fails, note the last visible message and hardware details rather than guessing at the cause.
 
+## 7. Virtual-machine acceptance test
+
+Run this test before attempting installation on physical hardware. Use a new VM with a disposable virtual disk and do not attach host disks or physical partitions.
+
+Suggested baseline for the first pass:
+
+- 2 virtual CPUs.
+- 4 GB RAM.
+- 40 GB dynamically allocated virtual disk.
+- 128 MB virtual display memory where supported.
+- Network adapter enabled with the hypervisor's default NAT mode.
+- Test BIOS and UEFI as separate VM configurations; do not change firmware mode mid-install.
+
+### VirtualBox
+
+- Use a 64-bit Linux guest profile.
+- Start with the default VMSVGA graphics controller.
+- Leave 3D acceleration disabled for the first boot; test it separately only after the baseline works.
+- After the live desktop appears, check that the pointer can move smoothly and that the display can be resized.
+- If the guest service is active, inspect it with `systemctl status vboxservice`.
+
+### QEMU/KVM and VMware
+
+- For QEMU/KVM, check the guest agent and SPICE agent when those devices are configured: `systemctl status qemu-guest-agent spice-vdagentd`.
+- For VMware, check the tools daemon: `systemctl status vmtoolsd`.
+- A service being installed does not prove that the corresponding virtual device is exposed by the VM; record the hypervisor configuration and service state.
+
+### Installer and account checks
+
+1. Open Calamares and proceed to the user-creation page.
+2. Create a test account with a non-empty password that meets the installer's policy.
+3. Before confirming partition changes, verify that the target is the VM's disposable virtual disk and that no host disk is visible or selected.
+4. Complete installation, shut down, detach the ISO, and boot from the VM disk.
+5. Confirm that LightDM lists the created account and that the account can sign in with the password created during installation.
+6. Reboot once more and confirm the installed system returns to the login screen.
+
+Record each result as pass, fail, or not tested. A successful ISO build and boot-catalog check are not substitutes for these runtime checks.
+
+## 8. Current development image reference
+
+The development image produced by workflow run 150 was uploaded as the GitHub Actions artifact `redro-live-x86_64-150`. The artifact download is available from the workflow run page. The artifact metadata SHA-256 digest refers to the downloaded ZIP archive, not the ISO inside it; verify the ISO using the matching `.sha256` file included in the archive.
+
 ## Scope of this image
 
 - Live desktop evaluation only.
