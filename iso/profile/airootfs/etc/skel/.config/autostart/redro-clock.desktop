@@ -2,7 +2,7 @@
 Type=Application
 Name=Redro Clock
 Comment=Movable Redro desktop clock widget
-Exec=sh -c "conky -c ~/.config/conky/conky.conf --daemonize"
+Exec=redro-widget-launcher clock
 Terminal=false
 OnlyShowIn=XFCE;
 X-GNOME-Autostart-enabled=true
