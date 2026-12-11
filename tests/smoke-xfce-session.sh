@@ -50,13 +50,32 @@ if [[ "$ready" -ne 1 ]]; then
   exit 1
 fi
 
-panel_size="$(xfconf-query -c xfce4-panel -p /panels/panel-1/size)"
-menu_plugin="$(xfconf-query -c xfce4-panel -p /plugins/plugin-1)"
-audio_plugin="$(xfconf-query -c xfce4-panel -p /plugins/plugin-9)"
+sleep 2
 
-[[ "$panel_size" == "42" ]]
-[[ "$menu_plugin" == "applicationsmenu" ]]
-[[ "$audio_plugin" == "pulseaudio" ]]
+query_panel_setting() {
+  local property="$1"
+  if ! xfconf-query -c xfce4-panel -p "$property"; then
+    printf 'Failed to read XFCE panel property: %s\n' "$property" >&2
+    xfconf-query -c xfce4-panel -lv >&2 || true
+    cat "$session_log" >&2
+    return 1
+  fi
+}
+
+panel_size="$(query_panel_setting /panels/panel-1/size)"
+menu_plugin="$(query_panel_setting /plugins/plugin-1)"
+audio_plugin="$(query_panel_setting /plugins/plugin-9)"
+
+printf 'Observed panel size: %s\n' "$panel_size"
+printf 'Observed application menu plugin: %s\n' "$menu_plugin"
+printf 'Observed audio plugin: %s\n' "$audio_plugin"
+
+if [[ "$panel_size" != "42" || "$menu_plugin" != "applicationsmenu" || "$audio_plugin" != "pulseaudio" ]]; then
+  printf 'XFCE panel configuration did not match the Redro profile.\n' >&2
+  xfconf-query -c xfce4-panel -lv >&2 || true
+  cat "$session_log" >&2
+  exit 1
+fi
 
 printf 'XFCE session: running\n'
 printf 'XFCE window manager: running\n'
