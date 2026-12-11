@@ -63,6 +63,7 @@ static QString redroCategoryText(const QString &category) {
         {"Internet", "الإنترنت"}, {"Office", "المكتب"},
         {"Graphics", "الرسوم والتصميم"}, {"Multimedia", "الوسائط"},
         {"Development", "التطوير"}, {"Games", "الألعاب"},
+        {"Windows compatibility", "توافق تطبيقات Windows"},
         {"Education", "التعليم"}, {"System", "النظام"},
         {"Utilities", "الأدوات"}, {"Other", "أخرى"}
     };
