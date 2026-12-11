@@ -2,29 +2,36 @@
 
 Last reviewed: 2026-12-11
 
-## Native desktop
+## Installer and installation
 
-- The Qt 6 control center has not yet been verified in a live XFCE session on physical hardware.
-- Arabic locale detection switches layout direction, but a complete Arabic translation catalogue and per-screen RTL review are not finished.
-- Small-window sizing has been improved, but responsive behavior still needs visual testing at multiple resolutions and scaling factors.
-- XFCE panel app launchers, clock, workspace switcher, and window list still rely on XFCE's native panel configuration; a Redro-specific panel profile has not yet been runtime-validated.
-- Conky clock, calendar, and system monitor autostart entries need verification in a real XFCE login session.
+- The visible installer entry launches Archinstall's interactive text interface; a graphical Calamares installer is not integrated.
+- The Redro post-install wrapper expects the completed target to remain mounted at `/mnt`. This behavior has not yet been validated through a complete install.
+- The bundled Redro package is applied after Archinstall and is intended to add the Qt shell, XFCE defaults, Redro themes, wallpaper, widgets, and GRUB theme.
+- No real physical-machine installation has been completed or verified by CI.
+- Disk selection, partitioning, encryption, dual-boot behavior, BIOS installation, and recovery must be tested separately. Never infer success from the package or ISO build alone.
 
-## System status
+## Desktop appearance
 
-- Battery information is available only when the kernel exposes a battery under `/sys/class/power_supply`.
-- Network status depends on NetworkManager and `nmcli`; it does not replace the full network settings interface.
-- Audio status depends on `wpctl` or `pactl` and an available audio server. Device switching and volume controls are not yet implemented inside Redro Control Center.
+- Redro Dark and Redro Light GTK themes, Papirus icon switching, XFWM defaults, Redro wallpaper, Nemo defaults, and a Redro panel profile are staged in the source.
+- The wallpaper is configured in XFCE defaults and in the live-session setup, but monitor-specific XFCE property paths may differ across hardware and need runtime testing.
+- GRUB theme files are installed by the Redro package and applied by the post-install wrapper only when a GRUB installation is detected. systemd-boot and Syslinux use their own menu configurations.
+- Arabic translation and full RTL review are incomplete.
 
-## Backend and integration
+## Widgets
 
-- Rust bridge-core validates protocol v1 requests and now has edge-case tests, but it is still a library rather than a running desktop service.
-- Response schemas, transport lifecycle, timeout/reconnect behavior, and service error mapping remain to be finalized.
-- The Qt frontend is not yet connected end-to-end to the Rust bridge. Current app listing/launch and system overview use native host-side APIs directly.
-- CI compilation and unit tests do not establish end-to-end runtime correctness.
+- Clock, calendar, and system monitor use Conky.
+- Dragged widget positions are saved by a helper that observes X11 window geometry; this needs interactive testing across display scaling, multiple monitors, logout, and restart.
+- Show/hide starts or stops the widget immediately and updates its autostart entry.
+- Custom widget import supports Conky `.conf` and `.conky` files. Third-party configurations may contain unsupported Conky syntax or expensive commands; import only trusted configurations.
+
+## Control Center and updates
+
+- The native Qt 6 Control Center compiles in CI, but interactive runtime behavior has not been validated on physical hardware.
+- The update action runs `sudo pacman -Syu` in a terminal. It updates the configured Arch repositories; there is no signed Redro repository, graphical transaction preview, or changelog service yet.
+- Audio/network quick actions depend on their respective XFCE tools being installed.
+- Battery status is available only when the kernel exposes a battery under `/sys/class/power_supply`.
 
 ## Release status
 
-- ISO generation and publishing remain intentionally paused.
-- Installer, updater, recovery flow, and broad hardware compatibility validation are not complete.
-- No stable-release or hardware-support claim should be made until the corresponding runtime tests pass.
+- A successful CI build does not prove a successful install or physical-hardware compatibility.
+- Do not label the next ISO stable until BIOS/UEFI boot, live desktop, installer post-install, first installed boot, and hardware checks pass.
