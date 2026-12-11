@@ -847,18 +847,182 @@ private:
 
     void showNetwork() {
         clearContent();
-        addSectionTitle(redroText("Network", "الشبكة"), redroText("Network status and connection management.", "حالة الشبكة وإدارة الاتصالات."));
-        addMetric(redroText("Connection", "الاتصال"), readNetworkSummary());
-        addActionCard(redroText("Connections", "الاتصالات"), redroText("Manage Wi-Fi, Ethernet, VPN and saved connections.", "إدارة Wi-Fi وEthernet وVPN والاتصالات المحفوظة."), "nm-connection-editor", redroText("Network connections", "اتصالات الشبكة"));
-        addActionCard(redroText("Network indicator", "مؤشر الشبكة"), redroText("Open the NetworkManager tray applet.", "فتح أداة NetworkManager في شريط النظام."), "nm-applet", redroText("Network applet", "أداة الشبكة"));
+        addSectionTitle(redroText("Network", "الشبكة"),
+            redroText("Redro connection controls for Wi-Fi, Ethernet and saved profiles.",
+                      "إدارة اتصالات Wi-Fi وEthernet والملفات المحفوظة من واجهة Redro."));
+
+        auto *status = new QLabel(this);
+        status->setObjectName("metric");
+        status->setWordWrap(true);
+        status->setMinimumHeight(58);
+        auto *statusCard = new QFrame(content);
+        statusCard->setObjectName("metric");
+        auto *statusLayout = new QVBoxLayout(statusCard);
+        auto *statusTitle = new QLabel(redroText("Connection status", "حالة الاتصال"), statusCard);
+        statusTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        statusLayout->addWidget(statusTitle);
+        statusLayout->addWidget(status);
+        contentLayout->addWidget(statusCard);
+
+        auto *wifiRow = new QHBoxLayout();
+        auto *wifiOn = new QPushButton(redroText("Turn Wi-Fi on", "تشغيل Wi-Fi"), content);
+        auto *wifiOff = new QPushButton(redroText("Turn Wi-Fi off", "إيقاف Wi-Fi"), content);
+        wifiOn->setMinimumHeight(44);
+        wifiOff->setMinimumHeight(44);
+        wifiRow->addWidget(wifiOn);
+        wifiRow->addWidget(wifiOff);
+        contentLayout->addLayout(wifiRow);
+
+        auto *profilesCard = new QFrame(content);
+        profilesCard->setObjectName("metric");
+        auto *profilesLayout = new QVBoxLayout(profilesCard);
+        auto *profilesTitle = new QLabel(redroText("Saved connections", "الاتصالات المحفوظة"), profilesCard);
+        profilesTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        auto *profiles = new QComboBox(profilesCard);
+        auto *profileActions = new QHBoxLayout();
+        auto *connectButton = new QPushButton(redroText("Connect", "اتصال"), profilesCard);
+        auto *disconnectButton = new QPushButton(redroText("Disconnect", "قطع الاتصال"), profilesCard);
+        auto *refreshButton = new QPushButton(redroText("Refresh", "تحديث"), profilesCard);
+        profileActions->addWidget(connectButton);
+        profileActions->addWidget(disconnectButton);
+        profileActions->addWidget(refreshButton);
+        profilesLayout->addWidget(profilesTitle);
+        profilesLayout->addWidget(profiles);
+        profilesLayout->addLayout(profileActions);
+        contentLayout->addWidget(profilesCard);
+
+        const auto run = [](const QString &program, const QStringList &args, int timeout = 2500) {
+            QString output;
+            const QString executable = QStandardPaths::findExecutable(program);
+            if (executable.isEmpty()) return output;
+            QProcess process;
+            process.start(executable, args);
+            if (!process.waitForFinished(timeout) || process.exitStatus() != QProcess::NormalExit ||
+                process.exitCode() != 0) return output;
+            return QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+        };
+        const auto refresh = [=] {
+            const QString state = run("nmcli", {"-t", "-f", "STATE,CONNECTIVITY", "general"});
+            status->setText(state.isEmpty()
+                ? redroText("NetworkManager is unavailable or not responding.", "NetworkManager غير متاح أو لا يستجيب.")
+                : state.replace("connected", redroText("Connected", "متصل"))
+                       .replace("disconnected", redroText("Disconnected", "غير متصل")));
+            profiles->clear();
+            const QString rows = run("nmcli", {"-t", "-f", "NAME,TYPE", "connection", "show"});
+            for (const QString &line : rows.split('\n', Qt::SkipEmptyParts)) {
+                const int split = line.lastIndexOf(':');
+                if (split <= 0) continue;
+                const QString name = line.left(split).replace("\\:", ":");
+                const QString type = line.mid(split + 1);
+                profiles->addItem(name, name);
+                profiles->setItemData(profiles->count() - 1, type, Qt::ToolTipRole);
+            }
+        };
+        connect(wifiOn, &QPushButton::clicked, this, [=] {
+            const QString result = run("nmcli", {"radio", "wifi", "on"});
+            if (result.isNull()) {}
+            refresh();
+        });
+        connect(wifiOff, &QPushButton::clicked, this, [=] {
+            run("nmcli", {"radio", "wifi", "off"});
+            refresh();
+        });
+        connect(connectButton, &QPushButton::clicked, this, [=] {
+            const QString name = profiles->currentData().toString();
+            if (name.isEmpty()) return;
+            run("nmcli", {"connection", "up", "id", name}, 12000);
+            refresh();
+        });
+        connect(disconnectButton, &QPushButton::clicked, this, [=] {
+            const QString name = profiles->currentData().toString();
+            if (name.isEmpty()) return;
+            run("nmcli", {"connection", "down", "id", name}, 8000);
+            refresh();
+        });
+        connect(refreshButton, &QPushButton::clicked, this, refresh);
+        refresh();
         contentLayout->addStretch();
     }
 
     void showSound() {
         clearContent();
-        addSectionTitle(redroText("Sound", "الصوت"), redroText("Audio output and input controls.", "إعدادات أجهزة إدخال وإخراج الصوت."));
-        addMetric(redroText("Current output", "مخرج الصوت الحالي"), readAudioSummary());
-        addActionCard(redroText("Volume mixer", "خالط الصوت"), redroText("Control application volume, output devices and input sources.", "التحكم بمستوى صوت التطبيقات وأجهزة الإخراج ومصادر الإدخال."), "pavucontrol", redroText("Audio mixer", "خالط الصوت"));
+        addSectionTitle(redroText("Sound", "الصوت"),
+            redroText("Redro audio controls for output devices, volume and microphone.",
+                      "التحكم بمخارج الصوت ومستوى الصوت والميكروفون من واجهة Redro."));
+
+        auto *outputCard = new QFrame(content);
+        outputCard->setObjectName("metric");
+        auto *outputLayout = new QVBoxLayout(outputCard);
+        auto *outputTitle = new QLabel(redroText("Output device", "جهاز الإخراج"), outputCard);
+        outputTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        auto *outputs = new QComboBox(outputCard);
+        auto *volumeLabel = new QLabel(readAudioSummary(), outputCard);
+        volumeLabel->setWordWrap(true);
+        auto *volumeButtons = new QHBoxLayout();
+        auto *volumeDown = new QPushButton(redroText("− 5%", "− ٥٪"), outputCard);
+        auto *volumeUp = new QPushButton(redroText("+ 5%", "+ ٥٪"), outputCard);
+        auto *muteOutput = new QPushButton(redroText("Mute / Unmute", "كتم / إلغاء الكتم"), outputCard);
+        volumeButtons->addWidget(volumeDown);
+        volumeButtons->addWidget(volumeUp);
+        volumeButtons->addWidget(muteOutput);
+        outputLayout->addWidget(outputTitle);
+        outputLayout->addWidget(outputs);
+        outputLayout->addWidget(volumeLabel);
+        outputLayout->addLayout(volumeButtons);
+        contentLayout->addWidget(outputCard);
+
+        auto *inputCard = new QFrame(content);
+        inputCard->setObjectName("metric");
+        auto *inputLayout = new QVBoxLayout(inputCard);
+        auto *inputTitle = new QLabel(redroText("Input device", "جهاز الإدخال"), inputCard);
+        inputTitle->setStyleSheet("font-weight:800;font-size:15px;");
+        auto *inputs = new QComboBox(inputCard);
+        auto *muteInput = new QPushButton(redroText("Mute / Unmute microphone", "كتم / إلغاء كتم الميكروفون"), inputCard);
+        inputLayout->addWidget(inputTitle);
+        inputLayout->addWidget(inputs);
+        inputLayout->addWidget(muteInput);
+        contentLayout->addWidget(inputCard);
+
+        const auto run = [](const QString &program, const QStringList &args, int timeout = 2500) {
+            const QString executable = QStandardPaths::findExecutable(program);
+            if (executable.isEmpty()) return QString();
+            QProcess process;
+            process.start(executable, args);
+            if (!process.waitForFinished(timeout) || process.exitStatus() != QProcess::NormalExit ||
+                process.exitCode() != 0) return QString();
+            return QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+        };
+        const auto refresh = [=] {
+            outputs->clear();
+            inputs->clear();
+            const QString sinkRows = run("pactl", {"list", "short", "sinks"});
+            for (const QString &line : sinkRows.split('\n', Qt::SkipEmptyParts)) {
+                const QStringList fields = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+                if (fields.size() >= 2) outputs->addItem(fields[1], fields[1]);
+            }
+            const QString sourceRows = run("pactl", {"list", "short", "sources"});
+            for (const QString &line : sourceRows.split('\n', Qt::SkipEmptyParts)) {
+                const QStringList fields = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+                if (fields.size() >= 2 && !fields[1].endsWith(".monitor")) inputs->addItem(fields[1], fields[1]);
+            }
+            volumeLabel->setText(run("wpctl", {"get-volume", "@DEFAULT_AUDIO_SINK@"}));
+            if (volumeLabel->text().isEmpty()) volumeLabel->setText(readAudioSummary());
+        };
+        connect(outputs, qOverload<int>(&QComboBox::activated), this, [=](int) {
+            const QString name = outputs->currentData().toString();
+            if (!name.isEmpty()) run("pactl", {"set-default-sink", name});
+            refresh();
+        });
+        connect(inputs, qOverload<int>(&QComboBox::activated), this, [=](int) {
+            const QString name = inputs->currentData().toString();
+            if (!name.isEmpty()) run("pactl", {"set-default-source", name});
+            refresh();
+        });
+        connect(volumeDown, &QPushButton::clicked, this, [=] { run("wpctl", {"set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"}); refresh(); });
+        connect(volumeUp, &QPushButton::clicked, this, [=] { run("wpctl", {"set-volume", "@DEFAULT_AUDIO_SINK@", "5%+"}); refresh(); });
+        connect(muteOutput, &QPushButton::clicked, this, [=] { run("wpctl", {"set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"}); refresh(); });
+        connect(muteInput, &QPushButton::clicked, this, [=] { run("wpctl", {"set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"}); refresh(); });
+        refresh();
         contentLayout->addStretch();
     }
 
