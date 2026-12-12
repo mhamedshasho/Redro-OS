@@ -8,7 +8,7 @@ The native Redro Control Center has a dedicated **Software Updates** page.
 2. The page lists package names and available version changes from the configured Arch repositories.
 3. It reports the number of available updates or that the system is up to date.
 4. The user explicitly selects **Install all updates** and confirms.
-5. Redro opens XFCE Terminal and runs `sudo pacman -Syu`. Pacman displays the transaction, authorization prompt, download/install progress, and errors.
+5. Redro opens KDE Plasma Terminal and runs `sudo pacman -Syu`. Pacman displays the transaction, authorization prompt, download/install progress, and errors.
 
 The same page can be refreshed manually. The update center is not supposed to claim that updates were installed merely because the terminal opened.
 
