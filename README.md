@@ -2,23 +2,35 @@
 
 **Built in Syria.**
 
-Redro OS is an Arch Linux-based desktop operating system project focused on a practical, customizable XFCE experience with a native Qt 6 Redro Control Center.
+Redro OS is an Arch Linux-based desktop operating system focused on a distinctive, lightweight KDE Plasma experience with a native Qt 6 Redro Control Center.
 
-> **Development status: active development — not a stable release.** Successful main-branch ISO builds automatically publish a development prerelease with the ISO, SHA-256 checksum, and build metadata. These are experimental artifacts, not stable releases. GitHub Actions build and package the system and deploy the website; they do not run VM or hardware tests. Real boot, installation, desktop, and hardware acceptance remains separate.
+> **Development status: active migration — not a stable release.** The KDE-only desktop migration is being prepared on the `work/kde-plasma-migration` branch. Do not treat this branch or any development ISO as production-ready until the project owner completes real boot, installation, desktop, and hardware evaluation. GitHub Actions build and package the system; they do not perform runtime or hardware testing.
 
-## Current desktop
+## Desktop architecture
 
-- **Desktop environment:** XFCE on X11.
-- **File manager:** Nemo.
-- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings launches available native XFCE/Linux tools; it is not yet full Windows Settings parity. See [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
-- **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro wallpaper.
-- **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
-- **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
-- **Regional wallpapers:** First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates currently have dedicated photos; Rural Damascus, Idlib, Daraa, and As-Suwayda temporarily use the Redro default until their regional photos are added.
+- **Desktop environment:** KDE Plasma 6, using the Plasma X11 session as the compatibility baseline for older graphics hardware and current desktop widgets.
+- **Display manager:** SDDM.
+- **File manager:** Dolphin.
+- **Terminal:** Konsole.
+- **Window manager:** KWin, configured with compositing and heavy effects disabled by default.
+- **Control Center:** Native Qt 6 Redro application with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates.
+- **Appearance:** Breeze foundation, Redro charcoal/crimson identity, Papirus icons, and Redro regional wallpapers.
+- **Widgets:** Conky-based clock, calendar, and system monitor, with separate windows and position persistence.
+- **Welcome:** Native first-login Welcome screen with links to Control Center, installer, and Dolphin.
+- **Authentication:** KDE Polkit agent; the live account requires password authentication for administrative actions.
+
+## Live session credentials
+
+- Username: `redro`
+- Live-only password: `redro`
+- The live user has administrative access through sudo and the wheel group.
+- The password is only for the temporary live environment; it is not copied into an installed system.
+
+## Regional wallpapers
+
+First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates currently have dedicated photos; Rural Damascus, Idlib, Daraa, and As-Suwayda temporarily use the Redro default until their regional photos are added. The KDE wallpaper initializer must not overwrite a completed regional selection on later logins.
 
 ## Included applications
-
-The current desktop software bundle includes:
 
 - Firefox
 - GIMP
@@ -26,15 +38,15 @@ The current desktop software bundle includes:
 - LibreOffice
 - Thunderbird
 - Evince
-- File Roller and common archive tools
-- Htop and Fastfetch
+- Dolphin, Ark, and common archive tools
+- Konsole, Spectacle, Htop, and Fastfetch
 - Git, curl, and wget
 
-The exact package set is defined in [the Archiso package list](iso/profile/packages.x86_64) and the Redro package dependencies. Availability may change as the project evolves.
+The exact package set is defined in [the Archiso package list](iso/profile/packages.x86_64) and the Redro package dependencies.
 
 ## Software updates
 
-The Control Center includes an initial **Software Update Center**. It uses `checkupdates` from `pacman-contrib` to list available updates from configured Arch repositories. The install action opens an XFCE Terminal and runs `sudo pacman -Syu`, allowing pacman to show and confirm its transaction.
+The Control Center includes an initial Software Update Center. It uses `checkupdates` from `pacman-contrib` to list available updates from configured Arch repositories. The install action opens Konsole and runs `sudo pacman -Syu`, allowing pacman to show its transaction and request authentication.
 
 This is an initial implementation, not yet equivalent to Linux Mint Update Manager. A complete in-app transaction preview, changelog/history, automatic refresh, signed production Redro repository, and rollback service remain planned.
 
@@ -52,7 +64,7 @@ Wine and Bottles are planned as optional user-installed Windows-compatibility to
 
 ## Development workflow
 
-The project uses a living task list. **Before starting work, review [TODO.md](TODO.md); after every meaningful change, update it to reflect implemented work, new findings, blockers, and the next priority.** GitHub Actions are not used for tests; the project owner performs real runtime and hardware testing.
+The project uses a living task list. **Before starting work, review [TODO.md](TODO.md); after every meaningful change, update it to reflect implemented work, new findings, blockers, and the next priority.** GitHub Actions are limited to builds and deployments; real runtime and hardware testing is performed by the project owner.
 
 - [Current TODO and priorities](TODO.md)
 - [Project status](docs/PROJECT_STATUS.md)
@@ -66,7 +78,7 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 - [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md)
 - [Live test report template](docs/LIVE_TEST_REPORT.md)
 - [Signed repository operations](docs/SIGNED_REPOSITORY_OPERATIONS.md)
-- [XFCE desktop defaults](docs/XFCE_DESKTOP_DEFAULTS.md)
+- [KDE desktop defaults](docs/KDE_DESKTOP_DEFAULTS.md)
 
 ## Website
 
@@ -77,28 +89,20 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 - [Wine compatibility](https://mhamedshasho.github.io/Redro-OS/wine/)
 - [Project data](https://mhamedshasho.github.io/Redro-OS/data/)
 
-## Technical references
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Bridge API](docs/BRIDGE_API.md)
-- [Redro Core integration guide](docs/CORE_FOR_INTEGRATORS.md)
-- [Update system design](docs/UPDATE_SYSTEM.md)
-- [Windows application compatibility](docs/WINDOWS_APP_COMPATIBILITY.md)
-
 ## Design principles
 
 1. Arch Linux foundation and native Linux system interfaces.
-2. XFCE remains the real desktop baseline.
+2. KDE Plasma is the only supported desktop environment.
 3. Native Qt 6 Redro UI; no WebKit runtime in the production desktop.
 4. Keep optional compatibility features such as Wine installable on demand.
-5. Keep privileged operations outside the unprivileged UI bridge.
+5. Keep privileged operations outside the unprivileged UI bridge and require authentication.
 6. Prioritize session stability, recovery, hardware compatibility, accessibility, and measured performance.
 7. Keep updates transparent, signed, reviewable, and independent from ISO downloads.
 
 ## Target platform
 
 - Architecture: x86_64.
-- Desktop: XFCE / X11 baseline.
+- Desktop: KDE Plasma 6 with an X11 compatibility baseline.
 - Low-memory operation is a design goal, not a verified compatibility guarantee.
 - No minimum RAM or GPU claim is published until measured.
 
