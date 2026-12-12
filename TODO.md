@@ -244,3 +244,20 @@ These checkmarks describe source/configuration implementation. They do **not** m
 ## Next task
 
 **Missions 1–7 are implemented in source and profile checks. Next: Mission 8 — audit included software, autostart behavior, and measured performance, then synchronize the release documentation for Missions 9–10. Runtime and hardware acceptance remain open.**
+
+## Mission 8 — Programs and performance
+
+- [x] Keep the curated desktop application bundle and core media/productivity tools in the ISO manifest.
+- [x] Remove the duplicate GTK NetworkManager applet; Plasma NM remains the native panel/network integration.
+- [x] Audit Redro autostart entries: only Plasma-scoped Redro widgets, display initialization, polkit, and Welcome are enabled.
+- [x] Keep Wine/Bottles and specialist compatibility software optional rather than increasing the default ISO footprint.
+- [ ] Measure idle RAM/CPU, startup, and widget cost on a documented live system before publishing hardware guidance.
+
+## Missions 9–10 — Website, documentation, and ISO 2026.5
+
+- [x] Keep root and Pages website content aligned with the KDE/Redro architecture and development-only release policy.
+- [x] Remove stale legacy-desktop wording from the user-facing experience page and KDE defaults guide.
+- [ ] Build the latest ISO through Actions, verify artifact/checksum metadata, and boot it in QEMU/noVNC.
+- [ ] Keep stable-release and runtime acceptance claims blocked until actual boot/install testing succeeds.
+
+**Missions 1–9 source/documentation work is implemented or audited. Mission 10 remains the final build and runtime gate; no ISO boot or installed-system success is claimed yet.**

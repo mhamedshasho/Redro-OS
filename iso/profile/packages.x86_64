@@ -27,7 +27,6 @@ breeze-gtk
 gvfs-mtp
 gvfs
 file-roller
-network-manager-applet
 pipewire
 pipewire-alsa
 pipewire-pulse
