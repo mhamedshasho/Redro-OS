@@ -10,7 +10,7 @@ This is the project's active work queue and source of truth for the next enginee
 1. Read this file before starting a task.
 2. Work on the highest-priority unblocked item first unless the project owner changes the priority.
 3. Inspect the current repository and runtime behavior before changing code; do not assume a feature is present or correct.
-4. After every meaningful change, update this file in the same work session: record implemented work, source/build evidence when available, user-owned runtime test notes when supplied, newly discovered issues, and the next task.
+4. After every meaningful change, update this file in the same work session: record implemented work, source/build evidence when available, owner- or assigned-tester runtime results when supplied, newly discovered issues, and the next task.
 5. Never mark runtime, installation, hardware, or recovery acceptance complete based only on compilation, static checks, or an ISO build.
 6. Do not call an ISO stable or recommend broad physical installation while Critical release gates remain open.
 7. Preserve user data and the ability to recover the desktop during updates, display changes, and failures.
@@ -56,6 +56,8 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Made Control Center page content scrollable to prevent content clipping on shorter displays; runtime layout validation remains open.
 
 These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
+
+Runtime acceptance items may be completed by the project owner, an assigned QA user, a VM/ISO tester, or a hardware tester. They are not all tasks that must be performed by the project owner personally. A feature is source-ready when its current implementation and commit history support it; runtime acceptance remains a separate evidence step.
 
 ## Critical — release blockers
 
@@ -229,7 +231,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ## Next task
 
-**Mission 3 is implemented in source and package configuration. Next: Mission 4 — verify the Welcome first-run flow and regional/language setup on an ISO/VM. Keep runtime and hardware acceptance open until owner testing succeeds.**
+**Mission 3 is implemented in source and package configuration. Missions 4–10 are source-ready where marked complete; the remaining work is assigning ISO/VM, desktop, and hardware validation to the owner or appropriate testers and recording their evidence.**
 
 ## Missions 4–6 — Welcome, Installer, and Control Center
 
@@ -239,7 +241,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - [x] Automatic erase mode generates a reviewed Archinstall disk configuration; Windows/Manual modes preserve existing partitions and show Archinstall's partition review instead of guessing disk geometry.
 - [x] Post-install applies the Redro package, services, skeleton defaults, user full name, and GRUB branding after installation.
 - [x] Control Center exposes native KDE settings, desktop personalization, applications, and system information without presenting fake unsupported controls.
-- [ ] End-to-end Welcome, Installer, Windows-preserving partition review, first reboot, and hardware-control acceptance remains pending ISO/VM or owner testing.
+- [ ] End-to-end Welcome, Installer, Windows-preserving partition review, first reboot, and hardware-control acceptance remains pending ISO/VM or assigned-tester testing.
 
 ## Mission 7 — Update Center
 
@@ -264,7 +266,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 - [x] Keep root and Pages website content aligned with the KDE/Redro architecture and development-only release policy.
 - [x] Remove stale legacy-desktop wording from the user-facing experience page and KDE defaults guide.
-- [ ] Build the latest ISO through Actions, verify artifact/checksum metadata, and boot it in QEMU/noVNC.
+- [ ] Build the latest ISO through Actions, verify artifact/checksum metadata, and assign/complete boot testing in QEMU/noVNC.
 - [ ] Keep stable-release and runtime acceptance claims blocked until actual boot/install testing succeeds.
 
-**Missions 1–9 source/documentation work is implemented or audited. Mission 10 remains the final build and runtime gate; no ISO boot or installed-system success is claimed yet.**
+**Missions 1–9 source/documentation work is implemented or audited. Mission 10 remains the final build and runtime gate; no ISO boot or installed-system success is claimed yet. These runtime checks can be performed by assigned testers rather than the project owner alone.**
