@@ -39,9 +39,12 @@ if mountpoint -q /mnt && [[ -f /mnt/etc/os-release ]]; then
 
   for home in /mnt/home/*; do
     [[ -d "$home" ]] || continue
-    owner="$(stat -c '%u:%g' "$home")"
-    sudo cp -an /mnt/etc/skel/. "$home"/
-    sudo chown -R "$owner" "$home"
+    username="${home##*/}"
+    if ! sudo arch-chroot /mnt id "$username" >/dev/null 2>&1; then
+      printf 'Skipping skeleton setup for %s: no matching installed user account was found.\n' "$username" >&2
+      continue
+    fi
+    sudo arch-chroot /mnt runuser -u "$username" -- cp -a --no-preserve=ownership -n /etc/skel/. "/home/$username/"
   done
 
   printf '%s\n' "Redro desktop setup was applied. You can now reboot into the installed system."
