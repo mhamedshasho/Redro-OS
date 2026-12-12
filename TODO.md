@@ -358,7 +358,17 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 
 - [x] Update the development-release publisher to compress the verified ISO using XZ preset `-6` with multithreaded compression (`-T0`) for faster publishing with a SHA-256 integrity check.
 - [x] Verify the compressed archive by decompressing it in the publishing job and comparing the resulting ISO SHA-256 with the original build artifact before release upload.
-- [x] Keep every published asset below GitHub's per-asset size limit by splitting the compressed archive into 1800 MiB parts only when necessary; publish part checksums and reassembly instructions for multipart archives.
+- [x] Split every published compressed ISO archive into exactly three numbered parts; enforce the GitHub per-asset size ceiling and publish SHA-256 checksums plus reassembly instructions.
 - [x] Preserve the original ISO SHA-256 verification and include compressed archive provenance in BUILD-INFO.
 - [ ] Confirm the next successful main ISO build triggers the updated publisher and that the compressed release assets can be downloaded, reassembled if needed, decompressed, and verified by the owner.
 - Workflow source change only; the existing published development release has not been replaced by this change. No physical boot or installation test is claimed.
+
+
+## Three-part ISO download delivery (2026-12-12)
+
+- [x] Publish every development ISO compressed archive as exactly three consecutive numbered parts (`.part-001`, `.part-002`, `.part-003`) instead of allowing two or a variable number of parts.
+- [x] Enforce exactly three output parts and fail publishing if any part exceeds GitHub's 1800 MiB safety ceiling.
+- [x] Generate a SHA-256 manifest for all three parts and retain the original compressed-archive and ISO checksum verification.
+- [x] Keep the release website's download UI data-driven; it already enumerates all numbered parts and builds the Windows/Linux reassembly commands from the release assets.
+- [ ] Confirm a newly built release publishes all three assets and the owner can reassemble, decompress, and verify the ISO.
+- Workflow source change only; no new ISO build, release, or physical boot is claimed yet.
