@@ -246,7 +246,7 @@ private:
             ? QString::number(storage.bytesAvailable() / (1024 * 1024)) + " MB"
             : "Unavailable");
         const char *desktop = std::getenv("XDG_CURRENT_DESKTOP");
-        addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "XFCE (default)");
+        addMetric("Desktop environment", desktop && *desktop ? QString::fromUtf8(desktop) : "KDE Plasma");
         addMetric("Battery", readBatterySummary());
         addMetric("Network", readNetworkSummary());
         addMetric("Audio output", readAudioSummary());
@@ -496,21 +496,21 @@ private:
         };
 
         addCategory("System");
-        addSetting("Display and monitors", "screen resolution refresh rate scaling", "xfce4-display-settings", "Display settings");
+        addSetting("Display and monitors", "screen resolution refresh rate scaling", "kcmshell6", "Display settings", {"kcm_kscreen"});
         addSetting("Sound and audio devices", "volume microphone output input", "pavucontrol", "Audio settings");
-        addSetting("Power and battery", "sleep energy battery lid", "xfce4-power-manager-settings", "Power settings");
-        addSetting("Notifications", "alerts do not disturb", "xfce4-notifyd-config", "Notification settings");
-        addSetting("Window behavior and workspaces", "multitasking windows workspaces", "xfwm4-settings", "Window manager settings");
-        addSetting("Window manager advanced options", "compositor effects focus", "xfwm4-tweaks-settings", "Window manager tweaks");
-        addSetting("Session and startup", "startup login autostart", "xfce4-session-settings", "Session settings");
+        addSetting("Power and battery", "sleep energy battery lid", "kcmshell6", "Power settings", {"kcm_powerdevilprofilesconfig"});
+        addSetting("Notifications", "alerts do not disturb", "kcmshell6", "Notification settings", {"kcm_notifications"});
+        addSetting("Window behavior and workspaces", "multitasking windows workspaces", "kcmshell6", "Window manager settings", {"kcm_kwinoptions"});
+        addSetting("Window manager effects", "compositor effects focus animations", "systemsettings", "Window effects settings");
+        addSetting("Session and startup", "startup login autostart", "kcmshell6", "Session settings", {"kcm_autostart"});
 
         addCategory("Bluetooth & devices");
-        addSetting("Mouse and touchpad", "pointer scrolling touchpad", "xfce4-mouse-settings", "Mouse settings");
-        addSetting("Keyboard and shortcuts", "layout input shortcuts", "xfce4-keyboard-settings", "Keyboard settings");
-        addSetting("File manager and removable media", "nemo files usb drives", "nemo", "File manager");
+        addSetting("Mouse and touchpad", "pointer scrolling touchpad", "kcmshell6", "Mouse settings", {"kcm_mouse"});
+        addSetting("Keyboard and shortcuts", "layout input shortcuts", "kcmshell6", "Keyboard settings", {"kcm_keyboard"});
+        addSetting("File manager and removable media", "dolphin files usb drives", "dolphin", "File manager");
 
         addCategory("Network & internet");
-        addSetting("Network connections", "wifi wi-fi ethernet vpn proxy", "nm-connection-editor", "Network settings");
+        addSetting("Network connections", "wifi wi-fi ethernet vpn proxy", "kcmshell6", "Network settings", {"kcm_networkmanagement"});
 
         addCategory("Personalization");
         auto *darkButton = new QPushButton("Use Redro Dark", content);
@@ -527,10 +527,10 @@ private:
         connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
-        addSetting("Desktop background", "wallpaper background image", "xfdesktop-settings", "Desktop background");
-        addSetting("Appearance, icons and fonts", "gtk themes cursor icons font", "xfce4-appearance-settings", "Appearance settings");
-        addSetting("Panel and taskbar", "panel taskbar launchers", "xfce4-panel", "Panel preferences", {"--preferences"});
-        addSetting("Preferred applications", "default browser email applications", "exo-preferred-applications", "Preferred applications");
+        addSetting("Desktop background", "wallpaper background image", "kcmshell6", "Desktop background", {"kcm_wallpaper"});
+        addSetting("Appearance, icons and fonts", "plasma themes cursor icons font", "systemsettings", "Appearance settings");
+        addSetting("Panel and taskbar", "panel taskbar launchers", "systemsettings", "Panel and taskbar settings");
+        addSetting("Preferred applications", "default browser email applications", "kcmshell6", "Preferred applications", {"kcm_componentchooser"});
 
         addCategory("Apps");
         auto *installedApps = new QPushButton("Browse installed applications", content);
@@ -540,13 +540,13 @@ private:
         categories[activeCategory].second.append(installedApps);
         connect(installedApps, &QPushButton::clicked, this, [this] { showApplications(); });
         contentLayout->addWidget(installedApps);
-        addSetting("Default application associations", "default apps file types", "exo-preferred-applications", "Default applications");
+        addSetting("Default application associations", "default apps file types", "kcmshell6", "Default applications", {"kcm_filetypes"});
 
         addCategory("Time & language");
-        addSetting("Regional and language settings", "locale language formats", "xfce4-settings-manager", "XFCE settings manager");
+        addSetting("Regional and language settings", "locale language formats", "systemsettings", "Regional and language settings");
 
         addCategory("Accessibility");
-        addSetting("Accessibility settings", "assistive technology keyboard visual", "xfce4-accessibility-settings", "Accessibility settings");
+        addSetting("Accessibility settings", "assistive technology keyboard visual", "kcmshell6", "Accessibility settings", {"kcm_access"});
 
         addCategory("Accounts");
         auto *account = new QLabel("Current user: " + qEnvironmentVariable("USER", "Unknown") +
@@ -707,7 +707,7 @@ private:
                 "Install all available package updates now? Pacman may ask for your password and confirmation.",
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
             if (answer != QMessageBox::Yes) return;
-            const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+            const QString terminal = QStandardPaths::findExecutable("konsole");
             if (terminal.isEmpty() || !QProcess::startDetached(terminal,
                 {"--title=Redro Software Updates", "--command=sudo pacman -Syu"})) {
                 QMessageBox::warning(this, "Redro OS", "Could not start the package update process.");
@@ -816,32 +816,21 @@ static bool showRegionSetup() {
             return false;
         }
 
-        const QString executable = QStandardPaths::findExecutable("xfconf-query");
+        const QString executable = QStandardPaths::findExecutable("plasma-apply-wallpaperimage");
         if (executable.isEmpty()) {
             QMessageBox::warning(&dialog, "Redro OS",
-                "XFCE settings are unavailable. The setup will remain available next login.");
+                "KDE Plasma wallpaper tools are unavailable. The setup will remain available next login.");
             return false;
         }
 
-        const QString property = "/backdrop/screen0/monitor0/workspace0/last-image";
         QProcess process;
-        process.start(executable, {"-c", "xfce4-desktop", "-p", property, "-s", path});
-        if (!process.waitForFinished(4000) || process.exitStatus() != QProcess::NormalExit ||
+        process.start(executable, {path});
+        if (!process.waitForFinished(15000) || process.exitStatus() != QProcess::NormalExit ||
             process.exitCode() != 0) {
-            QProcess createProperty;
-            createProperty.start(executable, {"-c", "xfce4-desktop", "-p", property,
-                "--create", "-t", "string", "-s", path});
-            if (!createProperty.waitForFinished(4000) ||
-                createProperty.exitStatus() != QProcess::NormalExit ||
-                createProperty.exitCode() != 0) {
-                QMessageBox::warning(&dialog, "Redro OS",
-                    "Could not apply the wallpaper. The setup will remain available next login.");
-                return false;
-            }
+            QMessageBox::warning(&dialog, "Redro OS",
+                "Could not apply the wallpaper. The setup will remain available next login.");
+            return false;
         }
-
-        const QString desktop = QStandardPaths::findExecutable("xfdesktop");
-        if (!desktop.isEmpty()) QProcess::startDetached(desktop, {"--reload"});
 
         QSettings firstRun("Redro", "FirstRun");
         firstRun.setValue("governorate", region);
@@ -872,8 +861,8 @@ static void showRedroWelcome() {
     dialog.setTextFormat(Qt::RichText);
     dialog.setText("<h2 style='color:#ef3340'>Welcome to Redro OS</h2>"
         "<p>A focused Linux desktop built around Redro's dark and crimson identity.</p>"
-        "<p><b>Getting started</b><br>Open Applications to launch software, use Desktop Widgets to manage your clock and system monitor, and open Desktop Settings to choose a theme or configure your devices.</p>"
-        "<p><b>Install Redro OS</b><br>The guided installer opens from the desktop shortcut. Review the target disk and partition choices carefully before confirming installation.</p>"
+        "<p><b>Getting started</b><br>Open Applications to launch software, use Desktop Widgets to manage your clock and system monitor, and open Control Center to configure KDE Plasma and your devices.</p>"
+        "<p><b>Install Redro OS</b><br>The installer opens in Konsole from the desktop shortcut. Review the target disk and partition choices carefully before confirming installation.</p>"
         "<p><b>Software Update Center</b><br>Open Software Updates to refresh the package list, review available versions, and install updates from your configured repositories.</p>"
         "<p><b>Included applications</b><br>Redro includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, and common desktop utilities.</p>");
     auto *controlButton = dialog.addButton("Explore Redro Control Center", QMessageBox::ActionRole);
@@ -887,9 +876,9 @@ static void showRedroWelcome() {
     } else if (dialog.clickedButton() == installButton) {
         const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
         if (!terminal.isEmpty())
-            QProcess::startDetached(terminal, {"--title=Install Redro OS", "--command=/usr/local/bin/redro-installer"});
+            QProcess::startDetached(terminal, {"--title=Install Redro OS", "-e", "/usr/local/bin/redro-installer"});
     } else if (dialog.clickedButton() == filesButton) {
-        const QString executable = QStandardPaths::findExecutable("nemo");
+        const QString executable = QStandardPaths::findExecutable("dolphin");
         if (!executable.isEmpty()) QProcess::startDetached(executable, {});
     }
 }
