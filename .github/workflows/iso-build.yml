@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Install build tools
         run: |
-          pacman -Syu --noconfirm --needed archiso git cmake ninja gcc pkgconf qt6-base glib2 zram-generator
+          pacman -Syu --noconfirm --needed archiso git cmake ninja gcc pkgconf qt6-base glib2 zram-generator archinstall
       - uses: actions/checkout@v4
       - name: Validate KDE Plasma live-session profile
         run: |
@@ -83,7 +83,7 @@ jobs:
           (cd out && sha256sum "$iso_name" > "$iso_name.sha256")
           iso_sha256="$(awk '{print $1}' "out/$iso_name.sha256")"
           archinstall_version="$(pacman -Q archinstall | awk '{print $2}')"
-          printf '%s\n' "ISO: $iso_name" "SHA256: $iso_sha256" "Commit: $GITHUB_SHA" "Build run: $GITHUB_RUN_ID" "Archinstall: $archinstall_version" > out/BUILD-INFO.txt
+          printf '%s\n' "ISO: $iso_name" "SHA256: $iso_sha256" "Commit: $GITHUB_SHA" "Build run: $GITHUB_RUN_ID" "Archinstall builder package: $archinstall_version" > out/BUILD-INFO.txt
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
