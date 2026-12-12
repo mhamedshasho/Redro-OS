@@ -308,3 +308,5 @@ body{background:var(--bg);color:var(--text)}
 @media(max-width:680px){
 .nav-download{display:none}.mint-hero{padding:37px 0 26px}.mint-hero-grid{grid-template-columns:1fr;gap:10px}.mint-hero-copy{max-width:none}.mint-hero h1{font-size:46px;margin:14px 0 9px}.mint-hero-copy>p{font-size:14px}.mint-hero-art{padding:0 0 12px}.desktop-preview{width:100%}.art-logo{width:57px;height:57px;right:1%;bottom:1%}.art-caption{bottom:4%;font-size:7px}.mint-intro{grid-template-columns:1fr;gap:12px;padding-top:34px;padding-bottom:30px}.mint-features{padding:33px 0 38px}.mint-section-heading{align-items:start}.mint-feature-grid{grid-template-columns:1fr}.feature-art{height:140px}.mint-download-inner,.mint-community-inner{align-items:start;flex-direction:column}.mint-download-band{padding:29px 0}.mint-footer-top{flex-direction:column}.mint-footer-links{justify-content:space-between;gap:15px}.mint-footer-bottom{flex-direction:column;gap:5px}
 }
+
+.brand .mark{background:transparent url('redro-start-logo.png') center/contain no-repeat;box-shadow:none;border-radius:0}
