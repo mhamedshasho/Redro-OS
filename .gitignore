@@ -1,0 +1,11 @@
+# Local build output
+build/
+
+# Native package build output
+native/host/*.pkg.tar.*
+native/host/src/*.o
+native/host/pkg/
+native/host/srcdir/
+
+# Local test and tool output
+*.log
