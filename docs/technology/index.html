@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171719">
+<meta name="description" content="شرح تقني مبسط من نواة Linux وArch Linux إلى KDE Plasma وتطبيقات Qt 6 ومكونات Redro.">
+<title>كيف بُني Redro OS؟ — Redro OS</title>
+<link rel="icon" type="image/png" href="../assets/redro-start-logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-data-path="../data/site-data.json">
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../index.html"><span class="mark"></span><span>REDRO OS<small>BUILT IN SYRIA</small></span></a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="site-navigation">القائمة ☰</button>
+<nav class="links" id="site-navigation">
+<a href="../index.html">الرئيسية</a><a href="../about/">عن Redro</a><a href="../features/">المزايا</a><a href="../desktop/">سطح المكتب</a><a href="../applications/">التطبيقات</a><a href="../technology/">التقنية</a><a href="../downloads/">التنزيلات</a>
+<details class="nav-more"><summary>المزيد</summary><div class="nav-more-menu"><a href="../users/">دليل المستخدم</a><a href="../developers/">للمطورين</a><a href="../updates/">التحديثات</a><a href="https://github.com/mhamedshasho/Redro-OS" target="_blank" rel="noopener">GitHub</a></div></details>
+</nav>
+</div></header>
+<main><section class="hero page-hero"><div class="wrap"><div class="kicker">REDRO OS · TECHNOLOGY</div><h1>كيف بُني Redro OS؟</h1><p>شرح تقني مبسط من نواة Linux وArch Linux إلى KDE Plasma وتطبيقات Qt 6 ومكونات Redro.</p><div class="page-flag"><img src="../assets/syrian-flag.svg" alt="العلم السوري الأخضر"><span>مشروع سوري مستقل · Built in Syria</span></div></div></section>
+<div class="wrap page-content">
+<section class="section"><h2>البنية من الأسفل إلى الأعلى</h2><p class="lead">Redro OS ليس نظاماً مكتوباً من الصفر؛ إنه توزيعة مبنية فوق مكونات Linux مفتوحة المصدر، مع تكوينات وتطبيقات خاصة بالمشروع.</p><div class="tech-stack"><article><span>01</span><div><h3>Linux Kernel</h3><p>النواة التي تتعامل مع المعالج والذاكرة والأجهزة والتعريفات والعمليات.</p></div></article><article><span>02</span><div><h3>Arch Linux</h3><p>القاعدة البرمجية وإدارة الحزم عبر pacman، مع systemd وخدمات النظام.</p></div></article><article><span>03</span><div><h3>خدمات سطح المكتب</h3><p>NetworkManager للشبكة، PipeWire للصوت، ومكونات Linux اللازمة لتشغيل الجلسة.</p></div></article><article><span>04</span><div><h3>KDE Plasma · X11</h3><p>الجلسة الرسومية واللوحة والنوافذ ومدير الملفات والإعدادات.</p></div></article><article><span>05</span><div><h3>Redro Native Layer</h3><p>تطبيقات Qt 6 وتكوينات السمات والخلفيات والودجات وشاشة الترحيب.</p></div></article><article><span>06</span><div><h3>Redro Experience</h3><p>الهوية المرئية، الإعداد الأولي، التوثيق، ومركز التنزيلات والتحديثات.</p></div></article></div></section>
+<section class="section"><h2>لغات وأدوات التطوير</h2><div class="grid"><article class="card"><h3>C++ وQt 6</h3><p>تطوير تطبيقات سطح المكتب الأصلية مثل مركز التحكم والودجات.</p></article><article class="card"><h3>Rust</h3><p>مكتبة bridge-core للتحقق من الرسائل والطلبات ذات البنية المحددة.</p></article><article class="card"><h3>HTML وCSS وJavaScript</h3><p>تُستخدم في موقع المشروع وبعض النماذج المرجعية للواجهات، وليست سطح مكتب النظام الإنتاجي.</p></article></div></section>
+<section class="section"><h2>كيف تتواصل المكونات؟</h2><p class="lead">يتعامل مركز التحكم مع واجهات Linux الأصلية والأدوات المتاحة. ويُطوّر Rust bridge-core للتحقق من الرسائل ذات البروتوكول المحدد. في الحالة الحالية هو مكتبة تحقق، وليس خدمة خلفية مستقلة تعمل طوال الوقت.</p><div class="notice">عمليات النظام الأساسية مثل إدارة الحزم والأجهزة والخدمات تبقى ضمن أدوات Linux الأصلية. لا يعني وجود واجهة Redro أن كل إعدادات النظام أصبحت منفذة داخل تطبيق واحد.</div></section>
+<section class="section"><h2>طريقة بناء صورة النظام</h2><p class="lead">يستخدم المشروع Archiso لبناء صورة ISO لمعمارية x86_64. تُنشر نسخ التطوير تلقائياً عبر GitHub Releases، ويمكن أن تُقسّم ملفات ISO الكبيرة إلى أجزاء مضغوطة لتسهيل التنزيل.</p><div class="grid two"><article class="card"><h3>Archiso profile</h3><p>يحدد الحزم والخدمات والملفات الافتراضية التي تدخل في صورة النظام.</p></article><article class="card"><h3>GitHub Actions</h3><p>تُستخدم لبناء الحزم وصورة ISO ونشر الموقع والملفات؛ نجاح البناء لا يثبت نجاح الإقلاع أو التثبيت.</p></article></div><a class="btn primary" href="../downloads/">دليل التنزيل وإنشاء USB</a></section>
+<section class="section"><h2>المراجع التقنية</h2><div class="grid two"><article class="card"><h3>معمارية المشروع</h3><p>وثيقة طبقات النظام وحدود المكونات.</p><a class="btn" href="../ARCHITECTURE.md">ARCHITECTURE.md</a></article><article class="card"><h3>حالة المشروع</h3><p>ما هو موجود فعلياً وما الذي ما زال مفتوحاً.</p><a class="btn" href="../PROJECT_STATUS.md">PROJECT_STATUS.md</a></article><article class="card"><h3>خطة التطوير</h3><p>المراحل والميزات التي يجري العمل عليها.</p><a class="btn" href="../ROADMAP.md">ROADMAP.md</a></article><article class="card"><h3>مركز التحكم</h3><p>تفاصيل تكامل واجهات إعدادات النظام.</p><a class="btn" href="../CONTROL_CENTER_PARITY.md">CONTROL_CENTER_PARITY.md</a></article></div></section></div></main>
+<footer class="footer"><div class="wrap foot"><span>© 2026 Redro OS · Redro Team</span><div class="footlinks"><a href="../index.html">الرئيسية</a><a href="../downloads/">التنزيلات</a><a href="https://github.com/mhamedshasho/Redro-OS">GitHub</a></div></div></footer>
+<script src="../assets/site.js" defer></script></body></html>
