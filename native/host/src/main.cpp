@@ -388,6 +388,23 @@ private:
         }
     }
 
+    void setGtkAppearance(bool dark) {
+        const QString configRoot = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation);
+        const QString theme = dark ? "Redro-Dark" : "Redro-Light";
+        const QString icons = dark ? "Papirus-Dark" : "Papirus";
+        for (const QString &version : {QString("gtk-3.0"), QString("gtk-4.0")}) {
+            const QString directory = configRoot + "/" + version;
+            if (!QDir().mkpath(directory)) continue;
+            QSettings gtkSettings(directory + "/settings.ini", QSettings::IniFormat);
+            gtkSettings.beginGroup("Settings");
+            gtkSettings.setValue("gtk-theme-name", theme);
+            gtkSettings.setValue("gtk-icon-theme-name", icons);
+            gtkSettings.setValue("gtk-application-prefer-dark-theme", dark);
+            gtkSettings.endGroup();
+            gtkSettings.sync();
+        }
+    }
+
     void setRedroTheme(bool dark) {
         QSettings settings("Redro", "ControlCenter");
         settings.setValue("appearance", dark ? "dark" : "light");
@@ -402,6 +419,7 @@ private:
             QProcess::startDetached(kwriteconfig, {"--file", "kdeglobals", "--group", "Icons",
                 "--key", "Theme", dark ? "Papirus-Dark" : "Papirus"});
         }
+        setGtkAppearance(dark);
         applyRedroStyle(dark);
     }
 
