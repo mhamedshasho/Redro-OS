@@ -151,6 +151,7 @@ with open(creds_path, "w", encoding="utf-8") as f:
     json.dump({"users": [{"username": username, "enc_password": password_hash, "sudo": True}]}, f, indent=2)
 PY
 chmod 600 "$CONFIG_FILE" "$CREDS_FILE"
+unset PASSWORD PASSWORD_CONFIRM USER_DATA PASSWORD_HASH
 
 if [[ "$MODE" == "Erase disk" ]]; then
   sudo archinstall --config "$CONFIG_FILE" --creds "$CREDS_FILE" --silent
