@@ -337,3 +337,12 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [x] Show mode-specific instructions to reselect the same target disk, use default layout for erase, and preserve Windows/EFI/recovery partitions for alongside mode.
 - [ ] Verify erase/default-layout, Windows-preserving/manual, cancellation, and post-install flows in a disposable VM; no installation test is claimed.
 - Source review against Archinstall 4.5 `archinstall/scripts/guided.py`, `archinstall/lib/disk/disk_menu.py`, `archinstall/lib/disk/default_layouts.py`, and `archinstall/lib/models/device.py`.
+
+
+## ISO Archinstall version provenance (2026-12-12)
+
+- [x] Extend the ISO build metadata to record the Archinstall version from the actual staged ISO root filesystem package database, separately from the builder-container version.
+- [x] Make the build fail if the ISO root filesystem package database or its Archinstall package record is missing, rather than silently publishing incomplete provenance.
+- [ ] Confirm the new metadata step succeeds in a completed ISO build and compare the builder and ISO versions.
+- [ ] Validate the generated installer config and credentials against that exact ISO-bundled version before disposable-VM installation acceptance.
+- Workflow source change only; no ISO artifact or installer runtime validation is claimed yet.

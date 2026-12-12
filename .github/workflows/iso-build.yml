@@ -82,8 +82,14 @@ jobs:
           iso_name="$(basename "${images[0]}")"
           (cd out && sha256sum "$iso_name" > "$iso_name.sha256")
           iso_sha256="$(awk '{print $1}' "out/$iso_name.sha256")"
-          archinstall_version="$(pacman -Q archinstall | awk '{print $2}')"
-          printf '%s\n' "ISO: $iso_name" "SHA256: $iso_sha256" "Commit: $GITHUB_SHA" "Build run: $GITHUB_RUN_ID" "Archinstall builder package: $archinstall_version" > out/BUILD-INFO.txt
+          archinstall_builder_version="$(pacman -Q archinstall | awk '{print $2}')"
+          rootfs="/tmp/redro-archiso-work/x86_64/airootfs"
+          test -d "$rootfs/var/lib/pacman/local"
+          archinstall_desc="$(find "$rootfs/var/lib/pacman/local" -mindepth 2 -maxdepth 2 -type f -path '*/archinstall-*/desc' -print -quit)"
+          test -n "$archinstall_desc"
+          archinstall_iso_version="$(awk '/^%VERSION%$/{getline; print; exit}' "$archinstall_desc")"
+          test -n "$archinstall_iso_version"
+          printf '%s\n' "ISO: $iso_name" "SHA256: $iso_sha256" "Commit: $GITHUB_SHA" "Build run: $GITHUB_RUN_ID" "Archinstall builder package: $archinstall_builder_version" "Archinstall ISO package: $archinstall_iso_version" > out/BUILD-INFO.txt
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
