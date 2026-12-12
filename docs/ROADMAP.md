@@ -4,21 +4,21 @@
 
 ## Phase 0 — Development freeze and architecture
 - [x] Pause stable ISO release publishing; development ISO builds are allowed for owner evaluation.
-- [x] Keep the existing Arch Linux foundation and restore XFCE as the live desktop.
-- [x] Establish XFCE as the desktop environment; keep Qt 6 for the optional Redro control-center application.
+- [x] Keep the existing Arch Linux foundation and restore KDE Plasma as the live desktop.
+- [x] Establish KDE Plasma as the desktop environment; keep Qt 6 for the optional Redro control-center application.
 - [ ] Remove WebKit from the production host build path.
 - [ ] Keep the browser desktop as a non-production design reference only.
 
 ## Phase 1 — Native frontend
 - [ ] Deliver the Windows-Settings-style Redro System Control experience described in [CONTROL_CENTER_PARITY.md](CONTROL_CENTER_PARITY.md), with searchable categories and real native settings actions.
 - [ ] Add System, Bluetooth & devices, Network & internet, Personalization, Apps, Accounts, Time & language, Gaming, Accessibility, and Privacy & security categories with honest hardware/service availability states.
-- [ ] Complete and test the optional native Qt 6 Redro control center in XFCE.
+- [ ] Complete and test the optional native Qt 6 Redro control center in KDE Plasma.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [x] Implement native application search and launch feedback.
 - [ ] Add app categories and favorites.
-- [x] Add baseline XFCE appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
-- [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through xfconf.
-- [x] Add native XFCE panel preferences to the settings shortcuts.
+- [x] Add baseline KDE Plasma appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
+- [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through KDE configuration.
+- [x] Add native KDE Plasma panel preferences to the settings shortcuts.
 - [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
 - [x] Detect Arabic locale and apply RTL layout direction.
 - [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
@@ -26,7 +26,7 @@
 - [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
 - [x] Add a native Qt 6 widget manager for enabling/disabling gadget autostart.
-- [ ] Validate keyboard navigation, scaling, small-screen layout, and modest-hardware performance in a live XFCE session.
+- [ ] Validate keyboard navigation, scaling, small-screen layout, and modest-hardware performance in a live KDE Plasma session.
 
 ## Phase 2 — Backend foundation
 - [x] Rust protocol validator foundation.
