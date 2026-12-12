@@ -96,18 +96,22 @@ public:
         auto *powerRow = new QHBoxLayout();
         auto *lockButton = new QPushButton("Lock", sidebar);
         auto *restartButton = new QPushButton("Restart", sidebar);
-        auto *powerButton = new QPushButton("Power", sidebar);
+        auto *powerButton = new QPushButton("Shut down", sidebar);
         lockButton->setObjectName("powerButton");
         restartButton->setObjectName("powerButton");
         powerButton->setObjectName("powerButton");
         connect(lockButton, &QPushButton::clicked, this, [] {
             launchProgram("loginctl", {"lock-session"});
         });
-        connect(restartButton, &QPushButton::clicked, this, [] {
-            launchProgram("systemctl", {"reboot"});
+        connect(restartButton, &QPushButton::clicked, this, [this] {
+            if (QMessageBox::question(this, "Redro OS", "Restart this computer?",
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
+                launchProgram("systemctl", {"reboot"});
         });
-        connect(powerButton, &QPushButton::clicked, this, [] {
-            launchProgram("systemctl", {"poweroff"});
+        connect(powerButton, &QPushButton::clicked, this, [this] {
+            if (QMessageBox::question(this, "Redro OS", "Shut down this computer?",
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
+                launchProgram("systemctl", {"poweroff"});
         });
         powerRow->addWidget(lockButton);
         powerRow->addWidget(restartButton);
