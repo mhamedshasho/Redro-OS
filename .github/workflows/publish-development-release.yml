@@ -29,7 +29,7 @@ jobs:
           path: release-files
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
-      - name: Verify and publish development prerelease
+      - name: Verify, split, and publish development release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -43,11 +43,11 @@ jobs:
             printf 'Skipping stale ISO build run %s; latest main ISO run is %s.\n' "$SOURCE_RUN_ID" "$latest_run_id"
             exit 0
           fi
+
           shopt -s nullglob
           isos=(release-files/*.iso)
           checksums=(release-files/*.iso.sha256)
           metadata=(release-files/BUILD-INFO.txt)
-
           if (( ${#isos[@]} != 1 || ${#checksums[@]} != 1 || ${#metadata[@]} != 1 )); then
             printf 'Expected exactly one ISO, one checksum, and one BUILD-INFO.txt; found ISO=%s checksum=%s metadata=%s\n' \
               "${#isos[@]}" "${#checksums[@]}" "${#metadata[@]}" >&2
@@ -60,19 +60,48 @@ jobs:
           grep -Fqx "ISO: $iso_name" "${metadata[0]}"
           grep -Fqx "Commit: $SOURCE_SHA" "${metadata[0]}"
           (cd release-files && sha256sum --check "$checksum_name")
-
           expected_sha="$(awk '{print $1}' "${checksums[0]}")"
           grep -Fqx "SHA256: $expected_sha" "${metadata[0]}"
 
-          tag="v2026.5-dev.${RUN_NUMBER}"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            printf 'Development release %s already exists; skipping duplicate publication.\n' "$tag"
-            exit 0
+          split --bytes=1800M --numeric-suffixes=1 --suffix-length=3 \
+            "${isos[0]}" "release-files/${iso_name}.part-"
+          parts=(release-files/"${iso_name}".part-*)
+          if (( ${#parts[@]} < 2 )); then
+            printf 'Expected a multi-part ISO because release assets must remain below 2 GiB.\n' >&2
+            exit 1
           fi
 
-          gh release create "$tag" "${isos[0]}" "${checksums[0]}" "${metadata[0]}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$SOURCE_SHA" \
-            --title "Redro OS 2026.5 Development ${RUN_NUMBER}" \
-            --prerelease \
-            --generate-notes
+          (cd release-files && sha256sum "${iso_name}".part-* > ISO-PARTS-SHA256SUMS)
+          {
+            printf 'Redro OS 2026.5 Development ISO\n\n'
+            printf 'Original ISO: %s\n' "$iso_name"
+            printf 'Source commit: %s\n' "$SOURCE_SHA"
+            printf 'Each part is a consecutive binary segment. Download every part before reassembly.\n\n'
+            printf 'Linux: run this in the directory containing all downloaded parts:\n'
+            printf 'cat %s.part-* > %s\n\n' "$iso_name" "$iso_name"
+            printf 'Then verify the reconstructed ISO:\n'
+            printf 'sha256sum --check %s.sha256\n\n' "$iso_name"
+            printf 'Windows Command Prompt: run this in the download directory:\n'
+            printf 'copy /b '
+            for part in "${parts[@]}"; do printf '%s+' "$(basename "$part")"; done
+            printf '%s\n\n' "$iso_name"
+            printf 'Verify on Windows with:\ncertutil -hashfile %s SHA256\n' "$iso_name"
+            printf 'Expected SHA-256: %s\n' "$expected_sha"
+          } > release-files/REASSEMBLE-ISO.txt
+
+          tag="v2026.5-dev.${RUN_NUMBER}"
+          title="Redro OS 2026.5 Development ${RUN_NUMBER}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "$title" --prerelease --notes-file release-files/REASSEMBLE-ISO.txt
+            gh release upload "$tag" "${parts[@]}" \
+              "${checksums[0]}" "${metadata[0]}" \
+              release-files/ISO-PARTS-SHA256SUMS release-files/REASSEMBLE-ISO.txt \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "${parts[@]}" \
+              "${checksums[0]}" "${metadata[0]}" \
+              release-files/ISO-PARTS-SHA256SUMS release-files/REASSEMBLE-ISO.txt \
+              --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" \
+              --title "$title" --prerelease --notes-file release-files/REASSEMBLE-ISO.txt
+          fi
