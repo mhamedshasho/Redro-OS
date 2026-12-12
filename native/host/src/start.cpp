@@ -14,6 +14,7 @@
 #include <QScrollArea>
 #include <QSettings>
 #include <QSizePolicy>
+#include <QShowEvent>
 #include <QStandardPaths>
 #include <QToolButton>
 #include <QVBoxLayout>
