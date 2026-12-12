@@ -5,8 +5,8 @@ if(menu&&nav){menu.addEventListener("click",()=>{const open=nav.classList.toggle
 const node=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
 const makeLink=(text,url)=>{const a=node("a","btn",text);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
 const formatSize=bytes=>{if(!Number.isFinite(bytes)||bytes<=0)return "الحجم غير معروف";const units=["B","KB","MB","GB"];let value=bytes,index=0;while(value>=1024&&index<units.length-1){value/=1024;index++;}return value.toFixed(index===0?0:1)+" "+units[index];};
-const assetKind=name=>{const n=name.toLowerCase();if(n.endsWith(".iso"))return "صورة ISO";if(n.endsWith(".pkg.tar.zst"))return "حزمة Arch Linux";if(n.includes("sha256")||n.endsWith(".sha256"))return "بصمة SHA-256";if(n.endsWith(".sig"))return "توقيع";if(n.endsWith(".db")||n.endsWith(".files"))return "بيانات المستودع";return "ملف إصدار";};
-const hasIso=r=>(r.assets||[]).some(a=>a.name.toLowerCase().endsWith(".iso"));
+const assetKind=name=>{const n=name.toLowerCase();if(n.endsWith(".iso"))return "صورة ISO";if(/\\.iso\\.part-\\d+$/.test(n))return "جزء من صورة ISO";if(n==="reassemble-iso.txt")return "تعليمات تجميع ISO";if(n==="iso-parts-sha256sums")return "بصمات أجزاء ISO";if(n.endsWith(".pkg.tar.zst"))return "حزمة Arch Linux";if(n.includes("sha256")||n.endsWith(".sha256"))return "بصمة SHA-256";if(n.endsWith(".sig"))return "توقيع";if(n.endsWith(".db")||n.endsWith(".files"))return "بيانات المستودع";return "ملف إصدار";};
+const hasIso=r=>(r.assets||[]).some(a=>a.name.toLowerCase().endsWith(".iso")||/\\.iso\\.part-\\d+$/.test(a.name.toLowerCase()));
 const hasPackage=r=>(r.assets||[]).some(a=>a.name.toLowerCase().endsWith(".pkg.tar.zst"));
 const dateText=value=>value?new Date(value).toLocaleDateString("ar",{year:"numeric",month:"long",day:"numeric"}):"تاريخ النشر غير متاح";
 const addAssets=(card,assets)=>{
@@ -15,14 +15,14 @@ const addAssets=(card,assets)=>{
  if(assets.length)card.append(list);else card.append(node("div","empty","لا توجد ملفات مرفقة بهذا الإصدار."));
 };
 const renderFeatured=(host,releases,repository)=>{
- const latest=releases.find(r=>!r.prerelease&&hasIso(r))||releases.find(r=>!r.prerelease)||releases[0];
+ const latest=releases.filter(hasIso).sort((a,b)=>new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at))[0]||releases[0];
  host.replaceChildren();
  if(!latest){host.append(node("div","empty","لا توجد إصدارات منشورة حالياً."),makeLink("فتح GitHub Releases","https://github.com/"+repository+"/releases"));return;}
  const card=node("article","release-card"),heading=node("div","release"),title=node("div","");
  title.append(node("h3","release-title",latest.name||latest.tag_name),node("div","release-meta",latest.tag_name+" · "+dateText(latest.published_at)));
  heading.append(title,node("span","tag "+(latest.prerelease?"progress":"done"),latest.prerelease?"إصدار تجريبي":"إصدار غير تجريبي منشور"));card.append(heading);
  const flags=node("div","release-flags");
- flags.append(node("span","tag "+(hasIso(latest)?"done":"progress"),hasIso(latest)?"ملف ISO مرفق":"لا يوجد ISO"));
+ flags.append(node("span","tag "+(hasIso(latest)?"done":"progress"),hasIso(latest)?"ملفات ISO أو أجزاء ISO مرفقة":"لا توجد ملفات ISO"));
  flags.append(node("span","tag "+(hasPackage(latest)?"done":"planned"),hasPackage(latest)?"حزمة Arch مرفقة":"لا توجد حزمة Arch"));
  card.append(flags);
  card.append(node("p","release-description","نشر هذا الإصدار لا يثبت وحده نجاح الإقلاع أو التثبيت أو توافق العتاد. راجع ملاحظات الإصدار وتحقق من بصمة الملف قبل الاستخدام."));
@@ -49,7 +49,7 @@ const renderArchive=(host,releases,repository)=>{
    title.append(node("h3","release-title",release.name||release.tag_name),node("div","release-meta",release.tag_name+" · "+dateText(release.published_at)));
    heading.append(title,node("span","tag "+(release.prerelease?"progress":"done"),release.prerelease?"تجريبي":"غير تجريبي"));card.append(heading);
    const tags=node("div","release-flags");
-   if(hasIso(release))tags.append(node("span","tag done","ISO"));
+   if(hasIso(release))tags.append(node("span","tag done","ISO / أجزاء ISO"));
    if(hasPackage(release))tags.append(node("span","tag planned","Arch package"));
    if(!(release.assets||[]).length)tags.append(node("span","tag","بلا ملفات"));
    card.append(tags);
