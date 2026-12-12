@@ -327,3 +327,13 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [x] Skip home directories that do not map to an installed user account.
 - [ ] Verify skeleton copy, existing-file preservation, and post-install completion on a disposable VM; no runtime installation test is claimed.
 - Source change only; no target disk was modified.
+
+
+## Archinstall disk configuration safety correction (2026-12-12)
+
+- [x] Remove the incomplete `disk_config` payload that selected a disk and set `wipe=true` without supplying a valid partition layout.
+- [x] Remove unattended `archinstall --silent` execution from the erase-disk path.
+- [x] Require Archinstall interactive disk/layout selection and its own final configuration confirmation for every installation mode.
+- [x] Show mode-specific instructions to reselect the same target disk, use default layout for erase, and preserve Windows/EFI/recovery partitions for alongside mode.
+- [ ] Verify erase/default-layout, Windows-preserving/manual, cancellation, and post-install flows in a disposable VM; no installation test is claimed.
+- Source review against Archinstall 4.5 `archinstall/scripts/guided.py`, `archinstall/lib/disk/disk_menu.py`, `archinstall/lib/disk/default_layouts.py`, and `archinstall/lib/models/device.py`.
