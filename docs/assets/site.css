@@ -39,7 +39,7 @@
 [data-release-filters] button:focus-visible{outline:2px solid #ff8295;outline-offset:3px}
 [data-release-count]{font-size:12px;margin:0 0 12px}
 
-.brand .mark{width:44px;height:44px;border-radius:12px;background:#171719 url("../../images/logo%20for%20start.png") center/contain no-repeat;color:transparent;font-size:0;box-shadow:0 0 0 1px #ffffff18;flex:none}
+.brand .mark{width:44px;height:44px;border-radius:12px;background:#171719 url("redro-start-logo.png") center/contain no-repeat;color:transparent;font-size:0;box-shadow:0 0 0 1px #ffffff18;flex:none}
 .brand .mark img{display:none}
 .home-hero{padding:70px 0 58px;background:radial-gradient(ellipse at 18% 25%,#8c172c55,transparent 45%),linear-gradient(135deg,#21191d,#171719 68%);border-bottom:1px solid #ffffff12}
 .home-hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
