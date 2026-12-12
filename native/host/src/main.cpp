@@ -371,7 +371,7 @@ private:
             const QString autostart = autostartDirectory() + "/redro-custom-" +
                 QFileInfo(destination).completeBaseName() + ".desktop";
             const QString desktop = "[Desktop Entry]\nType=Application\nName=Redro Custom Widget\n"
-                "Exec=conky -c \"" + destination + "\" --daemonize\nTerminal=false\nOnlyShowIn=XFCE;\n";
+                "Exec=conky -c \"" + destination + "\" --daemonize\nTerminal=false\nOnlyShowIn=KDE;\n";
             QFile entry(autostart);
             if (!entry.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate) ||
                 entry.write(desktop.toUtf8()) != desktop.toUtf8().size()) {
@@ -719,7 +719,7 @@ private:
                 QMessageBox::warning(this, "Redro OS", "Could not start the package update process.");
                 return;
             }
-            status->setText("The package manager was opened in a terminal. Keep the terminal open, follow pacman's prompts, and restart if requested.");
+            status->setText("The package manager was opened in Konsole. Enter the live account password when requested, follow pacman's prompts, and restart if requested.");
         });
 
         auto *note = new QLabel("This first Update Center release checks and installs packages from configured Arch repositories. Redro's own signed update repository and automatic background updates are not yet available.", content);
@@ -783,7 +783,7 @@ static bool showRegionSetup() {
     auto *heading = new QLabel("Choose your Syrian governorate", &dialog);
     heading->setStyleSheet("font-size:22px;font-weight:700;color:#ef3f4d;");
     auto *description = new QLabel(
-        "Choose a regional desktop background. You can change it later in XFCE Desktop Settings. "
+        "Choose a regional desktop background. You can change it later in KDE System Settings. "
         "Where a regional photo is not yet available, Redro's default background will be used.", &dialog);
     description->setWordWrap(true);
 
