@@ -169,3 +169,75 @@
 .home-syrian-flag{max-height:120px}.home-facts,.home-status-grid{grid-template-columns:1fr}
 .home-portal-card{padding:14px}
 }
+
+
+:root{
+  --bg:#101012;
+  --surface:#1b1b1f;
+  --surface2:#28282e;
+  --line:#39393f;
+  --text:#fafafa;
+  --muted:#c0bdc1;
+  --red:#e1263f;
+  --red2:#a9142b;
+  --green:#e1263f;
+  --amber:#e5bd75;
+  --blue:#d8d8dc;
+  --syria-green:#007a3d;
+  --syria-white:#f7f7f2;
+  --syria-black:#101010;
+  --syria-star:#ce1126;
+}
+body{background:var(--bg);color:var(--text)}
+.top{background:#111113f2;border-bottom:1px solid #e1263f55;box-shadow:0 5px 24px #0005}
+.brand .mark{background-color:#e1263f;box-shadow:0 0 0 1px #ffffff20,0 5px 16px #e1263f30}
+.links a:hover,.links a[aria-current=page]{border-color:var(--red);color:#fff}
+.menu,.lang-switch{background:#202024;border-color:#494950}
+.hero,.page-hero{background:radial-gradient(ellipse at 12% 18%,#e1263f30,transparent 43%),linear-gradient(135deg,#21191c,#101012 76%)}
+.hero .kicker,.kicker,.home-kicker,.syria-kicker{color:#ff7184}
+.accent,.home-title span{color:#f13a52}
+.home-hero{background:radial-gradient(ellipse at 18% 25%,#e1263f3d,transparent 45%),linear-gradient(135deg,#24181c,#101012 68%)}
+.home-card,.card,.item,.home-portal-card{background:linear-gradient(145deg,#222226,#19191d);border-color:#3b3b42;box-shadow:0 8px 22px #0002}
+.home-card:hover,.card:hover,.item:hover{border-color:#a92b40}
+.home-card .home-icon,.icon,.portal-number,.tech-stack article>span{background:#e1263f20;color:#ff7184}
+.home-portal-card:hover{border-color:#e1263f}
+.portal-arrow,.home-facts strong,.stack-down{color:#ff7184}
+.stack-layer{border-color:#7f2637;background:linear-gradient(100deg,#e1263f20,#202024)}
+.stack-layer:first-child{background:linear-gradient(100deg,#a9142b,#252126);border-color:#e1263f}
+.home-notice{border-color:#9c2639;border-right-color:#e1263f;background:#e1263f12;color:#f0d7dc}
+.home-notice strong{color:#fff}
+.tag.done{background:#e1263f20;color:#ff9baa}
+.tag.progress{background:#ffffff12;color:#e5d5d8}
+.tag.planned{background:#ffffff12;color:#e2e2e5}
+.status-dot.green{background:#e1263f;box-shadow:0 0 0 4px #e1263f20}
+.release-card,.home-release .release-card{background:linear-gradient(145deg,#2b1c21,#1b1b1f);border-color:#7f2637}
+.asset-type{color:#ff8798}
+.btn.primary,.filters button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:white}
+.btn:hover{border-color:#ff7184}
+:focus-visible{outline-color:#ff7184}
+.syria-section{background:linear-gradient(115deg,#25171c,#171719 50%,#101012);border-color:#ffffff16}
+.syria-section:before{background:linear-gradient(to bottom,#e1263f 0 33.33%,#fff 33.33% 66.66%,#111 66.66% 100%)}
+.syria-copy p{color:#ded9dc}
+.syria-values span{border-color:#e1263f66;color:#ffc2cb;background:#e1263f20}
+.home-kicker{color:#ff8798}
+.home-hero{background:radial-gradient(ellipse at 18% 25%,#e1263f38,transparent 45%),linear-gradient(135deg,#24191d,#101012 68%)}
+.home-title span{color:#f13a52}
+.home-origin{background:#1b1417;color:#ffc0c9;border-color:#e1263f55}
+.page-flag{color:#f0dce0}
+.home-layer.red{background:linear-gradient(120deg,#a9142b,#4a101b);border-color:#e1263f}
+.home-layer.native{background:#281b20;border-color:#783040}
+.home-portal-card:hover{border-color:#e1263f}
+.portal-number{background:#e1263f24;color:#ff9baa}
+.portal-arrow{color:#ff8798}
+.stack-layer{border-color:#71303c;background:linear-gradient(100deg,#e1263f18,#202024)}
+.home-facts strong{color:#ff8798}
+.tech-stack article>span{background:#e1263f25;color:#ff8798}
+.syria-download-banner{border-color:#e1263f66;background:linear-gradient(100deg,#e1263f20,#fff1 48%,#0002)}
+.syria-download-banner img{box-shadow:0 0 0 1px #ffffff35}
+.nav-more[open] summary,.nav-more summary:hover{border-color:#e1263f66}
+.nav-more-menu a:hover{background:#e1263f18}
+.home-footer a{color:#ff8798}
+@media(prefers-reduced-motion:no-preference){
+  .home-portal-card,.home-card,.card,.btn{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+  .home-portal-card:hover,.home-card:hover,.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0005}
+}
