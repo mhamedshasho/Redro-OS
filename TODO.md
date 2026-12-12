@@ -270,3 +270,13 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [ ] Keep stable-release and runtime acceptance claims blocked until actual boot/install testing succeeds.
 
 **Missions 1–9 source/documentation work is implemented or audited. Mission 10 remains the final build and runtime gate; no ISO boot or installed-system success is claimed yet. These runtime checks can be performed by assigned testers rather than the project owner alone.**
+
+## Update checker timeout correction (2026-12-12)
+
+- [x] Preserve the timeout state when the two-minute timer kills the asynchronous `checkupdates` process; the subsequent Qt `finished` signal no longer overwrites the timeout message with a generic process-error message.
+- [ ] Confirm the timeout and recovery messaging in a live desktop session; no runtime test is claimed by this source change.
+- Source commit: `56991e915c0982eab7cfb691540e066980c85e35`.
+
+## Next task
+
+**Continue the Control Center reliability pass by reviewing asynchronous process error/exit handling and checking that each failure path restores the correct button state. Keep runtime acceptance separate from source/build evidence.**

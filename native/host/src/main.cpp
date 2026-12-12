@@ -758,6 +758,7 @@ private:
             timeout->setInterval(120000);
             connect(timeout, &QTimer::timeout, process, [process, status, refresh] {
                 if (process->state() == QProcess::NotRunning) return;
+                process->setProperty("redroTimedOut", true);
                 process->kill();
                 status->setText("The update check timed out after two minutes. Check your network and repository configuration.");
                 refresh->setEnabled(true);
@@ -772,6 +773,12 @@ private:
             connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
                 this, [process, timeout, list, status, refresh, install](int exitCode, QProcess::ExitStatus exitStatus) {
                     timeout->stop();
+                    if (process->property("redroTimedOut").toBool()) {
+                        status->setText("The update check timed out after two minutes. Check your network and repository configuration.");
+                        refresh->setEnabled(true);
+                        process->deleteLater();
+                        return;
+                    }
                     const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
                     const QString errors = QString::fromUtf8(process->readAllStandardError()).trimmed();
                     const QStringList updates = output.split('\n', Qt::SkipEmptyParts);
