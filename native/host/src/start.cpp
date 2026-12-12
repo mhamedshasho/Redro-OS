@@ -166,7 +166,7 @@ public:
         renderApps();
         connect(search_, &QLineEdit::textChanged, this, [this] { renderApps(); });
 
-        QSettings settings("Redro", "Start");
+        QSettings settings("Redro", "ControlCenter");
         applyStyle(settings.value("appearance", "dark").toString() != "light");
         positionAtPanel();
     }
