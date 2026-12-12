@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QMenu>
 #include <QProcess>
 #include <QPushButton>
 #include <QScreen>
@@ -78,15 +79,15 @@ public:
         user->setWordWrap(true);
         sideLayout->addWidget(user);
 
-        addNavigation(sideLayout, "All apps", "");
-        addNavigation(sideLayout, "Internet", "internet");
-        addNavigation(sideLayout, "Office", "office");
-        addNavigation(sideLayout, "Graphics", "graphics");
-        addNavigation(sideLayout, "Multimedia", "media");
-        addNavigation(sideLayout, "System", "system");
+        addNavigation(sideLayout, text("All apps", "كل التطبيقات"), "");
+        addNavigation(sideLayout, text("Internet", "الإنترنت"), "internet");
+        addNavigation(sideLayout, text("Office", "المكتب"), "office");
+        addNavigation(sideLayout, text("Graphics", "التصميم"), "graphics");
+        addNavigation(sideLayout, text("Multimedia", "الوسائط"), "media");
+        addNavigation(sideLayout, text("System", "النظام"), "system");
         sideLayout->addStretch();
 
-        auto *controlCenter = new QPushButton("Redro Control Center", sidebar);
+        auto *controlCenter = new QPushButton(text("Redro Control Center", "مركز تحكم Redro"), sidebar);
         controlCenter->setObjectName("sideAction");
         connect(controlCenter, &QPushButton::clicked, this, [] {
             launchProgram("redro-shell");
@@ -94,9 +95,9 @@ public:
         sideLayout->addWidget(controlCenter);
 
         auto *powerRow = new QHBoxLayout();
-        auto *lockButton = new QPushButton("Lock", sidebar);
-        auto *restartButton = new QPushButton("Restart", sidebar);
-        auto *powerButton = new QPushButton("Shut down", sidebar);
+        auto *lockButton = new QPushButton(text("Lock", "قفل"), sidebar);
+        auto *restartButton = new QPushButton(text("Restart", "إعادة التشغيل"), sidebar);
+        auto *powerButton = new QPushButton(text("Shut down", "إيقاف التشغيل"), sidebar);
         lockButton->setObjectName("powerButton");
         restartButton->setObjectName("powerButton");
         powerButton->setObjectName("powerButton");
@@ -104,12 +105,12 @@ public:
             launchProgram("loginctl", {"lock-session"});
         });
         connect(restartButton, &QPushButton::clicked, this, [this] {
-            if (QMessageBox::question(this, "Redro OS", "Restart this computer?",
+            if (QMessageBox::question(this, "Redro OS", text("Restart this computer?", "هل تريد إعادة تشغيل الحاسوب؟"),
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
                 launchProgram("systemctl", {"reboot"});
         });
         connect(powerButton, &QPushButton::clicked, this, [this] {
-            if (QMessageBox::question(this, "Redro OS", "Shut down this computer?",
+            if (QMessageBox::question(this, "Redro OS", text("Shut down this computer?", "هل تريد إيقاف تشغيل الحاسوب؟"),
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
                 launchProgram("systemctl", {"poweroff"});
         });
@@ -123,17 +124,17 @@ public:
         contentLayout->setContentsMargins(4, 8, 4, 4);
         contentLayout->setSpacing(10);
 
-        auto *searchTitle = new QLabel("Find apps and settings", content);
+        auto *searchTitle = new QLabel(text("Find apps and settings", "ابحث عن التطبيقات والإعدادات"), content);
         searchTitle->setObjectName("sectionTitle");
         contentLayout->addWidget(searchTitle);
 
         search_ = new QLineEdit(content);
         search_->setObjectName("search");
-        search_->setPlaceholderText("Type to search...");
+        search_->setPlaceholderText(text("Type to search...", "اكتب للبحث..."));
         search_->setClearButtonEnabled(true);
         contentLayout->addWidget(search_);
 
-        auto *pinnedTitle = new QLabel("Pinned", content);
+        auto *pinnedTitle = new QLabel(text("Pinned", "المثبتة"), content);
         pinnedTitle->setObjectName("sectionTitle");
         contentLayout->addWidget(pinnedTitle);
 
@@ -145,7 +146,7 @@ public:
         pinnedFrame->setLayout(pinnedLayout_);
         contentLayout->addWidget(pinnedFrame);
 
-        auto *allTitle = new QLabel("All applications", content);
+        auto *allTitle = new QLabel(text("All applications", "كل التطبيقات"), content);
         allTitle->setObjectName("sectionTitle");
         contentLayout->addWidget(allTitle);
 
@@ -191,6 +192,11 @@ private:
     QGridLayout *appsLayout_ = nullptr;
     QGridLayout *pinnedLayout_ = nullptr;
     QString category_;
+
+    static QString text(const QString &english, const QString &arabic) {
+        const QString locale = qEnvironmentVariable("LANG").toLower();
+        return locale.startsWith("ar") ? arabic : english;
+    }
 
     static bool launchProgram(const QString &program, const QStringList &arguments = {}) {
         const QString executable = QStandardPaths::findExecutable(program);
@@ -248,6 +254,7 @@ private:
     QToolButton *makeAppButton(const RedroAppInfo *app, bool pinned) {
         auto *button = new QToolButton(this);
         button->setObjectName(pinned ? "pinnedApp" : "appButton");
+        button->setContextMenuPolicy(Qt::CustomContextMenu);
         button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
         button->setIcon(QIcon::fromTheme(QString::fromUtf8(app->icon ? app->icon : "")));
         if (button->icon().isNull()) button->setIcon(QIcon::fromTheme("application-x-executable"));
@@ -257,6 +264,24 @@ private:
         button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
         button->setMinimumHeight(pinned ? 74 : 66);
         const QString id = QString::fromUtf8(app->desktop_id);
+        connect(button, &QWidget::customContextMenuRequested, this, [this, button, id, pinned](const QPoint &position) {
+            QMenu menu(button);
+            QAction *pinAction = menu.addAction(pinned
+                ? text("Remove from pinned", "إزالة من المثبتة")
+                : text("Pin to Start", "تثبيت في ابدأ"));
+            QAction *chosen = menu.exec(button->mapToGlobal(position));
+            if (chosen != pinAction) return;
+            QSettings settings("Redro", "Start");
+            QStringList ids = settings.value("pinnedApps").toStringList();
+            if (ids.isEmpty() && !settings.contains("pinnedApps")) {
+                ids = {"firefox.desktop", "org.kde.dolphin.desktop",
+                    "konsole.desktop", "redro.desktop", "systemsettings.desktop"};
+            }
+            if (pinned) ids.removeAll(id);
+            else if (!ids.contains(id)) ids.append(id);
+            settings.setValue("pinnedApps", ids);
+            buildPinned();
+        });
         connect(button, &QToolButton::clicked, this, [this, id] {
             GError *error = nullptr;
             if (!redro_app_catalog_launch(id.toUtf8().constData(), &error)) {
@@ -273,19 +298,31 @@ private:
 
     void buildPinned() {
         clearGrid(pinnedLayout_);
-        const QStringList preferred = {
-            "firefox.desktop", "org.kde.dolphin.desktop",
-            "konsole.desktop", "redro.desktop", "systemsettings.desktop"
-        };
+        QSettings settings("Redro", "Start");
+        QStringList preferred = settings.value("pinnedApps").toStringList();
+        if (preferred.isEmpty() && !settings.contains("pinnedApps")) {
+            preferred = {"firefox.desktop", "org.kde.dolphin.desktop",
+                "konsole.desktop", "redro.desktop", "systemsettings.desktop"};
+        }
         int column = 0;
+        int row = 0;
         for (const QString &wanted : preferred) {
             for (guint i = 0; applications_ && i < applications_->len; ++i) {
                 auto *app = static_cast<RedroAppInfo *>(g_ptr_array_index(applications_, i));
                 if (QString::fromUtf8(app->desktop_id) != wanted) continue;
-                pinnedLayout_->addWidget(makeAppButton(app, true), 0, column++);
+                pinnedLayout_->addWidget(makeAppButton(app, true), row, column);
+                if (++column == 3) {
+                    column = 0;
+                    ++row;
+                }
                 break;
             }
-            if (column >= 5) break;
+        }
+        if (preferred.isEmpty() || (column == 0 && row == 0)) {
+            auto *empty = new QLabel(text("Right-click an app and choose Pin to Start.",
+                "انقر بزر الفأرة الأيمن على تطبيق واختر تثبيت في ابدأ."), this);
+            empty->setObjectName("emptyState");
+            pinnedLayout_->addWidget(empty, 0, 0, 1, 3);
         }
     }
 
@@ -307,7 +344,7 @@ private:
             }
         }
         if (shown == 0) {
-            auto *empty = new QLabel("No matching applications", this);
+            auto *empty = new QLabel(text("No matching applications", "لا توجد تطبيقات مطابقة"), this);
             empty->setObjectName("emptyState");
             appsLayout_->addWidget(empty, 0, 0, 1, 3);
         }
