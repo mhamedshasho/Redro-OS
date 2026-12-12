@@ -4,7 +4,7 @@ pkgrel=18
 pkgdesc="Redro OS native desktop tools for KDE Plasma"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-depends=('qt6-base' 'glib2' 'zram-generator' 'sddm' 'plasma-desktop' 'plasma-workspace' 'kwin' 'dolphin' 'kio-extras' 'konsole' 'systemsettings' 'plasma-nm' 'powerdevil' 'polkit-kde-agent' 'xdg-desktop-portal-kde' 'kde-cli-tools' 'kde-gtk-config' 'breeze' 'breeze-gtk' 'papirus-icon-theme' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib' 'archinstall' 'zenity' 'openssl' 'util-linux')
+depends=('qt6-base' 'glib2' 'zram-generator' 'sddm' 'plasma-desktop' 'plasma-workspace' 'plasma-workspace-wallpapers' 'kwin' 'dolphin' 'kio-extras' 'konsole' 'systemsettings' 'plasma-nm' 'powerdevil' 'polkit-kde-agent' 'xdg-desktop-portal-kde' 'kde-cli-tools' 'kde-gtk-config' 'breeze' 'breeze-gtk' 'papirus-icon-theme' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib' 'archinstall' 'zenity' 'openssl' 'util-linux')
 makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
 _branch="${REDRO_BUILD_REF:-main}"
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#branch=${_branch}")
