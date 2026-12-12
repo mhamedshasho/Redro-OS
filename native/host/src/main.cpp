@@ -387,7 +387,7 @@ private:
         });
         contentLayout->addWidget(addWidgetButton);
 
-        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use XFCE window controls to minimize or close it.");
+        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use KDE Plasma window controls to minimize or close it.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
@@ -462,7 +462,7 @@ private:
         contentLayout->addWidget(title);
 
         auto *intro = new QLabel(
-            "Manage Redro and XFCE settings in one place. Search for a setting or open a category. "
+            "Manage Redro and KDE Plasma settings in one place. Search for a setting or open a category. "
             "Unavailable hardware and features are not shown as working controls.", content);
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
