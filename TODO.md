@@ -59,6 +59,15 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 Runtime acceptance items may be completed by the project owner, an assigned QA user, a VM/ISO tester, or a hardware tester. They are not all tasks that must be performed by the project owner personally. A feature is source-ready when its current implementation and commit history support it; runtime acceptance remains a separate evidence step.
 
+## Official website refresh
+
+- [x] Rebuilt the homepage with responsive Arabic/English layouts, Redro dark/red visual identity, and the official logo sourced from `images/logo for start.png` and bundled under `docs/assets/`.
+- [x] Updated shared navigation branding to use the official logo across website sections.
+- [x] Added Ventoy as the recommended reusable USB boot workflow; documented that the compressed split archive must be reassembled and extracted to a complete ISO before copying it to the Ventoy drive.
+- [x] Updated release asset classification so compressed `.iso.xz` archives and numbered `.part-*` assets are recognized by the download center.
+- [x] Synced the repository-root homepage with `docs/index.html`, which the Pages workflow copies during deployment.
+- [ ] Confirm the GitHub Pages deployment completes and review the published homepage and download flow on mobile and desktop.
+
 ## Critical — release blockers
 
 ### C1. Desktop crash and session recovery
