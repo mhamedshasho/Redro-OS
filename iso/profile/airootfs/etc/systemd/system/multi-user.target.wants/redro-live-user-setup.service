@@ -1,1 +1,1 @@
-/usr/lib/systemd/system/redro-live-user-setup.service
+/etc/systemd/system/redro-live-user-setup.service

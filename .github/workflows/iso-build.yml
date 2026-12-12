@@ -25,6 +25,21 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed archiso git cmake ninja gcc pkgconf qt6-base glib2 zram-generator
       - uses: actions/checkout@v4
+      - name: Validate KDE Plasma live-session profile
+        run: |
+          set -euo pipefail
+          bash -n iso/profile/airootfs/usr/local/libexec/redro-live-user-setup
+          test -L iso/profile/airootfs/etc/systemd/system/display-manager.service
+          test "$(readlink iso/profile/airootfs/etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/sddm.service"
+          test -L iso/profile/airootfs/etc/systemd/system/multi-user.target.wants/redro-live-user-setup.service
+          grep -qx 'sddm' iso/profile/packages.x86_64
+          grep -qx 'plasma-desktop' iso/profile/packages.x86_64
+          grep -qx 'plasma-workspace' iso/profile/packages.x86_64
+          grep -qx 'kwin' iso/profile/packages.x86_64
+          grep -qx 'dolphin' iso/profile/packages.x86_64
+          grep -qx 'konsole' iso/profile/packages.x86_64
+          grep -qx 'systemsettings' iso/profile/packages.x86_64
+          ! grep -Eiq '(^|[^[:alnum:]])(xfce|xfdesktop|xfwm|xfconf|xfce4|nemo|thunar|startx|xinit)([^[:alnum:]]|$)' iso/profile/packages.x86_64 iso/profile/airootfs/usr/local/libexec/redro-live-user-setup iso/profile/airootfs/root/.bash_profile
       - name: Build Redro desktop package
         working-directory: native/host
         run: |

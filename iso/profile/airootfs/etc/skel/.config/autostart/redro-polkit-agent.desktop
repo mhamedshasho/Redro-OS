@@ -2,7 +2,7 @@
 Type=Application
 Name=Redro Authentication Agent
 Comment=Handle authorization requests for system settings
-Exec=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+Exec=/usr/lib/polkit-kde-authentication-agent-1
 Terminal=false
-OnlyShowIn=XFCE;
+OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true

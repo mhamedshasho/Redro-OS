@@ -13,7 +13,7 @@ Redro is built on Arch Linux. Linux remains responsible for the kernel, device d
 | Layer | Responsibility | Current state |
 |---|---|---|
 | Linux platform | Kernel, drivers, systemd, storage, network and device access | Arch Linux base is configured; hardware validation is ongoing |
-| Desktop session | XFCE session, window manager, panel and desktop services | Current desktop foundation |
+| Desktop session | KDE Plasma session, window manager, panel and desktop services | Current desktop foundation |
 | Redro Control Center | Native Qt 6 interface for Redro settings and system overview | Early implementation; runtime validation remains |
 | bridge-core | Rust library for validating bounded, versioned JSON requests | Validator exists; it is not a running daemon |
 | Privileged service boundary | Narrow, authorized operations requiring elevated permissions | Design work required; not implemented |

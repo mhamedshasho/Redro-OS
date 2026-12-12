@@ -8,9 +8,9 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 
 - Architecture: x86_64 Arch Linux live image built with Archiso.
 - Display server: Xorg on X11.
-- Desktop session: XFCE, started through the configured live-session startup.
-- Window manager and panel: xfwm4 and xfce4-panel.
-- File manager: Nemo (not Thunar).
+- Desktop session: KDE Plasma, started through the configured live-session startup.
+- Window manager and panel: KWin and KDE-panel.
+- File manager: Dolphin (not Dolphin).
 - Native settings application: Qt 6 Redro Control Center.
 - Widgets: Conky clock, calendar, and system monitor.
 - Networking: NetworkManager.
@@ -34,13 +34,13 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 - [ ] ISO reaches the live session in UEFI.
 - [ ] ISO reaches the live session in legacy BIOS.
 - [ ] Live user is unprivileged and automatic login succeeds.
-- [ ] Xorg and XFCE start without a black screen or fallback to an unusable TTY.
-- [ ] xfwm4 manages windows, focus, shortcuts, minimize, maximize, and close.
-- [ ] XFCE panel, Redro Start menu, task list, tray, clock, and workspace pager respond.
-- [ ] Nemo opens from the panel, desktop folders, and file-open actions.
-- [ ] XFCE Terminal opens a real shell.
-- [ ] Redro Control Center opens independently of the XFCE session.
-- [ ] Live-user provisioning copies the complete `/etc/skel` defaults, including XFCE panel, themes, wallpaper, widgets, and autostart entries.
+- [ ] Xorg and KDE Plasma start without a black screen or fallback to an unusable TTY.
+- [ ] KWin manages windows, focus, shortcuts, minimize, maximize, and close.
+- [ ] KDE Plasma panel, Redro Start menu, task list, tray, clock, and workspace pager respond.
+- [ ] Dolphin opens from the panel, desktop folders, and file-open actions.
+- [ ] KDE Plasma Terminal opens a real shell.
+- [ ] Redro Control Center opens independently of the KDE Plasma session.
+- [ ] Live-user provisioning copies the complete `/etc/skel` defaults, including KDE Plasma panel, themes, wallpaper, widgets, and autostart entries.
 - [ ] Live desktop contains the Install Redro OS shortcut; its terminal launcher opens the Archinstall TUI.
 - [ ] Welcome screen appears on first login and can be reopened from Applications.
 - [ ] Redro Dark/Light theme and Papirus icon selection apply correctly.
@@ -52,7 +52,7 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 ## Gate B — Desktop workflows
 
 - [ ] Control Center Overview reports available system information without freezing.
-- [ ] Searchable System Settings opens the correct native XFCE tool for each implemented action.
+- [ ] Searchable System Settings opens the correct native KDE Plasma tool for each implemented action.
 - [ ] Missing tools or services produce a clear unavailable message rather than a fake success.
 - [ ] Software Update Center distinguishes available updates, no updates, and repository errors.
 - [ ] Update action asks for explicit approval and opens the package transaction visibly.
@@ -60,7 +60,7 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 - [ ] Control Center can be reopened after its process is closed.
 - [ ] Widget positions remain stable after moving, toggling, and logging out/in.
 - [ ] Imported widget configuration is treated as trusted input only.
-- [ ] Nemo copy, move, rename, delete, archive, removable-media, and Arabic filename workflows work.
+- [ ] Dolphin copy, move, rename, delete, archive, removable-media, and Arabic filename workflows work.
 
 ## Gate C — Hardware and peripherals
 
@@ -87,7 +87,7 @@ The current installer is Archinstall's TUI, not Calamares. Run this gate only ag
 - [ ] Redro defaults are copied without overwriting existing user files.
 - [ ] GRUB theme is applied only when GRUB is installed and selected.
 - [ ] Remove the ISO and boot the installed system.
-- [ ] First-login Welcome, Nemo, panel, wallpaper, themes, widgets, networking, and audio work.
+- [ ] First-login Welcome, Dolphin, panel, wallpaper, themes, widgets, networking, and audio work.
 - [ ] Reboot and confirm settings and user files persist.
 
 ## Gate E — Update and recovery
@@ -105,7 +105,7 @@ Repeat at 2 GiB, 4 GiB, and 8 GiB:
 
 1. Boot and wait for the desktop to settle.
 2. Record idle RAM, CPU, zram, and time to usable desktop.
-3. Open Nemo, Terminal, Control Center, settings tools, and several windows.
+3. Open Dolphin, Terminal, Control Center, settings tools, and several windows.
 4. Open the browser and office applications only when available in the tested image.
 5. Exercise widgets and switch Control Center pages.
 6. Close applications and observe memory recovery and desktop responsiveness.
@@ -124,7 +124,7 @@ Record idle/peak RAM, CPU load, zram use, startup time, UI stalls, and applicati
 | Firmware (UEFI/BIOS) | |
 | Display adapter / resolution | |
 | Live desktop | PASS / FAIL / NOT RUN |
-| Nemo / Control Center / Welcome | PASS / FAIL / NOT RUN |
+| Dolphin / Control Center / Welcome | PASS / FAIL / NOT RUN |
 | Network / audio | PASS / FAIL / NOT RUN |
 | Installer / installed first boot | PASS / FAIL / NOT RUN |
 | Update / recovery | PASS / FAIL / NOT RUN |

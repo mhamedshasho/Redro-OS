@@ -2,16 +2,16 @@
 
 **Built in Syria.**
 
-Redro OS is an Arch Linux-based desktop operating system project focused on a practical, customizable XFCE experience with a native Qt 6 Redro Control Center.
+Redro OS is an Arch Linux-based desktop operating system project focused on a practical, customizable KDE Plasma experience with a native Qt 6 Redro Control Center.
 
 > **Development status: active development — not a stable release.** Successful main-branch ISO builds automatically publish a development prerelease with the ISO, SHA-256 checksum, and build metadata. These are experimental artifacts, not stable releases. GitHub Actions build and package the system and deploy the website; they do not run VM or hardware tests. Real boot, installation, desktop, and hardware acceptance remains separate.
 
 ## Current desktop
 
-- **Desktop environment:** XFCE on X11.
-- **File manager:** Nemo.
-- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings launches available native XFCE/Linux tools; it is not yet full Windows Settings parity. See [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
-- **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro wallpaper.
+- **Desktop environment:** KDE Plasma on X11.
+- **File manager:** Dolphin.
+- **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings launches available native KDE Plasma/Linux tools; it is not yet full Windows Settings parity. See [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
+- **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro KWin defaults, and Redro wallpaper.
 - **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
 - **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
 - **Regional wallpapers:** First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates currently have dedicated photos; Rural Damascus, Idlib, Daraa, and As-Suwayda temporarily use the Redro default until their regional photos are added.
@@ -34,7 +34,7 @@ The exact package set is defined in [the Archiso package list](iso/profile/packa
 
 ## Software updates
 
-The Control Center includes an initial **Software Update Center**. It uses `checkupdates` from `pacman-contrib` to list available updates from configured Arch repositories. The install action opens an XFCE Terminal and runs `sudo pacman -Syu`, allowing pacman to show and confirm its transaction.
+The Control Center includes an initial **Software Update Center**. It uses `checkupdates` from `pacman-contrib` to list available updates from configured Arch repositories. The install action opens an KDE Plasma Terminal and runs `sudo pacman -Syu`, allowing pacman to show and confirm its transaction.
 
 This is an initial implementation, not yet equivalent to Linux Mint Update Manager. A complete in-app transaction preview, changelog/history, automatic refresh, signed production Redro repository, and rollback service remain planned.
 
@@ -66,7 +66,7 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 - [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md)
 - [Live test report template](docs/LIVE_TEST_REPORT.md)
 - [Signed repository operations](docs/SIGNED_REPOSITORY_OPERATIONS.md)
-- [XFCE desktop defaults](docs/XFCE_DESKTOP_DEFAULTS.md)
+- [KDE Plasma desktop defaults](docs/KDE Plasma_DESKTOP_DEFAULTS.md)
 
 ## Website
 
@@ -88,7 +88,7 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 ## Design principles
 
 1. Arch Linux foundation and native Linux system interfaces.
-2. XFCE remains the real desktop baseline.
+2. KDE Plasma remains the real desktop baseline.
 3. Native Qt 6 Redro UI; no WebKit runtime in the production desktop.
 4. Keep optional compatibility features such as Wine installable on demand.
 5. Keep privileged operations outside the unprivileged UI bridge.
@@ -98,7 +98,7 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 ## Target platform
 
 - Architecture: x86_64.
-- Desktop: XFCE / X11 baseline.
+- Desktop: KDE Plasma / X11 baseline.
 - Low-memory operation is a design goal, not a verified compatibility guarantee.
 - No minimum RAM or GPU claim is published until measured.
 

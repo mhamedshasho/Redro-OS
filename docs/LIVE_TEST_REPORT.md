@@ -28,10 +28,10 @@ Copy the test record for each ISO and machine. Do not replace an untested result
 | BIOS boot | Not tested | |
 | UEFI boot | Not tested | |
 | Automatic live login | Not tested | |
-| XFCE desktop and panel | Not tested | |
+| KDE Plasma desktop and panel | Not tested | |
 | Display resolution and switching | Not tested | |
 | Keyboard and pointer | Not tested | |
-| Nemo and file operations | Not tested | |
+| Dolphin and file operations | Not tested | |
 | Control Center | Not tested | |
 | Welcome screen | Not tested | |
 | Widgets | Not tested | |

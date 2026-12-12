@@ -4,22 +4,22 @@ Mark an item complete only after recording the environment and observed result.
 
 ## Automated and package checks
 
-- [ ] XFCE panel XML and plugin references validate.
+- [ ] KDE Plasma panel XML and plugin references validate.
 - [ ] Required desktop packages exist in the Archiso package list.
 - [ ] Conky configuration and autostart entries parse and exist.
-- [ ] XFCE xfconf XML files parse.
+- [ ] KDE Plasma KDE configuration XML files parse.
 - [ ] Rust bridge validator tests pass, including protocol boundaries.
 - [ ] Qt 6 Control Center configures and compiles.
 - [ ] Package contents include referenced launchers, scripts, themes, and defaults.
 - [ ] ISO checksum matches the produced artifact.
 
-## XFCE session
+## KDE Plasma session
 
-Record distribution, kernel, XFCE version, display server, resolution, scaling, and test date.
+Record distribution, kernel, KDE Plasma version, display server, resolution, scaling, and test date.
 
-- [ ] Login starts XFCE without manual commands.
+- [ ] Login starts KDE Plasma without manual commands.
 - [ ] Panel, application menu, task list, tray, and clock respond.
-- [ ] Nemo launches from menu, folder associations, and Control Center.
+- [ ] Dolphin launches from menu, folder associations, and Control Center.
 - [ ] Terminal and application launchers work.
 - [ ] Workspace switching and window management work.
 - [ ] Session logout and shutdown behave normally.

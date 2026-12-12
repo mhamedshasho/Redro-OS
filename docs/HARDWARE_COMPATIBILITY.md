@@ -7,12 +7,12 @@ A driver or package being present does not prove that a particular device works.
 ## Current target
 
 - Architecture: x86_64.
-- Desktop: XFCE on X11.
+- Desktop: KDE Plasma on X11.
 - Graphics: Linux kernel and Mesa baseline, with configured firmware and microcode.
 - Network: NetworkManager and wpa_supplicant.
 - Audio: PipeWire, pipewire-pulse, and WirePlumber.
 - Display: Xorg/XRandR.
-- File manager: Nemo.
+- File manager: Dolphin.
 
 ## Compatibility matrix
 
@@ -23,7 +23,7 @@ A driver or package being present does not prove that a particular device works.
 | NVIDIA graphics | Kernel/Mesa baseline | nouveau behavior and proprietary-driver path |
 | Wi-Fi | NetworkManager, wpa_supplicant, firmware packages | Chipset firmware and reconnect behavior |
 | Ethernet | Kernel networking and NetworkManager | Device-specific behavior and link recovery |
-| Audio | PipeWire/WirePlumber and XFCE tools | Input/output detection, HDMI/USB routing, volume keys |
+| Audio | PipeWire/WirePlumber and KDE Plasma tools | Input/output detection, HDMI/USB routing, volume keys |
 | Bluetooth | Not a validated first-image capability | Stack, firmware, pairing, reconnect |
 | Battery | Control Center reads kernel power-supply interfaces | Laptop-specific reporting and power events |
 | Storage | Kernel storage support and inventory tools | NVMe/SATA/USB detection and safe removable-media workflows |

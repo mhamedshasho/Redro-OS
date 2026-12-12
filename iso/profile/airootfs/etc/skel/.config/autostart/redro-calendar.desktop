@@ -4,5 +4,5 @@ Name=Redro Calendar
 Comment=Movable Redro desktop widget with saved position
 Exec=sh -c "conky -c ~/.config/conky/calendar.conf --daemonize; redro-widget-position-watch RedroCalendarWidget ~/.config/conky/calendar.conf"
 Terminal=false
-OnlyShowIn=XFCE;
+OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true

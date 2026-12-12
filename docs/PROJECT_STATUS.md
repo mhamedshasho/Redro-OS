@@ -8,10 +8,10 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 
 ## Desktop and applications
 
-- XFCE is the actual desktop session.
-- Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings now groups available XFCE tools under Windows-Settings-style categories and includes search; Accounts and Privacy/Security explicitly disclose missing integration. This is a first navigation and launch integration step, not full parity or runtime-verified behavior.
-- Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro XFWM defaults, and Redro SVG wallpaper.
-- XFCE defaults for Nemo, the Redro Start logo, panel layout, desktop icons, wallpaper, and autostart. Live-user provisioning now copies the complete `/etc/skel` tree into the live account so these defaults are actually present in the live home directory; the current ISO build is pending.
+- KDE Plasma is the actual desktop session.
+- Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings now groups available KDE Plasma tools under Windows-Settings-style categories and includes search; Accounts and Privacy/Security explicitly disclose missing integration. This is a first navigation and launch integration step, not full parity or runtime-verified behavior.
+- Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro KWin defaults, and Redro SVG wallpaper.
+- KDE Plasma defaults for Dolphin, the Redro Start logo, panel layout, desktop icons, wallpaper, and autostart. Live-user provisioning now copies the complete `/etc/skel` tree into the live account so these defaults are actually present in the live home directory; the current ISO build is pending.
 - Conky clock, calendar, and system monitor; show/hide is immediate and reversible, drag positions are tracked, and trusted Conky configuration files can be imported.
 - Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget. Wine and Bottles are planned as optional user-installed components and are not in the default ISO.
 - First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates have dedicated photographs; Rural Damascus, Idlib, Daraa, and As-Suwayda currently use the Redro default until their images are added.
@@ -19,19 +19,19 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 
 ## Desktop crash and recovery work
 
-- Repository inspection confirms that the Qt Control Center is launched as a normal desktop application process through its own desktop entry. It is not the XFCE session manager, so a Control Center process exit should not itself log out the XFCE session.
-- Added a Redro Desktop Recovery command and Applications-menu launcher. It attempts to restart the XFCE panel, replace the XFCE window manager, and reload or start XFCE desktop management without intentionally ending the user session.
+- Repository inspection confirms that the Qt Control Center is launched as a normal desktop application process through its own desktop entry. It is not the KDE Plasma session manager, so a Control Center process exit should not itself log out the KDE Plasma session.
+- Added a Redro Desktop Recovery command and Applications-menu launcher. It attempts to restart the KDE Plasma panel, replace the KDE Plasma window manager, and reload or start KDE Plasma desktop management without intentionally ending the user session.
 - The helper and launcher are part of the Redro package source.
-- This is a source-level recovery path only. No controlled live-session crash/restart test has yet been run; do not mark C1 accepted until panel/window-manager/desktop recovery and Control Center relaunch are exercised in a live XFCE session.
+- This is a source-level recovery path only. No controlled live-session crash/restart test has yet been run; do not mark C1 accepted until panel/window-manager/desktop recovery and Control Center relaunch are exercised in a live KDE Plasma session.
 - The Control Center still contains synchronous process waits for some system status and update operations. Slow commands may make its window appear frozen; asynchronous handling remains a follow-up item.
 
 ## Welcome and login component decisions
 
-- First-login Welcome uses the existing Redro native Qt application and remains integrated with the XFCE session. It offers direct actions to open Redro Control Center, launch the installer, or open Nemo.
+- First-login Welcome uses the existing Redro native Qt application and remains integrated with the KDE Plasma session. It offers direct actions to open Redro Control Center, launch the installer, or open Dolphin.
 - Welcome can also be reopened later from the Applications menu through the `Welcome to Redro OS` launcher; this bypasses the first-run-only guard without changing normal one-time startup behavior.
 - Linux Mint Welcome is a useful UX reference, but its APT, python-apt, and Mint-specific integrations are not directly portable to Arch.
-- KDE Plasma Welcome is not selected because it is designed for Plasma and pulls in a large Qt/KDE Frameworks dependency set that is unjustified on this XFCE system.
-- GNOME Initial Setup is not selected because it is coupled to GNOME/GDM setup flows rather than being a general XFCE post-login welcome.
+- KDE Plasma Welcome is not selected because it is designed for Plasma and pulls in a large Qt/KDE Frameworks dependency set that is unjustified on this KDE Plasma system.
+- GNOME Initial Setup is not selected because it is coupled to GNOME/GDM setup flows rather than being a general KDE Plasma post-login welcome.
 - Manjaro Hello is not selected because the repository reviewed for it is archived.
 - Keep the existing SDDM greeter and its recovery path unchanged for this ISO. No external welcome or greeter project has been vendored into the ISO.
 
@@ -41,7 +41,7 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 - It runs `checkupdates` from `pacman-contrib` to list package updates from configured Arch repositories.
 - It shows the update count and package/version lines, reports up-to-date and error states, and asks for confirmation before opening the package transaction.
 - Before launching an update, the UI now checks for an existing pacman database lock, verifies that `sudo` and `pacman` are available, and confirms that root storage is ready. This is source-level implementation; the project owner will verify it in the live desktop.
-- Install uses `sudo pacman -Syu` in XFCE Terminal, so pacman displays transaction details, asks for authorization/confirmation, and reports its own result.
+- Install uses `sudo pacman -Syu` in KDE Plasma Terminal, so pacman displays transaction details, asks for authorization/confirmation, and reports its own result.
 - This is a first functional update-center implementation, not yet equivalent to Linux Mint's full graphical Update Manager.
 - No signed production Redro package repository, graphical transaction preview, changelog feed, automatic background refresh, or rollback service exists yet.
 
@@ -66,7 +66,7 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 
 Do not call a development ISO stable or ready for broad physical installation until the project owner has completed and reported:
 1. BIOS and UEFI boot to the live desktop.
-2. Welcome, themes, wallpaper, Nemo, panel, applications, updater, and widgets are visually checked in XFCE.
+2. Welcome, themes, wallpaper, Dolphin, panel, applications, updater, and widgets are visually checked in KDE Plasma.
 3. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
 4. The installed system boots from disk and shows first-login Welcome.
 5. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.

@@ -19,8 +19,8 @@ Use this checklist for the project owner's controlled test session. CI compilati
 - [ ] Welcome does not repeatedly appear after it is dismissed.
 - [ ] Redro wallpaper is actually applied at the current display resolution.
 - [ ] Redro Dark and Redro Light both change GTK appearance and Papirus icon theme.
-- [ ] Nemo opens as the default file manager.
-- [ ] XFCE panel has the expected Redro layout and working plugins.
+- [ ] Dolphin opens as the default file manager.
+- [ ] KDE Plasma panel has the expected Redro layout and working plugins.
 - [ ] Control Center opens and shows plausible system information.
 - [ ] Control Center theme and update actions open correctly.
 - [ ] Arabic RTL and English LTR are reviewed.
@@ -50,7 +50,7 @@ Use this checklist for the project owner's controlled test session. CI compilati
 - [ ] The user home receives Redro defaults without overwriting existing files.
 - [ ] Remove the ISO and boot the installed system.
 - [ ] Redro Welcome appears on the first installed login.
-- [ ] Wallpaper, theme, panel, Nemo, and widgets work in the installed session.
+- [ ] Wallpaper, theme, panel, Dolphin, and widgets work in the installed session.
 - [ ] Reboot once more and verify settings persist.
 
 ## Network, sound, storage, and power
@@ -58,7 +58,7 @@ Use this checklist for the project owner's controlled test session. CI compilati
 - [ ] NetworkManager is active and Wi-Fi/Ethernet status is correct.
 - [ ] Audio output and input devices are detected.
 - [ ] Volume and mute tools open correctly.
-- [ ] USB storage appears in Nemo and can be safely ejected.
+- [ ] USB storage appears in Dolphin and can be safely ejected.
 - [ ] Battery status appears when hardware exposes a battery.
 - [ ] Display resolution and scaling are appropriate.
 - [ ] Suspend/resume and reboot behave normally.

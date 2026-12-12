@@ -6,7 +6,7 @@ on:
       - "native/host/**"
       - "native/bridge-core/**"
       - "desktop/prototype/**"
-      - "iso/profile/airootfs/etc/skel/.config/xfce4/**"
+      - "iso/profile/airootfs/etc/skel/.config/**"
       - "iso/profile/packages.x86_64"
       - ".github/workflows/native-host.yml"
   pull_request:

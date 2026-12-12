@@ -1,6 +1,6 @@
 # Arch Linux package — native Redro host
 
-The current native application is a Qt 6 Widgets application integrated with XFCE and GLib/GIO. The older GTK4/WebKit host documentation is obsolete; the HTML desktop remains a browser preview only.
+The current native application is a Qt 6 Widgets application integrated with KDE Plasma and GLib/GIO. The older GTK4/WebKit host documentation is obsolete; the HTML desktop remains a browser preview only.
 
 ## Build
 
@@ -20,7 +20,7 @@ The GitHub Actions workflow named **Arch Linux package** builds the Arch package
 
 ## Current limitations
 
-- The Qt application still requires runtime verification inside a real XFCE session.
+- The Qt application still requires runtime verification inside a real KDE Plasma session.
 - The Rust bridge-core validator is not yet a running service and is not fully connected end-to-end to the Qt frontend.
 - The package does not install a complete desktop session, display manager, bootloader, or operating system image.
 - The installer and graphical updater are not implemented.

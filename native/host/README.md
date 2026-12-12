@@ -1,6 +1,6 @@
 # Redro Native Desktop
 
-Redro OS uses the XFCE desktop environment. Redro's optional control center is a native Qt 6 Widgets application.
+Redro OS uses the KDE Plasma desktop environment. Redro's optional control center is a native Qt 6 Widgets application.
 
 The production desktop does not use HTML, JavaScript, WebKit, Chromium, browser wrappers, VNC, or remote desktop streaming.
 
@@ -20,12 +20,12 @@ cmake --build build/native-host
 - Native Qt 6 Widgets application.
 - Installed application discovery through GLib desktop-entry APIs.
 - Application launch by desktop-entry identifier.
-- XFCE provides the panel, session, window manager, file manager, and desktop settings.
+- KDE Plasma provides the panel, session, window manager, file manager, and desktop settings.
 - A Desktop Widgets page in the control center enables or disables the three Conky gadgets at the next login.
-- A Desktop Settings page provides persistent Redro Dark/Light appearance presets and shortcuts to native XFCE panels for wallpaper, themes, display, window manager, keyboard, mouse, power, notifications, preferred apps, session startup, accessibility, panel preferences, and Thunar.
-- The live-session skeleton includes initial XFCE channel defaults: Adwaita dark GTK theme, readable Noto Sans/DejaVu fonts, Adwaita icons/cursor, four workspaces, compositing, desktop icons, and logout confirmation.
+- A Desktop Settings page provides persistent Redro Dark/Light appearance presets and shortcuts to native KDE Plasma panels for wallpaper, themes, display, window manager, keyboard, mouse, power, notifications, preferred apps, session startup, accessibility, panel preferences, and Dolphin.
+- The live-session skeleton includes initial KDE Plasma channel defaults: Adwaita dark GTK theme, readable Noto Sans/DejaVu fonts, Adwaita icons/cursor, four workspaces, compositing, desktop icons, and logout confirmation.
 - Rust bridge-core remains a separate backend component and is tested independently.
 
 ## Current limitations
 
-This is an initial native control-center implementation, not a replacement for the XFCE desktop environment. Runtime testing on a real Linux session is still required. Installer, package updater, power controls, and advanced settings are not implemented.
+This is an initial native control-center implementation, not a replacement for the KDE Plasma desktop environment. Runtime testing on a real Linux session is still required. Installer, package updater, power controls, and advanced settings are not implemented.

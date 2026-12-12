@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-The live image includes an **Install Redro OS** desktop shortcut and application-menu entry. It launches Archinstall's interactive text installer inside XFCE Terminal. This is not a graphical Calamares installer.
+The live image includes an **Install Redro OS** desktop shortcut and application-menu entry. It launches Archinstall's interactive text installer inside KDE Plasma Terminal. This is not a graphical Calamares installer.
 
 After Archinstall returns successfully, the Redro wrapper checks for a completed target mounted at `/mnt`. If found, it:
 1. Copies the bundled Redro package into the target.
@@ -11,7 +11,7 @@ After Archinstall returns successfully, the Redro wrapper checks for a completed
 4. Applies Redro user defaults from `/etc/skel` to existing user home directories.
 5. Applies the Redro GRUB theme and regenerates GRUB configuration when a GRUB installation is present.
 
-The Redro package includes the Qt Control Center, GTK themes, wallpaper, Conky widget configurations, widget-position helper, display helper, and XFCE defaults.
+The Redro package includes the Qt Control Center, GTK themes, wallpaper, Conky widget configurations, widget-position helper, display helper, and KDE Plasma defaults.
 
 ## Limitations
 
@@ -35,7 +35,7 @@ The Redro package includes the Qt Control Center, GTK themes, wallpaper, Conky w
 - [ ] User home receives Redro defaults without overwriting existing user files.
 - [ ] First installed login shows Redro Welcome exactly once.
 - [ ] Installed system boots after removing the ISO.
-- [ ] Nemo is the default file manager; Redro themes, wallpaper, panel, and widgets load.
+- [ ] Dolphin is the default file manager; Redro themes, wallpaper, panel, and widgets load.
 - [ ] Repeat on a physical test machine with a verified backup and a separate test target.
 
 ## Future graphical installer

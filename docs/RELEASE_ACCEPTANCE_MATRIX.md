@@ -25,7 +25,7 @@ A compile, static check, package build, or boot splash is not a runtime pass.
 |---|---|---|---|---|
 | H-01 | GPU compatibility | A usable graphical session starts on supported adapters; accelerated rendering works when available; fallback remains usable. | QEMU standard VGA/virtio-vga, then representative physical GPUs; record driver and renderer. | NOT RUN |
 | H-02 | Display switching | Resolution, scaling, monitor hot-plug, and primary-display changes do not leave the interface blank or inaccessible. | VM resize and physical single/multi-monitor tests. | NOT RUN |
-| H-03 | File manager | Nemo is the actual default; folders and supported files open; copy/move/rename/delete and removable-media workflows work. | Disposable test files and USB media; verify launcher and MIME associations. | NOT RUN |
+| H-03 | File manager | Dolphin is the actual default; folders and supported files open; copy/move/rename/delete and removable-media workflows work. | Disposable test files and USB media; verify launcher and MIME associations. | NOT RUN |
 | H-04 | Network | NetworkManager reports accurate state; Wi-Fi/Ethernet connect and recover after disconnect/reconnect. | VM NAT baseline plus physical adapters; record driver and recovery behavior. | NOT RUN |
 | H-05 | Audio | PipeWire/WirePlumber start where supported; output, mute, volume, and device changes work; missing devices do not crash UI. | VM audio plus physical analog/HDMI/USB tests. | NOT RUN |
 
@@ -33,8 +33,8 @@ A compile, static check, package build, or boot splash is not a runtime pass.
 
 | ID | Area | Acceptance criteria | Verification | Initial status |
 |---|---|---|---|---|
-| M-01 | Widgets | Widgets show/hide and reposition without duplicate processes or XFCE instability; positions persist where intended. | Repeated toggle, drag, logout/login, and display-change tests. | NOT RUN |
-| M-02 | RTL / Arabic | Arabic layout, navigation, labels, menus, filenames, and mixed-direction text remain usable; English LTR remains correct. | Review Control Center, Welcome, menus, dialogs, Nemo, and narrow widths in both locales. | NOT RUN |
+| M-01 | Widgets | Widgets show/hide and reposition without duplicate processes or KDE Plasma instability; positions persist where intended. | Repeated toggle, drag, logout/login, and display-change tests. | NOT RUN |
+| M-02 | RTL / Arabic | Arabic layout, navigation, labels, menus, filenames, and mixed-direction text remain usable; English LTR remains correct. | Review Control Center, Welcome, menus, dialogs, Dolphin, and narrow widths in both locales. | NOT RUN |
 | M-03 | Performance | Idle and representative workload resource use is measured at 2/4/8 GB; no unsupported minimum-hardware claim is made. | Same VM workload at each memory tier; record RAM, zram, CPU, stalls, and failures. | NOT RUN |
 
 ## Evidence required

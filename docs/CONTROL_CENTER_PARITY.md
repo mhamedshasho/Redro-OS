@@ -2,7 +2,7 @@
 
 ## Product direction
 
-Redro Control Center should provide the breadth and discoverability users expect from Windows Settings, without copying Windows internals or pretending Linux has identical services. Redro remains an Arch Linux system using XFCE/X11. Use native Linux settings tools and services where reliable; build Redro-native Qt surfaces when they provide a better unified workflow.
+Redro Control Center should provide the breadth and discoverability users expect from Windows Settings, without copying Windows internals or pretending Linux has identical services. Redro remains an Arch Linux system using KDE Plasma/X11. Use native Linux settings tools and services where reliable; build Redro-native Qt surfaces when they provide a better unified workflow.
 
 The goal is a complete, searchable system-control hub, not a collection of decorative buttons.
 
@@ -91,8 +91,8 @@ Use a searchable, category-based settings layout with a persistent navigation ra
 4. Every visible control must either perform a real action or clearly state why it is unavailable.
 5. Never add a toggle that only changes UI state without changing the system.
 6. Use asynchronous operations with timeouts; do not block the UI during hardware or network operations.
-7. Preserve existing XFCE compatibility and avoid pulling in a second desktop environment.
-8. Test every category in a live XFCE session, including missing hardware, permission denial, service failure, small displays, keyboard navigation, Arabic RTL, and English LTR.
+7. Preserve existing KDE Plasma compatibility and avoid pulling in a second desktop environment.
+8. Test every category in a live KDE Plasma session, including missing hardware, permission denial, service failure, small displays, keyboard navigation, Arabic RTL, and English LTR.
 9. Keep ISO generation paused while the native frontend/backend completion gate remains open.
 
 ## Application policy
@@ -101,4 +101,4 @@ Wine and Bottles are the only Windows-compatibility products in the current prod
 
 ## Current gap
 
-The current Control Center has Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Desktop Settings mainly launches existing XFCE panels. It does not yet provide the category breadth or unified workflows described above. This document is the target specification, not a claim that those features are implemented.
+The current Control Center has Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Desktop Settings mainly launches existing KDE Plasma panels. It does not yet provide the category breadth or unified workflows described above. This document is the target specification, not a claim that those features are implemented.

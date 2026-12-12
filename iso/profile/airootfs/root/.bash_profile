@@ -1,3 +1,1 @@
-if [[ -z "${DISPLAY:-}" && "$(tty)" == "/dev/tty1" ]]; then
-  exec startx
-fi
+# The graphical live session is owned by SDDM and KDE Plasma.
