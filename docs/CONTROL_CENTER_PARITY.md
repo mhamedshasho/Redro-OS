@@ -93,7 +93,7 @@ Use a searchable, category-based settings layout with a persistent navigation ra
 6. Use asynchronous operations with timeouts; do not block the UI during hardware or network operations.
 7. Preserve existing KDE Plasma compatibility and avoid pulling in a second desktop environment.
 8. Test every category in a live KDE Plasma session, including missing hardware, permission denial, service failure, small displays, keyboard navigation, Arabic RTL, and English LTR.
-9. Keep ISO generation paused while the native frontend/backend completion gate remains open.
+9. Keep ISO generation tied to successful native and package builds; do not publish an ISO until the complete image build and artifact upload succeed.
 
 ## Application policy
 
@@ -101,4 +101,4 @@ Wine and Bottles are the only Windows-compatibility products in the current prod
 
 ## Current gap
 
-The current Control Center has Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Desktop Settings mainly launches existing KDE Plasma panels. It does not yet provide the category breadth or unified workflows described above. This document is the target specification, not a claim that those features are implemented.
+The current Control Center has Overview, Applications, Desktop Widgets, Desktop Settings, and Software Updates. Desktop Settings still launches KDE panels for many system functions, but the Personalization category now includes native Redro Dark/Light KDE color schemes, GTK 3/4 theme preference integration, and a Redro wallpaper gallery that scans installed Redro and KDE wallpaper directories and supports choosing a custom image. These additions are implemented in the current development branch; CI and live-session verification are still required. Other categories remain a mixture of native status views, real external settings tools, and clearly identified gaps. This document remains the target specification, not a claim that every listed feature is implemented.

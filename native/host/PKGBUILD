@@ -1,10 +1,10 @@
 pkgname=redro-os
 pkgver=0.1.0
-pkgrel=17
+pkgrel=18
 pkgdesc="Redro OS native desktop tools for KDE Plasma"
 arch=('x86_64')
 url="https://github.com/mhamedshasho/Redro-OS"
-depends=('qt6-base' 'glib2' 'zram-generator' 'sddm' 'plasma-desktop' 'plasma-workspace' 'kwin' 'dolphin' 'kio-extras' 'konsole' 'systemsettings' 'plasma-nm' 'powerdevil' 'polkit-kde-agent' 'xdg-desktop-portal-kde' 'kde-cli-tools' 'kde-gtk-config' 'breeze' 'breeze-gtk' 'papirus-icon-theme' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib' 'archinstall' 'zenity' 'openssl' 'util-linux')
+depends=('qt6-base' 'glib2' 'zram-generator' 'sddm' 'plasma-desktop' 'plasma-workspace' 'plasma-workspace-wallpapers' 'kwin' 'dolphin' 'kio-extras' 'konsole' 'systemsettings' 'plasma-nm' 'powerdevil' 'polkit-kde-agent' 'xdg-desktop-portal-kde' 'kde-cli-tools' 'kde-gtk-config' 'breeze' 'breeze-gtk' 'papirus-icon-theme' 'xorg-xrandr' 'python' 'librsvg' 'networkmanager' 'nm-connection-editor' 'pavucontrol' 'sudo' 'pipewire' 'pipewire-pulse' 'wireplumber' 'grub' 'firefox' 'gimp' 'vlc' 'libreoffice-fresh' 'thunderbird' 'mpv' 'evince' 'file-roller' 'p7zip' 'unzip' 'zip' 'htop' 'fastfetch' 'git' 'curl' 'wget' 'pacman-contrib' 'archinstall' 'zenity' 'openssl' 'util-linux')
 makedepends=('cmake' 'ninja' 'gcc' 'pkgconf')
 _branch="${REDRO_BUILD_REF:-main}"
 source=("redro-os::git+https://github.com/mhamedshasho/Redro-OS.git#branch=${_branch}")
@@ -20,7 +20,9 @@ package() {
   cd "$srcdir/redro-os"
   DESTDIR="$pkgdir" cmake --install build/pkg
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/etc/systemd/zram-generator.conf" "$pkgdir/usr/lib/systemd/zram-generator.conf"
-  install -d "$pkgdir/usr/share/themes" "$pkgdir/usr/share/backgrounds/redro" "$pkgdir/usr/share/grub/themes/redro" "$pkgdir/usr/share/pixmaps" "$pkgdir/usr/share/icons/hicolor/256x256/apps" "$pkgdir/etc/skel"
+  install -d "$pkgdir/usr/share/themes" "$pkgdir/usr/share/backgrounds/redro" "$pkgdir/usr/share/grub/themes/redro" "$pkgdir/usr/share/pixmaps" "$pkgdir/usr/share/icons/hicolor/256x256/apps" "$pkgdir/usr/share/color-schemes" "$pkgdir/etc/skel"
+  install -Dm644 "$srcdir/redro-os/native/host/files/colorschemes/Redro-Dark.colors" "$pkgdir/usr/share/color-schemes/Redro-Dark.colors"
+  install -Dm644 "$srcdir/redro-os/native/host/files/colorschemes/Redro-Light.colors" "$pkgdir/usr/share/color-schemes/Redro-Light.colors"
   install -Dm644 "$srcdir/redro-os/images/logo for start.png" "$pkgdir/usr/share/pixmaps/redro-start-logo.png"
   install -Dm644 "$srcdir/redro-os/images/logo for start.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/redro-start-logo.png"
   install -Dm644 "$srcdir/redro-os/images/aleppo.png" "$pkgdir/usr/share/backgrounds/redro/aleppo.png"

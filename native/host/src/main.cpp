@@ -36,6 +36,8 @@
 #include <QGuiApplication>
 #include <QTimer>
 #include <QDateTime>
+#include <QDirIterator>
+#include <QListView>
 #include <QTextEdit>
 #include <cstdlib>
 
@@ -205,7 +207,9 @@ public:
         showOverview();
 
         QSettings settings("Redro", "ControlCenter");
-        applyRedroStyle(settings.value("appearance", "dark").toString() == "dark");
+        const bool darkAppearance = settings.value("appearance", "dark").toString() == "dark";
+        applyRedroStyle(darkAppearance);
+        setGtkAppearance(darkAppearance);
     }
 
 ~RedroWindow() override {
@@ -386,21 +390,138 @@ private:
         }
     }
 
+    void setGtkAppearance(bool dark) {
+        const QString configRoot = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation);
+        const QString theme = dark ? "Redro-Dark" : "Redro-Light";
+        const QString icons = dark ? "Papirus-Dark" : "Papirus";
+        for (const QString &version : {QString("gtk-3.0"), QString("gtk-4.0")}) {
+            const QString directory = configRoot + "/" + version;
+            if (!QDir().mkpath(directory)) continue;
+            QSettings gtkSettings(directory + "/settings.ini", QSettings::IniFormat);
+            gtkSettings.beginGroup("Settings");
+            gtkSettings.setValue("gtk-theme-name", theme);
+            gtkSettings.setValue("gtk-icon-theme-name", icons);
+            gtkSettings.setValue("gtk-application-prefer-dark-theme", dark);
+            gtkSettings.endGroup();
+            gtkSettings.sync();
+        }
+    }
+
     void setRedroTheme(bool dark) {
         QSettings settings("Redro", "ControlCenter");
         settings.setValue("appearance", dark ? "dark" : "light");
 
         const QString colorScheme = dark ? "Redro-Dark" : "Redro-Light";
         const QString plasmaColors = QStandardPaths::findExecutable("plasma-apply-colorscheme");
-        if (!plasmaColors.isEmpty()) {
-            QProcess::startDetached(plasmaColors, {colorScheme});
+        if (plasmaColors.isEmpty() || !QProcess::startDetached(plasmaColors, {colorScheme})) {
+            QMessageBox::warning(this, "Redro OS",
+                "The KDE color scheme could not be applied. Confirm that the Redro color schemes are installed.");
         }
         const QString kwriteconfig = QStandardPaths::findExecutable("kwriteconfig6");
         if (!kwriteconfig.isEmpty()) {
             QProcess::startDetached(kwriteconfig, {"--file", "kdeglobals", "--group", "Icons",
                 "--key", "Theme", dark ? "Papirus-Dark" : "Papirus"});
         }
+        setGtkAppearance(dark);
         applyRedroStyle(dark);
+    }
+
+    void showWallpaperGallery() {
+        QDialog dialog(this);
+        dialog.setWindowTitle("Redro Wallpaper Gallery");
+        dialog.setMinimumSize(680, 500);
+        auto *layout = new QVBoxLayout(&dialog);
+        auto *intro = new QLabel(
+            "Choose a Redro background or a wallpaper supplied by KDE. Your selection is saved for this desktop session.", &dialog);
+        intro->setWordWrap(true);
+        layout->addWidget(intro);
+
+        auto *list = new QListWidget(&dialog);
+        list->setViewMode(QListView::IconMode);
+        list->setIconSize(QSize(160, 90));
+        list->setGridSize(QSize(190, 132));
+        list->setResizeMode(QListView::Adjust);
+        list->setMovement(QListView::Static);
+        list->setWrapping(true);
+        list->setWordWrap(true);
+        list->setSelectionMode(QAbstractItemView::SingleSelection);
+        layout->addWidget(list, 1);
+
+        QStringList roots = {
+            "/usr/share/backgrounds/redro",
+            "/usr/share/wallpapers",
+            "/usr/share/backgrounds"
+        };
+        QStringList seen;
+        const QStringList filters = {"*.png", "*.jpg", "*.jpeg", "*.webp"};
+        for (const QString &root : roots) {
+            if (!QDir(root).exists()) continue;
+            QDirIterator iterator(root, filters, QDir::Files, QDirIterator::Subdirectories);
+            while (iterator.hasNext() && list->count() < 72) {
+                const QString path = iterator.next();
+                if (seen.contains(path)) continue;
+                seen.append(path);
+                const QPixmap source(path);
+                if (source.isNull()) continue;
+                const QPixmap preview = source.scaled(160, 90, Qt::KeepAspectRatioByExpanding,
+                    Qt::SmoothTransformation);
+                auto *item = new QListWidgetItem(QIcon(preview),
+                    QFileInfo(path).completeBaseName().replace('_', ' '));
+                item->setData(Qt::UserRole, path);
+                item->setToolTip(path);
+                list->addItem(item);
+            }
+            if (list->count() >= 72) break;
+        }
+
+        if (list->count() == 0) {
+            auto *empty = new QLabel("No installed wallpapers were found. Use Browse to choose an image file.", &dialog);
+            empty->setWordWrap(true);
+            layout->addWidget(empty);
+        }
+
+        auto *buttons = new QHBoxLayout();
+        auto *browse = new QPushButton("Browse for image…", &dialog);
+        auto *apply = new QPushButton("Apply selected wallpaper", &dialog);
+        auto *close = new QPushButton("Close", &dialog);
+        apply->setEnabled(false);
+        buttons->addWidget(browse);
+        buttons->addStretch();
+        buttons->addWidget(apply);
+        buttons->addWidget(close);
+        layout->addLayout(buttons);
+
+        const auto applyImage = [this, &dialog](const QString &path) {
+            const QString executable = QStandardPaths::findExecutable("plasma-apply-wallpaperimage");
+            if (executable.isEmpty()) {
+                QMessageBox::warning(&dialog, "Redro OS",
+                    "The KDE wallpaper command is not available in this installation.");
+                return;
+            }
+            if (!QProcess::startDetached(executable, {path})) {
+                QMessageBox::warning(&dialog, "Redro OS",
+                    "The selected wallpaper could not be applied.");
+                return;
+            }
+            QSettings settings("Redro", "ControlCenter");
+            settings.setValue("wallpaper", path);
+            dialog.accept();
+        };
+
+        connect(list, &QListWidget::itemSelectionChanged, &dialog,
+            [list, apply] { apply->setEnabled(list->currentItem() != nullptr); });
+        connect(apply, &QPushButton::clicked, &dialog, [list, applyImage] {
+            if (auto *item = list->currentItem())
+                applyImage(item->data(Qt::UserRole).toString());
+        });
+        connect(browse, &QPushButton::clicked, &dialog, [&dialog, applyImage] {
+            const QString path = QFileDialog::getOpenFileName(&dialog,
+                "Choose a desktop background", "/usr/share/backgrounds",
+                "Images (*.png *.jpg *.jpeg *.webp *.bmp)");
+            if (!path.isEmpty()) applyImage(path);
+        });
+        connect(close, &QPushButton::clicked, &dialog, &QDialog::reject);
+        dialog.exec();
     }
 
     void showDesktopSettings() {
@@ -485,7 +606,13 @@ private:
         connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
-        addSetting("Desktop background", "wallpaper background image", "systemsettings", "Desktop background", {"--show", "kcm_desktoptheme"});
+        auto *wallpaperButton = new QPushButton("Redro wallpaper gallery", content);
+        wallpaperButton->setMinimumHeight(46);
+        wallpaperButton->setProperty("searchText", QString("wallpaper background desktop image Redro KDE"));
+        settingButtons.append(wallpaperButton);
+        categories[activeCategory].second.append(wallpaperButton);
+        connect(wallpaperButton, &QPushButton::clicked, this, [this] { showWallpaperGallery(); });
+        contentLayout->addWidget(wallpaperButton);
         addSetting("Appearance, icons and fonts", "gtk themes cursor icons font", "systemsettings", "Appearance settings", {"--show", "kcm_lookandfeel"});
         addSetting("Panel and taskbar", "panel taskbar launchers", "systemsettings", "Panel preferences", {"--show", "kcm_plasmadesktop"});
         addSetting("Preferred applications", "default browser email applications", "systemsettings", "Preferred applications", {"--show", "kcm_filetypes"});
