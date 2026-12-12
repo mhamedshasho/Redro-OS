@@ -1,4 +1,4 @@
-> **Release note (2026-12-11):** A public GitHub Release `v2026.1` currently contains an x86_64 ISO and SHA-256 sidecar. Publication is an artifact-availability fact, not evidence that the release-readiness gate has passed. Continue to treat boot, installer, hardware, native integration, and update validation as open until tested and documented.
+> **Release note (2026-12-12):** Redro OS 2026.5 Development x86_64 ISO built successfully on GitHub Actions. Its 2.56 GB artifact is available from the workflow run; the publisher now splits oversized ISO assets into verified parts for GitHub Releases. Publication and build success are not evidence that the release-readiness gate has passed. Boot, installer, hardware, native integration, and update validation remain open.
 
 # Redro OS Roadmap
 
@@ -15,11 +15,12 @@
 - [ ] Complete and test the optional native Qt 6 Redro control center in KDE Plasma.
 - [ ] Implement native application launcher and desktop-entry integration.
 - [x] Implement native application search and launch feedback.
-- [ ] Add app categories and favorites.
+- [x] Add app categories, persistent favorites, and pin/unpin controls.
 - [x] Add baseline KDE Plasma appearance, font, cursor, workspace, compositor, desktop-icon, and session defaults.
-- [x] Add persistent Redro Dark/Light presets to the Qt control center and apply matching GTK themes through KDE configuration.
+- [x] Add persistent Redro Dark/Light presets, native KDE color schemes, and matching GTK 3/4 theme preferences.
 - [x] Add native KDE Plasma panel preferences to the settings shortcuts.
 - [ ] Build Redro-native settings surfaces with clear loading, empty, error, and confirmation states.
+- [x] Add a Personalization wallpaper gallery for installed Redro/KDE wallpapers and custom image selection.
 - [x] Detect Arabic locale and apply RTL layout direction.
 - [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
@@ -62,6 +63,7 @@
 
 ## Phase 5 — Development ISO and release readiness
 - [x] Restore a build-only workflow for experimental owner-evaluation ISO artifacts.
+- [x] Produce Redro OS 2026.5 Development x86_64 ISO artifact from main; split-asset release publication is being finalized.
 - [ ] Complete native frontend/backend integration before declaring a stable release.
 - [ ] Project owner evaluates BIOS/UEFI boot, live desktop, hardware, and installer behavior.
 - [ ] Resolve owner-reported blockers and publish release metadata for the exact artifact.
