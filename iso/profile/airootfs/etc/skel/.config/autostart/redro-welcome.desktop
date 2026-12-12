@@ -4,5 +4,5 @@ Name=Welcome to Redro OS
 Comment=First login introduction and installer shortcut
 Exec=redro-shell --welcome
 Terminal=false
-OnlyShowIn=XFCE;
+OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true
