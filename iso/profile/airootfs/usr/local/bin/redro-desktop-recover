@@ -6,8 +6,8 @@ if [[ -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
   exit 1
 fi
 
-if [[ "${XDG_CURRENT_DESKTOP:-}" != *XFCE* && "${DESKTOP_SESSION:-}" != *xfce* ]]; then
-  printf '%s\n' "This recovery helper is intended for an XFCE session." >&2
+if [[ "${XDG_CURRENT_DESKTOP:-}" != *KDE* && "${DESKTOP_SESSION:-}" != *plasma* ]]; then
+  printf '%s\n' "This recovery helper is intended for a KDE Plasma session." >&2
   exit 1
 fi
 
@@ -24,35 +24,19 @@ run_recovery() {
   fi
 }
 
-if command -v xfce4-panel >/dev/null 2>&1; then
-  if pgrep -x xfce4-panel >/dev/null 2>&1; then
-    run_recovery "Restart XFCE panel" xfce4-panel --restart
-  else
-    run_recovery "Start XFCE panel" xfce4-panel
-  fi
+if command -v plasmashell >/dev/null 2>&1; then
+  run_recovery "Restart KDE Plasma shell" plasmashell --replace
 else
-  printf '%s\n' "[SKIP] xfce4-panel is not installed"
+  printf '%s\n' "[SKIP] plasmashell is not installed"
 fi
 
-if command -v xfwm4 >/dev/null 2>&1; then
-  run_recovery "Replace XFCE window manager" xfwm4 --replace --daemon
-else
-  printf '%s\n' "[SKIP] xfwm4 is not installed"
-fi
-
-if command -v xfdesktop >/dev/null 2>&1; then
-  if pgrep -x xfdesktop >/dev/null 2>&1; then
-    run_recovery "Reload XFCE desktop" xfdesktop --reload
-  else
-    run_recovery "Start XFCE desktop" xfdesktop
-  fi
-else
-  printf '%s\n' "[SKIP] xfdesktop is not installed"
+if command -v kwin_x11 >/dev/null 2>&1 && [[ "${XDG_SESSION_TYPE:-}" == "x11" ]]; then
+  run_recovery "Restart KWin X11 window manager" kwin_x11 --replace
 fi
 
 if (( failed != 0 )); then
-  printf '%s\n' "Some components could not be recovered. The session was not logged out; inspect the messages above." >&2
+  printf '%s\n' "Some desktop components could not be recovered. The session was not logged out; inspect the messages above." >&2
   exit 1
 fi
 
-printf '%s\n' "Recovery commands completed. The session remains active; reopen Redro Control Center from Applications if needed."
+printf '%s\n' "KDE Plasma recovery commands completed. The session remains active."
