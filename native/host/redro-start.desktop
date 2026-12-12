@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Start
+Name[ar]=قائمة ابدأ Redro
+Comment=Redro application launcher
+Exec=redro-start
+TryExec=redro-start
+Icon=redro-start-logo
+Terminal=false
+StartupNotify=true
+Categories=System;Utility;
