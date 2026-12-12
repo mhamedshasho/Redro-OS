@@ -318,3 +318,12 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [ ] Confirm the generated credentials/configuration are accepted by the exact ISO-bundled Archinstall version in a disposable VM; no installer runtime test is claimed.
 - Reference reviewed: Archinstall 4.5 `examples/config-sample.json` and `archinstall/lib/models/users.py`.
 - Source-level changes only; no live installation or disk operation was performed.
+
+
+## Post-install home ownership scope (2026-12-12)
+
+- [x] Remove recursive ownership rewriting of the entire installed home directory.
+- [x] Copy `/etc/skel` as the matching installed user with ownership preservation disabled, so newly copied skeleton files are owned by that user while unrelated existing files retain their original ownership.
+- [x] Skip home directories that do not map to an installed user account.
+- [ ] Verify skeleton copy, existing-file preservation, and post-install completion on a disposable VM; no runtime installation test is claimed.
+- Source change only; no target disk was modified.
