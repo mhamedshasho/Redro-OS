@@ -287,3 +287,16 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [x] Stop the timeout timer and schedule QProcess cleanup when the checker fails to start.
 - [ ] Verify timeout, failed-start, and recovery behavior in a live desktop session.
 - Source commit: `32a5cd89b04964f576d85065e0e36334fd6b120d`.
+
+
+## Installer temporary credential handling (2026-12-12)
+
+- [x] Give each installer run a unique private temporary directory instead of reusing a predictable shared path under /tmp.
+- [x] Set a restrictive umask and remove the generated Archinstall credentials/configuration files on normal exit, cancellation, and handled termination signals.
+- [x] Avoid replacing the installer shell with the post-install wrapper so the cleanup trap still runs.
+- [ ] Verify cancellation and failure cleanup on a live ISO; no runtime cleanup test is claimed.
+- Source commit: `d5515c0c297b2de9e29843fd794274a8665152cf`.
+
+## Next task
+
+**Continue C4 installer reliability: verify the exact Archinstall configuration/credentials schema and post-install mount lifecycle against the version bundled in the ISO; fix source-level mismatches before any disposable-disk installation is attempted.**
