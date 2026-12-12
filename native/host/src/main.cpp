@@ -646,6 +646,33 @@ private:
             status->setText("Checking repositories for available updates...");
             list->clear();
 
+            if (QFileInfo::exists("/var/lib/pacman/db.lck")) {
+                status->setText("A package transaction is already running. Close it before checking updates.");
+                refresh->setEnabled(true);
+                return;
+            }
+            const QStorageInfo rootStorage("/");
+            constexpr qint64 minimumFreeBytes = 512LL * 1024LL * 1024LL;
+            if (!rootStorage.isValid() || !rootStorage.isReady() ||
+                rootStorage.bytesAvailable() < minimumFreeBytes) {
+                status->setText("At least 512 MiB of free system storage is required before checking updates.");
+                refresh->setEnabled(true);
+                return;
+            }
+            const QString networkCheck = QStandardPaths::findExecutable("nm-online");
+            if (!networkCheck.isEmpty()) {
+                QProcess network;
+                network.start(networkCheck, {"-q", "-t", "8"});
+                if (!network.waitForStarted(3000) || !network.waitForFinished(12000) ||
+                    network.exitStatus() != QProcess::NormalExit || network.exitCode() != 0) {
+                    network.kill();
+                    network.waitForFinished(1000);
+                    status->setText("NetworkManager reports that no network connection is ready.");
+                    refresh->setEnabled(true);
+                    return;
+                }
+            }
+
             QProcess process;
             process.start(executable, {});
             if (!process.waitForStarted(5000) || !process.waitForFinished(120000)) {

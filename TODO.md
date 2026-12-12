@@ -225,3 +225,22 @@ These checkmarks describe source/configuration implementation. They do **not** m
 ## Next task
 
 **Mission 3 is implemented in source and package configuration. Next: Mission 4 — verify the Welcome first-run flow and regional/language setup on an ISO/VM. Keep runtime and hardware acceptance open until owner testing succeeds.**
+
+## Missions 4–6 — Welcome, Installer, and Control Center
+
+- [x] Welcome launches on first login, offers Redro Control Center/Installer/Dolphin shortcuts, and supports reopening from Applications.
+- [x] Welcome provides Syrian governorate selection with an outside-Syria fallback and applies the selected wallpaper through KDE Plasma tools.
+- [x] Installer is explicitly an Archinstall TUI wrapper and applies the Redro package, services, skeleton defaults, and GRUB branding after installation.
+- [x] Control Center exposes native KDE settings, desktop personalization, applications, and system information without presenting fake unsupported controls.
+- [ ] End-to-end Welcome, Installer, first reboot, and hardware-control acceptance remains pending ISO/VM or owner testing.
+
+## Mission 7 — Update Center
+
+- [x] Update Center previews repository updates with `checkupdates` and handles normal timeout/error results.
+- [x] Add package-lock, root-storage, and NetworkManager readiness preflight before repository checks.
+- [x] Keep installation authorization explicit and launch `pacman -Syu` in Konsole for visible transaction output.
+- [ ] Add transaction history and tested recovery/rollback before promising Redro repository updates.
+
+## Next task
+
+**Missions 1–7 are implemented in source and profile checks. Next: Mission 8 — audit included software, autostart behavior, and measured performance, then synchronize the release documentation for Missions 9–10. Runtime and hardware acceptance remain open.**
