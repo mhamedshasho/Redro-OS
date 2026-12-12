@@ -33,6 +33,7 @@ xdg-desktop-portal-kde
 qt6-wayland
 breeze
 breeze-gtk
+gsettings-desktop-schemas
 plasma-integration
 gvfs
 gvfs-mtp
