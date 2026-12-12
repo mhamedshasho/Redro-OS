@@ -348,6 +348,12 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - Workflow source change only; no ISO artifact or installer runtime validation is claimed yet.
 
 
+## ISO build hang protection (2026-12-12)
+
+- [x] Add a 120-minute job timeout and a 90-minute timeout specifically to Archiso image assembly so a stalled ISO build fails visibly instead of remaining in progress indefinitely.
+- [ ] Confirm the timeout configuration in a completed Actions run; diagnose any Archiso failure from its job logs and repair the underlying cause before publishing.
+- Workflow source change only; the existing Build #80 remains unresolved and has no uploaded artifact. No ISO build, boot, or installation success is claimed.
+
 ## Development ISO compressed publishing (2026-12-12)
 
 - [x] Update the development-release publisher to compress the verified ISO using XZ maximum preset `-9e` with a SHA-256 integrity check.
