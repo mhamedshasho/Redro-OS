@@ -35,6 +35,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <QTimer>
+#include <QDateTime>
 #include <QTextEdit>
 #include <cstdlib>
 
@@ -574,7 +575,7 @@ private:
         title->setStyleSheet("font-size:22px;font-weight:700;color:#ef3f4d;");
         contentLayout->addWidget(title);
 
-        auto *summary = new QLabel("Check installed packages against your configured repositories. Review the available updates before installing them.", content);
+        auto *summary = new QLabel("Check installed packages against your configured repositories. Redro keeps the interface responsive while pacman checks repository data.", content);
         summary->setWordWrap(true);
         contentLayout->addWidget(summary);
 
@@ -584,12 +585,15 @@ private:
 
         auto *list = new QListWidget(content);
         list->setMinimumHeight(220);
+        list->setAlternatingRowColors(true);
+        list->setSelectionMode(QAbstractItemView::NoSelection);
         contentLayout->addWidget(list, 1);
 
         auto *refresh = new QPushButton("Refresh update list", content);
         auto *install = new QPushButton("Install all updates", content);
         refresh->setMinimumHeight(46);
         install->setMinimumHeight(46);
+        install->setEnabled(false);
         contentLayout->addWidget(refresh);
         contentLayout->addWidget(install);
 
@@ -604,7 +608,7 @@ private:
 
             refresh->setEnabled(false);
             install->setEnabled(false);
-            status->setText("Checking repositories for available updates...");
+            status->setText("Checking repositories for available updates… The window will remain responsive.");
             list->clear();
 
             if (QFileInfo::exists("/var/lib/pacman/db.lck")) {
@@ -620,56 +624,66 @@ private:
                 refresh->setEnabled(true);
                 return;
             }
-            const QString networkCheck = QStandardPaths::findExecutable("nm-online");
-            if (!networkCheck.isEmpty()) {
-                QProcess network;
-                network.start(networkCheck, {"-q", "-t", "8"});
-                if (!network.waitForStarted(3000) || !network.waitForFinished(12000) ||
-                    network.exitStatus() != QProcess::NormalExit || network.exitCode() != 0) {
-                    network.kill();
-                    network.waitForFinished(1000);
-                    status->setText("NetworkManager reports that no network connection is ready.");
+
+            auto *process = new QProcess(content);
+            auto *timeout = new QTimer(process);
+            timeout->setSingleShot(true);
+            timeout->setInterval(120000);
+            connect(timeout, &QTimer::timeout, process, [process, status, refresh] {
+                if (process->state() == QProcess::NotRunning) return;
+                process->kill();
+                status->setText("The update check timed out after two minutes. Check your network and repository configuration.");
+                refresh->setEnabled(true);
+            });
+            connect(process, &QProcess::errorOccurred, this,
+                [status, refresh](QProcess::ProcessError error) {
+                    if (error == QProcess::FailedToStart) {
+                        status->setText("Could not start the update checker. Install pacman-contrib and try again.");
+                        refresh->setEnabled(true);
+                    }
+                });
+            connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+                this, [process, timeout, list, status, refresh, install](int exitCode, QProcess::ExitStatus exitStatus) {
+                    timeout->stop();
+                    const QString output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
+                    const QString errors = QString::fromUtf8(process->readAllStandardError()).trimmed();
+                    const QStringList updates = output.split('\n', Qt::SkipEmptyParts);
+                    if (exitStatus != QProcess::NormalExit || (exitCode != 0 && exitCode != 2)) {
+                        status->setText(errors.isEmpty() ?
+                            "Could not check updates. Check repository and network status." : errors);
+                        refresh->setEnabled(true);
+                        process->deleteLater();
+                        return;
+                    }
+
+                    const QRegularExpression packageLine(
+                        R"(^\s*(\S+)\s+(\S+)\s+->\s+(\S+)\s*$)");
+                    for (const QString &entry : updates) {
+                        const auto match = packageLine.match(entry);
+                        const QString display = match.hasMatch()
+                            ? QString("%1    %2  →  %3").arg(match.captured(1), match.captured(2), match.captured(3))
+                            : entry;
+                        auto *item = new QListWidgetItem(display, list);
+                        item->setToolTip(entry);
+                    }
+
+                    const QString checkedAt = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm");
+                    if (updates.isEmpty() || exitCode == 2) {
+                        status->setText("Your system is up to date. Last checked: " + checkedAt);
+                        install->setEnabled(false);
+                    } else {
+                        status->setText(QString("%1 package update(s) available. Last checked: %2")
+                            .arg(updates.size()).arg(checkedAt));
+                        install->setEnabled(true);
+                    }
                     refresh->setEnabled(true);
-                    return;
-                }
-            }
-
-            QProcess process;
-            process.start(executable, {});
-            if (!process.waitForStarted(5000) || !process.waitForFinished(120000)) {
-                process.kill();
-                process.waitForFinished(3000);
-                status->setText("The update check timed out or could not start. Check your network and repository configuration.");
-                refresh->setEnabled(true);
-                return;
-            }
-
-            const QString output = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
-            const QString errors = QString::fromUtf8(process.readAllStandardError()).trimmed();
-            const int exitCode = process.exitCode();
-            if (process.exitStatus() != QProcess::NormalExit || (exitCode != 0 && exitCode != 2)) {
-                status->setText(errors.isEmpty() ? "Could not check updates. Check repository and network status." : errors);
-                refresh->setEnabled(true);
-                return;
-            }
-
-            const QStringList updates = output.split('\n', Qt::SkipEmptyParts);
-            for (const QString &entry : updates) {
-                auto *item = new QListWidgetItem(entry, list);
-                item->setToolTip(entry);
-            }
-
-            if (updates.isEmpty() || exitCode == 2) {
-                status->setText("Your installed packages are up to date.");
-                install->setEnabled(false);
-            } else {
-                status->setText(QString::number(updates.size()) + " package update(s) are available.");
-                install->setEnabled(true);
-            }
-            refresh->setEnabled(true);
+                    process->deleteLater();
+                });
+            process->start(executable, {});
+            timeout->start();
         });
 
-        connect(install, &QPushButton::clicked, this, [this, status] {
+        connect(install, &QPushButton::clicked, this, [this, status, install] {
             if (QFileInfo::exists("/var/lib/pacman/db.lck")) {
                 QMessageBox::warning(this, "Redro OS",
                     "Another package operation appears to be active. Wait for it to finish before starting an update.");
@@ -697,10 +711,11 @@ private:
                 QMessageBox::warning(this, "Redro OS", "Could not start the package update process.");
                 return;
             }
-            status->setText("The package manager was opened in a terminal. Keep the terminal open, follow pacman's prompts, and restart if requested.");
+            install->setEnabled(false);
+            status->setText("The package manager was opened in a terminal. Follow pacman's prompts; refresh this page after it finishes to verify the result.");
         });
 
-        auto *note = new QLabel("This first Update Center release checks and installs packages from configured Arch repositories. Redro's own signed update repository and automatic background updates are not yet available.", content);
+        auto *note = new QLabel("Updates come from the configured Arch repositories. Redro does not claim success until you verify the pacman transaction. A signed Redro repository, automatic background updates, rollback, and graphical transaction preview are not yet available.", content);
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         refresh->click();

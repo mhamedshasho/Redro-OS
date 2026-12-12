@@ -23,7 +23,7 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 - Added a Redro Desktop Recovery command and Applications-menu launcher. It attempts to restart the KDE Plasma panel, replace the KDE Plasma window manager, and reload or start KDE Plasma desktop management without intentionally ending the user session.
 - The helper and launcher are part of the Redro package source.
 - This is a source-level recovery path only. No controlled live-session crash/restart test has yet been run; do not mark C1 accepted until panel/window-manager/desktop recovery and Control Center relaunch are exercised in a live KDE Plasma session.
-- The Control Center still contains synchronous process waits for some system status and update operations. Slow commands may make its window appear frozen; asynchronous handling remains a follow-up item.
+- Some system status actions still use synchronous waits, but the Software Update Center no longer blocks the UI while checking repositories; it uses a two-minute timeout and reports failure states explicitly.
 
 ## Welcome and login component decisions
 
@@ -38,8 +38,8 @@ Redro OS is under active source development on `main`. Experimental x86_64 ISO b
 ## Software Update Center
 
 - A dedicated Software Updates page is available in the Control Center navigation.
-- It runs `checkupdates` from `pacman-contrib` to list package updates from configured Arch repositories.
-- It shows the update count and package/version lines, reports up-to-date and error states, and asks for confirmation before opening the package transaction.
+- It runs `checkupdates` from `pacman-contrib` asynchronously to list package updates from configured Arch repositories without blocking the Control Center.
+- It shows readable installed-to-candidate version lines, update count, last-check time, up-to-date and error states, and asks for confirmation before opening the package transaction.
 - Before launching an update, the UI now checks for an existing pacman database lock, verifies that `sudo` and `pacman` are available, and confirms that root storage is ready. This is source-level implementation; the project owner will verify it in the live desktop.
 - Install uses `sudo pacman -Syu` in KDE Plasma Terminal, so pacman displays transaction details, asks for authorization/confirmation, and reports its own result.
 - This is a first functional update-center implementation, not yet equivalent to Linux Mint's full graphical Update Manager.
