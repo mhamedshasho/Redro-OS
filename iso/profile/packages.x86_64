@@ -7,7 +7,6 @@ mkinitcpio-archiso
 zram-generator
 shadow
 xorg-server
-conky
 sddm
 plasma-desktop
 plasma-workspace
@@ -48,7 +47,6 @@ redro-os
 archinstall
 grub
 papirus-icon-theme
-xdotool
 xorg-xrandr
 zenity
 openssl

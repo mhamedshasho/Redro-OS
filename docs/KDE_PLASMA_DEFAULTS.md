@@ -21,7 +21,7 @@ Redro Dark/Light GTK themes, Papirus icon selection, KWin defaults, and Redro wa
 
 ## Widgets
 
-The desktop uses Conky for clock, calendar, and system-monitor widgets. Verify independent startup, show/hide, position tracking, persistence, and resource use on actual hardware. Imported third-party configurations must be treated as untrusted input and tested for expensive commands or unsupported syntax.
+The desktop uses the native Qt redro-widget executable for the clock, calendar, and system-monitor widgets. Verify independent startup, show/hide, drag behavior, position persistence, and resource use on actual hardware. Widgets do not execute imported configuration files.
 
 ## Display behavior
 

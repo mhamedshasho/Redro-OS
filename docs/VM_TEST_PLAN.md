@@ -12,7 +12,7 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 - Window manager and panel: KWin and KDE-panel.
 - File manager: Dolphin (not Dolphin).
 - Native settings application: Qt 6 Redro Control Center.
-- Widgets: Conky clock, calendar, and system monitor.
+- Widgets: native Qt clock, calendar, and system monitor.
 - Networking: NetworkManager.
 - Audio: PipeWire / WirePlumber.
 - Installer: Archinstall's interactive TUI launched from the Redro installer shortcut, followed by the Redro post-install wrapper. This is not a graphical installer.
@@ -46,7 +46,7 @@ This plan records owner-run VM checks before physical-device testing. GitHub Act
 - [ ] Redro Dark/Light theme and Papirus icon selection apply correctly.
 - [ ] Regional wallpaper selection offers Syrian governorates and an outside-Syria default.
 - [ ] Redro Start icon is used by the panel menu, Control Center launcher, and Welcome application entry.
-- [ ] Conky widgets appear, can be hidden/shown, and do not block normal windows.
+- [ ] Native widgets appear, can be hidden/shown, can be dragged, and do not block normal windows.
 - [ ] Shutdown and reboot complete without hanging.
 
 ## Gate B — Desktop workflows

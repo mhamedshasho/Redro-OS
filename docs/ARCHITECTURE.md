@@ -8,7 +8,7 @@ The installed system must use native Linux components for hardware, processes, p
 
 ## 2. Current desktop foundation
 
-The current live-session foundation is KDE Plasma on X11. KDE Plasma provides the real desktop session, panel, window manager, file manager, and settings. Conky supplies three independent native desktop gadgets inspired by Windows 7: a clock/date, a live CPU/memory/disk monitor, and a calendar. Each uses a normal KDE Plasma window so the user can move it independently; window-manager controls allow minimizing and closing each gadget. Redro's own native control-center application is developed alongside it. Keep this baseline usable; do not replace it with a browser mockup.
+The current live-session foundation is KDE Plasma on X11. KDE Plasma provides the real desktop session, panel, window manager, file manager, and settings. A native Qt widget executable supplies three independent desktop gadgets inspired by Windows 7: a clock/date, a live CPU/memory/disk monitor, and a calendar. Each uses a movable Qt window and stores its position in the user settings. Redro's own native control-center application is developed alongside it. Keep this baseline usable; do not replace it with a browser mockup.
 
 ## 3. Target Redro frontend
 

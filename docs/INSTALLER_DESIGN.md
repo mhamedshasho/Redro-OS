@@ -13,7 +13,7 @@ After Archinstall returns successfully, the Redro wrapper checks for a completed
 4. Applies Redro user defaults from `/etc/skel` to existing user home directories.
 5. Applies the Redro GRUB theme and regenerates GRUB configuration when a GRUB installation is present.
 
-The Redro package includes the Qt Control Center, GTK themes, wallpaper, Conky widget configurations, widget-position helper, display helper, and KDE Plasma defaults.
+The Redro package includes the Qt Control Center, GTK themes, wallpaper, native Qt widgets, display helper, and KDE Plasma defaults.
 
 ## Limitations
 

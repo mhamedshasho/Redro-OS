@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Redro Calendar
-Comment=Movable Redro desktop widget with saved position
-Exec=sh -c "conky -c ~/.config/conky/calendar.conf --daemonize; redro-widget-position-watch RedroCalendarWidget ~/.config/conky/calendar.conf"
+Comment=Native movable Redro calendar widget with saved position
+Exec=redro-widget --calendar
 Terminal=false
 OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true

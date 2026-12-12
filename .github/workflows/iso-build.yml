@@ -62,7 +62,6 @@ jobs:
           rm -rf iso/profile/airootfs/etc/skel/.config
           rm -f iso/profile/airootfs/usr/local/bin/redro-desktop-recover
           rm -f iso/profile/airootfs/usr/local/bin/redro-display-init
-          rm -f iso/profile/airootfs/usr/local/bin/redro-widget-position-watch
           rm -f iso/profile/airootfs/usr/share/applications/redro-desktop-recovery.desktop
           rm -f iso/profile/airootfs/usr/share/applications/redro-welcome.desktop
           rm -f iso/profile/airootfs/usr/share/backgrounds/redro/redro-wallpaper.svg

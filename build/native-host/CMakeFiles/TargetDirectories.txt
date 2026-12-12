@@ -1,0 +1,12 @@
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/redro-shell.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/redro-widget.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/edit_cache.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/rebuild_cache.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/list_install_components.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/install.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/install/local.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/install/strip.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/redro-shell_autogen_timestamp_deps.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/redro-shell_autogen.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/redro-widget_autogen_timestamp_deps.dir
+/home/ubuntu/redro-os/build/native-host/CMakeFiles/redro-widget_autogen.dir

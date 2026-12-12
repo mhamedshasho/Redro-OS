@@ -21,7 +21,7 @@ cmake --build build/native-host
 - Installed application discovery through GLib desktop-entry APIs.
 - Application launch by desktop-entry identifier.
 - KDE Plasma provides the panel, session, window manager, file manager, and desktop settings.
-- A Desktop Widgets page in the control center enables or disables the three Conky gadgets at the next login.
+- A Desktop Widgets page in the control center enables or disables three native Qt gadgets and starts or stops them immediately.
 - A Windows-style System Settings page provides persistent Redro Dark/Light appearance presets, searchable categories, and shortcuts to concrete native KDE Plasma modules for wallpaper, themes, display, window manager, keyboard, mouse, power, notifications, Bluetooth, printers, preferred apps, session startup, accessibility, panel preferences, network details, and Dolphin.
 - The live-session skeleton includes initial KDE Plasma channel defaults: Adwaita dark GTK theme, readable Noto Sans/DejaVu fonts, Adwaita icons/cursor, four workspaces, compositing, desktop icons, and logout confirmation.
 - Rust bridge-core remains a separate backend component and is tested independently.

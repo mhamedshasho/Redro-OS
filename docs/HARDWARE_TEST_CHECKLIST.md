@@ -33,8 +33,8 @@ Use this checklist for the project owner's controlled test session. CI compilati
 - [ ] Dragged positions persist after logout/login.
 - [ ] Hide stops the selected widget immediately.
 - [ ] Show restores it immediately.
-- [ ] Repeated hide/show does not create duplicate Conky processes.
-- [ ] Import a trusted Conky configuration and verify it starts.
+- [ ] Repeated hide/show does not create duplicate redro-widget processes.
+- [ ] Move each native widget and verify its saved position is restored after login.
 - [ ] Check widget placement at different resolutions and scaling factors.
 
 ## Installer and installed system

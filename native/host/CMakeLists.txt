@@ -14,11 +14,17 @@ add_executable(redro-shell
     src/main.cpp
     src/app_catalog.c
 )
+add_executable(redro-widget
+    src/widget.cpp
+)
 set_source_files_properties(src/app_catalog.c PROPERTIES LANGUAGE C)
 target_link_libraries(redro-shell PRIVATE Qt6::Widgets PkgConfig::GIO)
+target_link_libraries(redro-widget PRIVATE Qt6::Widgets)
 target_compile_options(redro-shell PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic;-Werror>
     $<$<COMPILE_LANGUAGE:C>:-Wall;-Wextra;-Wpedantic;-Werror>
 )
+target_compile_options(redro-widget PRIVATE -Wall -Wextra -Wpedantic -Werror)
 install(TARGETS redro-shell RUNTIME DESTINATION bin)
+install(TARGETS redro-widget RUNTIME DESTINATION bin)
 install(FILES redro.desktop DESTINATION share/applications)

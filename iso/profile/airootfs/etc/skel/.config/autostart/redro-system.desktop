@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Redro System Monitor
-Comment=Movable Redro desktop widget with saved position
-Exec=sh -c "conky -c ~/.config/conky/system.conf --daemonize; redro-widget-position-watch RedroSystemWidget ~/.config/conky/system.conf"
+Comment=Native Redro system monitor widget with saved position
+Exec=redro-widget --system
 Terminal=false
 OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true

@@ -7,7 +7,7 @@ This profile builds an **experimental x86_64 Redro OS 2026.5 development image**
 - Archiso BIOS and UEFI boot entries.
 - KDE Plasma on X11 with the native Qt 6 Redro Control Center.
 - Dolphin file manager and Redro Dark/Light GTK themes.
-- Conky clock, calendar, and system monitor widgets.
+- Native Qt clock, calendar, and system monitor widgets.
 - NetworkManager, PipeWire/WirePlumber, zram, and common hardware utilities.
 - Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, and archive tools.
 - An unprivileged `redro` live account with a live-session-only sudo rule.

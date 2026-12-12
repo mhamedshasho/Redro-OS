@@ -12,7 +12,7 @@ Redro OS is an Arch Linux-based desktop operating system project focused on a pr
 - **File manager:** Dolphin.
 - **Control Center:** Native Qt 6 application with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings launches available native KDE Plasma/Linux tools; it is not yet full Windows Settings parity. See [Control Center parity specification](docs/CONTROL_CENTER_PARITY.md).
 - **Appearance:** Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro KWin defaults, and Redro wallpaper.
-- **Widgets:** Conky-based clock, calendar, and system monitor, with show/hide controls, tracked positions, and configuration import support.
+- **Widgets:** Native Qt clock, calendar, and system-monitor widgets with show/hide controls and saved positions.
 - **Welcome:** Native first-login Welcome screen with shortcuts to the Control Center, installer, and file manager. It can also be reopened from the Applications menu.
 - **Regional wallpapers:** First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates currently have dedicated photos; Rural Damascus, Idlib, Daraa, and As-Suwayda temporarily use the Redro default until their regional photos are added.
 

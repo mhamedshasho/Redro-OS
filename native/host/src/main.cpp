@@ -305,23 +305,19 @@ private:
         if (file.write(bytes) != bytes.size()) return false;
         file.close();
 
-        const QString config = QDir::homePath() + "/.config/conky/" +
-            (id == "clock" ? "conky.conf" : id == "calendar" ? "calendar.conf" : "system.conf");
-        const QString wmClass = id == "clock" ? "RedroClockWidget" :
-            id == "calendar" ? "RedroCalendarWidget" : "RedroSystemWidget";
+        const QString mode = id == "clock" ? "--clock" : id == "calendar" ? "--calendar" : "--system";
         if (enabled) {
-            if (!QProcess::startDetached("conky", {"-c", config, "--daemonize"})) return false;
-            QProcess::startDetached("redro-widget-position-watch", {wmClass, config});
+            const QString executable = QStandardPaths::findExecutable("redro-widget");
+            if (executable.isEmpty() || !QProcess::startDetached(executable, {mode})) return false;
         } else {
-            QProcess::execute("pkill", {"-f", QString("[c]onky -c %1").arg(config)});
-            QProcess::execute("pkill", {"-f", QString("[r]edro-widget-position-watch %1").arg(wmClass)});
+            QProcess::execute("pkill", {"-f", QString("[r]edro-widget %1").arg(mode)});
         }
         return true;
     }
 
     void showWidgets() {
         clearContent();
-        auto *intro = new QLabel("Manage Redro desktop widgets. Show and hide them instantly, drag to reposition, and import additional Conky widgets.");
+        auto *intro = new QLabel("Manage native Redro Qt widgets. Show and hide them instantly, drag them to reposition, and keep their positions between logins.");
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
@@ -347,53 +343,7 @@ private:
             contentLayout->addWidget(toggle);
         }
 
-        auto *addWidgetButton = new QPushButton("Add more widgets", content);
-        addWidgetButton->setMinimumHeight(48);
-        connect(addWidgetButton, &QPushButton::clicked, this, [this] {
-            const QString selected = QFileDialog::getOpenFileName(this, "Add a Conky widget",
-                QDir::homePath(), "Conky widget configurations (*.conf *.conky)");
-            if (selected.isEmpty()) return;
-            const QFileInfo source(selected);
-            if (!source.isFile() || (source.suffix().compare("conf", Qt::CaseInsensitive) != 0 &&
-                source.suffix().compare("conky", Qt::CaseInsensitive) != 0)) {
-                QMessageBox::warning(this, "Redro OS", "Choose a Conky .conf or .conky file.");
-                return;
-            }
-            const QString folder = QDir::homePath() + "/.config/conky/custom";
-            if (!QDir().mkpath(folder)) {
-                QMessageBox::warning(this, "Redro OS", "Could not create the custom widget folder.");
-                return;
-            }
-            QString id = source.completeBaseName().toLower();
-            id.replace(QRegularExpression("[^a-z0-9_-]+"), "-");
-            if (id.isEmpty()) id = "custom-widget";
-            QString destination = folder + "/" + id + ".conf";
-            for (int n = 2; QFile::exists(destination); ++n)
-                destination = folder + "/" + id + "-" + QString::number(n) + ".conf";
-            if (!QFile::copy(selected, destination)) {
-                QMessageBox::warning(this, "Redro OS", "Could not copy the widget file.");
-                return;
-            }
-            const QString autostart = autostartDirectory() + "/redro-custom-" +
-                QFileInfo(destination).completeBaseName() + ".desktop";
-            const QString desktop = "[Desktop Entry]\nType=Application\nName=Redro Custom Widget\n"
-                "Exec=conky -c \"" + destination + "\" --daemonize\nTerminal=false\nOnlyShowIn=KDE;\n";
-            QFile entry(autostart);
-            if (!entry.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate) ||
-                entry.write(desktop.toUtf8()) != desktop.toUtf8().size()) {
-                QFile::remove(destination);
-                QMessageBox::warning(this, "Redro OS", "Could not register the widget for startup.");
-                return;
-            }
-            entry.close();
-            if (!QProcess::startDetached("conky", {"-c", destination, "--daemonize"}))
-                QMessageBox::warning(this, "Redro OS", "The widget was saved but could not be started.");
-            else
-                QMessageBox::information(this, "Redro OS", "Widget added and started. It will also start at login.");
-        });
-        contentLayout->addWidget(addWidgetButton);
-
-        auto *note = new QLabel("To reposition a gadget, drag its window on the desktop. Use KDE Plasma window controls to minimize or close it.");
+        auto *note = new QLabel("To reposition a widget, drag its surface on the desktop. Positions are saved automatically. The native Qt widgets do not execute imported configuration files.");
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();

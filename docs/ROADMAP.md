@@ -23,7 +23,7 @@
 - [x] Detect Arabic locale and apply RTL layout direction.
 - [ ] Complete Arabic translations and verify English LTR / Arabic RTL screen-by-screen.
 - [ ] Apply Redro charcoal/black and red design tokens, with accessible contrast.
-- [x] Add Windows 7-inspired Conky clock, calendar, and system-monitor widgets.
+- [x] Add Windows 7-inspired native Qt clock, calendar, and system-monitor widgets.
 - [x] Split gadgets into separate normal windows so they can be moved and managed independently.
 - [x] Add a native Qt 6 widget manager for enabling/disabling gadget autostart.
 - [ ] Validate keyboard navigation, scaling, small-screen layout, and modest-hardware performance in a live KDE Plasma session.

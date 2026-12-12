@@ -26,10 +26,10 @@ Last reviewed: 2026-12-11
 
 ## Widgets
 
-- Clock, calendar, and system monitor use Conky.
+- Clock, calendar, and system monitor use the native Qt redro-widget executable.
 - Dragged widget positions are saved by a helper that observes X11 window geometry; this needs interactive testing across display scaling, multiple monitors, logout, and restart.
 - Show/hide starts or stops the widget immediately and updates its autostart entry.
-- Custom widget import supports Conky `.conf` and `.conky` files. Third-party configurations may contain unsupported Conky syntax or expensive commands; import only trusted configurations.
+- Custom widget configuration import is intentionally not supported. The native widgets expose a fixed, reviewed set of system views and do not execute third-party configuration files.
 
 ## Control Center and updates
 

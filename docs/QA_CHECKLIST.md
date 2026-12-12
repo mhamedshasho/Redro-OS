@@ -6,7 +6,7 @@ Mark an item complete only after recording the environment and observed result.
 
 - [ ] KDE Plasma panel XML and plugin references validate.
 - [ ] Required desktop packages exist in the Archiso package list.
-- [ ] Conky configuration and autostart entries parse and exist.
+- [ ] Native redro-widget executable and widget autostart entries exist and launch.
 - [ ] KDE Plasma KDE configuration XML files parse.
 - [ ] Rust bridge validator tests pass, including protocol boundaries.
 - [ ] Qt 6 Control Center configures and compiles.

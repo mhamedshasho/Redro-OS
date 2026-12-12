@@ -43,7 +43,7 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Refined the Control Center toward a Windows Settings-style layout: wider navigation rail, Home/Apps/Personalization/System/Update order, clearer search wording, device/network coverage, and concrete KDE module targets instead of opening the generic settings shell for every item.
 - [ ] Expand each category into dedicated Redro-native pages and detect actual device/service availability.
 - [x] Redro Dark/Light GTK themes, Papirus icon selection, KWin defaults, and Redro wallpaper are configured.
-- [x] Conky clock, calendar, and system monitor widgets have show/hide, position tracking, and configuration import support.
+- [x] Native Qt clock, calendar, and system-monitor widgets have show/hide, drag-to-move, and per-widget position persistence; third-party configuration import is intentionally disabled.
 - [x] Native first-login Welcome screen has shortcuts to Control Center, installer, and file manager; it can be reopened from Applications.
 - [x] Initial Software Update Center lists repository updates with `checkupdates`; installation invokes `sudo pacman -Syu` in a terminal.
 - [x] Desktop application bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, archive tools, Htop, Fastfetch, Git, curl, and wget.
@@ -52,7 +52,7 @@ This is the project's active work queue and source of truth for the next enginee
 - [x] Build/deployment workflows exist for the native Qt application, Arch package, GitHub Pages, and experimental ISO artifacts.
 - [x] Added a manual KDE Plasma desktop recovery helper and Applications-menu launcher.
 - [x] Expanded the KDE Plasma panel profile with Redro, Dolphin, terminal, task list, workspace pager, tray, audio, clock, and session actions.
-- [x] Added source-side configuration validation tooling for panel plugins, launcher IDs, required packages, Conky autostart, and KDE Plasma XML; it is no longer run by GitHub Actions.
+- [x] Added source-side configuration validation tooling for panel plugins, launcher IDs, required packages, widget autostart, and KDE Plasma XML; it is no longer run by GitHub Actions.
 - [x] Made Control Center page content scrollable to prevent content clipping on shorter displays; runtime layout validation remains open.
 
 These checkmarks describe source/configuration implementation. They do **not** mean all corresponding runtime behavior has passed acceptance testing.
@@ -124,9 +124,9 @@ These checkmarks describe source/configuration implementation. They do **not** m
 ## Medium — polish and accessibility
 
 ### M1. Widgets
-- [ ] Verify widgets can be dragged and remain at their chosen positions after logout/login.
-- [x] Correct the widget position watcher so it does not rewrite saved positions during initial startup, ignores invisible windows, and writes position updates atomically. Source change only; live drag/restart behavior remains unverified.
-- [ ] Verify imported widget configuration is validated and malformed files cannot break desktop startup.
+- [ ] Verify native Qt widgets can be dragged and remain at their chosen positions after logout/login.
+- [x] Replace the legacy widget engine and external position watcher with a native Qt `redro-widget` executable for clock, calendar, and system monitoring.
+- [x] Save each widget position in per-user QSettings and remove third-party configuration import.
 - [ ] Improve widget add/remove and visibility controls.
 - Acceptance: widget operations are reversible and do not crash or block KDE Plasma.
 
@@ -190,6 +190,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | 2026-12-11 | ef02765 / 881dc4a / d3c1385 / a49073a / afd106b / 9f9b445 | Regional wallpaper and Start menu | Added first-login governorate selection for all 14 Syrian governorates, the outside-Syria Redro default option, packaging for the 10 existing regional photos, and the Redro Start logo. Configured the KDE Plasma applications menu to use the packaged Redro icon-theme entry and installed it in hicolor plus pixmaps. Rural Damascus, Idlib, Daraa, and As-Suwayda currently fall back to the Redro default because dedicated photos are not present in the repository. Source changes are not runtime-verified. |
 | 2026-12-12 | 54378ef | Live session setup | Found that the live-user setup copied only the Welcome autostart entry from `/etc/skel`, leaving the configured KDE Plasma panel, themes, wallpaper, widgets, and desktop launcher out of the live user's home. Updated setup to seed the full skeleton tree and assign ownership to the live user. Build and live-session verification pending. |
 | 2026-12-12 | 615ec15 | Deployed homepage source | Synced the committed `docs/index.html` with the corrected root homepage. Verified the deployed source copy has the 2026.5 milestone and development-release loader, with stale Dolphin, old settings-page, and old workflow wording removed. GitHub Pages deployment run 163 completed successfully. |
+| 2026-12-12 | Working tree | Native Qt widgets replacement | Replaced the legacy widgets and external xdotool position watcher with `redro-widget`, added clock/calendar/system-monitor modes, drag-to-move behavior, QSettings position persistence, native autostart entries, and removed the old widget and xdotool from the ISO/package dependency lists. `cmake --build build/native-host --parallel 2` succeeds; live KDE behavior remains unverified. |
 | 2026-12-12 | Working tree | Control Center Windows-style pass | Reworked the native Qt navigation labels and spacing, improved the settings search prompt and user-facing explanation, added Bluetooth/printer/USB/network-detail entries, and routed display, power, notifications, window, keyboard, language, accessibility, appearance, panel, and file-association actions to concrete KDE modules. `cmake --build build/native-host` now succeeds in the sandbox; live KDE/hardware behavior remains unverified. |
 | 2026-12-12 | 325196b | Website copy correction | Removed stale visible fallback text that still named Dolphin, the old Desktop Settings page, and obsolete ISO validation wording; the visible English copy now matches the updated language attributes. Root homepage change will deploy through the corrected Pages workflow. |
 | 2026-12-12 | 031fa00 | Project status | Refreshed project status with live-user skeleton seeding, live-only installer shortcut, regional wallpaper coverage, latest-only development release publishing, and actual build/deployment evidence. |

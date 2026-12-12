@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Redro Clock
-Comment=Movable Redro desktop widget with saved position
-Exec=sh -c "conky -c ~/.config/conky/conky.conf --daemonize; redro-widget-position-watch RedroClockWidget ~/.config/conky/conky.conf"
+Comment=Native movable Redro clock widget with saved position
+Exec=redro-widget --clock
 Terminal=false
 OnlyShowIn=KDE;
 X-GNOME-Autostart-enabled=true
