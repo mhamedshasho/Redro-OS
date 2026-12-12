@@ -4,73 +4,89 @@ Last reviewed: 2026-12-12
 
 ## Current development state
 
-Redro OS is under active source development on `main`. Experimental x86_64 ISO builds are enabled for project-owner evaluation; stable release publishing remains gated on native frontend/backend completion and owner-reported real-world acceptance. GitHub Actions are limited to useful build/package/deployment work; automated test, VM boot, installer-audit, and validation workflows have been removed at the project owner's request. The project owner performs all real boot, installation, desktop, and hardware testing.
+The default `main` branch still represents the previous XFCE-based development image. The project owner has now selected a KDE-only direction. The migration is being implemented on `work/kde-plasma-migration`; it has not yet been merged, built into an ISO, or tested in a live session. Do not treat the migration branch as a completed release.
+
+GitHub Actions are limited to useful build/package/deployment work. The project owner performs all real boot, installation, desktop, and hardware testing.
+
+## KDE migration branch
+
+Source changes currently prepared on `work/kde-plasma-migration`:
+
+- Replace XFCE package selections with KDE Plasma 6, SDDM, Dolphin, Konsole, KWin, Plasma NetworkManager/Audio, and KDE system tools.
+- Use Plasma X11 as the initial compatibility session for older graphics hardware and current X11-based Conky widgets.
+- Configure SDDM autologin for the temporary live account.
+- Set a live-only password for the `redro` account and require password authentication for sudo; passwordless sudo is removed.
+- Port the Redro Control Center's settings launchers to KDE KCM modules, System Settings, Dolphin, and Konsole.
+- Apply regional wallpapers through `plasma-apply-wallpaperimage`.
+- Add a one-time default wallpaper initializer that does not overwrite a completed governorate selection.
+- Move Redro Welcome, display initialization, and widget autostart entries to KDE sessions.
+- Add Breeze/Papirus defaults, low-effect KWin settings, and a first-login Plasma launcher branding utility that applies the Redro Start logo.
+- Replace the old XFCE recovery helper with KDE Plasma shell/KWin recovery commands.
+- Set Dolphin as the default directory handler.
+
+These are source changes only. Package resolution, ISO creation, live desktop behavior, widget positioning, installer flow, and hardware compatibility remain unverified.
 
 ## Desktop and applications
 
-- KDE Plasma is the actual desktop session.
-- Native Qt 6 Redro Control Center with Overview, Applications, Desktop Widgets, searchable categorized System Settings, and Software Updates. System Settings now groups available KDE Plasma tools under Windows-Settings-style categories and includes search; Accounts and Privacy/Security explicitly disclose missing integration. This is a first navigation and launch integration step, not full parity or runtime-verified behavior.
-- Redro Dark and Redro Light GTK themes, Papirus icon selection, Redro KWin defaults, and Redro SVG wallpaper.
-- KDE Plasma defaults for Dolphin, the Redro Start logo, panel layout, desktop icons, wallpaper, and autostart. Live-user provisioning now copies the complete `/etc/skel` tree into the live account so these defaults are actually present in the live home directory; the current ISO build is pending.
-- Conky clock, calendar, and system monitor; show/hide is immediate and reversible, drag positions are tracked, and trusted Conky configuration files can be imported.
-- Desktop software bundle includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, File Roller, archive tools, Htop, Fastfetch, Git, curl, and wget. Wine and Bottles are planned as optional user-installed components and are not in the default ISO.
-- First-login setup offers all 14 Syrian governorates and an outside-Syria Redro default. Ten governorates have dedicated photographs; Rural Damascus, Idlib, Daraa, and As-Suwayda currently use the Redro default until their images are added.
-- Welcome screen is launched on first login and explains the installer, Software Update Center, and included applications. The live user's desktop receives an installer shortcut from a dedicated package path; the installed system does not inherit that live-only shortcut.
+- Target desktop: KDE Plasma 6 only. XFCE is not part of the target package set.
+- Display manager: SDDM.
+- File manager: Dolphin.
+- Terminal: Konsole.
+- Window manager: KWin.
+- Native Qt 6 Redro Control Center: Overview, Applications, Desktop Widgets, categorized System Settings, and Software Updates.
+- Appearance direction: Redro charcoal/crimson identity, Breeze foundation, Papirus icons, and original Redro artwork.
+- Widgets: Conky clock, calendar, and system monitor. Their movement and position persistence must be re-verified under KWin.
+- Welcome: custom native Qt first-login experience, including governorate selection and installer shortcuts.
+- Regional wallpapers: 10 governorates have dedicated photographs; Rural Damascus, Idlib, Daraa, and As-Suwayda currently use the Redro default until their images are added.
 
-## Desktop crash and recovery work
+## Live user and authentication
 
-- Repository inspection confirms that the Qt Control Center is launched as a normal desktop application process through its own desktop entry. It is not the KDE Plasma session manager, so a Control Center process exit should not itself log out the KDE Plasma session.
-- Added a Redro Desktop Recovery command and Applications-menu launcher. It attempts to restart the KDE Plasma panel, replace the KDE Plasma window manager, and reload or start KDE Plasma desktop management without intentionally ending the user session.
-- The helper and launcher are part of the Redro package source.
-- This is a source-level recovery path only. No controlled live-session crash/restart test has yet been run; do not mark C1 accepted until panel/window-manager/desktop recovery and Control Center relaunch are exercised in a live KDE Plasma session.
-- The Control Center still contains synchronous process waits for some system status and update operations. Slow commands may make its window appear frozen; asynchronous handling remains a follow-up item.
+- Username: `redro`.
+- Temporary live password: `redro`.
+- Sudo requires the live password; no passwordless sudo rule is installed.
+- The live password is not copied into an installed system.
+- KDE Polkit authentication is provided by the KDE agent.
 
-## Welcome and login component decisions
+The shared live password is intended only for the temporary live environment. It must not be reused as an installed-system account password.
 
-- First-login Welcome uses the existing Redro native Qt application and remains integrated with the KDE Plasma session. It offers direct actions to open Redro Control Center, launch the installer, or open Dolphin.
-- Welcome can also be reopened later from the Applications menu through the `Welcome to Redro OS` launcher; this bypasses the first-run-only guard without changing normal one-time startup behavior.
-- Linux Mint Welcome is a useful UX reference, but its APT, python-apt, and Mint-specific integrations are not directly portable to Arch.
-- KDE Plasma Welcome is not selected because it is designed for Plasma and pulls in a large Qt/KDE Frameworks dependency set that is unjustified on this KDE Plasma system.
-- GNOME Initial Setup is not selected because it is coupled to GNOME/GDM setup flows rather than being a general KDE Plasma post-login welcome.
-- Manjaro Hello is not selected because the repository reviewed for it is archived.
-- Keep the existing SDDM greeter and its recovery path unchanged for this ISO. No external welcome or greeter project has been vendored into the ISO.
+## Control Center
 
-## Software Update Center
+- The Qt Control Center is a normal desktop application and is separate from the Plasma session manager.
+- System Settings shortcuts now target KDE KCM modules and native KDE tools.
+- Software Update Center uses `checkupdates` to list repository updates and opens Konsole for the confirmed `sudo pacman -Syu` transaction.
+- Accounts and Privacy/Security areas must continue to disclose missing integrations rather than presenting fake switches.
+- Some process calls remain synchronous and may make the window appear unresponsive; asynchronous execution remains a follow-up.
 
-- A dedicated Software Updates page is available in the Control Center navigation.
-- It runs `checkupdates` from `pacman-contrib` to list package updates from configured Arch repositories.
-- It shows the update count and package/version lines, reports up-to-date and error states, and asks for confirmation before opening the package transaction.
-- Before launching an update, the UI now checks for an existing pacman database lock, verifies that `sudo` and `pacman` are available, and confirms that root storage is ready. This is source-level implementation; the project owner will verify it in the live desktop.
-- Install uses `sudo pacman -Syu` in KDE Plasma Terminal, so pacman displays transaction details, asks for authorization/confirmation, and reports its own result.
-- This is a first functional update-center implementation, not yet equivalent to Linux Mint's full graphical Update Manager.
-- No signed production Redro package repository, graphical transaction preview, changelog feed, automatic background refresh, or rollback service exists yet.
+## Welcome and first login
+
+- Redro uses its own native Qt Welcome rather than the generic Plasma Welcome, because the Redro flow integrates regional wallpaper selection, the installer, and Redro-specific setup.
+- The Welcome application can be reopened from the Applications menu.
+- KDE's own SDDM greeter remains the login manager; the live session is configured for automatic login.
 
 ## Installer
 
-- Live desktop provides an Install Redro OS shortcut and application-menu entry. The live provisioning service copies the complete Redro skeleton and then installs the live-only desktop shortcut; the desktop-entry command quoting has been corrected.
-- Installer currently launches Archinstall's interactive text interface. It is not a graphical installer.
+- The live installer currently launches Archinstall's interactive text interface. It is not a graphical installer.
 - After Archinstall returns with the target mounted at `/mnt`, the wrapper installs the bundled Redro package, enables NetworkManager and SDDM, applies user defaults, and configures the Redro GRUB theme when GRUB is present.
-- The post-install path still requires complete disposable-disk and physical-machine validation.
+- The installer must be validated on a disposable target before any physical installation is recommended.
 
-## Build and deployment automation
+## Build and deployment
 
-- Native workflow: builds the Qt 6 desktop application; it does not run tests.
-- First ISO build attempt `48871059554` stopped during the native package compile because of an ambiguous Qt `QList::append` initializer in System Settings. Fixed in commit `1336294`; the next build is running. No ISO artifact was produced by the failed attempt.
-- Package workflow: builds the Arch package as an unprivileged user.
-- Pages workflow: copies the root homepage into the deployed `docs/` site, synchronizes the browser desktop preview, and deploys the website; root `index.html` changes now trigger deployment. It does not run validation/test commands.
-- The homepage now displays the 2026.5 milestone and selects the newest development prerelease rather than the older stable release; it exposes the ISO, checksum, and build metadata links.
-- Automated test, VM boot, installer-audit, prototype-check, and Rust-test workflows have been removed. A build-only ISO workflow is available for experimental artifacts. Successful main-branch ISO builds now trigger a development prerelease containing the ISO, SHA-256 checksum, and build metadata. The publisher validates the source commit and checksum, skips duplicate tags, and skips stale builds when a newer main ISO run exists. First published prerelease: `v2026.5-dev.43`. The latest ISO build is run 53 and remains in progress; it includes the live-user and installer-shortcut fixes plus the corrected release publisher workflow.
-- Latest observed build evidence: native Qt build 469 and Arch package build 342 succeeded; ISO build 52 is still in progress. Shell syntax checks passed locally for live-user provisioning and release publication. These are build/static results only, not runtime acceptance. The project owner performs and reports real testing.
+- The current ISO workflow builds the native Qt application, prepares a local package repository, and creates an experimental Archiso image.
+- The workflow cleanup must preserve the Redro package's KDE defaults and helper utilities.
+- The KDE migration branch has not yet produced a build artifact.
+- A successful ISO build proves image assembly only; it does not prove that SDDM, Plasma, graphics, widgets, installation, or hardware work.
 
 ## Release gate
 
 Do not call a development ISO stable or ready for broad physical installation until the project owner has completed and reported:
-1. BIOS and UEFI boot to the live desktop.
-2. Welcome, themes, wallpaper, Dolphin, panel, applications, updater, and widgets are visually checked in KDE Plasma.
-3. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
-4. The installed system boots from disk and shows first-login Welcome.
-5. A controlled physical-hardware test confirms display, network, audio, storage, and reboot behavior.
+
+1. BIOS and UEFI boot to the SDDM/Plasma live desktop.
+2. Live account authentication and sudo prompts work.
+3. Welcome, regional wallpaper selection, launcher branding, Dolphin, Konsole, panel, applications, updater, and widgets are visually checked.
+4. Archinstall completes on a disposable target and the Redro post-install package applies correctly.
+5. The installed system boots from disk and shows first-login Welcome.
+6. Display, network, audio, storage, sleep, and reboot behavior are verified on representative hardware.
 
 ## Update policy
 
-The ISO is an installation/recovery medium, not the normal update mechanism. The installed system currently updates packages from configured Arch repositories. Redro-owned packages are not yet published through a signed production repository.
+The ISO is an installation/recovery medium, not the normal update mechanism. The installed system updates packages from configured Arch repositories. Redro-owned packages are not yet published through a signed production repository.
