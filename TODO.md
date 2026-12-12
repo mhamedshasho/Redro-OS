@@ -124,7 +124,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ### M1. Widgets
 - [ ] Verify widgets can be dragged and remain at their chosen positions after logout/login.
-- [ ] Fix any widget position reset or snap-back behavior.
+- [x] Correct the widget position watcher so it does not rewrite saved positions during initial startup, ignores invisible windows, and writes position updates atomically. Source change only; live drag/restart behavior remains unverified.
 - [ ] Verify imported widget configuration is validated and malformed files cannot break desktop startup.
 - [ ] Improve widget add/remove and visibility controls.
 - Acceptance: widget operations are reversible and do not crash or block XFCE.
