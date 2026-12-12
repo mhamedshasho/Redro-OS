@@ -84,6 +84,7 @@ COUNTRY="$(zenity --list --radiolist --title="$APP_NAME — Region" --width=620 
   --print-column=2 --separator='|' )" || exit 0
 [[ -n "$COUNTRY" ]] || fail "Choose a country or region."
 LOCALE="$(case "$COUNTRY" in Syria) echo ar_SY.UTF-8;; Germany) echo de_DE.UTF-8;; France) echo fr_FR.UTF-8;; 'United Kingdom') echo en_GB.UTF-8;; *) echo en_US.UTF-8;; esac)"
+TIMEZONE="$(case "$COUNTRY" in Syria) echo Asia/Damascus;; Germany) echo Europe/Berlin;; France) echo Europe/Paris;; 'United Kingdom') echo Europe/London;; 'United States') echo America/New_York;; *) echo UTC;; esac)"
 
 KEYBOARD="$(zenity --list --radiolist --title="$APP_NAME — Keyboard" --width=520 --height=340 \
   --text="Choose the initial keyboard layout." \
@@ -115,10 +116,10 @@ zenity --question --title="$APP_NAME — Final review" --width=760 \
   --ok-label="Start installation" --cancel-label="Go back" || exit 0
 
 PASSWORD_HASH="$(printf '%s' "$PASSWORD" | openssl passwd -6 -stdin)"
-python - "$CONFIG_FILE" "$CREDS_FILE" "$DISK" "$MODE" "$LOCALE" "$KEYBOARD" "$FULL_NAME" "$USERNAME" "$BOOTLOADER" "$PASSWORD_HASH" <<'PY'
+python - "$CONFIG_FILE" "$CREDS_FILE" "$DISK" "$MODE" "$LOCALE" "$KEYBOARD" "$FULL_NAME" "$USERNAME" "$BOOTLOADER" "$PASSWORD_HASH" "$TIMEZONE" <<'PY'
 import json
 import sys
-config_path, creds_path, disk, mode, locale, keyboard, full_name, username, bootloader, password_hash = sys.argv[1:]
+config_path, creds_path, disk, mode, locale, keyboard, full_name, username, bootloader, password_hash, timezone = sys.argv[1:]
 config = {
     "archinstall-language": "English",
     "bootloader_config": {"bootloader": bootloader, "uki": False, "removable": False},
@@ -130,8 +131,8 @@ config = {
     "offline": False,
     "packages": ["networkmanager", "sddm", "pipewire", "pipewire-pulse", "wireplumber"],
     "script": "guided",
-    "swap": True,
-    "timezone": "UTC",
+    "swap": {"enabled": True, "algorithm": "zstd"},
+    "timezone": timezone,
     "version": "2.6.0",
     "custom_commands": [],
 }
