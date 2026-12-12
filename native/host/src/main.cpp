@@ -715,7 +715,7 @@ private:
             if (answer != QMessageBox::Yes) return;
             const QString terminal = QStandardPaths::findExecutable("konsole");
             if (terminal.isEmpty() || !QProcess::startDetached(terminal,
-                {"--title=Redro Software Updates", "--command=sudo pacman -Syu"})) {
+                {"--title=Redro Software Updates", "-e", "sudo", "pacman", "-Syu"})) {
                 QMessageBox::warning(this, "Redro OS", "Could not start the package update process.");
                 return;
             }
