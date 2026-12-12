@@ -313,7 +313,8 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 
 - [x] Match the swap configuration object to the upstream Archinstall 4.5 sample schema instead of passing a legacy boolean.
 - [x] Apply country-specific timezone defaults for Syria, Germany, France, the United Kingdom, and the United States; retain UTC for the explicit choose-later option.
-- [ ] Capture the exact Archinstall package version included in each ISO build and validate the generated configuration against that installed version before installation acceptance.
+- [x] Record the exact Archinstall package version included in each ISO build in `BUILD-INFO.txt`.
+- [ ] Validate the generated configuration against the exact recorded package version before installation acceptance.
 - [ ] Confirm the generated credentials/configuration are accepted by the exact ISO-bundled Archinstall version in a disposable VM; no installer runtime test is claimed.
 - Reference reviewed: Archinstall 4.5 `examples/config-sample.json` and `archinstall/lib/models/users.py`.
 - Source-level changes only; no live installation or disk operation was performed.
