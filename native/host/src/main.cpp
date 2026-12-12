@@ -2,6 +2,7 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QLabel>
+#include <QPixmap>
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
@@ -878,35 +879,112 @@ static bool showRegionSetup() {
 }
 
 static void showRedroWelcome() {
-    QMessageBox dialog;
+    QDialog dialog;
     dialog.setWindowTitle("Welcome to Redro OS");
-    dialog.setIcon(QMessageBox::Information);
-    dialog.setTextFormat(Qt::RichText);
-    dialog.setText("<h2 style='color:#ef3340'>Welcome to Redro OS</h2>"
-        "<p>A focused Linux desktop built around Redro's dark and crimson identity.</p>"
-        "<p><b>Getting started</b><br>Open Applications to launch software, use Desktop Widgets to manage your clock and system monitor, and open Desktop Settings to choose a theme or configure your devices.</p>"
-        "<p><b>Install Redro OS</b><br>The guided installer opens from the desktop shortcut. Review the target disk and partition choices carefully before confirming installation.</p>"
-        "<p><b>Software Update Center</b><br>Open Software Updates to refresh the package list, review available versions, and install updates from your configured repositories.</p>"
-        "<p><b>Included applications</b><br>Redro includes Firefox, GIMP, VLC, LibreOffice, Thunderbird, and common desktop utilities.</p>");
-    auto *controlButton = dialog.addButton("Explore Redro Control Center", QMessageBox::ActionRole);
-    auto *installButton = dialog.addButton("Open installer", QMessageBox::ActionRole);
-    auto *filesButton = dialog.addButton("Open file manager", QMessageBox::ActionRole);
-    dialog.addButton(QMessageBox::Ok);
-    dialog.exec();
-    if (dialog.clickedButton() == controlButton) {
+    dialog.setMinimumSize(760, 560);
+    const QString locale = qEnvironmentVariable("LANG");
+    if (locale.startsWith("ar") || locale.startsWith("AR"))
+        dialog.setLayoutDirection(Qt::RightToLeft);
+
+    auto *root = new QVBoxLayout(&dialog);
+    root->setContentsMargins(34, 28, 34, 28);
+    root->setSpacing(18);
+
+    auto *header = new QHBoxLayout();
+    auto *logo = new QLabel(&dialog);
+    const QPixmap logoPixmap("/usr/share/pixmaps/redro-start-logo.png");
+    if (!logoPixmap.isNull()) {
+        logo->setPixmap(logoPixmap.scaled(92, 92, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        logo->setFixedSize(100, 100);
+    }
+    auto *heading = new QLabel(
+        "<h1 style='color:#ef3340;margin:0'>Welcome to Redro OS</h1>"
+        "<p style='font-size:15px'>Your desktop is ready. Let us help you make it yours.</p>", &dialog);
+    heading->setTextFormat(Qt::RichText);
+    heading->setWordWrap(true);
+    header->addWidget(logo, 0, Qt::AlignTop);
+    header->addWidget(heading, 1, Qt::AlignVCenter);
+    root->addLayout(header);
+
+    auto *progress = new QLabel(
+        "<b>Get started</b> &nbsp; 1. Explore Redro &nbsp; 2. Personalize &nbsp; 3. Keep your system updated", &dialog);
+    progress->setStyleSheet("color:#b8b8c2;padding:8px 12px;background:#25252d;border-radius:8px;");
+    progress->setWordWrap(true);
+    root->addWidget(progress);
+
+    auto *intro = new QLabel(
+        "Redro combines KDE Plasma with a focused dark-and-crimson desktop. "
+        "Use the actions below to explore the system, choose your appearance, and manage updates. "
+        "You can reopen this guide any time from Applications.", &dialog);
+    intro->setWordWrap(true);
+    root->addWidget(intro);
+
+    auto *actions = new QGridLayout();
+    actions->setHorizontalSpacing(14);
+    actions->setVerticalSpacing(14);
+    auto *controlButton = new QPushButton("Open Redro Control Center\nThemes, wallpaper, settings and widgets", &dialog);
+    auto *filesButton = new QPushButton("Open Dolphin\nBrowse files and removable drives", &dialog);
+    auto *updateButton = new QPushButton("Check for updates\nReview packages before installing", &dialog);
+    auto *installButton = new QPushButton("Install Redro OS\nUse the guided installer", &dialog);
+    for (auto *button : {controlButton, filesButton, updateButton, installButton}) {
+        button->setMinimumHeight(72);
+        button->setStyleSheet("text-align:left;padding:12px;border:1px solid #454552;border-radius:8px;");
+    }
+    actions->addWidget(controlButton, 0, 0);
+    actions->addWidget(filesButton, 0, 1);
+    actions->addWidget(updateButton, 1, 0);
+    actions->addWidget(installButton, 1, 1);
+    root->addLayout(actions);
+
+    auto *status = new QLabel("Choose an action to continue, or close this guide to use the desktop.", &dialog);
+    status->setWordWrap(true);
+    status->setStyleSheet("color:#b8b8c2;");
+    root->addWidget(status);
+    root->addStretch();
+
+    auto *closeButton = new QPushButton("Start using Redro", &dialog);
+    closeButton->setMinimumHeight(44);
+    root->addWidget(closeButton);
+
+    QObject::connect(controlButton, &QPushButton::clicked, &dialog, [&dialog, status] {
         const QString executable = QStandardPaths::findExecutable("redro-shell");
-        if (!executable.isEmpty()) QProcess::startDetached(executable, {});
-    } else if (dialog.clickedButton() == installButton) {
-        const QString terminal = QStandardPaths::findExecutable("konsole");
-        if (terminal.isEmpty() || !QProcess::startDetached(terminal,
-            {"--title", "Install Redro OS", "-e", "/usr/local/bin/redro-installer-gui"})) {
-            QMessageBox::warning(&dialog, "Redro OS", "Konsole or the Redro installer is unavailable.");
-        }
-    } else if (dialog.clickedButton() == filesButton) {
+        if (executable.isEmpty() || !QProcess::startDetached(executable, {}))
+            status->setText("Redro Control Center is unavailable on this installation.");
+        else
+            status->setText("Control Center opened. This Welcome guide remains available.");
+        dialog.raise();
+        dialog.activateWindow();
+    });
+    QObject::connect(filesButton, &QPushButton::clicked, &dialog, [&dialog, status] {
         const QString executable = QStandardPaths::findExecutable("dolphin");
         if (executable.isEmpty() || !QProcess::startDetached(executable, {}))
-            QMessageBox::warning(&dialog, "Redro OS", "Dolphin is unavailable on this installation.");
-    }
+            status->setText("Dolphin is unavailable on this installation.");
+        else
+            status->setText("Dolphin opened. This Welcome guide remains available.");
+        dialog.raise();
+        dialog.activateWindow();
+    });
+    QObject::connect(updateButton, &QPushButton::clicked, &dialog, [&dialog, status] {
+        const QString executable = QStandardPaths::findExecutable("redro-shell");
+        if (executable.isEmpty() || !QProcess::startDetached(executable, {"--updates"}))
+            status->setText("Redro Control Center could not open the Update Center.");
+        else
+            status->setText("Update Center opened. Review available packages before installing.");
+        dialog.raise();
+        dialog.activateWindow();
+    });
+    QObject::connect(installButton, &QPushButton::clicked, &dialog, [&dialog, status] {
+        const QString terminal = QStandardPaths::findExecutable("konsole");
+        if (terminal.isEmpty() || !QProcess::startDetached(terminal,
+            {"--title", "Install Redro OS", "-e", "/usr/local/bin/redro-installer-gui"}))
+            status->setText("Konsole or the Redro graphical installer is unavailable.");
+        else
+            status->setText("The Redro Installer opened in a separate window.");
+        dialog.raise();
+        dialog.activateWindow();
+    });
+    QObject::connect(closeButton, &QPushButton::clicked, &dialog, &QDialog::accept);
+    dialog.exec();
 }
 
 int main(int argc, char **argv) {
@@ -923,6 +1001,7 @@ int main(int argc, char **argv) {
     }
     app.setApplicationName("Redro OS");
     RedroWindow window;
+    if (app.arguments().contains("--updates")) window.showUpdates();
     window.show();
     const int result = app.exec();
     return result;

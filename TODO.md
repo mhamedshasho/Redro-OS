@@ -228,7 +228,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ## Missions 4–6 — Welcome, Installer, and Control Center
 
-- [x] Welcome launches on first login, offers Redro Control Center/Installer/Dolphin shortcuts, and supports reopening from Applications.
+- [x] Welcome launches on first login as a full Redro onboarding screen, offers Control Center/Installer/Dolphin/Updates actions, and supports reopening from Applications.
 - [x] Welcome provides Syrian governorate selection with an outside-Syria fallback and applies the selected wallpaper through KDE Plasma tools.
 - [x] Installer now opens a Redro graphical wizard for name, username, country, keyboard, disk detection, Windows detection, and erase/alongside/manual choices before invoking the real Archinstall engine.
 - [x] Automatic erase mode generates a reviewed Archinstall disk configuration; Windows/Manual modes preserve existing partitions and show Archinstall's partition review instead of guessing disk geometry.
