@@ -432,19 +432,25 @@ private:
         QSettings settings("Redro", "ControlCenter");
         settings.setValue("appearance", dark ? "dark" : "light");
 
-        const QString executable = QStandardPaths::findExecutable("xfconf-query");
-        if (!executable.isEmpty()) {
-            QProcess process;
-            const QString theme = dark ? "Redro-Dark" : "Redro-Light";
-            process.start(executable, {"-c", "xsettings", "-p", "/Net/ThemeName", "-s", theme});
-            if (!process.waitForFinished(3000) || process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
-                QMessageBox::warning(this, "Redro OS",
-                    "Redro appearance was saved, but XFCE could not update its GTK theme.");
-            }
+        const QString kwrite = QStandardPaths::findExecutable("kwriteconfig6");
+        if (!kwrite.isEmpty()) {
+            QProcess color;
+            color.start(kwrite, {"--file", "kdeglobals", "--group", "General", "--key",
+                "ColorScheme", dark ? "BreezeDark" : "Breeze"});
+            color.waitForFinished(3000);
             QProcess icons;
-            icons.start(executable, {"-c", "xsettings", "-p", "/Net/IconThemeName", "-s",
-                dark ? "Papirus-Dark" : "Papirus"});
+            icons.start(kwrite, {"--file", "kdeglobals", "--group", "Icons", "--key",
+                "Theme", dark ? "Papirus-Dark" : "Papirus"});
             icons.waitForFinished(3000);
+            QProcess gtk;
+            gtk.start("gsettings", {"set", "org.gnome.desktop.interface", "gtk-theme",
+                dark ? "Redro-Dark" : "Redro-Light"});
+            gtk.waitForFinished(3000);
+            QProcess gtkIcons;
+            gtkIcons.start("gsettings", {"set", "org.gnome.desktop.interface", "icon-theme",
+                dark ? "Papirus-Dark" : "Papirus"});
+            gtkIcons.waitForFinished(3000);
+            QProcess::startDetached("plasma-apply-colorscheme", {dark ? "BreezeDark" : "Breeze"});
         }
         applyRedroStyle(dark);
     }
@@ -874,7 +880,7 @@ static void showRedroWelcome() {
         const QString executable = QStandardPaths::findExecutable("redro-shell");
         if (!executable.isEmpty()) QProcess::startDetached(executable, {});
     } else if (dialog.clickedButton() == installButton) {
-        const QString terminal = QStandardPaths::findExecutable("xfce4-terminal");
+        const QString terminal = QStandardPaths::findExecutable("konsole");
         if (!terminal.isEmpty())
             QProcess::startDetached(terminal, {"--title=Install Redro OS", "-e", "/usr/local/bin/redro-installer"});
     } else if (dialog.clickedButton() == filesButton) {
