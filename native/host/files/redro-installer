@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+post_install_only=false
+if [[ "${1:-}" == "--post-install-only" ]]; then
+  post_install_only=true
+fi
+
+if ! $post_install_only && ! command -v archinstall >/dev/null 2>&1; then
+  printf '%s\n' "The guided installer is missing from this ISO." >&2
+  exit 127
+fi
+
+if ! $post_install_only && ! sudo archinstall; then
+  printf '%s\n' "Archinstall did not complete. No Redro post-install changes were applied." >&2
+  exit 1
+fi
+
+if mountpoint -q /mnt && [[ -f /mnt/etc/os-release ]]; then
+  package="/usr/share/redro/installer/redro-os.pkg.tar.zst"
+  if [[ ! -s "$package" ]]; then
+    printf '%s\n' "Redro desktop package is missing. The base installation is complete, but Redro post-install setup was not applied." >&2
+    exit 2
+  fi
+
+  sudo install -Dm644 "$package" /mnt/tmp/redro-os.pkg.tar.zst
+  sudo arch-chroot /mnt pacman -U --noconfirm /tmp/redro-os.pkg.tar.zst
+  sudo arch-chroot /mnt systemctl enable NetworkManager.service sddm.service
+
+  if [[ -d /mnt/boot/grub ]]; then
+    sudo sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Redro OS"|' /mnt/etc/default/grub
+    if grep -q '^GRUB_THEME=' /mnt/etc/default/grub; then
+      sudo sed -i 's|^GRUB_THEME=.*|GRUB_THEME="/usr/share/grub/themes/redro/theme.txt"|' /mnt/etc/default/grub
+    else
+      printf '%s\n' 'GRUB_THEME="/usr/share/grub/themes/redro/theme.txt"' | sudo tee -a /mnt/etc/default/grub >/dev/null
+    fi
+    sudo arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
+  fi
+
+  for home in /mnt/home/*; do
+    [[ -d "$home" ]] || continue
+    owner="$(stat -c '%u:%g' "$home")"
+    sudo cp -an /mnt/etc/skel/. "$home"/
+    sudo chown -R "$owner" "$home"
+  done
+
+  printf '%s\n' "Redro desktop setup was applied. You can now reboot into the installed system."
+else
+  printf '%s\n' "No completed installation was detected at /mnt. Redro post-install setup did not run." >&2
+  exit 3
+fi
