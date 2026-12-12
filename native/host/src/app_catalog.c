@@ -36,6 +36,19 @@ static gchar *get_icon_name(GAppInfo *app_info) {
         return NULL;
     }
 
+    if (G_IS_THEMED_ICON(icon)) {
+        const gchar * const *names = g_themed_icon_get_names(G_THEMED_ICON(icon));
+        return names != NULL && names[0] != NULL ? g_strdup(names[0]) : NULL;
+    }
+
+    if (G_IS_FILE_ICON(icon)) {
+        GFile *file = g_file_icon_get_file(G_FILE_ICON(icon));
+        if (file != NULL) {
+            gchar *path = g_file_get_path(file);
+            if (path != NULL) return path;
+        }
+    }
+
     return g_icon_to_string(icon);
 }
 
