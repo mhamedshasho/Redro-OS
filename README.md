@@ -71,6 +71,12 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 ## Website
 
 - [Redro OS home](https://mhamedshasho.github.io/Redro-OS/)
+- [About Redro OS](https://mhamedshasho.github.io/Redro-OS/about/)
+- [Features](https://mhamedshasho.github.io/Redro-OS/features/)
+- [Desktop experience](https://mhamedshasho.github.io/Redro-OS/desktop/)
+- [Applications](https://mhamedshasho.github.io/Redro-OS/applications/)
+- [Technology overview](https://mhamedshasho.github.io/Redro-OS/technology/)
+- [Downloads](https://mhamedshasho.github.io/Redro-OS/downloads/)
 - [User guide](https://mhamedshasho.github.io/Redro-OS/users/)
 - [Developer portal](https://mhamedshasho.github.io/Redro-OS/developers/)
 - [What's New](https://mhamedshasho.github.io/Redro-OS/updates/)
