@@ -66,7 +66,7 @@ The project uses a living task list. **Before starting work, review [TODO.md](TO
 - [Hardware compatibility](docs/HARDWARE_COMPATIBILITY.md)
 - [Live test report template](docs/LIVE_TEST_REPORT.md)
 - [Signed repository operations](docs/SIGNED_REPOSITORY_OPERATIONS.md)
-- [KDE Plasma desktop defaults](docs/KDE Plasma_DESKTOP_DEFAULTS.md)
+- [KDE Plasma desktop defaults](docs/KDE_PLASMA_DEFAULTS.md)
 
 ## Website
 
