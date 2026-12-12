@@ -40,6 +40,7 @@ package() {
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/etc/skel/Desktop/Install-Redro-OS.desktop" "$pkgdir/usr/share/redro/live/Install-Redro-OS.desktop"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-widget-position-watch" "$pkgdir/usr/local/bin/redro-widget-position-watch"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-display-init" "$pkgdir/usr/local/bin/redro-display-init"
+  install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-wallpaper-init" "$pkgdir/usr/local/bin/redro-wallpaper-init"
   install -Dm755 "$srcdir/redro-os/iso/profile/airootfs/usr/local/bin/redro-desktop-recover" "$pkgdir/usr/local/bin/redro-desktop-recover"
   cp -a "$srcdir/redro-os/iso/profile/airootfs/etc/skel/." "$pkgdir/etc/skel/"
   install -Dm644 "$srcdir/redro-os/iso/profile/airootfs/usr/share/applications/redro-welcome.desktop" "$pkgdir/usr/share/applications/redro-welcome.desktop"
