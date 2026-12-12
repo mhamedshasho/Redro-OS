@@ -2,9 +2,24 @@
 set -euo pipefail
 
 APP_NAME="Redro OS Installer"
-WORK_DIR="/tmp/redro-installer"
+umask 077
+WORK_DIR="$(mktemp -d /tmp/redro-installer.XXXXXX)"
 CONFIG_FILE="$WORK_DIR/config.json"
 CREDS_FILE="$WORK_DIR/creds.json"
+
+cleanup() {
+  if command -v shred >/dev/null 2>&1; then
+    shred -u "$CREDS_FILE" "$CONFIG_FILE" 2>/dev/null || true
+  else
+    rm -f "$CREDS_FILE" "$CONFIG_FILE"
+  fi
+  rmdir "$WORK_DIR" 2>/dev/null || true
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 fail() {
   printf '%s\n' "$*" >&2
@@ -26,9 +41,7 @@ if ! sudo -v; then
   fail "Administrator authorization is required before starting the installer."
 fi
 
-mkdir -p "$WORK_DIR"
 chmod 700 "$WORK_DIR"
-rm -f "$CONFIG_FILE" "$CREDS_FILE"
 
 if [[ -d /sys/firmware/efi ]]; then
   BOOTLOADER="Systemd-boot"
@@ -147,7 +160,8 @@ else
 fi
 
 if mountpoint -q /mnt && [[ -f /mnt/etc/os-release ]]; then
-  exec /usr/local/bin/redro-installer --post-install-only
+  /usr/local/bin/redro-installer --post-install-only
+  exit $?
 fi
 printf '%s\n' "The installation engine did not leave a completed target mounted at /mnt." >&2
 exit 3
