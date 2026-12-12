@@ -33,3 +33,4 @@ EOF
 
 chown -R "$live_user:$live_user" "/home/$live_user"
 systemctl enable sddm.service
+systemctl --no-block start sddm.service
