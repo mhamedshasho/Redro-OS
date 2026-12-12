@@ -5,15 +5,15 @@ This profile builds an **experimental x86_64 Redro OS 2026.5 development image**
 ## Live desktop
 
 - Archiso BIOS and UEFI boot entries.
-- XFCE on X11 with the native Qt 6 Redro Control Center.
-- Nemo file manager and Redro Dark/Light GTK themes.
+- KDE Plasma on X11 with the native Qt 6 Redro Control Center.
+- Dolphin file manager and Redro Dark/Light GTK themes.
 - Conky clock, calendar, and system monitor widgets.
 - NetworkManager, PipeWire/WirePlumber, zram, and common hardware utilities.
 - Firefox, GIMP, VLC, LibreOffice, Thunderbird, MPV, Evince, and archive tools.
 - An unprivileged `redro` live account with a live-session-only sudo rule.
 - Redro Welcome, desktop recovery launcher, and the Archinstall-based installer entry.
 
-The live desktop is started from tty1 using the prepared live account. The account setup service must run before getty autologin.
+The live desktop is started by SDDM after the live account provisioning service configures the session.
 
 ## Installer status
 
