@@ -65,12 +65,12 @@ jobs:
           grep -Fqx "SHA256: $expected_iso_sha" "${metadata[0]}"
 
           compressed="release-files/${iso_name}.xz"
-          xz -9e -T1 --check=sha256 --keep "${isos[0]}"
+          xz -6 -T0 --check=sha256 --keep "${isos[0]}"
           test -s "$compressed"
           compressed_sha="$(sha256sum "$compressed" | awk '{print $1}')"
           verified_iso_sha="$(xz -dc "$compressed" | sha256sum | awk '{print $1}')"
           [[ "$verified_iso_sha" == "$expected_iso_sha" ]]
-          printf 'Compressed format: XZ -9e\nCompressed SHA256: %s\n' "$compressed_sha" >> "${metadata[0]}"
+          printf 'Compressed format: XZ -6 (multithreaded)\nCompressed SHA256: %s\n' "$compressed_sha" >> "${metadata[0]}"
           printf 'Compressed size bytes: %s\n' "$(stat -c '%s' "$compressed")" >> "${metadata[0]}"
 
           compressed_checksum="${compressed}.sha256"
@@ -97,7 +97,7 @@ jobs:
             printf 'Redro OS 2026.5 Development ISO\n\n'
             printf 'Source commit: %s\n' "$SOURCE_SHA"
             printf 'Build run: %s\n' "$SOURCE_RUN_ID"
-            printf 'Download format: XZ, maximum preset (-9e).\n'
+            printf 'Download format: XZ preset -6, multithreaded for faster publishing.\n'
             printf 'The compressed archive was decompressed and its ISO SHA-256 was checked against the original build artifact before publishing.\n\n'
             if [[ "$multipart" == true ]]; then
               printf 'The compressed archive is split into consecutive parts. Download every .part-* file and COMPRESSED-PARTS-SHA256SUMS.\n\n'
