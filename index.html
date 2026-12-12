@@ -4,109 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171719">
-<meta name="description" content="Redro OS — توزيعة Arch Linux بهوية Redro، سطح مكتب KDE Plasma وتطبيقات أصلية.">
+<meta name="description" content="Redro OS مشروع توزيعة Linux سورية مبنية على Arch Linux، مع KDE Plasma وتطبيقات Redro الأصلية ودعم عربي.">
 <meta property="og:title" content="Redro OS — Built in Syria">
-<meta property="og:description" content="اكتشف Redro OS، نزّل أحدث نسخة تجريبية واتبع دليل الإقلاع باستخدام Ventoy.">
-<meta property="og:image" content="https://mhamedshasho.github.io/Redro-OS/images/logo%20for%20start.png">
-<title>Redro OS — نظام لينكس بهوية Redro</title>
-<link rel="icon" type="image/png" href="images/logo%20for%20start.png">
+<meta property="og:description" content="اكتشف مشروع Redro OS من جذوره، واستكشف سطح المكتب والتطبيقات والتقنيات والتنزيلات.">
+<meta property="og:image" content="https://mhamedshasho.github.io/Redro-OS/assets/syrian-flag.svg">
+<title>Redro OS — نظام تشغيل سوري مستقل</title>
+<link rel="icon" type="image/png" href="assets/redro-start-logo.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body data-data-path="data/site-data.json">
-<header class="top">
-<div class="wrap nav">
-<a class="brand" href="index.html" aria-label="Redro OS home"><span class="mark" aria-hidden="true"></span><span>REDRO OS<small>BUILT IN SYRIA</small></span></a>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="index.html"><span class="mark"></span><span>REDRO OS<small>BUILT IN SYRIA</small></span></a>
 <button class="menu" type="button" aria-expanded="false" aria-controls="site-navigation" data-ar="القائمة ☰" data-en="Menu ☰">القائمة ☰</button>
 <nav class="links" id="site-navigation">
-<a href="#syria" data-ar="سوريا" data-en="Syria">سوريا</a>
-<a href="#about" data-ar="عن النظام" data-en="About">عن النظام</a>
-<a href="#desktop" data-ar="سطح المكتب" data-en="Desktop">سطح المكتب</a>
-<a href="#download" data-ar="التنزيل" data-en="Download">التنزيل</a>
-<a href="#install" data-ar="التثبيت" data-en="Install">التثبيت</a>
-<a href="users/index.html" data-ar="دليل المستخدم" data-en="User guide">دليل المستخدم</a>
-<a href="developers/index.html" data-ar="للمطورين" data-en="Developers">للمطورين</a>
-<a href="updates/index.html" data-ar="التحديثات" data-en="Updates">التحديثات</a>
-<a href="https://github.com/mhamedshasho/Redro-OS" target="_blank" rel="noopener">GitHub</a>
-</nav>
-<button class="lang-switch" id="language-toggle" type="button">English</button>
-</div>
-</header>
+<a href="index.html" aria-current="page" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+<a href="about/" data-ar="عن Redro" data-en="About">عن Redro</a>
+<a href="features/" data-ar="المزايا" data-en="Features">المزايا</a>
+<a href="desktop/" data-ar="سطح المكتب" data-en="Desktop">سطح المكتب</a>
+<a href="applications/" data-ar="التطبيقات" data-en="Apps">التطبيقات</a>
+<a href="technology/" data-ar="التقنية" data-en="Technology">التقنية</a>
+<a href="downloads/" data-ar="التنزيلات" data-en="Download">التنزيلات</a>
+<details class="nav-more"><summary data-ar="المزيد" data-en="More">المزيد</summary><div class="nav-more-menu"><a href="users/" data-ar="دليل المستخدم" data-en="User guide">دليل المستخدم</a><a href="developers/" data-ar="للمطورين" data-en="Developers">للمطورين</a><a href="updates/" data-ar="التحديثات" data-en="Updates">التحديثات</a><a href="https://github.com/mhamedshasho/Redro-OS" target="_blank" rel="noopener">GitHub</a></div></details>
+</nav><button class="lang-switch" id="language-toggle" type="button">English</button>
+</div></header>
 <main>
-<section class="home-hero">
-<div class="wrap home-hero-grid">
-<div class="home-hero-copy">
-<div class="home-kicker" data-ar="توزيعة لينكس مستقلة · صُنعت في سوريا" data-en="Independent Linux distribution · Built in Syria">توزيعة لينكس مستقلة · صُنعت في سوريا</div>
+<section class="home-hero"><div class="wrap home-hero-grid"><div class="home-hero-copy">
+<div class="home-kicker" data-ar="مشروع نظام تشغيل سوري مستقل" data-en="Independent Syrian operating-system project">مشروع نظام تشغيل سوري مستقل</div>
 <h1 class="home-title">REDRO<br><span>OS</span></h1>
-<p class="home-lead" data-ar="نظام تشغيل مبني على Arch Linux، يجمع قوة KDE Plasma مع تطبيقات Redro الأصلية وهوية حمراء واضحة وتجربة سطح مكتب عملية." data-en="An Arch Linux operating system combining KDE Plasma, native Redro applications, a distinctive red identity, and a practical desktop experience.">نظام تشغيل مبني على Arch Linux، يجمع قوة KDE Plasma مع تطبيقات Redro الأصلية وهوية حمراء واضحة وتجربة سطح مكتب عملية.</p>
-<div class="actions">
-<a class="btn primary" href="#download" data-ar="تنزيل أحدث نسخة" data-en="Get the latest build">تنزيل أحدث نسخة</a>
-<a class="btn" href="https://github.com/mhamedshasho/Redro-OS" target="_blank" rel="noopener" data-ar="استكشف الكود المصدري" data-en="Explore the source">استكشف الكود المصدري</a>
-</div>
+<p class="home-lead" data-ar="توزيعة Linux مبنية على Arch Linux، تجمع بيئة KDE Plasma مع تطبيقات Redro الأصلية وتجربة عربية قابلة للتطوير." data-en="A Linux distribution based on Arch Linux, combining KDE Plasma, native Redro applications, and an evolving Arabic-friendly experience.">توزيعة Linux مبنية على Arch Linux، تجمع بيئة KDE Plasma مع تطبيقات Redro الأصلية وتجربة عربية قابلة للتطوير.</p>
+<div class="actions"><a class="btn primary" href="downloads/" data-ar="استكشف التنزيلات" data-en="Explore downloads">استكشف التنزيلات</a><a class="btn" href="about/" data-ar="اكتشف قصة المشروع" data-en="Discover the project">اكتشف قصة المشروع</a></div>
 <div class="home-pills"><span>Arch Linux</span><span>KDE Plasma · X11</span><span>Qt 6</span><span>Rust</span><span>x86_64</span></div>
-</div>
-<img class="home-logo" src="assets/redro-start-logo.png" alt="شعار Redro الرسمي">
-</div>
-</section>
-<section class="syria-section" id="syria"><div class="wrap syria-grid"><div class="syria-copy"><div class="syria-kicker">SYRIA · 🇸🇾</div><h2 data-ar="سوريا… حكاية وطن وأمل" data-en="Syria… a story of home and hope">سوريا… حكاية وطن وأمل</h2><p data-ar="نحتفي بسوريا وأهلها ومدنها، ونستخدم العلم السوري الأخضر: الأخضر والأبيض والأسود وثلاث نجوم حمراء. هذا العلم حاضر في هوية الموقع بوصفه رمزاً لسوريا وأهلها." data-en="Celebrating Syria, its people and cities. This site features the green, white and black Syrian flag with three red stars as a symbol of Syria and its people.">نحتفي بسوريا وأهلها ومدنها، ونستخدم العلم السوري الأخضر: الأخضر والأبيض والأسود وثلاث نجوم حمراء. هذا العلم حاضر في هوية الموقع بوصفه رمزاً لسوريا وأهلها.</p><div class="syria-values"><span>حرية</span><span>كرامة</span><span>سلام</span><span>إعمار</span></div></div><div class="syria-visual"><img class="syria-waving-flag" src="assets/syrian-flag-waving.svg" alt="العلم السوري الأخضر يرفرف"/><div class="syria-flag-card"><img src="assets/syrian-flag.svg" alt="علم سوريا الأخضر بثلاث نجوم حمراء"/><span data-ar="العلم السوري" data-en="Syrian flag">العلم السوري</span></div></div></div></section>
-<section class="home-section" id="about">
-<div class="wrap">
-<div class="home-section-head"><h2 data-ar="ما هو Redro OS؟" data-en="What is Redro OS?">ما هو Redro OS؟</h2><p data-ar="مشروع نظام تشغيل حقيقي، وليس محاكاة سطح مكتب داخل المتصفح. Linux هو الأساس، وKDE Plasma يدير الجلسة والنوافذ، بينما تضيف Redro تطبيقاتها وإعداداتها الخاصة." data-en="A real operating-system project, not a browser-based desktop simulation. Linux provides the foundation, KDE Plasma manages the desktop session, and Redro adds its own applications and configuration.">مشروع نظام تشغيل حقيقي، وليس محاكاة سطح مكتب داخل المتصفح. Linux هو الأساس، وKDE Plasma يدير الجلسة والنوافذ، بينما تضيف Redro تطبيقاتها وإعداداتها الخاصة.</p></div>
-<div class="home-grid">
-<article class="home-card"><div class="home-icon">◈</div><h3 data-ar="أساس Arch Linux" data-en="Arch Linux foundation">أساس Arch Linux</h3><p data-ar="نظام x86_64 مع إدارة حزم pacman وخدمات Linux الأصلية." data-en="An x86_64 system using pacman and native Linux services.">نظام x86_64 مع إدارة حزم pacman وخدمات Linux الأصلية.</p></article>
-<article class="home-card"><div class="home-icon">▦</div><h3 data-ar="سطح مكتب KDE Plasma" data-en="KDE Plasma desktop">سطح مكتب KDE Plasma</h3><p data-ar="جلسة سطح مكتب حقيقية مع اللوحة والنوافذ ومدير الملفات Dolphin." data-en="A real desktop session with panel, windows, and the Dolphin file manager.">جلسة سطح مكتب حقيقية مع اللوحة والنوافذ ومدير الملفات Dolphin.</p></article>
-<article class="home-card"><div class="home-icon">⚙</div><h3 data-ar="مركز تحكم Redro" data-en="Redro Control Center">مركز تحكم Redro</h3><p data-ar="تطبيق أصلي مبني باستخدام Qt 6 لإدارة التطبيقات والودجات ومعلومات النظام والتحديثات الأولية." data-en="A native Qt 6 application for applications, widgets, system information, and initial update management.">تطبيق أصلي مبني باستخدام Qt 6 لإدارة التطبيقات والودجات ومعلومات النظام والتحديثات الأولية.</p></article>
-</div>
-</div>
-</section>
-<section class="home-section" id="desktop">
-<div class="wrap">
-<div class="home-section-head"><h2 data-ar="طبقات النظام" data-en="How the system is built">طبقات النظام</h2><p data-ar="كل طبقة لها دور واضح؛ لا نخلط بين سطح المكتب والتطبيقات والنظام الأساسي." data-en="Each layer has a clear responsibility: desktop, applications, and operating-system platform remain distinct.">كل طبقة لها دور واضح؛ لا نخلط بين سطح المكتب والتطبيقات والنظام الأساسي.</p></div>
-<div class="home-arch">
-<div class="home-layer red"><strong>Redro OS Experience</strong><small data-ar="الهوية · شاشة الترحيب · الخلفيات · الإعدادات الافتراضية" data-en="Branding · Welcome · Wallpapers · Desktop defaults">الهوية · شاشة الترحيب · الخلفيات · الإعدادات الافتراضية</small></div>
-<div class="home-down">↓</div>
-<div class="home-layer native"><strong>Redro Native Applications</strong><small>Qt 6 Control Center · Widgets · Software Update Center</small></div>
-<div class="home-down">↓</div>
-<div class="home-split"><div class="home-layer"><strong>KDE Plasma · X11</strong><small data-ar="الجلسة · النوافذ · اللوحة · Dolphin" data-en="Session · Windows · Panel · Dolphin">الجلسة · النوافذ · اللوحة · Dolphin</small></div><div class="home-layer"><strong>Rust Bridge Core</strong><small data-ar="مكتبة تحقق بروتوكول محدودة" data-en="Bounded protocol-validation library">مكتبة تحقق بروتوكول محدودة</small></div></div>
-<div class="home-down">↓</div>
-<div class="home-layer"><strong>Arch Linux</strong><small>Linux Kernel · systemd · pacman · NetworkManager · PipeWire</small></div>
-</div>
-<div class="home-notice" data-ar="الحالة بشفافية: المشروع قيد التطوير. نجاح بناء ISO لا يثبت نجاح الإقلاع أو التثبيت أو توافق العتاد. كما أن Rust Bridge Core ما زال مكتبة تحقق، وليس خدمة خلفية متصلة بالكامل." data-en="Status, transparently: the project is in active development. A successful ISO build does not prove boot, installation, or hardware compatibility. Rust Bridge Core is currently a validation library, not a fully connected background service.">الحالة بشفافية: المشروع قيد التطوير. نجاح بناء ISO لا يثبت نجاح الإقلاع أو التثبيت أو توافق العتاد. كما أن Rust Bridge Core ما زال مكتبة تحقق، وليس خدمة خلفية متصلة بالكامل.</div>
-</div>
-</section>
-<section class="home-section" id="download">
-<div class="wrap">
-<div class="home-section-head"><h2 data-ar="أحدث نسخة من Redro OS" data-en="Latest Redro OS build">أحدث نسخة من Redro OS</h2><p data-ar="تُجلب الملفات مباشرة من GitHub Releases. اختر أحدث إصدار تجريبي، ونزّل كل الأجزاء إذا كانت الصورة مضغوطة ومقسمة." data-en="Files are loaded directly from GitHub Releases. Choose the latest development release and download every part if the image is compressed and split.">تُجلب الملفات مباشرة من GitHub Releases. اختر أحدث إصدار تجريبي، ونزّل كل الأجزاء إذا كانت الصورة مضغوطة ومقسمة.</p></div>
-<div class="home-release" data-release><div class="empty" data-ar="جارٍ جلب أحدث إصدار..." data-en="Loading the latest release...">جارٍ جلب أحدث إصدار...</div></div>
-<div class="actions"><a class="btn" href="https://github.com/mhamedshasho/Redro-OS/releases" target="_blank" rel="noopener" data-ar="كل الإصدارات على GitHub" data-en="All GitHub releases">كل الإصدارات على GitHub</a><a class="btn" href="downloads/index.html" data-ar="مركز التنزيلات الكامل" data-en="Full download center">مركز التنزيلات الكامل</a></div>
-</div>
-</section>
-<section class="home-section" id="install">
-<div class="wrap">
-<div class="home-section-head"><h2 data-ar="أنشئ USB باستخدام Ventoy" data-en="Create a USB with Ventoy">أنشئ USB باستخدام Ventoy</h2><p data-ar="نوصي بـ Ventoy بدلاً من كتابة ISO على الفلاشة من جديد في كل مرة. بعد تثبيت Ventoy على الفلاشة، يكفي نسخ ملف ISO إليها كأي ملف عادي." data-en="We recommend Ventoy instead of rewriting the USB for every release. Once Ventoy is installed on the drive, copy the ISO file to it like a normal file.">نوصي بـ Ventoy بدلاً من كتابة ISO على الفلاشة من جديد في كل مرة. بعد تثبيت Ventoy على الفلاشة، يكفي نسخ ملف ISO إليها كأي ملف عادي.</p></div>
-<div class="home-grid">
-<article class="home-card"><div class="home-icon">1</div><h3 data-ar="نزّل Ventoy" data-en="Download Ventoy">نزّل Ventoy</h3><p data-ar="نزّل النسخة المناسبة لنظام Windows أو Linux من الموقع الرسمي." data-en="Download the version for Windows or Linux from the official website.">نزّل النسخة المناسبة لنظام Windows أو Linux من الموقع الرسمي.</p></article>
-<article class="home-card"><div class="home-icon">2</div><h3 data-ar="ثبّته على USB" data-en="Install it to USB">ثبّته على USB</h3><p data-ar="اختر الفلاشة الصحيحة داخل Ventoy واضغط Install. هذه الخطوة تهيئ الفلاشة وتمسح كل بياناتها." data-en="Select the correct USB drive in Ventoy and choose Install. This formats the drive and erases all data on it.">اختر الفلاشة الصحيحة داخل Ventoy واضغط Install. هذه الخطوة تهيئ الفلاشة وتمسح كل بياناتها.</p></article>
-<article class="home-card"><div class="home-icon">3</div><h3 data-ar="انسخ ISO وأقلع" data-en="Copy the ISO and boot">انسخ ISO وأقلع</h3><p data-ar="بعد إعادة تجميع الأجزاء وفك ضغط XZ والتحقق من ISO، انسخ ملف .iso إلى فلاشة Ventoy ثم أقلع منها واختر Redro OS." data-en="After reassembling the parts, extracting XZ, and verifying the ISO, copy the .iso file to the Ventoy drive, boot from it, and select Redro OS.">بعد إعادة تجميع الأجزاء وفك ضغط XZ والتحقق من ISO، انسخ ملف .iso إلى فلاشة Ventoy ثم أقلع منها واختر Redro OS.</p></article>
-</div>
-<div class="home-notice" data-ar="مهم: لا تنسخ ملفات .part-001 و.part-002 أو ملف .xz إلى Ventoy. يجب أولاً إعادة تجميع الأرشيف المضغوط واستخراج ملف ISO الكامل. تثبيت Ventoy لأول مرة يمسح الفلاشة؛ أما نسخ ISO لاحقاً فلا يحتاج إلى تهيئتها مجدداً." data-en="Important: do not copy .part-001/.part-002 files or the .xz archive to Ventoy. First reassemble the compressed archive and extract the complete ISO. Installing Ventoy initially erases the USB; copying later ISO files does not require formatting it again.">مهم: لا تنسخ ملفات .part-001 و.part-002 أو ملف .xz إلى Ventoy. يجب أولاً إعادة تجميع الأرشيف المضغوط واستخراج ملف ISO الكامل. تثبيت Ventoy لأول مرة يمسح الفلاشة؛ أما نسخ ISO لاحقاً فلا يحتاج إلى تهيئتها مجدداً.</div>
-<div class="actions"><a class="btn primary" href="https://www.ventoy.net/" target="_blank" rel="noopener" data-ar="الموقع الرسمي لـ Ventoy" data-en="Official Ventoy website">الموقع الرسمي لـ Ventoy</a><a class="btn" href="downloads/index.html#ventoy" data-ar="دليل التنزيل والتثبيت" data-en="Download and installation guide">دليل التنزيل والتثبيت</a></div>
-</div>
-</section>
-<section class="home-section">
-<div class="wrap">
-<div class="home-section-head"><h2 data-ar="تابع تطوير Redro" data-en="Follow Redro development">تابع تطوير Redro</h2><p data-ar="المصدر المفتوح والتوثيق وحالة المشروع متاحة للجميع." data-en="Source code, documentation, and project status are available publicly.">المصدر المفتوح والتوثيق وحالة المشروع متاحة للجميع.</p></div>
-<div class="home-grid">
-<a class="home-card" href="users/index.html"><h3 data-ar="دليل المستخدم" data-en="User guide">دليل المستخدم</h3><p data-ar="تعرف على النظام والمكونات والمشكلات الحالية." data-en="Learn about the system, components, and current limitations.">تعرف على النظام والمكونات والمشكلات الحالية.</p></a>
-<a class="home-card" href="developers/index.html"><h3 data-ar="بوابة المطورين" data-en="Developer portal">بوابة المطورين</h3><p data-ar="المعمارية وواجهات الربط والمستندات التقنية." data-en="Architecture, APIs, and technical documentation.">المعمارية وواجهات الربط والمستندات التقنية.</p></a>
-<a class="home-card" href="updates/index.html"><h3 data-ar="سجل التحديثات" data-en="What's new">سجل التحديثات</h3><p data-ar="راجع التغييرات وخارطة الطريق والمشكلات المعروفة." data-en="Review changes, roadmap, and known issues.">راجع التغييرات وخارطة الطريق والمشكلات المعروفة.</p></a>
-</div>
-</div>
-</section>
+</div><div class="home-hero-visual"><img class="home-logo" src="assets/redro-start-logo.png" alt="شعار Redro OS"><img class="home-syrian-flag" src="assets/syrian-flag-waving.svg" alt="العلم السوري الأخضر يرفرف"><div class="home-origin">BUILT IN SYRIA · صُنع في سوريا</div></div></div></section>
+<section class="home-section home-portal"><div class="wrap"><div class="home-section-head"><h2 data-ar="استكشف Redro OS" data-en="Explore Redro OS">استكشف Redro OS</h2><p data-ar="قسّمنا الموقع إلى أبواب مستقلة؛ كل صفحة تشرح جزءاً من المشروع دون ازدحام الصفحة الرئيسية." data-en="The website is organized into dedicated sections, each explaining one part of the project.">قسّمنا الموقع إلى أبواب مستقلة؛ كل صفحة تشرح جزءاً من المشروع دون ازدحام الصفحة الرئيسية.</p></div>
+<div class="home-portal-grid">
+<a class="home-portal-card" href="about/"><span class="portal-number">01</span><div><h3>عن Redro OS</h3><p>أصل الفكرة، الهوية السورية، الرؤية، وأهداف المشروع.</p></div><span class="portal-arrow">←</span></a>
+<a class="home-portal-card" href="features/"><span class="portal-number">02</span><div><h3>المزايا</h3><p>ما الذي يقدمه النظام اليوم وما الذي نعمل على تطويره.</p></div><span class="portal-arrow">←</span></a>
+<a class="home-portal-card" href="desktop/"><span class="portal-number">03</span><div><h3>سطح المكتب</h3><p>KDE Plasma واللوحة والودجات والخلفيات والإعداد الأولي.</p></div><span class="portal-arrow">←</span></a>
+<a class="home-portal-card" href="applications/"><span class="portal-number">04</span><div><h3>التطبيقات</h3><p>تطبيقات Redro الأصلية والبرامج اليومية المضمنة.</p></div><span class="portal-arrow">←</span></a>
+<a class="home-portal-card" href="technology/"><span class="portal-number">05</span><div><h3>كيف بُني النظام؟</h3><p>من Linux Kernel وArch إلى KDE وQt 6 ومكونات Redro.</p></div><span class="portal-arrow">←</span></a>
+<a class="home-portal-card" href="downloads/"><span class="portal-number">06</span><div><h3>التنزيل والتثبيت</h3><p>الإصدارات المنشورة، ملفات ISO، وطريقة تجهيز USB عبر Ventoy.</p></div><span class="portal-arrow">←</span></a>
+</div></div></section>
+<section class="home-section"><div class="wrap"><div class="home-section-head"><h2>من الجذور إلى سطح المكتب</h2><p>Redro يضيف تجربة خاصة فوق تقنيات Linux المعروفة، مع الحفاظ على أدوار كل مكوّن.</p></div><div class="home-stack">
+<div class="stack-layer"><strong>Redro Experience</strong><span>الهوية · الإعداد الأولي · الخلفيات · التوثيق</span></div><div class="stack-down">↓</div>
+<div class="stack-layer"><strong>Redro Native Applications</strong><span>Qt 6 Control Center · Welcome · Desktop Widgets</span></div><div class="stack-down">↓</div>
+<div class="stack-layer"><strong>KDE Plasma · X11</strong><span>الجلسة · النوافذ · اللوحة · Dolphin</span></div><div class="stack-down">↓</div>
+<div class="stack-layer"><strong>Arch Linux</strong><span>Linux Kernel · systemd · pacman · NetworkManager · PipeWire</span></div>
+</div><div class="home-facts"><div><strong>14</strong><span>محافظة سورية في إعداد اختيار الخلفية</span></div><div><strong>Qt 6</strong><span>لبناء التطبيقات الأصلية</span></div><div><strong>x86_64</strong><span>معمارية الإصدار المستهدفة</span></div></div></div></section>
+<section class="home-section" id="latest"><div class="wrap"><div class="home-section-head"><h2>آخر إصدار منشور</h2><p>تُجلب الملفات مباشرة من GitHub Releases. إصدارات التطوير مخصصة للتجربة وليست إصدارات مستقرة.</p></div><div class="home-release" data-release><div class="empty">جارٍ جلب أحدث إصدار...</div></div><div class="actions"><a class="btn primary" href="downloads/">مركز التنزيلات</a><a class="btn" href="https://github.com/mhamedshasho/Redro-OS/releases" target="_blank" rel="noopener">GitHub Releases</a></div></div></section>
+<section class="home-section"><div class="wrap"><div class="home-section-head"><h2>مشروع قيد التطوير بشفافية</h2><p>نبني النظام خطوة بخطوة، ونوضح ما هو موجود فعلاً وما يحتاج إلى تطوير أو تجربة فعلية.</p></div><div class="home-status-grid"><article class="home-card"><span class="tag progress">تطوير نشط</span><h3>ليس إصداراً مستقراً بعد</h3><p>توجد صور ISO تجريبية، لكن الإقلاع والتثبيت وتوافق العتاد تحتاج إلى تحقق عملي مستقل.</p></article><article class="home-card"><span class="tag done">قاعدة فعلية</span><h3>KDE Plasma هو سطح المكتب</h3><p>يستخدم النظام جلسة KDE Plasma الحقيقية، مع تطبيقات Redro أصلية مبنية باستخدام Qt 6.</p></article><article class="home-card"><span class="tag progress">قيد الاستكمال</span><h3>تطوير تجربة المستخدم</h3><p>نعمل على تحسين مركز التحكم والتحديثات والترجمة والتثبيت والتوثيق.</p></article></div></div></section>
 </main>
-<footer class="home-footer"><div class="wrap home-footer-inner"><div><strong>REDRO OS</strong><div data-ar="نظام لينكس بهوية Redro · صُنع في سوريا" data-en="Linux with a Redro identity · Built in Syria">نظام لينكس بهوية Redro · صُنع في سوريا</div></div><div class="home-footer-links"><a href="https://github.com/mhamedshasho/Redro-OS">GitHub</a><a href="https://github.com/mhamedshasho/Redro-OS/releases">Releases</a><a href="https://github.com/mhamedshasho/Redro-OS/issues">Report an issue</a></div></div></footer>
+<footer class="home-footer"><div class="wrap home-footer-inner"><div><strong>REDRO OS</strong><div>نظام Linux بهوية سورية مستقلة · Built in Syria</div></div><div class="home-footer-links"><a href="about/">عن المشروع</a><a href="downloads/">التنزيلات</a><a href="developers/">للمطورين</a><a href="https://github.com/mhamedshasho/Redro-OS">GitHub</a></div></div></footer>
 <script src="assets/site.js" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{const toggle=document.getElementById("language-toggle");if(!toggle)return;let language="ar";toggle.addEventListener("click",()=>{language=language==="ar"?"en":"ar";document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.querySelectorAll("[data-ar][data-en]").forEach(el=>{el.textContent=el.dataset[language]});toggle.textContent=language==="ar"?"English":"العربية";});});
 </script>
-</body>
-</html>
+</body></html>
