@@ -67,7 +67,7 @@ const stages=[
 ['Starting kernel subsystems','تهيئة وحدات النواة والأجهزة الأساسية.'],
 ['systemd: Starting NetworkManager','بدء الخدمات الأساسية وإدارة الشبكة.'],
 ['Starting Redro live user session','تجهيز مستخدم الجلسة الحية.'],
-['Starting graphical session: Openbox + Redro Desktop','بدء الجلسة الرسومية وسطح مكتب Redro.'],
+['Starting graphical session: SDDM + KDE Plasma','بدء الجلسة الرسومية عبر SDDM وKDE Plasma.'],
 ['REDRO LIVE SESSION READY','تم الوصول إلى سطح المكتب في المحاكاة.']
 ];
 function resetBoot(){if(timer)clearInterval(timer);timer=null;index=0;lines.textContent='REDRO FIRMWARE INITIALIZED\\nWaiting for boot sequence...';progress.style.width='0%';status.textContent='جاهز لبدء المحاكاة.';reached.classList.remove('show');start.disabled=false;start.textContent='ابدأ تجربة الإقلاع';}

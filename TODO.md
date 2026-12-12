@@ -207,6 +207,14 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - Source commits: `b9afec0a709437083ac557dd38b171216dfb6b9d` (widget watcher), `a76ee5a19a3e872efcdfde554ad1871596e156dd` (live-user wallpaper preservation).
 - No runtime test, ISO build, or hardware acceptance is claimed.
 
+## Mission 2 — Redro desktop and taskbar
+
+- [x] Add a real KDE Plasma desktop containment and bottom panel profile to the Redro skeleton.
+- [x] Configure Redro Start, pinned Control Center/Dolphin/Konsole/Redro launchers, task manager, workspace pager, system tray, and clock.
+- [x] Keep the profile Plasma-native; no legacy desktop session or launcher is used.
+- [x] Ensure the live-user provisioning service copies the complete skeleton so the panel is available in the live session.
+- [ ] Verify the panel at 1024×768 and 1366×768 in a rebuilt ISO/VM; source checks are not runtime acceptance.
+
 ## Next task
 
-**Mission 1 is implemented in source and profile checks. Next: Mission 2 — build the Redro desktop and taskbar design on the real KDE Plasma panel, then validate the live session on an ISO/VM. Keep runtime and hardware acceptance open until owner testing succeeds.**
+**Mission 2 is implemented in source and profile checks. Next: Mission 3 — verify and polish Redro icons and Dolphin defaults, then validate them on an ISO/VM. Keep runtime and hardware acceptance open until owner testing succeeds.**
