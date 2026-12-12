@@ -78,20 +78,25 @@ jobs:
 
           max_part_bytes=$((1800 * 1024 * 1024))
           compressed_size="$(stat -c '%s' "$compressed")"
-          if (( compressed_size > max_part_bytes )); then
-            split --bytes=1800M --numeric-suffixes=1 --suffix-length=3 \
-              "$compressed" "${compressed}.part-"
-            compressed_parts=(release-files/"${iso_name}.xz.part-"*)
-            (( ${#compressed_parts[@]} >= 2 ))
-            (cd release-files && sha256sum "${iso_name}.xz.part-"* > COMPRESSED-PARTS-SHA256SUMS)
-            rm -f "$compressed"
-            publish_assets=("${compressed_parts[@]}" "$compressed_checksum" \
-              "release-files/COMPRESSED-PARTS-SHA256SUMS")
-            multipart=true
-          else
-            publish_assets=("$compressed" "$compressed_checksum")
-            multipart=false
+          split --number=3 --numeric-suffixes=1 --suffix-length=3 \
+            "$compressed" "${compressed}.part-"
+          compressed_parts=(release-files/"${iso_name}.xz.part-"*)
+          if (( ${#compressed_parts[@]} != 3 )); then
+            printf 'Expected exactly 3 compressed ISO parts; found %s\\n' "${#compressed_parts[@]}" >&2
+            exit 1
           fi
+          for part in "${compressed_parts[@]}"; do
+            part_size="$(stat -c '%s' "$part")"
+            if (( part_size > max_part_bytes )); then
+              printf 'Part exceeds GitHub asset limit: %s (%s bytes)\\n' "$part" "$part_size" >&2
+              exit 1
+            fi
+          done
+          (cd release-files && sha256sum "${iso_name}.xz.part-"* > COMPRESSED-PARTS-SHA256SUMS)
+          rm -f "$compressed"
+          publish_assets=("${compressed_parts[@]}" "$compressed_checksum" \
+            "release-files/COMPRESSED-PARTS-SHA256SUMS")
+          multipart=true
 
           {
             printf 'Redro OS 2026.5 Development ISO\n\n'
@@ -100,7 +105,7 @@ jobs:
             printf 'Download format: XZ preset -6, multithreaded for faster publishing.\n'
             printf 'The compressed archive was decompressed and its ISO SHA-256 was checked against the original build artifact before publishing.\n\n'
             if [[ "$multipart" == true ]]; then
-              printf 'The compressed archive is split into consecutive parts. Download every .part-* file and COMPRESSED-PARTS-SHA256SUMS.\n\n'
+              printf 'The compressed archive is split into exactly three consecutive parts (.part-001, .part-002, .part-003). Download all three parts and COMPRESSED-PARTS-SHA256SUMS.\n\n'
               printf 'Linux: verify the parts, then reassemble:\n'
               printf 'sha256sum --check COMPRESSED-PARTS-SHA256SUMS\n'
               printf 'cat %s.xz.part-* > %s.xz\n\n' "$iso_name" "$iso_name"
