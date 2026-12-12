@@ -29,7 +29,7 @@ jobs:
           path: release-files
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
-      - name: Verify, split, and publish development release
+      - name: Verify, compress, and publish development release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -38,6 +38,7 @@ jobs:
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
+          command -v xz >/dev/null
           latest_run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/iso-build.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].id // empty')"
           if [[ "$latest_run_id" != "$SOURCE_RUN_ID" ]]; then
             printf 'Skipping stale ISO build run %s; latest main ISO run is %s.\n' "$SOURCE_RUN_ID" "$latest_run_id"
@@ -60,33 +61,63 @@ jobs:
           grep -Fqx "ISO: $iso_name" "${metadata[0]}"
           grep -Fqx "Commit: $SOURCE_SHA" "${metadata[0]}"
           (cd release-files && sha256sum --check "$checksum_name")
-          expected_sha="$(awk '{print $1}' "${checksums[0]}")"
-          grep -Fqx "SHA256: $expected_sha" "${metadata[0]}"
+          expected_iso_sha="$(awk '{print $1}' "${checksums[0]}")"
+          grep -Fqx "SHA256: $expected_iso_sha" "${metadata[0]}"
 
-          split --bytes=1800M --numeric-suffixes=1 --suffix-length=3 \
-            "${isos[0]}" "release-files/${iso_name}.part-"
-          parts=(release-files/"${iso_name}".part-*)
-          if (( ${#parts[@]} < 2 )); then
-            printf 'Expected a multi-part ISO because release assets must remain below 2 GiB.\n' >&2
-            exit 1
+          compressed="release-files/${iso_name}.xz"
+          xz -9e -T1 --check=sha256 --keep "${isos[0]}"
+          test -s "$compressed"
+          compressed_sha="$(sha256sum "$compressed" | awk '{print $1}')"
+          verified_iso_sha="$(xz -dc "$compressed" | sha256sum | awk '{print $1}')"
+          [[ "$verified_iso_sha" == "$expected_iso_sha" ]]
+          printf 'Compressed format: XZ -9e\nCompressed SHA256: %s\n' "$compressed_sha" >> "${metadata[0]}"
+          printf 'Compressed size bytes: %s\n' "$(stat -c '%s' "$compressed")" >> "${metadata[0]}"
+
+          compressed_checksum="${compressed}.sha256"
+          (cd release-files && sha256sum "$(basename "$compressed")" > "$(basename "$compressed_checksum")")
+
+          max_part_bytes=$((1800 * 1024 * 1024))
+          compressed_size="$(stat -c '%s' "$compressed")"
+          if (( compressed_size > max_part_bytes )); then
+            split --bytes=1800M --numeric-suffixes=1 --suffix-length=3 \
+              "$compressed" "${compressed}.part-"
+            compressed_parts=(release-files/"${iso_name}.xz.part-"*)
+            (( ${#compressed_parts[@]} >= 2 ))
+            (cd release-files && sha256sum "${iso_name}.xz.part-"* > COMPRESSED-PARTS-SHA256SUMS)
+            rm -f "$compressed"
+            publish_assets=("${compressed_parts[@]}" "$compressed_checksum" \
+              "release-files/COMPRESSED-PARTS-SHA256SUMS")
+            multipart=true
+          else
+            publish_assets=("$compressed" "$compressed_checksum")
+            multipart=false
           fi
 
-          (cd release-files && sha256sum "${iso_name}".part-* > ISO-PARTS-SHA256SUMS)
           {
             printf 'Redro OS 2026.5 Development ISO\n\n'
-            printf 'Original ISO: %s\n' "$iso_name"
             printf 'Source commit: %s\n' "$SOURCE_SHA"
-            printf 'Each part is a consecutive binary segment. Download every part before reassembly.\n\n'
-            printf 'Linux: run this in the directory containing all downloaded parts:\n'
-            printf 'cat %s.part-* > %s\n\n' "$iso_name" "$iso_name"
-            printf 'Then verify the reconstructed ISO:\n'
-            printf 'sha256sum --check %s.sha256\n\n' "$iso_name"
-            printf 'Windows Command Prompt: run this in the download directory:\n'
-            printf 'copy /b '
-            for part in "${parts[@]}"; do printf '%s+' "$(basename "$part")"; done
-            printf '%s\n\n' "$iso_name"
-            printf 'Verify on Windows with:\ncertutil -hashfile %s SHA256\n' "$iso_name"
-            printf 'Expected SHA-256: %s\n' "$expected_sha"
+            printf 'Build run: %s\n' "$SOURCE_RUN_ID"
+            printf 'Download format: XZ, maximum preset (-9e).\n'
+            printf 'The compressed archive was decompressed and its ISO SHA-256 was checked against the original build artifact before publishing.\n\n'
+            if [[ "$multipart" == true ]]; then
+              printf 'The compressed archive is split into consecutive parts. Download every .part-* file and COMPRESSED-PARTS-SHA256SUMS.\n\n'
+              printf 'Linux: verify the parts, then reassemble:\n'
+              printf 'sha256sum --check COMPRESSED-PARTS-SHA256SUMS\n'
+              printf 'cat %s.xz.part-* > %s.xz\n\n' "$iso_name" "$iso_name"
+              printf 'Decompress and verify the resulting ISO:\n'
+              printf 'xz -dk %s.xz\n' "$iso_name"
+              printf 'sha256sum --check %s.sha256\n\n' "$iso_name"
+              printf 'Windows Command Prompt: combine the parts with copy /b, using every part in numeric order, then open the resulting .xz with 7-Zip.\n'
+              printf 'Verify the reconstructed archive against %s.xz.sha256 using certutil -hashfile.\n' "$iso_name"
+            else
+              printf 'Linux: decompress with:\n'
+              printf 'xz -dk %s.xz\n\n' "$iso_name"
+              printf 'Then verify the ISO:\nsha256sum --check %s.sha256\n\n' "$iso_name"
+              printf 'Windows: open the .xz file with 7-Zip and extract the ISO.\n'
+              printf 'Verify the extracted ISO with certutil -hashfile %s SHA256.\n' "$iso_name"
+            fi
+            printf '\nOriginal ISO SHA-256: %s\n' "$expected_iso_sha"
+            printf 'Compressed archive SHA-256: %s\n' "$compressed_sha"
           } > release-files/REASSEMBLE-ISO.txt
 
           tag="v2026.5-dev.${RUN_NUMBER}"
@@ -94,14 +125,12 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
               --title "$title" --prerelease --notes-file release-files/REASSEMBLE-ISO.txt
-            gh release upload "$tag" "${parts[@]}" \
-              "${checksums[0]}" "${metadata[0]}" \
-              release-files/ISO-PARTS-SHA256SUMS release-files/REASSEMBLE-ISO.txt \
+            gh release upload "$tag" "${publish_assets[@]}" \
+              "${checksums[0]}" "${metadata[0]}" release-files/REASSEMBLE-ISO.txt \
               --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "${parts[@]}" \
-              "${checksums[0]}" "${metadata[0]}" \
-              release-files/ISO-PARTS-SHA256SUMS release-files/REASSEMBLE-ISO.txt \
+            gh release create "$tag" "${publish_assets[@]}" \
+              "${checksums[0]}" "${metadata[0]}" release-files/REASSEMBLE-ISO.txt \
               --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" \
               --title "$title" --prerelease --notes-file release-files/REASSEMBLE-ISO.txt
           fi
