@@ -300,3 +300,10 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 ## Next task
 
 **Continue C4 installer reliability: verify the exact Archinstall configuration/credentials schema and post-install mount lifecycle against the version bundled in the ISO; fix source-level mismatches before any disposable-disk installation is attempted.**
+
+
+## Installer password lifetime reduction (2026-12-12)
+
+- [x] Clear the shell variables containing the entered password, confirmation, combined form response, and generated password hash immediately after the private Archinstall credential file has been written.
+- [ ] Verify cancellation, error, and completion cleanup in a live ISO; no runtime test is claimed.
+- Source commit: `c7e75fe702291f35635537d31d8c8deb6ebe5bb9`.
