@@ -760,14 +760,15 @@ private:
                 if (process->state() == QProcess::NotRunning) return;
                 process->setProperty("redroTimedOut", true);
                 process->kill();
-                status->setText("The update check timed out after two minutes. Check your network and repository configuration.");
-                refresh->setEnabled(true);
+                status->setText("The update check timed out after two minutes. Stopping the check…");
             });
             connect(process, &QProcess::errorOccurred, this,
-                [status, refresh](QProcess::ProcessError error) {
+                [process, timeout, status, refresh](QProcess::ProcessError error) {
                     if (error == QProcess::FailedToStart) {
+                        timeout->stop();
                         status->setText("Could not start the update checker. Install pacman-contrib and try again.");
                         refresh->setEnabled(true);
+                        process->deleteLater();
                     }
                 });
             connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),

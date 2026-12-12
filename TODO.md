@@ -280,3 +280,10 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 ## Next task
 
 **Continue the Control Center reliability pass by reviewing asynchronous process error/exit handling and checking that each failure path restores the correct button state. Keep runtime acceptance separate from source/build evidence.**
+
+## Update checker process lifecycle hardening (2026-12-12)
+
+- [x] Keep Refresh disabled while a timed-out update-check process is being stopped, preventing overlapping checks.
+- [x] Stop the timeout timer and schedule QProcess cleanup when the checker fails to start.
+- [ ] Verify timeout, failed-start, and recovery behavior in a live desktop session.
+- Source commit: `32a5cd89b04964f576d85065e0e36334fd6b120d`.
