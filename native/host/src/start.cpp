@@ -318,7 +318,7 @@ private:
                 break;
             }
         }
-        if (preferred.isEmpty() || column == 0 && row == 0) {
+        if (preferred.isEmpty() || (column == 0 && row == 0)) {
             auto *empty = new QLabel(text("Right-click an app and choose Pin to Start.",
                 "انقر بزر الفأرة الأيمن على تطبيق واختر تثبيت في ابدأ."), this);
             empty->setObjectName("emptyState");
