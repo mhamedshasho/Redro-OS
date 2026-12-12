@@ -307,3 +307,14 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [x] Clear the shell variables containing the entered password, confirmation, combined form response, and generated password hash immediately after the private Archinstall credential file has been written.
 - [ ] Verify cancellation, error, and completion cleanup in a live ISO; no runtime test is claimed.
 - Source commit: `c7e75fe702291f35635537d31d8c8deb6ebe5bb9`.
+
+
+## Installer Archinstall configuration alignment (2026-12-12)
+
+- [x] Use an explicit Zram configuration object (`enabled` and `algorithm`) matching the Archinstall 4.5 sample; the reviewed parser also accepts the legacy boolean form.
+- [x] Apply country-specific timezone defaults for Syria, Germany, France, the United Kingdom, and the United States; retain UTC for the explicit choose-later option.
+- [x] Record the Archinstall package version installed in the ISO build environment in `BUILD-INFO.txt`.
+- [ ] Confirm the ISO root filesystem contains the same Archinstall package version and validate the generated configuration against it before installation acceptance.
+- [ ] Confirm the generated credentials/configuration are accepted by the exact ISO-bundled Archinstall version in a disposable VM; no installer runtime test is claimed.
+- Reference reviewed: Archinstall 4.5 `examples/config-sample.json` and `archinstall/lib/models/users.py`.
+- Source-level changes only; no live installation or disk operation was performed.
