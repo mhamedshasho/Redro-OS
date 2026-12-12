@@ -313,8 +313,8 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 
 - [x] Use an explicit Zram configuration object (`enabled` and `algorithm`) matching the Archinstall 4.5 sample; the reviewed parser also accepts the legacy boolean form.
 - [x] Apply country-specific timezone defaults for Syria, Germany, France, the United Kingdom, and the United States; retain UTC for the explicit choose-later option.
-- [x] Record the exact Archinstall package version included in each ISO build in `BUILD-INFO.txt`.
-- [ ] Validate the generated configuration against the exact recorded package version before installation acceptance.
+- [x] Record the Archinstall package version installed in the ISO build environment in `BUILD-INFO.txt`.
+- [ ] Confirm the ISO root filesystem contains the same Archinstall package version and validate the generated configuration against it before installation acceptance.
 - [ ] Confirm the generated credentials/configuration are accepted by the exact ISO-bundled Archinstall version in a disposable VM; no installer runtime test is claimed.
 - Reference reviewed: Archinstall 4.5 `examples/config-sample.json` and `archinstall/lib/models/users.py`.
 - Source-level changes only; no live installation or disk operation was performed.
