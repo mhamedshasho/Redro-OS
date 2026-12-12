@@ -124,7 +124,7 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 ### M1. Widgets
 - [ ] Verify widgets can be dragged and remain at their chosen positions after logout/login.
-- [ ] Fix any widget position reset or snap-back behavior.
+- [x] Correct the widget position watcher so it does not rewrite saved positions during initial startup, ignores invisible windows, and writes position updates atomically. Source change only; live drag/restart behavior remains unverified.
 - [ ] Verify imported widget configuration is validated and malformed files cannot break desktop startup.
 - [ ] Improve widget add/remove and visibility controls.
 - Acceptance: widget operations are reversible and do not crash or block XFCE.
@@ -197,6 +197,16 @@ These checkmarks describe source/configuration implementation. They do **not** m
 | — | — | Physical hardware | Owner testing not yet reported. |
 | — | — | Installed-system boot | Owner testing not yet reported. |
 
+## Phase 1 — Widgets and regional wallpapers (2026-12-12)
+
+- [x] Stop the live-user `.xinitrc` from forcing `redro-wallpaper.svg` after XFCE starts; the first-login governorate selection is now allowed to remain active. The default wallpaper remains supplied by the packaged `/etc/skel` configuration.
+- [x] Correct widget position persistence: capture only visible widget windows, do not rewrite the initial position at login, and atomically save a position only after a stable user move.
+- [ ] Owner: verify Aleppo and outside-Syria wallpaper choices remain after the first login and after reboot.
+- [ ] Owner: drag each widget, log out/in, and confirm positions remain stable without drifting downward.
+- [ ] Build an ISO from this phase branch before moving to the desktop-shell migration.
+- Source commits: `b9afec0a709437083ac557dd38b171216dfb6b9d` (widget watcher), `a76ee5a19a3e872efcdfde554ad1871596e156dd` (live-user wallpaper preservation).
+- No runtime test, ISO build, or hardware acceptance is claimed.
+
 ## Next task
 
-**Rebuild the ISO with the live-user skeleton and installer-shortcut fixes. Then perform owner-run checks for the panel, Start icon, Welcome, regional wallpaper selection, live installer shortcut, Nemo, widgets, update center, and both firmware boot paths. Complete the four missing regional wallpaper assets (Rural Damascus, Idlib, Daraa, and As-Suwayda). Keep Wine and Bottles optional and out of the default ISO. Do not claim runtime acceptance without live-session evidence.
+**Complete the Phase 1 build and owner-run checks. Only after Phase 1 is accepted, start Phase 2: KDE Plasma desktop-shell migration and low-resource Redro desktop design. Keep the existing desktop recoverable until KDE, graphics compatibility, and performance are proven on supported hardware.**

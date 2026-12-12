@@ -25,20 +25,7 @@ fi
 EOF
 
 cat > /home/redro/.xinitrc <<'EOF'
-dbus-run-session -- sh -c '
-startxfce4 &
-session_pid=$!
-for attempt in $(seq 1 20); do
-  if pgrep -x xfdesktop >/dev/null 2>&1; then
-    break
-  fi
-  sleep 1
-done
-xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s /usr/share/backgrounds/redro/redro-wallpaper.svg
-xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/image-style --create -t int -s 5
-xfdesktop --reload
-wait "$session_pid"
-'
+exec dbus-run-session -- startxfce4
 EOF
 
 chown redro:redro /home/redro/.bash_profile /home/redro/.xinitrc
