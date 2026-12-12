@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Plasma Branding
+Comment=Apply Redro branding to the KDE application launcher
+Exec=/usr/local/bin/redro-plasma-branding
+Terminal=false
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true
