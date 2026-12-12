@@ -19,6 +19,7 @@ add_executable(redro-widget
 )
 add_executable(redro-start
     src/start.cpp
+    src/app_catalog.c
 )
 set_source_files_properties(src/app_catalog.c PROPERTIES LANGUAGE C)
 target_link_libraries(redro-shell PRIVATE Qt6::Widgets PkgConfig::GIO)
