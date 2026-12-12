@@ -215,6 +215,13 @@ These checkmarks describe source/configuration implementation. They do **not** m
 - [x] Ensure the live-user provisioning service copies the complete skeleton so the panel is available in the live session.
 - [ ] Verify the panel at 1024×768 and 1366×768 in a rebuilt ISO/VM; source checks are not runtime acceptance.
 
+## Mission 3 — Icons and Dolphin
+
+- [x] Keep Dolphin as the XDG default for directory browsing and Redro launcher shortcuts.
+- [x] Package the Redro Start logo in both pixmaps and hicolor application-icon locations.
+- [x] Add KIO extras to the ISO and Redro package for KDE network, archive, and removable-media integration.
+- [ ] Verify Arabic filenames, removable media, archives, and open-file dialogs in a rebuilt live session.
+
 ## Next task
 
-**Mission 2 is implemented in source and profile checks. Next: Mission 3 — verify and polish Redro icons and Dolphin defaults, then validate them on an ISO/VM. Keep runtime and hardware acceptance open until owner testing succeeds.**
+**Mission 3 is implemented in source and package configuration. Next: Mission 4 — verify the Welcome first-run flow and regional/language setup on an ISO/VM. Keep runtime and hardware acceptance open until owner testing succeeds.**

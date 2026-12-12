@@ -13,6 +13,7 @@ plasma-desktop
 plasma-workspace
 kwin
 dolphin
+kio-extras
 konsole
 systemsettings
 plasma-nm
