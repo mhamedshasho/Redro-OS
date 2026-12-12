@@ -45,7 +45,6 @@ static gchar *get_icon_name(GAppInfo *app_info) {
         GFile *file = g_file_icon_get_file(G_FILE_ICON(icon));
         if (file != NULL) {
             gchar *path = g_file_get_path(file);
-            g_object_unref(file);
             if (path != NULL) return path;
         }
     }
