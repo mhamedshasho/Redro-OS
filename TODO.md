@@ -230,9 +230,11 @@ These checkmarks describe source/configuration implementation. They do **not** m
 
 - [x] Welcome launches on first login, offers Redro Control Center/Installer/Dolphin shortcuts, and supports reopening from Applications.
 - [x] Welcome provides Syrian governorate selection with an outside-Syria fallback and applies the selected wallpaper through KDE Plasma tools.
-- [x] Installer is explicitly an Archinstall TUI wrapper and applies the Redro package, services, skeleton defaults, and GRUB branding after installation.
+- [x] Installer now opens a Redro graphical wizard for name, username, country, keyboard, disk detection, Windows detection, and erase/alongside/manual choices before invoking the real Archinstall engine.
+- [x] Automatic erase mode generates a reviewed Archinstall disk configuration; Windows/Manual modes preserve existing partitions and show Archinstall's partition review instead of guessing disk geometry.
+- [x] Post-install applies the Redro package, services, skeleton defaults, user full name, and GRUB branding after installation.
 - [x] Control Center exposes native KDE settings, desktop personalization, applications, and system information without presenting fake unsupported controls.
-- [ ] End-to-end Welcome, Installer, first reboot, and hardware-control acceptance remains pending ISO/VM or owner testing.
+- [ ] End-to-end Welcome, Installer, Windows-preserving partition review, first reboot, and hardware-control acceptance remains pending ISO/VM or owner testing.
 
 ## Mission 7 — Update Center
 

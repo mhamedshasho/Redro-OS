@@ -4,7 +4,7 @@ Name=Install Redro OS
 Name[ar]=تثبيت Redro OS
 Comment=Install Redro OS to this computer
 Comment[ar]=تثبيت Redro OS على هذا الحاسوب
-Exec=konsole --title='Install Redro OS' --command=/usr/local/bin/redro-installer
+Exec=konsole --title "Install Redro OS" -e /usr/local/bin/redro-installer-gui
 Icon=system-software-install
 Terminal=false
 Categories=System;

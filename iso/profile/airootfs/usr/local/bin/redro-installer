@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if ! command -v archinstall >/dev/null 2>&1; then
+post_install_only=false
+if [[ "${1:-}" == "--post-install-only" ]]; then
+  post_install_only=true
+fi
+
+if ! $post_install_only && ! command -v archinstall >/dev/null 2>&1; then
   printf '%s\n' "The guided installer is missing from this ISO." >&2
   exit 127
 fi
 
-if ! sudo archinstall; then
+if ! $post_install_only && ! sudo archinstall; then
   printf '%s\n' "Archinstall did not complete. No Redro post-install changes were applied." >&2
   exit 1
 fi

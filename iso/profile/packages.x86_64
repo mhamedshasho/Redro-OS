@@ -51,6 +51,7 @@ papirus-icon-theme
 xdotool
 xorg-xrandr
 zenity
+openssl
 sudo
 python
 librsvg

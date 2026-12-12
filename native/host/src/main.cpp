@@ -899,7 +899,7 @@ static void showRedroWelcome() {
     } else if (dialog.clickedButton() == installButton) {
         const QString terminal = QStandardPaths::findExecutable("konsole");
         if (terminal.isEmpty() || !QProcess::startDetached(terminal,
-            {"--title", "Install Redro OS", "-e", "/usr/local/bin/redro-installer"})) {
+            {"--title", "Install Redro OS", "-e", "/usr/local/bin/redro-installer-gui"})) {
             QMessageBox::warning(&dialog, "Redro OS", "Konsole or the Redro installer is unavailable.");
         }
     } else if (dialog.clickedButton() == filesButton) {
