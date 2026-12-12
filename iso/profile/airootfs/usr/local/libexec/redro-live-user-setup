@@ -1,33 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if ! id redro >/dev/null 2>&1; then
-  useradd --create-home --user-group --groups audio,video --shell /bin/bash redro
+live_user=redro
+live_password=redro
+
+if ! id "$live_user" >/dev/null 2>&1; then
+  useradd --create-home --user-group --groups wheel,audio,video --shell /bin/bash "$live_user"
 fi
 
-install -d -o redro -g redro -m 0755 /home/redro
-usermod -aG wheel redro
-cp -an /etc/skel/. /home/redro/
-install -d -o redro -g redro -m 0755 /home/redro/Desktop
-install -m 0755 /usr/share/redro/live/Install-Redro-OS.desktop /home/redro/Desktop/Install-Redro-OS.desktop
-chown -R redro:redro /home/redro
-printf '%s\n' 'redro ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/10-redro-live
+printf '%s:%s\n' "$live_user" "$live_password" | chpasswd
+usermod -aG wheel,audio,video "$live_user"
+install -d -o "$live_user" -g "$live_user" -m 0755 "/home/$live_user"
+cp -an /etc/skel/. "/home/$live_user/"
+install -d -o "$live_user" -g "$live_user" -m 0755 "/home/$live_user/Desktop"
+install -m 0755 /usr/share/redro/live/Install-Redro-OS.desktop "/home/$live_user/Desktop/Install-Redro-OS.desktop"
+chown -R "$live_user:$live_user" "/home/$live_user"
+
+printf '%s\n' "$live_user ALL=(ALL:ALL) ALL" > /etc/sudoers.d/10-redro-live
 chmod 0440 /etc/sudoers.d/10-redro-live
 visudo -cf /etc/sudoers.d/10-redro-live
-install -d -o redro -g redro -m 0755 /home/redro/.config/autostart
-install -m 0644 /etc/skel/.config/autostart/redro-welcome.desktop /home/redro/.config/autostart/redro-welcome.desktop
-chown redro:redro /home/redro/.config/autostart/redro-welcome.desktop
-cat > /home/redro/.bash_profile <<'EOF'
-if [[ -z "${DISPLAY:-}" && "$(tty)" == "/dev/tty1" ]]; then
-  xdg-user-dirs-update
-  exec startx
-fi
+
+install -d -m 0755 /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-redro-live.conf <<'EOF'
+[Autologin]
+User=redro
+Session=plasmax11.desktop
+Relogin=false
+
+[General]
+DisplayServer=x11
 EOF
 
-cat > /home/redro/.xinitrc <<'EOF'
-exec dbus-run-session -- startxfce4
-EOF
-
-chown redro:redro /home/redro/.bash_profile /home/redro/.xinitrc
-chmod 0644 /home/redro/.bash_profile /home/redro/.xinitrc
-passwd --lock redro
+chown -R "$live_user:$live_user" "/home/$live_user"
+systemctl enable sddm.service
