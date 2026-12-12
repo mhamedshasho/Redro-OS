@@ -77,18 +77,17 @@ jobs:
           (cd release-files && sha256sum "$(basename "$compressed")" > "$(basename "$compressed_checksum")")
 
           max_part_bytes=$((1800 * 1024 * 1024))
-          compressed_size="$(stat -c '%s' "$compressed")"
           split --number=3 --numeric-suffixes=1 --suffix-length=3 \
             "$compressed" "${compressed}.part-"
           compressed_parts=(release-files/"${iso_name}.xz.part-"*)
           if (( ${#compressed_parts[@]} != 3 )); then
-            printf 'Expected exactly 3 compressed ISO parts; found %s\\n' "${#compressed_parts[@]}" >&2
+            printf 'Expected exactly 3 compressed ISO parts; found %s\n' "${#compressed_parts[@]}" >&2
             exit 1
           fi
           for part in "${compressed_parts[@]}"; do
             part_size="$(stat -c '%s' "$part")"
             if (( part_size > max_part_bytes )); then
-              printf 'Part exceeds GitHub asset limit: %s (%s bytes)\\n' "$part" "$part_size" >&2
+              printf 'Part exceeds GitHub asset limit: %s (%s bytes)\n' "$part" "$part_size" >&2
               exit 1
             fi
           done
