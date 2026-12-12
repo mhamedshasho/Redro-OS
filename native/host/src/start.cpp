@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QButtonGroup>
 #include <QDateTime>
 #include <QDir>
 #include <QFrame>
@@ -79,6 +80,8 @@ public:
         user->setWordWrap(true);
         sideLayout->addWidget(user);
 
+        navigationGroup_ = new QButtonGroup(this);
+        navigationGroup_->setExclusive(true);
         addNavigation(sideLayout, text("All apps", "كل التطبيقات"), "");
         addNavigation(sideLayout, text("Internet", "الإنترنت"), "internet");
         addNavigation(sideLayout, text("Office", "المكتب"), "office");
@@ -169,7 +172,18 @@ public:
         applications_ = redro_app_catalog_list();
         buildPinned();
         renderApps();
-        connect(search_, &QLineEdit::textChanged, this, [this] { renderApps(); });
+        connect(search_, &QLineEdit::textChanged, this, [this] {
+            if (!search_->text().trimmed().isEmpty()) {
+                category_.clear();
+                for (auto *button : navigationGroup_->buttons()) {
+                    if (button->property("category").toString().isEmpty()) {
+                        button->setChecked(true);
+                        break;
+                    }
+                }
+            }
+            renderApps();
+        });
 
         QSettings settings("Redro", "ControlCenter");
         applyStyle(settings.value("appearance", "dark").toString() != "light");
@@ -192,6 +206,7 @@ private:
     QGridLayout *appsLayout_ = nullptr;
     QGridLayout *pinnedLayout_ = nullptr;
     QString category_;
+    QButtonGroup *navigationGroup_ = nullptr;
 
     static QString text(const QString &english, const QString &arabic) {
         const QString locale = qEnvironmentVariable("LANG").toLower();
@@ -236,7 +251,17 @@ private:
     void addNavigation(QVBoxLayout *layout, const QString &label, const QString &category) {
         auto *button = new QPushButton(label, this);
         button->setObjectName("navButton");
-        button->setMinimumHeight(38);
+        button->setProperty("category", category);
+        button->setCheckable(true);
+        button->setChecked(category.isEmpty());
+        button->setMinimumHeight(40);
+        button->setIcon(QIcon::fromTheme(category.isEmpty() ? "applications-all" :
+            category == "internet" ? "applications-internet" :
+            category == "office" ? "applications-office" :
+            category == "graphics" ? "applications-graphics" :
+            category == "media" ? "applications-multimedia" : "preferences-system"));
+        button->setIconSize(QSize(18, 18));
+        navigationGroup_->addButton(button);
         connect(button, &QPushButton::clicked, this, [this, category] {
             category_ = category;
             renderApps();
@@ -375,6 +400,7 @@ private:
                 "#user { color:#f4f4f5; font-size:15px; font-weight:700; padding:12px 8px; border-bottom:1px solid #38383e; }"
                 "#navButton,#sideAction,#powerButton { color:#dedee2; background:transparent; border:0; border-radius:6px; padding:8px; text-align:left; }"
                 "#navButton:hover,#sideAction:hover { color:white; background:#70232b; }"
+                "#navButton:checked { color:white; background:#70232b; border-left:3px solid #ef3f4d; }"
                 "#powerButton { background:#303036; font-size:11px; padding:7px 3px; }"
                 "#powerButton:hover { background:#8d202c; }"
                 "#sectionTitle { color:#ef5964; font-size:13px; font-weight:800; padding:3px 2px; }"
@@ -397,6 +423,7 @@ private:
                 "#user { color:#202024; font-size:15px; font-weight:700; padding:12px 8px; border-bottom:1px solid #d5d5da; }"
                 "#navButton,#sideAction,#powerButton { color:#303038; background:transparent; border:0; border-radius:6px; padding:8px; text-align:left; }"
                 "#navButton:hover,#sideAction:hover { color:#9d1724; background:#f2d8db; }"
+                "#navButton:checked { color:#9d1724; background:#f2d8db; border-left:3px solid #c92736; }"
                 "#powerButton { background:#dcdce1; font-size:11px; padding:7px 3px; }"
                 "#powerButton:hover { color:white; background:#c92736; }"
                 "#sectionTitle { color:#bd2634; font-size:13px; font-weight:800; padding:3px 2px; }"
