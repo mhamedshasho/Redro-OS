@@ -207,7 +207,9 @@ public:
         showOverview();
 
         QSettings settings("Redro", "ControlCenter");
-        applyRedroStyle(settings.value("appearance", "dark").toString() == "dark");
+        const bool darkAppearance = settings.value("appearance", "dark").toString() == "dark";
+        applyRedroStyle(darkAppearance);
+        setGtkAppearance(darkAppearance);
     }
 
 ~RedroWindow() override {
@@ -411,8 +413,9 @@ private:
 
         const QString colorScheme = dark ? "Redro-Dark" : "Redro-Light";
         const QString plasmaColors = QStandardPaths::findExecutable("plasma-apply-colorscheme");
-        if (!plasmaColors.isEmpty()) {
-            QProcess::startDetached(plasmaColors, {colorScheme});
+        if (plasmaColors.isEmpty() || !QProcess::startDetached(plasmaColors, {colorScheme})) {
+            QMessageBox::warning(this, "Redro OS",
+                "The KDE color scheme could not be applied. Confirm that the Redro color schemes are installed.");
         }
         const QString kwriteconfig = QStandardPaths::findExecutable("kwriteconfig6");
         if (!kwriteconfig.isEmpty()) {
