@@ -1,33 +1,33 @@
 {
   "name": "Redro OS",
   "repository": "mhamedshasho/Redro-OS",
-  "lastReviewed": "2026-12-11",
+  "lastReviewed": "2026-12-12",
   "status": {
     "label": "قيد التطوير — ليس إصداراً مستقراً",
-    "iso": "يوجد ISO منشور ضمن v2026.1؛ اختبارات الإقلاع والتثبيت والعتاد تحتاج توثيقاً مستقلاً",
+    "iso": "تم بناء ISO تجريبي 2026.5 بنجاح لمعمارية x86_64. النشر متعدد الأجزاء قيد الإصلاح؛ الإقلاع والتثبيت وتوافق العتاد لم تُختبر بعد.",
     "desktop": "KDE Plasma أساس سطح المكتب؛ مركز تحكم Qt 6 قيد التطوير",
     "backend": "Rust bridge-core validator؛ ليس خدمة تشغيلية بعد",
-    "installer": "غير منفذ",
-    "updater": "غير منفذ"
+    "installer": "مثبّت يعتمد واجهة Archinstall النصية مع خطوات إعداد Redro بعد التثبيت؛ يحتاج اختباراً كاملاً.",
+    "updater": "مركز تحديث أولي يستخدم checkupdates وpacman؛ لا يوجد مستودع Redro موقّع أو تراجع تلقائي."
   },
   "components": [
     {
       "name": "Arch Linux + Archiso",
-      "status": "done",
-      "statusLabel": "موجود في المستودع",
-      "detail": "قاعدة Arch Linux وملفات تعريف Archiso موجودة. بناء ISO والنشر متوقفان عمداً حتى اجتياز بوابة الجاهزية."
+      "status": "progress",
+      "statusLabel": "ISO تجريبي مبني",
+      "detail": "تم بناء ISO تجريبي 2026.5 لمعمارية x86_64 بنجاح ورفع Artifact إلى GitHub Actions. لا يعني ذلك اجتياز اختبارات الإقلاع أو التثبيت أو العتاد."
     },
     {
       "name": "KDE Plasma + SDDM",
       "status": "done",
       "statusLabel": "مهيأ",
-      "detail": "KDE Plasma هو سطح المكتب المختار. إعدادات الجلسة وSDDM موجودة في ملفات التعريف، لكن يلزم اختبار الإقلاع الفعلي."
+      "detail": "KDE Plasma هو سطح المكتب المختار. إعدادات الجلسة وSDDM موجودة، مع إعدادات Redro الافتراضية وثيمات KDE وخلفياتها؛ يلزم اختبار الإقلاع الفعلي."
     },
     {
       "name": "Redro Control Center — Qt 6",
       "status": "progress",
       "statusLabel": "تطوير أولي",
-      "detail": "واجهة Qt 6 أصلية تعرض معلومات النظام وتوفر وصولاً لبعض إعدادات KDE Plasma. لم يكتمل التحقق داخل جلسة فعلية."
+      "detail": "واجهة Qt 6 أصلية تشمل النظرة العامة والتطبيقات والودجات وإعدادات النظام ومركز تحديث أولي، مع ثيمات Redro ومعرض خلفيات. ما زال التحقق داخل جلسة فعلية مطلوباً."
     },
     {
       "name": "Rust bridge-core",
@@ -56,17 +56,32 @@
     {
       "name": "Graphical installer",
       "status": "planned",
-      "statusLabel": "غير منفذ",
-      "detail": "التصميم والبحث موثقان؛ لا يوجد مثبّت رسومي مكتمل أو مسار تثبيت معتمد حالياً."
+      "statusLabel": "غير متوفر",
+      "detail": "المثبت الحالي يشغّل واجهة Archinstall النصية مع خطوات إعداد Redro بعد التثبيت؛ لا يوجد مثبّت رسومي متكامل."
     },
     {
       "name": "Graphical updater",
-      "status": "planned",
-      "statusLabel": "غير منفذ",
-      "detail": "التصميم يحدد تحديثات الحزم الموقعة ومعاينة المعاملات وسجل What's New، لكن الخدمة والواجهة غير منفذتين."
+      "status": "progress",
+      "statusLabel": "مركز أولي موجود",
+      "detail": "يوجد مركز تحديث أولي يعرض تحديثات checkupdates ويفتح pacman للتنفيذ؛ لا توجد بعد معاينة معاملات داخلية أو مستودع Redro موقّع أو rollback."
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-12",
+      "title": "Redro OS 2026.5 Development — بناء ISO",
+      "type": "Archiso · x86_64 · Development",
+      "status": "verified",
+      "statusLabel": "نجاح البناء",
+      "summary": "اكتمل بناء صورة Redro OS 2026.5 Development بنجاح على GitHub Actions من commit da1cd72، ورفع Artifact بحجم يقارب 2.56 GB مع بصمة SHA-256. هذا يثبت نجاح البناء ورفع Artifact فقط، ولا يثبت الإقلاع أو التثبيت أو التوافق مع العتاد.",
+      "changes": [
+        "نجح بناء Native Qt 6 وArch package وArchiso على commit da1cd72.",
+        "إضافة ثيمات KDE Redro Dark وRedro Light وربط إعدادات GTK 3/4.",
+        "إضافة معرض خلفيات Redro وKDE داخل Control Center.",
+        "تحسين التنقل والبحث الشامل في Redro Start.",
+        "نشر ISO متعدد الأجزاء قيد الإصلاح لأن GitHub يرفض الملف الواحد الأكبر من 2 GiB."
+      ]
+    },
     {
       "date": "2026-12-11",
       "title": "نشر صورة Redro OS 2026.1",
@@ -176,6 +191,12 @@
     }
   ],
   "roadmap": [
+    {
+      "title": "نشر Redro OS 2026.5 Development ISO",
+      "status": "in-progress",
+      "statusLabel": "بناء ناجح · نشر متعدد الأجزاء",
+      "detail": "اكتمل بناء ISO التجريبي. يجري تجهيز أجزاء أصغر من 2 GiB مع بصمات SHA-256 وتعليمات إعادة التجميع؛ لا يزال اختبار الإقلاع والتثبيت مسؤولية التحقق البشري."
+    },
     {
       "title": "استكمال مركز التحكم Qt 6",
       "status": "in-progress",
