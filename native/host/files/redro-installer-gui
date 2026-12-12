@@ -116,10 +116,10 @@ zenity --question --title="$APP_NAME — Final review" --width=760 \
   --ok-label="Start installation" --cancel-label="Go back" || exit 0
 
 PASSWORD_HASH="$(printf '%s' "$PASSWORD" | openssl passwd -6 -stdin)"
-python - "$CONFIG_FILE" "$CREDS_FILE" "$DISK" "$MODE" "$LOCALE" "$KEYBOARD" "$FULL_NAME" "$USERNAME" "$BOOTLOADER" "$PASSWORD_HASH" "$TIMEZONE" <<'PY'
+python - "$CONFIG_FILE" "$CREDS_FILE" "$LOCALE" "$KEYBOARD" "$FULL_NAME" "$USERNAME" "$BOOTLOADER" "$PASSWORD_HASH" "$TIMEZONE" <<'PY'
 import json
 import sys
-config_path, creds_path, disk, mode, locale, keyboard, full_name, username, bootloader, password_hash, timezone = sys.argv[1:]
+config_path, creds_path, locale, keyboard, full_name, username, bootloader, password_hash, timezone = sys.argv[1:]
 config = {
     "archinstall-language": "English",
     "bootloader_config": {"bootloader": bootloader, "uki": False, "removable": False},
@@ -136,14 +136,6 @@ config = {
     "version": "2.6.0",
     "custom_commands": [],
 }
-if mode == "Erase disk":
-    config["disk_config"] = {
-        "config_type": "default_layout",
-        "device_modifications": [{"device": disk, "wipe": True}],
-    }
-else:
-    # Leaving disk_config unset makes archinstall open its manual disk review.
-    # This preserves existing Windows/EFI partitions instead of guessing geometry.
 import shlex
 config["custom_commands"] = [f"chfn -f {shlex.quote(full_name)} {shlex.quote(username)}"]
 with open(config_path, "w", encoding="utf-8") as f:
@@ -154,12 +146,19 @@ PY
 chmod 600 "$CONFIG_FILE" "$CREDS_FILE"
 unset PASSWORD PASSWORD_CONFIRM USER_DATA PASSWORD_HASH
 
-if [[ "$MODE" == "Erase disk" ]]; then
-  sudo archinstall --config "$CONFIG_FILE" --creds "$CREDS_FILE" --silent
-else
-  zenity --info --title="$APP_NAME" --width=720 --text="The graphical preparation is complete. Archinstall will now show the partition review.\n\nFor Install alongside Windows: keep the Windows EFI and NTFS partitions, select only free space or a new Linux partition, and confirm the final summary only after checking every mount point." || true
-  sudo archinstall --config "$CONFIG_FILE" --creds "$CREDS_FILE"
-fi
+case "$MODE" in
+  "Erase disk")
+    ARCHINSTALL_GUIDANCE="In Archinstall, choose Default layout and select exactly $DISK. This will erase the selected disk. Review the disk model, size, partition layout, and final confirmation before proceeding."
+    ;;
+  "Install alongside Windows")
+    ARCHINSTALL_GUIDANCE="In Archinstall, choose Manual partitioning and select exactly $DISK. Keep every Windows, EFI, and recovery partition. Create and format Linux partitions only in unallocated space. Review every mount point before confirming."
+    ;;
+  *)
+    ARCHINSTALL_GUIDANCE="In Archinstall, choose Manual partitioning and select exactly $DISK. Assign only the partitions you intend to use for Redro OS. Do not format any partition containing data you need to keep."
+    ;;
+esac
+zenity --info --title="$APP_NAME — Archinstall review" --width=760 --text="$ARCHINSTALL_GUIDANCE\n\nArchinstall will now open its interactive configuration. The disk must be selected again there. No unattended disk operation will be started by Redro." || true
+sudo archinstall --config "$CONFIG_FILE" --creds "$CREDS_FILE"
 
 if mountpoint -q /mnt && [[ -f /mnt/etc/os-release ]]; then
   /usr/local/bin/redro-installer --post-install-only
