@@ -898,11 +898,14 @@ static void showRedroWelcome() {
         if (!executable.isEmpty()) QProcess::startDetached(executable, {});
     } else if (dialog.clickedButton() == installButton) {
         const QString terminal = QStandardPaths::findExecutable("konsole");
-        if (!terminal.isEmpty())
-            QProcess::startDetached(terminal, {"--title", "Install Redro OS", "-e", "/usr/local/bin/redro-installer"});
+        if (terminal.isEmpty() || !QProcess::startDetached(terminal,
+            {"--title", "Install Redro OS", "-e", "/usr/local/bin/redro-installer"})) {
+            QMessageBox::warning(&dialog, "Redro OS", "Konsole or the Redro installer is unavailable.");
+        }
     } else if (dialog.clickedButton() == filesButton) {
         const QString executable = QStandardPaths::findExecutable("dolphin");
-        if (!executable.isEmpty()) QProcess::startDetached(executable, {});
+        if (executable.isEmpty() || !QProcess::startDetached(executable, {}))
+            QMessageBox::warning(&dialog, "Redro OS", "Dolphin is unavailable on this installation.");
     }
 }
 

@@ -6,7 +6,10 @@ if ! command -v archinstall >/dev/null 2>&1; then
   exit 127
 fi
 
-sudo archinstall
+if ! sudo archinstall; then
+  printf '%s\n' "Archinstall did not complete. No Redro post-install changes were applied." >&2
+  exit 1
+fi
 
 if mountpoint -q /mnt && [[ -f /mnt/etc/os-release ]]; then
   package="/usr/share/redro/installer/redro-os.pkg.tar.zst"
