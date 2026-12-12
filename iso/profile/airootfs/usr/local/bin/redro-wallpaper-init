@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+settings="$HOME/.config/Redro/FirstRun.conf"
+if [[ -f "$settings" ]] && grep -Eiq '^[[:space:]]*regionSetupComplete[[:space:]]*=[[:space:]]*true[[:space:]]*$' "$settings"; then
+  exit 0
+fi
+
+wallpaper=/usr/share/backgrounds/redro/redro-wallpaper.svg
+if [[ -x /usr/bin/plasma-apply-wallpaperimage && -f "$wallpaper" ]]; then
+  /usr/bin/plasma-apply-wallpaperimage "$wallpaper"
+fi
