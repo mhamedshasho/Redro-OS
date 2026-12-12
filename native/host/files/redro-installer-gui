@@ -39,8 +39,8 @@ fi
 mapfile -t DISKS < <(lsblk -dnpo NAME,SIZE,TYPE,MODEL | awk '$3 == "disk" { model=$4; for (i=5; i<=NF; i++) model=model" "$i; print $1" — "$2" — "model }')
 ((${#DISKS[@]} > 0)) || fail "No installable disks were detected."
 
-DISK_LIST=""
-for item in "${DISKS[@]}"; do DISK_LIST+="$item"$'\n'; done
+DISK_ARGS=(TRUE "${DISKS[0]}")
+for item in "${DISKS[@]:1}"; do DISK_ARGS+=(FALSE "$item"); done
 WINDOWS_DETAILS="$(lsblk -pnro NAME,FSTYPE,LABEL,PARTLABEL 2>/dev/null | awk 'BEGIN{IGNORECASE=1} $2 ~ /ntfs/ || $3 ~ /windows/ || $4 ~ /basic data/ {print}' || true)"
 if [[ -n "$WINDOWS_DETAILS" ]]; then
   WINDOWS_SUMMARY="Windows/NTFS partitions detected:\n$WINDOWS_DETAILS"
@@ -88,7 +88,7 @@ MODE="$(zenity --list --radiolist --title="$APP_NAME — Installation type" --wi
 
 DISK="$(zenity --list --radiolist --title="$APP_NAME — Target disk" --width=900 --height=420 \
   --text="Select the disk that contains the installation target. Double-check the model and size." \
-  --column="Choose" --column="Disk" TRUE "${DISK_LIST}" --print-column=2 --separator='|' )" || exit 0
+  --column="Choose" --column="Disk" "${DISK_ARGS[@]}" --print-column=2 --separator='|' )" || exit 0
 [[ -n "$DISK" ]] || fail "Choose a target disk."
 DISK="${DISK%% — *}"
 
