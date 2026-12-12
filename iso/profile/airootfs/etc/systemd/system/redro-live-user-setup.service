@@ -1,8 +1,8 @@
 [Unit]
-Description=Prepare the unprivileged Redro live session user
+Description=Prepare the Redro live desktop user
 DefaultDependencies=no
 After=local-fs.target
-Before=getty@tty1.service
+Before=sddm.service
 
 [Service]
 Type=oneshot
