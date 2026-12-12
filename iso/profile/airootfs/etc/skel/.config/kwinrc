@@ -1,0 +1,16 @@
+[Compositing]
+Enabled=false
+GLCore=false
+OpenGLIsUnsafe=true
+
+[Desktops]
+Number=2
+
+[Windows]
+FocusPolicy=ClickToFocus
+
+[Plugins]
+blurEnabled=false
+contrastEnabled=false
+kwin4_effect_fadeEnabled=false
+slideEnabled=false
