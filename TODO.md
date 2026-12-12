@@ -381,3 +381,17 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 - [x] Keep the release website's download UI data-driven; it already enumerates all numbered parts and builds the Windows/Linux reassembly commands from the release assets.
 - [ ] Confirm a newly built release publishes all three assets and the owner can reassemble, decompress, and verify the ISO.
 - Workflow source change only; no new ISO build, release, or physical boot is claimed yet.
+
+
+## Multi-page website rebuild (2026-12-13)
+
+- [x] Rebuilt the homepage as a project portal instead of one long scrolling brochure.
+- [x] Added dedicated About, Features, Desktop, Applications, and Technology pages.
+- [x] Unified navigation across homepage, downloads, users, developers, updates, Wine, and project-data pages.
+- [x] Added a dedicated project-origin story, system stack overview, desktop explanation, and current-vs-planned feature descriptions.
+- [x] Added Syrian identity and flag artwork to the shared page headers and homepage.
+- [x] Kept the public website focused on product, desktop, applications, technology, downloads, and community rather than security-focused marketing.
+- [x] Updated the repository README website directory.
+- [ ] Review the deployed pages visually on desktop and mobile after Pages deployment.
+- [ ] Keep all feature descriptions aligned with the actual source tree and project status; never imply an unverified feature is complete.
+- Public wording must not promise absolute or 100% security, universal hardware compatibility, or stable-release readiness. Describe implemented behavior and remaining validation accurately.
