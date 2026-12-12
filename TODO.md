@@ -356,7 +356,7 @@ Runtime acceptance items may be completed by the project owner, an assigned QA u
 
 ## Development ISO compressed publishing (2026-12-12)
 
-- [x] Update the development-release publisher to compress the verified ISO using XZ maximum preset `-9e` with a SHA-256 integrity check.
+- [x] Update the development-release publisher to compress the verified ISO using XZ preset `-6` with multithreaded compression (`-T0`) for faster publishing with a SHA-256 integrity check.
 - [x] Verify the compressed archive by decompressing it in the publishing job and comparing the resulting ISO SHA-256 with the original build artifact before release upload.
 - [x] Keep every published asset below GitHub's per-asset size limit by splitting the compressed archive into 1800 MiB parts only when necessary; publish part checksums and reassembly instructions for multipart archives.
 - [x] Preserve the original ISO SHA-256 verification and include compressed archive provenance in BUILD-INFO.
