@@ -2,9 +2,9 @@
 Type=Application
 Name=Redro Desktop Recovery
 Name[ar]=استعادة سطح مكتب ريدرو
-Comment=Restart XFCE desktop components without logging out
-Comment[ar]=إعادة تشغيل مكونات سطح مكتب XFCE دون تسجيل الخروج
-Exec=xfce4-terminal --title=Redro Desktop Recovery --command=redro-desktop-recover
+Comment=Restart KDE Plasma desktop components without logging out
+Comment[ar]=إعادة تشغيل مكونات سطح مكتب KDE دون تسجيل الخروج
+Exec=konsole --title="Redro Desktop Recovery" -e redro-desktop-recover
 Icon=system-reboot
 Terminal=false
 Categories=System;Settings;
