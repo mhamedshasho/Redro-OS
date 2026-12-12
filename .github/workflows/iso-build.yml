@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   build-iso:
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     container:
       image: archlinux:base-devel
@@ -69,6 +70,7 @@ jobs:
           rm -rf iso/profile/airootfs/usr/share/themes/Redro-Dark
           rm -rf iso/profile/airootfs/usr/share/themes/Redro-Light
       - name: Build bootable Archiso image
+        timeout-minutes: 90
         run: |
           set -euo pipefail
           mkdir -p out
