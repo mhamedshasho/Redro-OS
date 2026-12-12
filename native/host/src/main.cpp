@@ -10,6 +10,7 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QGridLayout>
 #include <QWidget>
 #include <QScrollArea>
 #include <QHeaderView>
@@ -149,18 +150,18 @@ public:
         auto *layout = new QHBoxLayout(root);
         auto *sidebar = new QWidget(root);
         sidebar->setObjectName("sidebar");
-        sidebar->setMinimumWidth(132);
-        sidebar->setMaximumWidth(220);
+        sidebar->setMinimumWidth(220);
+        sidebar->setMaximumWidth(280);
         auto *sideLayout = new QVBoxLayout(sidebar);
         auto *brand = new QLabel("REDRO");
         brand->setObjectName("brand");
         sideLayout->addWidget(brand);
 
-        auto *overviewButton = new QPushButton("Overview");
-        auto *appsButton = new QPushButton("Applications");
-        auto *widgetsButton = new QPushButton("Desktop Widgets");
-        auto *settingsButton = new QPushButton("System Settings");
-        auto *updatesButton = new QPushButton("Software Updates");
+        auto *overviewButton = new QPushButton("Home  ·  Overview");
+        auto *appsButton = new QPushButton("Apps  ·  Applications");
+        auto *widgetsButton = new QPushButton("Personalization  ·  Widgets");
+        auto *settingsButton = new QPushButton("System  ·  Settings");
+        auto *updatesButton = new QPushButton("Windows Update  ·  Software Updates");
         overviewButton->setObjectName("navButton");
         appsButton->setObjectName("navButton");
         widgetsButton->setObjectName("navButton");
@@ -175,7 +176,7 @@ public:
 
         auto *mainPanel = new QWidget(root);
         auto *mainLayout = new QVBoxLayout(mainPanel);
-        auto *heading = new QLabel("Redro Desktop");
+        auto *heading = new QLabel("Redro Control Center");
         heading->setObjectName("heading");
         mainLayout->addWidget(heading);
 
@@ -208,6 +209,10 @@ public:
 
 ~RedroWindow() override {
         if (applications) g_ptr_array_unref(applications);
+    }
+
+    void openUpdatesFromCommandLine() {
+        showUpdates();
     }
 
 private:
@@ -410,8 +415,9 @@ private:
                 "#sidebar { background:#202023; }"
                 "#brand { color:#ef3f4d; font-size:26px; font-weight:800; padding:18px 8px; }"
                 "#heading { color:#ef3f4d; font-size:25px; font-weight:700; padding:8px; }"
-                "#navButton,QPushButton { background:#2b2b30; border:0; border-radius:8px; padding:11px; text-align:left; }"
+                "#navButton,QPushButton { background:#2b2b30; border:0; border-radius:8px; padding:13px 14px; text-align:left; font-size:13px; }"
                 "#navButton:hover,QPushButton:hover { background:#791c24; }"
+                "#navButton:focus,QPushButton:focus { border:1px solid #ef3f4d; }"
                 "#metric { background:#252529; border:1px solid #39393f; border-radius:10px; padding:18px; }"
                 "QLineEdit,QListWidget { background:#222226; border:1px solid #3b3b42; border-radius:8px; padding:8px; }"
             );
@@ -421,7 +427,7 @@ private:
                 "#sidebar { background:#e8e8eb; }"
                 "#brand { color:#c92736; font-size:26px; font-weight:800; padding:18px 8px; }"
                 "#heading { color:#c92736; font-size:25px; font-weight:700; padding:8px; }"
-                "#navButton,QPushButton { background:#dedee3; color:#202024; border:0; border-radius:8px; padding:11px; text-align:left; }"
+                "#navButton,QPushButton { background:#dedee3; color:#202024; border:0; border-radius:8px; padding:13px 14px; text-align:left; font-size:13px; }"
                 "#navButton:hover,QPushButton:hover { background:#f2c9cd; }"
                 "#metric { background:#ffffff; border:1px solid #d6d6dc; border-radius:10px; padding:18px; }"
                 "QLineEdit,QListWidget { background:#ffffff; color:#202024; border:1px solid #c9c9d0; border-radius:8px; padding:8px; }"
@@ -448,18 +454,18 @@ private:
 
     void showDesktopSettings() {
         clearContent();
-        auto *title = new QLabel("System Settings", content);
+        auto *title = new QLabel("System  ·  Settings", content);
         title->setStyleSheet("font-size:22px;font-weight:700;color:#ef3f4d;");
         contentLayout->addWidget(title);
 
         auto *intro = new QLabel(
-            "Manage Redro and KDE Plasma settings in one place. Search for a setting or open a category. "
-            "Unavailable hardware and features are not shown as working controls.", content);
+            "A Windows-style settings hub for real Linux controls. Search by name, open a category, and use the native KDE or NetworkManager page for the change. "
+            "Unavailable hardware and services are reported instead of shown as fake switches.", content);
         intro->setWordWrap(true);
         contentLayout->addWidget(intro);
 
         auto *search = new QLineEdit(content);
-        search->setPlaceholderText("Find a setting");
+        search->setPlaceholderText("Search settings  ·  Display, Wi-Fi, sound, apps...");
         search->setClearButtonEnabled(true);
         contentLayout->addWidget(search);
 
@@ -493,21 +499,25 @@ private:
         };
 
         addCategory("System");
-        addSetting("Display and monitors", "screen resolution refresh rate scaling", "systemsettings", "Display settings");
+        addSetting("Display and monitors", "screen resolution refresh rate scaling", "systemsettings", "Display settings", {"--show", "kcm_kscreen"});
         addSetting("Sound and audio devices", "volume microphone output input", "pavucontrol", "Audio settings");
-        addSetting("Power and battery", "sleep energy battery lid", "systemsettings", "Power settings");
-        addSetting("Notifications", "alerts do not disturb", "systemsettings", "Notification settings");
-        addSetting("Window behavior and workspaces", "multitasking windows workspaces", "systemsettings", "Window manager settings");
-        addSetting("Window manager advanced options", "compositor effects focus", "systemsettings", "Window manager tweaks");
-        addSetting("Session and startup", "startup login autostart", "systemsettings", "Session settings");
+        addSetting("Power and battery", "sleep energy battery lid", "systemsettings", "Power settings", {"--show", "kcm_powerdevil"});
+        addSetting("Notifications", "alerts do not disturb", "systemsettings", "Notification settings", {"--show", "kcm_notifications"});
+        addSetting("Window behavior and workspaces", "multitasking windows workspaces", "systemsettings", "Window manager settings", {"--show", "kcm_kwinoptions"});
+        addSetting("Window manager advanced options", "compositor effects focus", "systemsettings", "Window manager tweaks", {"--show", "kcm_kwin_effects"});
+        addSetting("Session and startup", "startup login autostart", "systemsettings", "Session settings", {"--show", "kcm_autostart"});
 
         addCategory("Bluetooth & devices");
-        addSetting("Mouse and touchpad", "pointer scrolling touchpad", "systemsettings", "Mouse settings");
-        addSetting("Keyboard and shortcuts", "layout input shortcuts", "systemsettings", "Keyboard settings");
+        addSetting("Mouse and touchpad", "pointer scrolling touchpad", "systemsettings", "Mouse settings", {"--show", "kcm_mouse"});
+        addSetting("Bluetooth and paired devices", "bluetooth wireless headphones devices", "systemsettings", "Bluetooth settings", {"--show", "kcm_bluetooth"});
+        addSetting("Printers and scanners", "printer scanner printing", "systemsettings", "Printer settings", {"--show", "kcm_printer_manager"});
+        addSetting("USB and removable devices", "usb drives removable storage", "dolphin", "File manager");
+        addSetting("Keyboard and shortcuts", "layout input shortcuts", "systemsettings", "Keyboard settings", {"--show", "kcm_keyboard"});
         addSetting("File manager and removable media", "dolphin files usb drives", "dolphin", "File manager");
 
         addCategory("Network & internet");
         addSetting("Network connections", "wifi wi-fi ethernet vpn proxy", "nm-connection-editor", "Network settings");
+        addSetting("Network status and connection details", "ip dns internet connectivity", "systemsettings", "Network details", {"--show", "kcm_networkmanagement"});
 
         addCategory("Personalization");
         auto *darkButton = new QPushButton("Use Redro Dark", content);
@@ -524,10 +534,10 @@ private:
         connect(lightButton, &QPushButton::clicked, this, [this] { setRedroTheme(false); });
         contentLayout->addWidget(darkButton);
         contentLayout->addWidget(lightButton);
-        addSetting("Desktop background", "wallpaper background image", "systemsettings", "Desktop background");
-        addSetting("Appearance, icons and fonts", "gtk themes cursor icons font", "systemsettings", "Appearance settings");
-        addSetting("Panel and taskbar", "panel taskbar launchers", "systemsettings", "Panel preferences");
-        addSetting("Preferred applications", "default browser email applications", "systemsettings", "Preferred applications");
+        addSetting("Desktop background", "wallpaper background image", "systemsettings", "Desktop background", {"--show", "kcm_desktoptheme"});
+        addSetting("Appearance, icons and fonts", "gtk themes cursor icons font", "systemsettings", "Appearance settings", {"--show", "kcm_lookandfeel"});
+        addSetting("Panel and taskbar", "panel taskbar launchers", "systemsettings", "Panel preferences", {"--show", "kcm_plasmadesktop"});
+        addSetting("Preferred applications", "default browser email applications", "systemsettings", "Preferred applications", {"--show", "kcm_filetypes"});
 
         addCategory("Apps");
         auto *installedApps = new QPushButton("Browse installed applications", content);
@@ -537,13 +547,13 @@ private:
         categories[activeCategory].second.append(installedApps);
         connect(installedApps, &QPushButton::clicked, this, [this] { showApplications(); });
         contentLayout->addWidget(installedApps);
-        addSetting("Default application associations", "default apps file types", "systemsettings", "Default applications");
+        addSetting("Default application associations", "default apps file types", "systemsettings", "Default applications", {"--show", "kcm_filetypes"});
 
         addCategory("Time & language");
-        addSetting("Regional and language settings", "locale language formats", "systemsettings", "KDE Plasma settings manager");
+        addSetting("Regional and language settings", "locale language formats timezone date time", "systemsettings", "KDE Plasma settings manager", {"--show", "kcm_translations"});
 
         addCategory("Accessibility");
-        addSetting("Accessibility settings", "assistive technology keyboard visual", "systemsettings", "Accessibility settings");
+        addSetting("Accessibility settings", "assistive technology keyboard visual", "systemsettings", "Accessibility settings", {"--show", "kcm_accessibility"});
 
         addCategory("Accounts");
         auto *account = new QLabel("Current user: " + qEnvironmentVariable("USER", "Unknown") +
@@ -601,8 +611,8 @@ private:
             });
 
         auto *note = new QLabel(
-            "Redro uses native Linux settings tools. Some Windows Settings features have no configured "
-            "Linux equivalent yet; those areas are identified honestly rather than shown as fake switches.", content);
+            "Redro keeps the Windows Settings order and discoverability, but every action uses a real Linux/KDE tool. "
+            "If a service or device is missing, Redro reports that clearly and does not pretend the change succeeded.", content);
         note->setWordWrap(true);
         contentLayout->addWidget(note);
         contentLayout->addStretch();
@@ -1001,7 +1011,7 @@ int main(int argc, char **argv) {
     }
     app.setApplicationName("Redro OS");
     RedroWindow window;
-    if (app.arguments().contains("--updates")) window.showUpdates();
+    if (app.arguments().contains("--updates")) window.openUpdatesFromCommandLine();
     window.show();
     const int result = app.exec();
     return result;
